@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageOps
 
 HOME = (37.4896355, -122.2889433)  # 743 Crestview Drive, the centre of its county parcel
 # zoom level -> miles each side of the home it covers (the comps sit within a mile)
@@ -73,7 +73,13 @@ def main():
         xs, ys = range(int(x0), int(x1) + 1), range(int(y0), int(y1) + 1)
         north, west = tile_ll(xs.start, ys.start, z)
         south, east = tile_ll(xs.stop, ys.stop, z)
-        streets = stitch('World_Street_Map', z, xs, ys)
+        # the map view matches MapPhotos: the light grey canvas to zoom 16, the street map greyed out closer in
+        if z <= 16:
+            streets = stitch('Canvas/World_Light_Gray_Base', z, xs, ys)
+            streets.alpha_composite(stitch('Canvas/World_Light_Gray_Reference', z, xs, ys))
+        else:
+            grey = ImageOps.grayscale(stitch('World_Street_Map', z, xs, ys).convert('RGB'))
+            streets = ImageEnhance.Brightness(ImageEnhance.Contrast(grey).enhance(0.72)).enhance(1.1).convert('RGBA')
         sat = stitch('World_Imagery', z, xs, ys)
         sat.alpha_composite(stitch('Reference/World_Transportation', z, xs, ys))
         streets.convert('RGB').save(f'{OUT}/streets-{z}.jpg', quality=82, optimize=True)

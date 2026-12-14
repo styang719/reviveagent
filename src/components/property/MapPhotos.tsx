@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Minus, Plus, Scan, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
 
 // The top of the report's right column (Report v6 in Figma): a live map of the home and its comps, with
@@ -35,8 +35,11 @@ export type MapComp = {
 const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'
 const LOT_LINES_MIN_ZOOM = 16 // below this the county layer is too dense to be useful
 
+// the map view: Esri's light grey canvas (detail to zoom 16), then its street map greyed out for closer zooms
 const STREETS = {
-  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+  close: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
   attribution: 'Map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
 }
 const SATELLITE = {
@@ -64,15 +67,16 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const subjectIcon = L.divIcon({
   className: 'mp-wrap',
-  html: '<span class="mp-subject"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>',
-  iconSize: [36, 36],
-  iconAnchor: [18, 18],
+  html: '<span class="mp-subject"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>',
+  iconSize: [52, 52],
+  iconAnchor: [26, 26],
 })
 
 function compIcon(c: MapComp, on: boolean) {
   return L.divIcon({
     className: 'mp-wrap',
-    html: `<span class="mp-comp${on ? ' on' : ''}">${esc(c.price)}</span>`,
+    // a price tag above a dot that sits on the sale's spot
+    html: `<span class="mp-comp${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
     iconSize: undefined,
     iconAnchor: [0, 0],
   })
@@ -196,6 +200,26 @@ function PackLayers({ pack, satellite }: { pack: Pack; satellite: boolean }) {
     ))
 }
 
+const REVEAL_MS = 2400
+/** The search radius: a soft circle grows out from the home and each comp appears as it reaches it. */
+function useReveal(maxMi: number) {
+  const [still] = useState(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  const [mi, setMi] = useState(0)
+  useEffect(() => {
+    if (still) return
+    let raf = 0
+    const t0 = performance.now() + 350
+    const tick = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / REVEAL_MS))
+      setMi(maxMi * (1 - (1 - k) ** 3))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [maxMi, still])
+  return still ? maxMi : mi
+}
+
 function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
   const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
   return (
@@ -238,6 +262,9 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
     [home.lat, home.lng, pts],
   )
   const fit = () => map?.fitBounds(bounds, { padding: [24, 24] })
+  const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
+  const reach = useReveal(maxMi)
+  const done = reach >= maxMi
 
   return (
     <div className="relative h-full w-full">
@@ -261,11 +288,21 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
             <TileLayer key="sat-labels" url={SAT_LABELS} maxNativeZoom={19} maxZoom={20} opacity={0.9} />
           </>
         ) : (
-          <TileLayer key="streets" url={STREETS.url} attribution={STREETS.attribution} maxNativeZoom={19} maxZoom={20} />
+          <>
+            <TileLayer key="grey" url={STREETS.url} attribution={STREETS.attribution} maxNativeZoom={16} maxZoom={16} />
+            <TileLayer key="grey-labels" url={STREETS.labels} maxNativeZoom={16} maxZoom={16} />
+            <TileLayer key="grey-close" url={STREETS.close} minZoom={17} maxNativeZoom={19} maxZoom={20} className="mp-greyed" />
+          </>
         )}
         {lotLines && <LotLines satellite={satellite} apn={home.apn} />}
         {home.apn && <SubjectLot apn={home.apn} satellite={satellite} show={lotLines} />}
-        {comps.map((c, i) => (
+        <Circle
+          center={[home.lat, home.lng]}
+          radius={Math.max(1, reach * 1609.34)}
+          interactive={false}
+          pathOptions={{ stroke: true, color: '#3e62b6', weight: 1, opacity: done ? 0.18 : 0.35, fillColor: '#3e62b6', fillOpacity: done ? 0.035 : 0.07, className: 'mp-radius' }}
+        />
+        {comps.map((c, i) => c.distMi > reach ? null : (
           <Marker
             key={c.address}
             position={pts[i]}
@@ -308,10 +345,10 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
       {/* bottom left: legend */}
       <div className="pointer-events-none absolute bottom-14 left-3 z-[500] flex items-center gap-3 rounded-full border border-[var(--line)] bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-sm">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-[var(--navy)]" /> This home
+          <span className="size-2.5 rounded-full bg-[var(--blue)]" /> This home
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#f59e0b]" /> Comps ({comps.length})
+          <span className="size-2.5 rounded-full bg-[#1b2a52] ring-2 ring-white" /> Sold nearby ({comps.length})
         </span>
       </div>
 
@@ -398,8 +435,8 @@ function PhotosView({ home }: { home: MapPhotosHome }) {
   )
 }
 
-export function MapPhotos({ home, comps, className }: { home: MapPhotosHome; comps: MapComp[]; className?: string }) {
-  const [tab, setTab] = useState<'map' | 'photos'>('map')
+export function MapPhotos({ home, comps, className, startTab = 'map' }: { home: MapPhotosHome; comps: MapComp[]; className?: string; startTab?: 'map' | 'photos' }) {
+  const [tab, setTab] = useState<'map' | 'photos'>(startTab)
   return (
     <section className={cn('relative h-[360px] overflow-hidden rounded-[14px] border border-[var(--line)] bg-[var(--line-soft)]', className)}>
       {tab === 'map' ? <MapView home={home} comps={comps} /> : <PhotosView home={home} />}

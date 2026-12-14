@@ -441,14 +441,36 @@
 /* Map & photos (report v6): the home and its comps */
 .mp-wrap { background: none; border: 0; }
 .mp-subject {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
-  background: var(--navy); color: #fff; border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgba(28, 46, 88, 0.18), 0 4px 10px rgba(16, 24, 40, 0.25);
+  position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px;
+  background: #1b2a52; color: #fff; border: 3px solid #fff;
+  box-shadow: 0 0 0 10px rgba(62, 98, 182, 0.12), 0 6px 16px rgba(16, 24, 40, 0.28);
 }
+.mp-subject::after {
+  content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgba(62, 98, 182, 0.45);
+  animation: mp-pulse 2.4s ease-out infinite; pointer-events: none;
+}
+@keyframes mp-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+/* a comp: a white price tag above a dot on the sale's spot (the marker's anchor is the dot) */
 .mp-comp {
-  display: inline-block; transform: translate(-50%, -50%); white-space: nowrap;
-  padding: 3px 9px; border-radius: 999px; background: #f59e0b; color: #fff;
-  font: 600 12px/1.4 var(--font-sans); border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.22); cursor: pointer; transition: transform 0.15s ease;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 8px; white-space: nowrap; cursor: pointer;
+  transform: translate(-50%, calc(-100% + 4px)); transform-origin: 50% 100%;
+  animation: mp-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
-.mp-comp:hover, .mp-comp.on { transform: translate(-50%, -50%) scale(1.12); background: #d97706; }
+.mp-tag {
+  padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.96); color: #1b2a52;
+  font: 600 14px/1.3 var(--font-sans); box-shadow: 0 2px 10px rgba(16, 24, 40, 0.12);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.mp-dot { width: 8px; height: 8px; border-radius: 999px; background: #1b2a52; box-shadow: 0 0 0 2px #fff; }
+.mp-comp:hover .mp-tag { transform: translateY(-2px); }
+.mp-comp.on .mp-tag { background: #1b2a52; color: #fff; }
+@keyframes mp-in { from { opacity: 0; transform: translate(-50%, calc(-100% + 4px)) scale(0.6); } }
+.mp-greyed { filter: grayscale(1) contrast(0.72) brightness(1.1); }
+.mp-radius { transition: fill-opacity 0.6s ease, stroke-opacity 0.6s ease; }
+@media (prefers-reduced-motion: reduce) { .mp-subject::after, .mp-comp { animation: none; } }
+
+/* Report v6 page */
+.rp-sweep { left: -80px; animation: rp-sweep 1.6s 0.9s ease-in-out both; }
+@keyframes rp-sweep { from { left: -80px; } to { left: 300px; } }
+.rp-pop { animation: rp-pop 0.25s ease-out both; transform-origin: 100% 100%; }
+@keyframes rp-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }

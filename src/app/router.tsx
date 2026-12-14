@@ -13,6 +13,7 @@ import CaseStudies from '@/pages/CaseStudies'
 import ReviveAI from '@/pages/ReviveAI'
 import Property from '@/pages/Property'
 import ReportMap from '@/pages/ReportMap'
+import Report from '@/pages/Report'
 import { Placeholder } from '@/pages/Placeholder'
 import { AppLayout } from './AppLayout'
 import { MobileLayout } from '@/mobile/MobileLayout'
@@ -54,6 +55,7 @@ export const router = createRouter([
   { path: '/intake', element: <AddHome standalone />, errorElement: <RouteError /> },
   // the Report v6 Map & photos section on its own (live map, satellite, county lot lines, comps, gallery)
   { path: '/report-map', element: <ReportMap />, errorElement: <RouteError /> },
+  { path: '/report', element: <Report />, errorElement: <RouteError /> },
   {
     element: <AppLayout />,
     errorElement: <RouteError />,
