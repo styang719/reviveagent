@@ -609,19 +609,19 @@ export default function Report() {
     <div className="flex min-h-screen bg-white font-sans text-[var(--ink)]" style={{ ['--demo-h' as string]: '0px' }}>
       <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-10 lg:py-10">
-        <div className="mx-auto grid max-w-[1152px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
+        <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setMapKey((k) => k + 1)} />
           <div className="flex min-w-0 flex-col gap-12">
             <section id="overview" className="flex scroll-mt-10 flex-col gap-4">
               <MapPhotos key={mapKey} home={HOME} comps={COMPS} startTab={mapKey ? 'photos' : 'map'} className="h-[400px] rounded-2xl border-[var(--brand-primary-border-subtle)]" />
               <AiSummary onAsk={() => setPlanOpen(false)} />
             </section>
-            <section id="opportunities" className="flex scroll-mt-10 flex-col gap-4">
+            <section id="opportunities" className="@container flex scroll-mt-10 flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Top opportunities for your home</h2>
                 <p className="text-[14px] leading-5 text-[#5b5f6e]">Select the ones you’re interested in. Your potential value on the left updates as you choose.</p>
               </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @min-[680px]:grid-cols-2 @min-[1500px]:grid-cols-4">
                 {OPPS.map((o) => (
                   <OppCard key={o.k} o={o} on={picked.has(o.k)} st={status(o, plan)} toggle={() => toggle(o.k)} />
                 ))}
