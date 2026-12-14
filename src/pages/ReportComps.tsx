@@ -24,7 +24,7 @@ export default function ReportComps() {
   return (
     <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
       <ReportHeader />
-      <main className="min-w-0 flex-1 px-4 pb-6 pt-6 sm:px-10 lg:pb-10 lg:pt-8">
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
         <div className="mx-auto flex max-w-[1980px] flex-col gap-6">
           <Link to="/report" className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
             <ArrowLeft className="size-4" /> Back to report

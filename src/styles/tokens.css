@@ -470,6 +470,7 @@
 .mp-comp.arv .mp-tag { background: #058071; color: #fff; }
 .mp-comp.arv .mp-dot { background: #058071; }
 .mp-card { animation: mp-card-in 0.3s 0.35s ease-out both; }
+.rp-menu { animation: mp-card-in 0.16s ease-out both; }
 @keyframes mp-card-in { from { opacity: 0; margin-top: 8px; } }
 .mp-comp.on .mp-tag { visibility: hidden; } /* its card sits there instead */
 .mp-greyed { filter: grayscale(1) contrast(0.72) brightness(1.1); }

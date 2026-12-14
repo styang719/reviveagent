@@ -81,14 +81,6 @@ const AiText = ({ children, className }: { children: React.ReactNode; className?
 )
 const AiIcon = ({ className }: { className?: string }) => <Sparkles className={cn('text-[#8d8cf2]', className)} strokeWidth={2} />
 
-function OutlineButton({ children, onClick, className }: { children: React.ReactNode; onClick?: () => void; className?: string }) {
-  return (
-    <button onClick={onClick} className={cn('flex h-8 items-center justify-center gap-2 rounded-lg border border-[#b6b9c3] bg-white px-3 text-[12px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line-soft)]', className)}>
-      {children}
-    </button>
-  )
-}
-
 /* ---------- left: pinned summary ---------- */
 
 function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () => void; onOpps: () => void }) {
@@ -128,7 +120,7 @@ function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () =>
 
 function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-10 lg:h-[calc(100vh-120px)] lg:min-h-[700px]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-[100px] lg:h-[calc(100vh-124px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -142,9 +134,6 @@ function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: 
             3,760 ft² home · 10,350 ft² lot
           </p>
         </div>
-      </div>
-      <div className="flex gap-2">
-        <OutlineButton>Download report</OutlineButton>
       </div>
       <Values selected={selected} onComps={openComps} onOpps={() => go('opportunities')} />
       <div className="hidden flex-1 lg:block" />
@@ -467,7 +456,7 @@ function Equity() {
           <span className="text-[12px] text-[#8f94a1]">6.25% · 30-yr fixed · tap to edit</span>
         </div>
       </div>
-      <div id="history" className="flex scroll-mt-10 flex-col gap-3 border-t border-[var(--brand-primary-border-subtle)] pt-5">
+      <div id="history" className="flex scroll-mt-28 flex-col gap-3 border-t border-[var(--brand-primary-border-subtle)] pt-5">
         <div className="flex items-center gap-2 font-medium">
           <span className="flex-1 text-[14px]">Price history</span>
           <span className="text-[12px] text-[#15803d]">Up {Math.round((AS_IS / 1_210_000 - 1) * 100)}% since 2003</span>
@@ -593,15 +582,15 @@ export default function Report() {
   return (
     <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
       <ReportHeader />
-      <main className="min-w-0 flex-1 px-4 pb-6 pt-6 sm:px-10 lg:pb-10 lg:pt-8">
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">
-            <section id="overview" className="flex scroll-mt-10 flex-col gap-4">
+            <section id="overview" className="flex scroll-mt-28 flex-col gap-4">
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
-            <section id="opportunities" className="@container flex scroll-mt-10 flex-col gap-4">
+            <section id="opportunities" className="@container flex scroll-mt-28 flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Top opportunities for your home</h2>
                 <p className="text-[14px] leading-5 text-[#5b5f6e]">Select the ones you’re interested in. Your potential value on the left updates as you choose.</p>
@@ -613,10 +602,10 @@ export default function Report() {
                 <PlanCard plan={plan} onOpen={() => setPlanOpen(true)} />
               </div>
             </section>
-            <section id="comps" className="scroll-mt-10">
+            <section id="comps" className="scroll-mt-28">
               <Comps onMap={openComps} />
             </section>
-            <section id="equity" className="flex scroll-mt-10 flex-col gap-4 pb-24">
+            <section id="equity" className="flex scroll-mt-28 flex-col gap-4 pb-24">
               <h2 className="text-[22px] font-medium leading-8">Home equity</h2>
               <Equity />
             </section>
