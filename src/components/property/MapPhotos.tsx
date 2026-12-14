@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Minus, Plus, Scan, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { GeoJSON, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
 
 // The top of the report's right column (Report v6 in Figma): a live map of the home and its comps, with
@@ -44,6 +44,13 @@ const SATELLITE = {
   attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
 }
 const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'
+
+// Previews that can't reach map servers (e.g. a claude.ai artifact) build with VITE_MAP_PACK set to the folder
+// of a baked map pack (scripts/build-map-pack.py): one stitched image per zoom level and the area's lot lines.
+const PACK: string | undefined = import.meta.env.VITE_MAP_PACK
+type Pack = { levels: { z: number; bounds: [[number, number], [number, number]] }[] }
+let parcelsFile: Promise<GeoJSON.FeatureCollection> | undefined
+const packParcels = () => (parcelsFile ??= fetch(`${PACK}parcels.json`).then((r) => r.json()))
 
 /** A point `mi` miles from (lat, lng) toward `bearing`. */
 function offset(lat: number, lng: number, mi: number, bearing: number): [number, number] {
@@ -102,6 +109,10 @@ function LotLines({ satellite, apn }: { satellite: boolean; apn?: string }) {
       const z = map.getZoom()
       setZoom(z)
       if (z < LOT_LINES_MIN_ZOOM) return
+      if (PACK) {
+        if (!ask.current) packParcels().then((fc) => setData({ fc, v: ++ask.current }), () => {})
+        return
+      }
       const b = map.getBounds().pad(0.2)
       const q = new URLSearchParams({
         geometry: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(','),
@@ -155,8 +166,9 @@ function SubjectLot({ apn, satellite, show }: { apn: string; satellite: boolean;
   const [lot, setLot] = useState<Parcels | null>(null)
   useEffect(() => {
     const q = new URLSearchParams({ where: `APN='${apn}'`, outFields: 'APN,SITUS_ADDR', outSR: '4326', f: 'geojson' })
-    fetch(`${PARCELS}?${q}`)
-      .then((r) => r.json())
+    ;(PACK
+      ? packParcels().then((fc): Parcels => ({ ...fc, features: fc.features.filter((f: GeoJSON.Feature) => f.properties?.APN === apn) }))
+      : fetch(`${PARCELS}?${q}`).then((r) => r.json()))
       .then((j: Parcels) => j?.type === 'FeatureCollection' && setLot(j))
       .catch(() => {})
   }, [apn])
@@ -169,6 +181,19 @@ function SubjectLot({ apn, satellite, show }: { apn: string; satellite: boolean;
       style={{ color: satellite ? '#ffd24d' : '#3e62b6', weight: 3, fillColor: satellite ? '#ffd24d' : '#3e62b6', fillOpacity: 0.14 }}
     />
   )
+}
+
+/** The baked map: each zoom level's image, the sharpest ones on top (they cover less ground). */
+function PackLayers({ pack, satellite }: { pack: Pack; satellite: boolean }) {
+  const map = useMap()
+  const [zoom, setZoom] = useState(map.getZoom())
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const kind = satellite ? 'satellite' : 'streets'
+  return pack.levels
+    .filter((l, i) => i === 0 || l.z <= Math.ceil(zoom))
+    .map((l, i) => (
+      <ImageOverlay key={`${kind}-${l.z}`} url={`${PACK}${kind}-${l.z}.jpg`} bounds={l.bounds} zIndex={l.z} attribution={i === 0 ? (satellite ? SATELLITE : STREETS).attribution : undefined} />
+    ))
 }
 
 function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
@@ -202,6 +227,10 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
   const [lotLines, setLotLines] = useState(true)
   const [open, setOpen] = useState<number | null>(null)
   const [map, setMap] = useState<L.Map | null>(null)
+  const [pack, setPack] = useState<Pack | null>(null)
+  useEffect(() => {
+    if (PACK) fetch(`${PACK}map-pack.json`).then((r) => r.json()).then(setPack, () => {})
+  }, [])
   const pts = useMemo(() => comps.map((c) => offset(home.lat, home.lng, c.distMi, c.bearing)), [comps, home.lat, home.lng])
   // mirror each comp through the home so the home sits in the middle and zooming keeps it in view
   const bounds = useMemo(
@@ -216,7 +245,7 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
         bounds={bounds}
         boundsOptions={{ padding: [24, 24] }}
         maxZoom={20}
-        minZoom={11}
+        minZoom={PACK ? 13 : 11}
         zoomControl={false}
         scrollWheelZoom={false}
         attributionControl
@@ -224,7 +253,9 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
       >
         <MapRef onMap={setMap} />
         <WheelOnFocus />
-        {satellite ? (
+        {PACK ? (
+          pack && <PackLayers pack={pack} satellite={satellite} />
+        ) : satellite ? (
           <>
             <TileLayer key="sat" url={SATELLITE.url} attribution={SATELLITE.attribution} maxNativeZoom={19} maxZoom={20} />
             <TileLayer key="sat-labels" url={SAT_LABELS} maxNativeZoom={19} maxZoom={20} opacity={0.9} />

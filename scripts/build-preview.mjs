@@ -25,6 +25,7 @@ const start = process.env.PREVIEW_START
 const out = process.env.PREVIEW_OUT || 'revive-prototype.html'
 const html = `<meta charset="utf-8">
 <title>${process.env.PREVIEW_TITLE || 'Revive Agent Prototype'}</title>
+${process.env.PREVIEW_SEARCH ? `<meta name="claude:search" content="${process.env.PREVIEW_SEARCH}">` : ''}
 ${start ? `<script>if(!location.hash||location.hash==='#/')location.replace('#${start}')</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
