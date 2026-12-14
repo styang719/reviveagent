@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
+import { ReportHeader } from '@/components/report/ReportHeader'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
 import lotAfter from '@/assets/report/lot-after.webp'
@@ -127,7 +128,7 @@ function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () =>
 
 function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-10 lg:h-[calc(100vh-80px)] lg:min-h-[700px]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-10 lg:h-[calc(100vh-120px)] lg:min-h-[700px]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -143,7 +144,6 @@ function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: 
         </div>
       </div>
       <div className="flex gap-2">
-        <OutlineButton>Share</OutlineButton>
         <OutlineButton>Download report</OutlineButton>
       </div>
       <Values selected={selected} onComps={openComps} onOpps={() => go('opportunities')} />
@@ -591,8 +591,9 @@ export default function Report() {
     })
 
   return (
-    <div className="flex min-h-screen bg-white font-sans text-[var(--ink)]">
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-10 lg:py-10">
+    <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
+      <ReportHeader />
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-6 sm:px-10 lg:pb-10 lg:pt-8">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">

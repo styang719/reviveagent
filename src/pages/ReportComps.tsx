@@ -5,6 +5,7 @@ import { CompsMap } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { COMPS, HOME } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
+import { ReportHeader } from '@/components/report/ReportHeader'
 
 // All of the report's comps: the map large, and every sale as a card, grouped into as-is comps (homes in
 // similar condition, which set today's value) and ARV comps (updated homes, which set the value after work).
@@ -21,8 +22,9 @@ export default function ReportComps() {
   const count = (k: Filter) => (k === 'all' ? COMPS.length : COMPS.filter((c) => c.kind === k).length)
 
   return (
-    <div className="flex min-h-screen bg-white font-sans text-[var(--ink)]">
-      <main className="min-w-0 flex-1 px-4 py-6 sm:px-10 lg:py-10">
+    <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
+      <ReportHeader />
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-6 sm:px-10 lg:pb-10 lg:pt-8">
         <div className="mx-auto flex max-w-[1980px] flex-col gap-6">
           <Link to="/report" className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
             <ArrowLeft className="size-4" /> Back to report

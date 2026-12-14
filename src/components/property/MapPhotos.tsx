@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Maximize2, Minus,
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
+import reviveMark from '@/assets/revive-mark.svg?raw'
 
 // The top of the report's right column (Report v6 in Figma): a live map of the home and its comps, with
 // a satellite view and the county's lot lines, and a Photos tab with the home's gallery.
@@ -66,9 +67,10 @@ function offset(lat: number, lng: number, mi: number, bearing: number): [number,
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
+// the home: the Revive mark in a navy circle
 const subjectIcon = L.divIcon({
   className: 'mp-wrap',
-  html: '<span class="mp-subject"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>',
+  html: `<span class="mp-subject">${reviveMark}</span>`,
   iconSize: [52, 52],
   iconAnchor: [26, 26],
 })
@@ -195,7 +197,7 @@ function PackLayers({ pack, satellite }: { pack: Pack; satellite: boolean }) {
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
   const kind = satellite ? 'satellite' : 'streets'
   return pack.levels
-    .filter((l, i) => i === 0 || l.z <= Math.ceil(zoom))
+    .filter((l, i) => i === 0 || l.z <= Math.floor(zoom + 0.01))
     .map((l, i) => (
       <ImageOverlay key={`${kind}-${l.z}`} url={`${PACK}${kind}-${l.z}.jpg`} bounds={l.bounds} zIndex={l.z} attribution={i === 0 ? (satellite ? SATELLITE : STREETS).attribution : undefined} />
     ))
@@ -221,15 +223,15 @@ function useReveal(maxMi: number) {
   return still ? maxMi : mi
 }
 
-function CompCard({ c, onClose, below }: { c: MapComp; onClose: () => void; below?: boolean }) {
+function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
   const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
   return (
-    <div className={cn('absolute right-3 z-[500] w-[260px]', below ? 'top-16' : 'top-3', ' overflow-hidden rounded-[12px] border border-[var(--line)] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.12)]')}>
-      {c.photo && <img src={c.photo} alt={c.address} className="h-[120px] w-full object-cover" />}
+    <div className="relative w-[248px] overflow-hidden rounded-[12px] bg-white shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
+      {c.photo && <img src={c.photo} alt={c.address} className="h-[104px] w-full object-cover" />}
       <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
         <X className="size-4" />
       </button>
-      <div className="p-3">
+      <div className="p-3 text-left">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5">
             {c.kind && <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', c.kind === 'arv' ? 'bg-[var(--green)] text-white' : 'bg-[#eef0f3] text-[#5b5f6e]')}>{c.kind === 'arv' ? 'ARV' : 'As-is'}</span>}
@@ -246,6 +248,29 @@ function CompCard({ c, onClose, below }: { c: MapComp; onClose: () => void; belo
           {c.beds} bd · {c.baths} ba · {c.sqft} ft²
         </div>
       </div>
+    </div>
+  )
+}
+
+const CARD_LIFT = 118 // px the clicked comp sits below the map's middle, leaving room for its card above it
+
+/** The clicked comp's card, pinned above its dot, following the map as it moves and zooms. */
+function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; onClose: () => void }) {
+  const map = useMap()
+  const [, redraw] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  useMapEvents({ move: () => redraw((n) => n + 1), zoom: () => redraw((n) => n + 1), click: onClose })
+  useEffect(() => {
+    if (ref.current) {
+      L.DomEvent.disableClickPropagation(ref.current)
+      L.DomEvent.disableScrollPropagation(ref.current)
+    }
+  }, [])
+  const p = map.latLngToContainerPoint(at)
+  return (
+    <div ref={ref} className="mp-card absolute z-[700] -translate-x-1/2 -translate-y-full pb-4" style={{ left: p.x, top: p.y }}>
+      <CompCard c={c} onClose={onClose} />
+      <span className="absolute bottom-[9px] left-1/2 size-3 -translate-x-1/2 rotate-45 bg-white" />
     </div>
   )
 }
@@ -270,6 +295,15 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
   const fit = () => map?.fitBounds(bounds, FIT)
   const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
+  // clicking a comp zooms in a little and centres it, with its card above the dot
+  const pick = (i: number) => {
+    if (open === i) return setOpen(null)
+    setOpen(i)
+    if (!map) return
+    const z = Math.min(16.5, Math.max(map.getZoom() + 1, 15.5))
+    const centre = map.unproject(map.project(pts[i], z).subtract([0, CARD_LIFT]), z)
+    map.flyTo(centre, z, { duration: 0.7 })
+  }
   const done = reach >= maxMi
 
   return (
@@ -315,10 +349,11 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
             position={pts[i]}
             icon={compIcon(c, open === i)}
             zIndexOffset={open === i ? 900 : 0}
-            eventHandlers={{ click: () => setOpen(open === i ? null : i) }}
+            eventHandlers={{ click: () => pick(i) }}
           />
         ))}
         <Marker position={[home.lat, home.lng]} icon={subjectIcon} zIndexOffset={1000} title={`${home.address}: click to see the lot`} eventHandlers={{ click: () => map?.flyTo([home.lat, home.lng], 18, { duration: 0.8 }) }} />
+        {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} onClose={() => setOpen(null)} />}
       </MapContainer>
 
       {/* top left: map style and lot lines */}
@@ -393,7 +428,6 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
         </button>
       </div>
 
-      {open !== null && <CompCard c={comps[open]} onClose={() => setOpen(null)} below={!!onOpen} />}
     </div>
   )
 }
