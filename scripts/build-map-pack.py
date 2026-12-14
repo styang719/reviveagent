@@ -19,7 +19,7 @@ from PIL import Image, ImageEnhance, ImageOps
 
 HOME = (37.4896355, -122.2889433)  # 743 Crestview Drive, the centre of its county parcel
 # zoom level -> miles each side of the home it covers (the comps sit within a mile)
-LEVELS = {13: 4, 14: 1.6, 15: 1.3, 16: 1.15, 17: 0.55, 18: 0.3}
+LEVELS = {13: 4, 14: 2.4, 15: 2.0, 16: 1.7, 17: 0.6, 18: 0.3}
 OUT = 'preview/map-pack'
 ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/{}/MapServer/tile/{}/{}/{}'
 PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'

@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Minus, Plus, Scan, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Maximize2, Minus, Plus, Scan, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
@@ -29,6 +29,7 @@ export type MapComp = {
   distMi: number
   bearing: number // degrees clockwise from north, to place it on the map
   condition: 'Excellent' | 'Good' | 'Fair' | 'Poor'
+  kind?: 'asis' | 'arv' // as-is comps set today's value; ARV (after-repair value) comps set the potential value
   photo?: string
 }
 
@@ -76,7 +77,7 @@ function compIcon(c: MapComp, on: boolean) {
   return L.divIcon({
     className: 'mp-wrap',
     // a price tag above a dot that sits on the sale's spot
-    html: `<span class="mp-comp${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
+    html: `<span class="mp-comp${c.kind ? ' ' + c.kind : ''}${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
     iconSize: undefined,
     iconAnchor: [0, 0],
   })
@@ -220,17 +221,20 @@ function useReveal(maxMi: number) {
   return still ? maxMi : mi
 }
 
-function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
+function CompCard({ c, onClose, below }: { c: MapComp; onClose: () => void; below?: boolean }) {
   const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
   return (
-    <div className="absolute right-3 top-3 z-[500] w-[260px] overflow-hidden rounded-[12px] border border-[var(--line)] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
+    <div className={cn('absolute right-3 z-[500] w-[260px]', below ? 'top-16' : 'top-3', ' overflow-hidden rounded-[12px] border border-[var(--line)] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.12)]')}>
       {c.photo && <img src={c.photo} alt={c.address} className="h-[120px] w-full object-cover" />}
       <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
         <X className="size-4" />
       </button>
       <div className="p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', tone)}>{c.condition}</span>
+          <span className="flex items-center gap-1.5">
+            {c.kind && <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', c.kind === 'arv' ? 'bg-[var(--green)] text-white' : 'bg-[#eef0f3] text-[#5b5f6e]')}>{c.kind === 'arv' ? 'ARV' : 'As-is'}</span>}
+            <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', tone)}>{c.condition}</span>
+          </span>
           <span className="text-[12px] text-[var(--muted)]">{c.distMi} mi away</span>
         </div>
         <div className="mt-2 flex items-baseline justify-between gap-2">
@@ -246,9 +250,9 @@ function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
   )
 }
 
-function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
+function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: MapComp[]; simple?: boolean; onOpen?: () => void }) {
   const [satellite, setSatellite] = useState(false)
-  const [lotLines, setLotLines] = useState(true)
+  const [lotLines, setLotLines] = useState(!simple)
   const [open, setOpen] = useState<number | null>(null)
   const [map, setMap] = useState<L.Map | null>(null)
   const [pack, setPack] = useState<Pack | null>(null)
@@ -261,7 +265,9 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
     () => L.latLngBounds([[home.lat, home.lng], ...pts, ...pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number])]),
     [home.lat, home.lng, pts],
   )
-  const fit = () => map?.fitBounds(bounds, { padding: [24, 24] })
+  // room above for the price tags, which sit over each sale's dot
+  const FIT = { paddingTopLeft: [32, 64] as L.PointTuple, paddingBottomRight: [32, 36] as L.PointTuple }
+  const fit = () => map?.fitBounds(bounds, FIT)
   const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
   const done = reach >= maxMi
@@ -270,10 +276,11 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
     <div className="relative h-full w-full">
       <MapContainer
         bounds={bounds}
-        boundsOptions={{ padding: [24, 24] }}
+        boundsOptions={FIT}
         maxZoom={20}
         minZoom={PACK ? 13 : 11}
         zoomControl={false}
+        zoomSnap={0.25}
         scrollWheelZoom={false}
         attributionControl
         className="h-full w-full bg-[#eef0f3]"
@@ -315,7 +322,7 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
       </MapContainer>
 
       {/* top left: map style and lot lines */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2">
+      {!simple && (<div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2">
         <div className="pointer-events-auto flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
           {(['Map', 'Satellite'] as const).map((k) => {
             const on = (k === 'Satellite') === satellite
@@ -340,9 +347,19 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
         >
           <Layers className="size-4" /> Lot lines
         </button>
-      </div>
+      </div>)}
 
       {/* bottom left: legend */}
+      {simple ? (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-3 rounded-full bg-white/95 px-3.5 py-2 text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-[#8f94a1]" /> As-is comps ({comps.filter((c) => c.kind !== 'arv').length})
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-full bg-[var(--green)]" /> ARV comps ({comps.filter((c) => c.kind === 'arv').length})
+          </span>
+        </div>
+      ) : (
       <div className="pointer-events-none absolute bottom-14 left-3 z-[500] flex items-center gap-3 rounded-full border border-[var(--line)] bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-sm">
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-[var(--blue)]" /> This home
@@ -351,6 +368,17 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
           <span className="size-2.5 rounded-full bg-[#1b2a52] ring-2 ring-white" /> Sold nearby ({comps.length})
         </span>
       </div>
+      )}
+
+      {/* top right: open the comps page */}
+      {onOpen && (
+        <button
+          onClick={onOpen}
+          className="absolute right-3 top-3 z-[500] flex items-center gap-2 rounded-full bg-[var(--navy)] py-2 pl-3.5 pr-4 text-[14px] font-medium text-white shadow-[0_4px_14px_rgba(28,46,88,0.3)] transition-colors hover:bg-[var(--navy-2)]"
+        >
+          <Maximize2 className="size-4" /> See all {comps.length} comps
+        </button>
+      )}
 
       {/* bottom right: zoom */}
       <div className="absolute bottom-8 right-3 z-[500] flex flex-col overflow-hidden rounded-[10px] border border-[var(--line)] bg-white shadow-sm">
@@ -365,12 +393,12 @@ function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
         </button>
       </div>
 
-      {open !== null && <CompCard c={comps[open]} onClose={() => setOpen(null)} />}
+      {open !== null && <CompCard c={comps[open]} onClose={() => setOpen(null)} below={!!onOpen} />}
     </div>
   )
 }
 
-function Lightbox({ photos, start, onClose }: { photos: MapPhotosHome['photos']; start: number; onClose: () => void }) {
+export function Lightbox({ photos, start, onClose }: { photos: MapPhotosHome['photos']; start: number; onClose: () => void }) {
   const [i, setI] = useState(start)
   const go = (d: number) => setI((v) => (v + d + photos.length) % photos.length)
   useEffect(() => {
@@ -452,6 +480,15 @@ export function MapPhotos({ home, comps, className, startTab = 'map' }: { home: 
           </button>
         ))}
       </div>
+    </section>
+  )
+}
+
+/** Just the map of the home and its comps (as-is in grey, ARV in teal), with a button to open all comps. */
+export function CompsMap({ home, comps, onOpen, className }: { home: MapPhotosHome; comps: MapComp[]; onOpen?: () => void; className?: string }) {
+  return (
+    <section className={cn('relative h-[400px] overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-[var(--line-soft)]', className)}>
+      <MapView home={home} comps={comps} simple onOpen={onOpen} />
     </section>
   )
 }

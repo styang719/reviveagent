@@ -14,6 +14,7 @@ import ReviveAI from '@/pages/ReviveAI'
 import Property from '@/pages/Property'
 import ReportMap from '@/pages/ReportMap'
 import Report from '@/pages/Report'
+import ReportComps from '@/pages/ReportComps'
 import { Placeholder } from '@/pages/Placeholder'
 import { AppLayout } from './AppLayout'
 import { MobileLayout } from '@/mobile/MobileLayout'
@@ -56,6 +57,7 @@ export const router = createRouter([
   // the Report v6 Map & photos section on its own (live map, satellite, county lot lines, comps, gallery)
   { path: '/report-map', element: <ReportMap />, errorElement: <RouteError /> },
   { path: '/report', element: <Report />, errorElement: <RouteError /> },
+  { path: '/report/comps', element: <ReportComps />, errorElement: <RouteError /> },
   {
     element: <AppLayout />,
     errorElement: <RouteError />,

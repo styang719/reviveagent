@@ -465,6 +465,12 @@
 .mp-comp:hover .mp-tag { transform: translateY(-2px); }
 .mp-comp.on .mp-tag { background: #1b2a52; color: #fff; }
 @keyframes mp-in { from { opacity: 0; transform: translate(-50%, calc(-100% + 4px)) scale(0.6); } }
+.mp-comp.asis .mp-tag { color: #5b5f6e; }
+.mp-comp.asis .mp-dot { background: #8f94a1; }
+.mp-comp.arv .mp-tag { background: #058071; color: #fff; }
+.mp-comp.arv .mp-dot { background: #058071; }
+.mp-comp.asis.on .mp-tag { background: #5b5f6e; color: #fff; }
+.mp-comp.arv.on .mp-tag { background: #04574d; }
 .mp-greyed { filter: grayscale(1) contrast(0.72) brightness(1.1); }
 .mp-radius { transition: fill-opacity 0.6s ease, stroke-opacity 0.6s ease; }
 @media (prefers-reduced-motion: reduce) { .mp-subject::after, .mp-comp { animation: none; } }

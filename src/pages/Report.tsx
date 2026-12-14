@@ -1,7 +1,8 @@
-import { ArrowRight, BedDouble, Bath, Check, Home as HomeIcon, Pencil, Sparkles, X, CalendarClock, Banknote, Users, ChevronRight } from 'lucide-react'
+import { ArrowRight, Check, Home as HomeIcon, Pencil, Sparkles, X, CalendarClock, Banknote, Users, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Sidebar } from '@/components/shell/Sidebar'
-import { MapPhotos } from '@/components/property/MapPhotos'
+import { useNavigate } from 'react-router-dom'
+import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
+import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -17,6 +18,7 @@ import { COMPS, HOME } from '@/data/reportHome'
 // potential value; "Tell us your situation" re-rates them against the owner's timeline and budget.
 
 const AS_IS = 3_975_700
+const SHOW_AI_SUMMARY = false // the Revive AI summary box, hidden for now
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${+(n / 1e3).toFixed(1)}K`)
 
@@ -123,11 +125,11 @@ function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () =>
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void }) {
+function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
   return (
     <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-10 lg:h-[calc(100vh-80px)] lg:min-h-[700px]">
       <div className="flex flex-col gap-3">
-        <button onClick={onPhotos} className="group relative h-[136px] overflow-hidden rounded-2xl">
+        <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
           <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{HOME.photoCount} photos</span>
         </button>
@@ -144,7 +146,7 @@ function LeftSummary({ selected, active, go, onPhotos }: { selected: Opp[]; acti
         <OutlineButton>Share</OutlineButton>
         <OutlineButton>Download report</OutlineButton>
       </div>
-      <Values selected={selected} onComps={() => go('comps')} onOpps={() => go('opportunities')} />
+      <Values selected={selected} onComps={openComps} onOpps={() => go('opportunities')} />
       <div className="hidden flex-1 lg:block" />
       <nav className="hidden flex-col gap-2 border-t border-[var(--brand-primary-border-subtle)] pt-5 lg:flex">
         {SECTIONS.map((s) => (
@@ -399,30 +401,12 @@ function Comps({ onMap }: { onMap: () => void }) {
       <div className="flex items-center gap-3">
         <h2 className="flex-1 text-[22px] font-medium leading-8">Comparable homes</h2>
         <button onClick={onMap} className="flex items-center gap-1 text-[14px] font-medium text-[var(--blue)] hover:underline">
-          See all {COMPS.length} on the map <ArrowRight className="size-3.5" />
+          See all {COMPS.length} comps <ArrowRight className="size-3.5" />
         </button>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {COMPS.slice(0, 3).map((c) => (
-          <div key={c.address} className="group overflow-hidden rounded-[18px] border border-[#d8dadf] bg-white transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
-            <div className="relative flex h-[140px] items-start justify-between p-2.5">
-              <img src={c.photo} alt={c.address} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-              <span className="relative rounded-full bg-white px-2 py-[3px] text-[12px] font-medium">{c.condition}</span>
-              <span className="relative rounded-full bg-[var(--ink)] px-2 py-[3px] text-[12px] font-medium text-white">{c.distMi} mi</span>
-            </div>
-            <div className="flex flex-col gap-1.5 p-3.5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[16px] font-medium leading-6">{c.price}</span>
-                <span className="text-[12px] text-[#8f94a1]">sold {c.sold}</span>
-              </div>
-              <span className="text-[14px] leading-5">{c.address}</span>
-              <div className="flex items-center gap-2.5 text-[12px] text-[#8f94a1]">
-                <span className="flex items-center gap-1"><BedDouble className="size-[13px]" /> {c.beds}</span>
-                <span className="flex items-center gap-1"><Bath className="size-[13px]" /> {c.baths}</span>
-                <span className="flex items-center gap-1"><HomeIcon className="size-[13px]" /> {c.sqft} ft²</span>
-              </div>
-            </div>
-          </div>
+          <CompTile key={c.address} c={c} />
         ))}
       </div>
     </div>
@@ -588,8 +572,9 @@ export default function Report() {
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
   const [active, setActive] = useState<SectionId>('opportunities')
-  const [collapsed, setCollapsed] = useState(false)
-  const [mapKey, setMapKey] = useState(0)
+  const [photos, setPhotos] = useState(false)
+  const navigate = useNavigate()
+  const openComps = () => navigate('/report/comps')
   const selected = useMemo(() => OPPS.filter((o) => picked.has(o.k)), [picked])
 
   const go = (id: SectionId) => {
@@ -606,15 +591,14 @@ export default function Report() {
     })
 
   return (
-    <div className="flex min-h-screen bg-white font-sans text-[var(--ink)]" style={{ ['--demo-h' as string]: '0px' }}>
-      <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
+    <div className="flex min-h-screen bg-white font-sans text-[var(--ink)]">
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-10 lg:py-10">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setMapKey((k) => k + 1)} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">
             <section id="overview" className="flex scroll-mt-10 flex-col gap-4">
-              <MapPhotos key={mapKey} home={HOME} comps={COMPS} startTab={mapKey ? 'photos' : 'map'} className="h-[400px] rounded-2xl border-[var(--brand-primary-border-subtle)]" />
-              <AiSummary onAsk={() => setPlanOpen(false)} />
+              <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
+              {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
             <section id="opportunities" className="@container flex scroll-mt-10 flex-col gap-4">
               <div className="flex flex-col gap-1">
@@ -629,7 +613,7 @@ export default function Report() {
               </div>
             </section>
             <section id="comps" className="scroll-mt-10">
-              <Comps onMap={() => go('overview')} />
+              <Comps onMap={openComps} />
             </section>
             <section id="equity" className="flex scroll-mt-10 flex-col gap-4 pb-24">
               <h2 className="text-[22px] font-medium leading-8">Home equity</h2>
@@ -648,6 +632,7 @@ export default function Report() {
           }}
         />
       )}
+      {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <Help />
     </div>
   )
