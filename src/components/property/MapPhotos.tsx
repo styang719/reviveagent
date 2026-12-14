@@ -1,0 +1,389 @@
+import L from 'leaflet'
+import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Minus, Plus, Scan, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GeoJSON, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { cn } from '@/lib/utils'
+
+// The top of the report's right column (Report v6 in Figma): a live map of the home and its comps, with
+// a satellite view and the county's lot lines, and a Photos tab with the home's gallery.
+// Map tiles: Esri (streets and satellite). Lot lines: San Mateo County's public parcel layer,
+// loaded for whatever part of the map is on screen. The comps are the report's sample sales.
+
+export type MapPhotosHome = {
+  address: string
+  city: string
+  lat: number
+  lng: number
+  apn?: string // the county parcel number, outlined on the map
+  photos: { src: string; alt: string }[]
+  photoCount: number // "View all N photos"
+}
+
+export type MapComp = {
+  address: string
+  price: string
+  sold: string
+  beds: number
+  baths: number
+  sqft: string
+  distMi: number
+  bearing: number // degrees clockwise from north, to place it on the map
+  condition: 'Excellent' | 'Good' | 'Fair' | 'Poor'
+  photo?: string
+}
+
+const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'
+const LOT_LINES_MIN_ZOOM = 16 // below this the county layer is too dense to be useful
+
+const STREETS = {
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+  attribution: 'Map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+}
+const SATELLITE = {
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+}
+const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'
+
+/** A point `mi` miles from (lat, lng) toward `bearing`. */
+function offset(lat: number, lng: number, mi: number, bearing: number): [number, number] {
+  const b = (bearing * Math.PI) / 180
+  const dLat = (mi / 69) * Math.cos(b)
+  const dLng = (mi / (69 * Math.cos((lat * Math.PI) / 180))) * Math.sin(b)
+  return [lat + dLat, lng + dLng]
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+const subjectIcon = L.divIcon({
+  className: 'mp-wrap',
+  html: '<span class="mp-subject"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>',
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+})
+
+function compIcon(c: MapComp, on: boolean) {
+  return L.divIcon({
+    className: 'mp-wrap',
+    html: `<span class="mp-comp${on ? ' on' : ''}">${esc(c.price)}</span>`,
+    iconSize: undefined,
+    iconAnchor: [0, 0],
+  })
+}
+
+/** Wheel zoom only once the map has been clicked, so scrolling the page never gets stuck in the map. */
+function WheelOnFocus() {
+  const map = useMap()
+  useMapEvents({
+    click: () => map.scrollWheelZoom.enable(),
+    mouseout: () => map.scrollWheelZoom.disable(),
+  })
+  return null
+}
+
+function MapRef({ onMap }: { onMap: (m: L.Map) => void }) {
+  const map = useMap()
+  useEffect(() => onMap(map), [map, onMap])
+  return null
+}
+
+type Parcels = GeoJSON.FeatureCollection
+
+/** The county's parcels for the part of the map on screen, refetched as you pan and zoom. */
+function LotLines({ satellite, apn }: { satellite: boolean; apn?: string }) {
+  const map = useMap()
+  const [data, setData] = useState<{ fc: Parcels; v: number } | null>(null)
+  const [zoom, setZoom] = useState(map.getZoom())
+  const ask = useRef(0)
+
+  useEffect(() => {
+    let timer: number | undefined
+    const load = () => {
+      const z = map.getZoom()
+      setZoom(z)
+      if (z < LOT_LINES_MIN_ZOOM) return
+      const b = map.getBounds().pad(0.2)
+      const q = new URLSearchParams({
+        geometry: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(','),
+        geometryType: 'esriGeometryEnvelope',
+        inSR: '4326',
+        spatialRel: 'esriSpatialRelIntersects',
+        outFields: 'APN,SITUS_ADDR',
+        outSR: '4326',
+        resultRecordCount: '2000',
+        f: 'geojson',
+      })
+      const mine = ++ask.current
+      fetch(`${PARCELS}?${q}`)
+        .then((r) => r.json())
+        .then((j: Parcels) => {
+          if (mine === ask.current && j?.type === 'FeatureCollection') setData({ fc: j, v: mine })
+        })
+        .catch(() => {})
+    }
+    const soon = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(load, 250)
+    }
+    load()
+    map.on('moveend', soon)
+    return () => {
+      map.off('moveend', soon)
+      window.clearTimeout(timer)
+    }
+  }, [map])
+
+  if (!data || zoom < LOT_LINES_MIN_ZOOM) return null
+  const line = satellite ? '#ffffff' : '#7b8db8'
+  return (
+    <GeoJSON
+      // a new key per response so react-leaflet swaps the layer instead of keeping the first one
+      key={`${data.v}-${satellite}`}
+      data={data.fc}
+      interactive={false}
+      style={(f) =>
+        f?.properties?.APN === apn
+          ? { color: satellite ? '#ffd24d' : '#3e62b6', weight: 3, fillColor: satellite ? '#ffd24d' : '#3e62b6', fillOpacity: 0.14 }
+          : { color: line, weight: satellite ? 1.2 : 1, opacity: satellite ? 0.85 : 0.9, fill: false }
+      }
+    />
+  )
+}
+
+/** The home's own lot, shown at every zoom (the other lot lines only appear when zoomed in). */
+function SubjectLot({ apn, satellite, show }: { apn: string; satellite: boolean; show: boolean }) {
+  const [lot, setLot] = useState<Parcels | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams({ where: `APN='${apn}'`, outFields: 'APN,SITUS_ADDR', outSR: '4326', f: 'geojson' })
+    fetch(`${PARCELS}?${q}`)
+      .then((r) => r.json())
+      .then((j: Parcels) => j?.type === 'FeatureCollection' && setLot(j))
+      .catch(() => {})
+  }, [apn])
+  if (!lot || !show) return null
+  return (
+    <GeoJSON
+      key={String(satellite)}
+      data={lot}
+      interactive={false}
+      style={{ color: satellite ? '#ffd24d' : '#3e62b6', weight: 3, fillColor: satellite ? '#ffd24d' : '#3e62b6', fillOpacity: 0.14 }}
+    />
+  )
+}
+
+function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
+  const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
+  return (
+    <div className="absolute right-3 top-3 z-[500] w-[260px] overflow-hidden rounded-[12px] border border-[var(--line)] bg-white shadow-[0_8px_24px_rgba(16,24,40,0.12)]">
+      {c.photo && <img src={c.photo} alt={c.address} className="h-[120px] w-full object-cover" />}
+      <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
+        <X className="size-4" />
+      </button>
+      <div className="p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', tone)}>{c.condition}</span>
+          <span className="text-[12px] text-[var(--muted)]">{c.distMi} mi away</span>
+        </div>
+        <div className="mt-2 flex items-baseline justify-between gap-2">
+          <span className="text-[18px] font-semibold text-[var(--ink)]">{c.price}</span>
+          <span className="text-[12px] text-[var(--muted)]">sold {c.sold}</span>
+        </div>
+        <div className="mt-0.5 text-[14px] text-[var(--ink)]">{c.address}</div>
+        <div className="mt-1 text-[13px] text-[var(--muted)]">
+          {c.beds} bd · {c.baths} ba · {c.sqft} ft²
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function MapView({ home, comps }: { home: MapPhotosHome; comps: MapComp[] }) {
+  const [satellite, setSatellite] = useState(false)
+  const [lotLines, setLotLines] = useState(true)
+  const [open, setOpen] = useState<number | null>(null)
+  const [map, setMap] = useState<L.Map | null>(null)
+  const pts = useMemo(() => comps.map((c) => offset(home.lat, home.lng, c.distMi, c.bearing)), [comps, home.lat, home.lng])
+  // mirror each comp through the home so the home sits in the middle and zooming keeps it in view
+  const bounds = useMemo(
+    () => L.latLngBounds([[home.lat, home.lng], ...pts, ...pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number])]),
+    [home.lat, home.lng, pts],
+  )
+  const fit = () => map?.fitBounds(bounds, { padding: [24, 24] })
+
+  return (
+    <div className="relative h-full w-full">
+      <MapContainer
+        bounds={bounds}
+        boundsOptions={{ padding: [24, 24] }}
+        maxZoom={20}
+        minZoom={11}
+        zoomControl={false}
+        scrollWheelZoom={false}
+        attributionControl
+        className="h-full w-full bg-[#eef0f3]"
+      >
+        <MapRef onMap={setMap} />
+        <WheelOnFocus />
+        {satellite ? (
+          <>
+            <TileLayer key="sat" url={SATELLITE.url} attribution={SATELLITE.attribution} maxNativeZoom={19} maxZoom={20} />
+            <TileLayer key="sat-labels" url={SAT_LABELS} maxNativeZoom={19} maxZoom={20} opacity={0.9} />
+          </>
+        ) : (
+          <TileLayer key="streets" url={STREETS.url} attribution={STREETS.attribution} maxNativeZoom={19} maxZoom={20} />
+        )}
+        {lotLines && <LotLines satellite={satellite} apn={home.apn} />}
+        {home.apn && <SubjectLot apn={home.apn} satellite={satellite} show={lotLines} />}
+        {comps.map((c, i) => (
+          <Marker
+            key={c.address}
+            position={pts[i]}
+            icon={compIcon(c, open === i)}
+            zIndexOffset={open === i ? 900 : 0}
+            eventHandlers={{ click: () => setOpen(open === i ? null : i) }}
+          />
+        ))}
+        <Marker position={[home.lat, home.lng]} icon={subjectIcon} zIndexOffset={1000} title={`${home.address}: click to see the lot`} eventHandlers={{ click: () => map?.flyTo([home.lat, home.lng], 18, { duration: 0.8 }) }} />
+      </MapContainer>
+
+      {/* top left: map style and lot lines */}
+      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2">
+        <div className="pointer-events-auto flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
+          {(['Map', 'Satellite'] as const).map((k) => {
+            const on = (k === 'Satellite') === satellite
+            return (
+              <button
+                key={k}
+                onClick={() => setSatellite(k === 'Satellite')}
+                className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
+              >
+                {k}
+              </button>
+            )
+          })}
+        </div>
+        <button
+          onClick={() => setLotLines((v) => !v)}
+          aria-pressed={lotLines}
+          className={cn(
+            'pointer-events-auto flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-[13px] font-medium shadow-sm transition-colors',
+            lotLines ? 'border-[var(--brand-primary-border)] text-[var(--blue)]' : 'border-[var(--line)] text-[var(--ink)] hover:bg-[var(--line-soft)]',
+          )}
+        >
+          <Layers className="size-4" /> Lot lines
+        </button>
+      </div>
+
+      {/* bottom left: legend */}
+      <div className="pointer-events-none absolute bottom-14 left-3 z-[500] flex items-center gap-3 rounded-full border border-[var(--line)] bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-sm">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-[var(--navy)]" /> This home
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-[#f59e0b]" /> Comps ({comps.length})
+        </span>
+      </div>
+
+      {/* bottom right: zoom */}
+      <div className="absolute bottom-8 right-3 z-[500] flex flex-col overflow-hidden rounded-[10px] border border-[var(--line)] bg-white shadow-sm">
+        <button onClick={() => map?.zoomIn()} aria-label="Zoom in" className="grid size-9 place-items-center text-[var(--ink)] hover:bg-[var(--line-soft)]">
+          <Plus className="size-4" />
+        </button>
+        <button onClick={() => map?.zoomOut()} aria-label="Zoom out" className="grid size-9 place-items-center border-t border-[var(--line)] text-[var(--ink)] hover:bg-[var(--line-soft)]">
+          <Minus className="size-4" />
+        </button>
+        <button onClick={fit} aria-label="Show all comps" title="Show all comps" className="grid size-9 place-items-center border-t border-[var(--line)] text-[var(--ink)] hover:bg-[var(--line-soft)]">
+          <Scan className="size-4" />
+        </button>
+      </div>
+
+      {open !== null && <CompCard c={comps[open]} onClose={() => setOpen(null)} />}
+    </div>
+  )
+}
+
+function Lightbox({ photos, start, onClose }: { photos: MapPhotosHome['photos']; start: number; onClose: () => void }) {
+  const [i, setI] = useState(start)
+  const go = (d: number) => setI((v) => (v + d + photos.length) % photos.length)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') setI((v) => (v + 1) % photos.length)
+      if (e.key === 'ArrowLeft') setI((v) => (v - 1 + photos.length) % photos.length)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose, photos.length])
+  return (
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-[rgba(15,18,40,0.88)]" onClick={onClose}>
+      <img src={photos[i].src} alt={photos[i].alt} className="max-h-[82vh] max-w-[86vw] rounded-[12px] object-contain" onClick={(e) => e.stopPropagation()} />
+      <button aria-label="Close" onClick={onClose} className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+        <X className="size-5" />
+      </button>
+      {(['prev', 'next'] as const).map((d) => (
+        <button
+          key={d}
+          aria-label={d === 'prev' ? 'Previous photo' : 'Next photo'}
+          onClick={(e) => {
+            e.stopPropagation()
+            go(d === 'prev' ? -1 : 1)
+          }}
+          className={cn('absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20', d === 'prev' ? 'left-5' : 'right-5')}
+        >
+          {d === 'prev' ? <ChevronLeft className="size-6" /> : <ChevronRight className="size-6" />}
+        </button>
+      ))}
+      <div className="absolute bottom-6 text-[14px] text-white/80">
+        {photos[i].alt} · {i + 1} / {photos.length}
+      </div>
+    </div>
+  )
+}
+
+function PhotosView({ home }: { home: MapPhotosHome }) {
+  const [box, setBox] = useState<number | null>(null)
+  const [main, ...rest] = home.photos
+  const tile = (p: MapPhotosHome['photos'][number], i: number, cls: string) => (
+    <button key={p.src} onClick={() => setBox(i)} className={cn('group relative overflow-hidden', cls)}>
+      <img src={p.src} alt={p.alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+    </button>
+  )
+  return (
+    <div className="relative grid h-full w-full grid-cols-[1.5fr_1fr_1fr] grid-rows-2 gap-1.5">
+      {tile(main, 0, 'row-span-2')}
+      {rest[0] && tile(rest[0], 1, '')}
+      {rest[1] && tile(rest[1], 2, '')}
+      {rest[2] && tile(rest[2], 3, 'col-span-2')}
+      <div className="absolute bottom-3 right-3 flex gap-2">
+        <button className="flex items-center gap-1.5 rounded-[10px] bg-white px-3 py-2 text-[13px] font-medium text-[var(--ink)] shadow-sm hover:bg-[var(--line-soft)]">
+          <ImagePlus className="size-4" /> Add photos
+        </button>
+        <button onClick={() => setBox(0)} className="flex items-center gap-1.5 rounded-[10px] bg-white px-3 py-2 text-[13px] font-medium text-[var(--ink)] shadow-sm hover:bg-[var(--line-soft)]">
+          <Images className="size-4" /> View all {home.photoCount} photos
+        </button>
+      </div>
+      {box !== null && <Lightbox photos={home.photos} start={box} onClose={() => setBox(null)} />}
+    </div>
+  )
+}
+
+export function MapPhotos({ home, comps, className }: { home: MapPhotosHome; comps: MapComp[]; className?: string }) {
+  const [tab, setTab] = useState<'map' | 'photos'>('map')
+  return (
+    <section className={cn('relative h-[360px] overflow-hidden rounded-[14px] border border-[var(--line)] bg-[var(--line-soft)]', className)}>
+      {tab === 'map' ? <MapView home={home} comps={comps} /> : <PhotosView home={home} />}
+      {/* tabs, bottom left like a listing site */}
+      <div className="absolute bottom-3 left-3 z-[600] flex rounded-[10px] border border-[var(--line)] bg-white p-0.5 shadow-sm">
+        {(['map', 'photos'] as const).map((k) => (
+          <button
+            key={k}
+            onClick={() => setTab(k)}
+            className={cn('rounded-[8px] px-3.5 py-1.5 text-[13px] font-medium transition-colors', tab === k ? 'bg-[var(--navy)] text-white' : 'text-[var(--muted)] hover:text-[var(--ink)]')}
+          >
+            {k === 'map' ? 'Map' : `Photos (${home.photoCount})`}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
