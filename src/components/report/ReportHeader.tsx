@@ -8,7 +8,7 @@ type View = 'menu' | 'invite'
 
 /** The standalone report's top bar: the Revive logo on the left, a Share menu on the right
  *  (copy link · download report · invite). */
-export function ReportHeader() {
+export function ShareMenu() {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View>('menu')
   const [email, setEmail] = useState('')
@@ -65,12 +65,7 @@ export function ReportHeader() {
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 
   return (
-    <header className="relative z-[1100] shrink-0 border-b border-[#eef0f4] bg-white px-4 py-4 sm:px-10 lg:py-5 print:hidden">
-      <div className="mx-auto flex max-w-[1980px] items-center justify-between gap-4">
-        <Link to="/report" aria-label="Revive" className="shrink-0">
-          <img src={logo} alt="Revive" className="h-7 w-auto" />
-        </Link>
-        <div ref={box} className="relative">
+    <div ref={box} className="relative print:hidden">
           <button
             onClick={toggle}
             aria-haspopup="menu"
@@ -83,7 +78,7 @@ export function ReportHeader() {
           </button>
 
           {open && (
-            <div role="menu" className="rp-menu absolute right-0 top-11 z-[900] w-[288px] overflow-hidden rounded-xl border border-[#e1e7f5] bg-white p-1.5 shadow-[0_12px_32px_-8px_#1b1f4f33]">
+            <div role="menu" className="rp-menu absolute right-0 top-11 z-[1100] w-[288px] overflow-hidden rounded-xl border border-[#e1e7f5] bg-white p-1.5 shadow-[0_12px_32px_-8px_#1b1f4f33]">
               {view === 'menu' ? (
                 <>
                   <MenuItem icon={<Link2 className="size-[18px]" />} title="Copy link" sub="Anyone with the link can view" onClick={copy} />
@@ -120,12 +115,30 @@ export function ReportHeader() {
           )}
 
           {note && (
-            <p role="status" className={`rp-menu absolute right-0 top-11 z-[900] flex w-max max-w-[280px] items-center gap-2 rounded-lg bg-[var(--ink)] px-3 py-2 text-[13px] text-white shadow-lg ${open ? 'hidden' : ''}`}>
+            <p role="status" className={`rp-menu absolute right-0 top-11 z-[1100] flex w-max max-w-[280px] items-center gap-2 rounded-lg bg-[var(--ink)] px-3 py-2 text-[13px] text-white shadow-lg ${open ? 'hidden' : ''}`}>
               {note.kind === 'ok' && <Check className="size-4 shrink-0 text-[#5fd3c3]" />}
               {note.text}
             </p>
           )}
-        </div>
+    </div>
+  )
+}
+
+export function ReportLogo() {
+  return (
+    <Link to="/report" aria-label="Revive" className="shrink-0 self-start">
+      <img src={logo} alt="Revive" className="h-7 w-auto" />
+    </Link>
+  )
+}
+
+/** Logo on the left, Share on the right, for pages that keep them in one top bar. */
+export function ReportHeader({ className }: { className?: string }) {
+  return (
+    <header className={`relative z-[1100] shrink-0 bg-white px-4 py-4 sm:px-10 lg:py-5 print:hidden ${className ?? ''}`}>
+      <div className="mx-auto flex max-w-[1980px] items-center justify-between gap-4">
+        <ReportLogo />
+        <ShareMenu />
       </div>
     </header>
   )

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
-import { ReportHeader } from '@/components/report/ReportHeader'
+import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -121,7 +121,10 @@ function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () =>
 
 function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-124px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-64px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+      <div className="hidden pb-1 lg:block">
+        <ReportLogo />
+      </div>
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -583,11 +586,17 @@ export default function Report() {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
-      <ReportHeader />
-      <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 print:overflow-visible pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
+      <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-6 print:overflow-visible lg:px-10 lg:pb-10 lg:pt-6">
+        {/* phones: logo and Share in a bar that scrolls away */}
+        <ReportHeader className="lg:hidden" />
+        <div className="px-4 pt-2 sm:px-10 lg:contents">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">
+            {/* Share scrolls with the right column */}
+            <div className="-mb-6 hidden justify-end lg:flex">
+              <ShareMenu />
+            </div>
             <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
@@ -612,6 +621,7 @@ export default function Report() {
               <Equity />
             </section>
           </div>
+        </div>
         </div>
       </main>
       {planOpen && (
