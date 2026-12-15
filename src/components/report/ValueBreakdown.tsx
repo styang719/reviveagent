@@ -1,4 +1,4 @@
-import { ArrowRight, Equal, Plus, X } from 'lucide-react'
+import { ArrowRight, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
@@ -19,12 +19,12 @@ const ITEMS = [
 const COST = ITEMS.reduce((s, i) => s + i.cost, 0)
 const ADDED = ITEMS.reduce((s, i) => s + i.value, 0)
 const ARV = AS_IS + ADDED
+const TIMELINE = '3–4 months'
 const ROI = Math.round(((ADDED - COST) / COST) * 100)
 const MAX = Math.max(...ITEMS.map((i) => i.value))
 const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
-const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 
 function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
   return (
@@ -36,67 +36,44 @@ function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
   )
 }
 
-/** A value with the condition it belongs to. */
-function Cell({ label, value, cond, tone }: { label: string; value: string; cond?: number; tone?: 'navy' | 'teal' }) {
+/** One line of the sheet: a label (with its condition, when it has one) and a value on the right. */
+function Line({ label, cond, tone, value, note, big }: { label: string; cond?: number; tone?: 'navy' | 'teal'; value: string; note?: string; big?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="text-[13px] text-[#5b5f6e]">{label}</span>
-      <span className={cn('text-[24px] font-medium leading-8 tabular-nums tracking-[-0.01em]', tone === 'teal' && 'text-[var(--green)]')}>{value}</span>
-      {cond ? (
-        <span className="flex items-center gap-2 text-[12px] text-[#5b5f6e]">
-          <span className={cn('font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{SCALE[cond - 1]}</span>
-          <Dots level={cond} tone={tone ?? 'navy'} />
-        </span>
-      ) : (
-        <span className="text-[12px] text-[#5b5f6e]">Kitchen, baths, interiors</span>
-      )}
+    <div className="flex items-center justify-between gap-4 border-b border-[#eef0f4] py-3.5 last:border-0">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className={cn('text-[15px]', big ? 'font-semibold' : 'text-[#5b5f6e]')}>{label}</span>
+        {cond && (
+          <span className="flex items-center gap-1.5 text-[12px]">
+            <span className={cn('font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{SCALE[cond - 1]}</span>
+            <Dots level={cond} tone={tone ?? 'navy'} />
+          </span>
+        )}
+        {note && <span className="text-[12px] text-[#8f94a1]">{note}</span>}
+      </span>
+      <span className={cn('shrink-0 tabular-nums', big ? 'text-[24px] font-semibold leading-8 text-[var(--green)]' : 'text-[17px] font-medium', tone === 'teal' && !big && 'text-[var(--green)]')}>
+        {value}
+      </span>
     </div>
   )
 }
 
-const Op = ({ children }: { children: React.ReactNode }) => (
-  <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-[#f1f3f7] text-[#5b5f6e] max-[640px]:hidden">{children}</span>
-)
-
-/** As-is (Fair) + renovation = after renovation (Great), with the return and a button for the breakdown. */
+/** A plain sheet: as-is value, investment, timeline, added value and return, with a link to the detail. */
 export function ValueStrip() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <div className="grid max-w-[1080px] grid-cols-1 overflow-hidden rounded-2xl border border-[#e1e7f5] @min-[860px]:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="flex flex-col gap-5 p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[15px] font-semibold">From Fair to Great</span>
-          </div>
-          <div className="grid grid-cols-1 gap-5 min-[641px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] min-[641px]:gap-4">
-            <Cell label="As-is value" value={fmt(AS_IS)} cond={2} tone="navy" />
-            <Op>
-              <Plus className="size-3.5" />
-            </Op>
-            <Cell label="Renovation cost" value={fmt(COST)} />
-            <Op>
-              <Equal className="size-3.5" />
-            </Op>
-            <Cell label="After Renovation Value" value={fmt(ARV)} cond={4} tone="teal" />
-          </div>
+      <div className="flex max-w-[560px] flex-col">
+        <h3 className="text-[18px] font-medium leading-7">What it takes to get to Great</h3>
+        <div className="mt-1 flex flex-col">
+          <Line label="As-is value" cond={2} tone="navy" value={fmt(AS_IS)} />
+          <Line label="Investment" note="Kitchen, baths and interiors" value={fmt(COST)} />
+          <Line label="Timeline" value={TIMELINE} />
+          <Line label="Added value" cond={4} tone="teal" value={`+${fmt(ADDED)}`} />
+          <Line label="Return on investment" big value={`${ROI}%`} />
         </div>
-        <div className="relative flex flex-col justify-between gap-4 overflow-hidden bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] p-6 text-white">
-          <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
-          <div className="relative flex flex-col gap-1">
-            <span className="text-[13px] text-[#aebbdc]">Return on renovation</span>
-            <span className="flex items-start">
-              <span className="text-[40px] font-medium leading-[44px] tabular-nums tracking-[-0.02em]">{ROI}</span>
-              <span className="ml-0.5 mt-1 text-[18px] font-medium">%</span>
-            </span>
-            <span className="text-[13px] text-[#7fe3d6]">+{short(ADDED - COST)} after costs</span>
-          </div>
-          <button
-            onClick={() => setOpen(true)}
-            className="group relative flex h-10 items-center justify-center gap-1.5 self-start rounded-lg bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef2fb]"
-          >
-            See breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
-        </div>
+        <button onClick={() => setOpen(true)} className="group mt-3 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
+          See detailed breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </button>
       </div>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
     </>
@@ -169,7 +146,8 @@ function BreakdownDialog({ onClose }: { onClose: () => void }) {
 
           <div className="flex flex-col gap-2.5 py-5 text-[14px]">
             <Row label="As-is value today" value={fmt(AS_IS)} />
-            <Row label="Renovation cost" value={fmt(COST)} />
+            <Row label="Investment" value={fmt(COST)} />
+            <Row label="Timeline" value={TIMELINE} />
             <Row label="Value added" value={`+${fmt(ADDED)}`} teal />
             <Row label="After Renovation Value" value={fmt(ARV)} strong />
             <Row label="Price per ft²" value={`${fmt(AS_IS / sqft)} → ${fmt(ARV / sqft)}`} />
