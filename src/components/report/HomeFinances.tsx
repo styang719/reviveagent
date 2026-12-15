@@ -52,8 +52,8 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
   const toggle = (k: Part) => setActive(active === k ? null : k)
 
   return (
-    <div ref={ref} className="flex flex-col items-center gap-7">
-      <div className="relative w-full max-w-[340px]">
+    <div ref={ref} className="flex flex-1 flex-col items-center gap-7">
+      <div className="relative my-auto w-full max-w-[340px]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
           {arcs.map((a, i) => (
             <circle
@@ -89,7 +89,7 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
             <>
               <span className="text-[14px] text-[#5b5f6e]">{idle.label}</span>
               <span className={cn('text-[32px] font-semibold leading-10 tabular-nums', idle.tone)}>{idle.value}</span>
-              <span className="max-w-[200px] text-[13px] leading-5 tabular-nums">{idle.note}</span>
+              {idle.note && <span className="max-w-[200px] text-[13px] leading-5 tabular-nums">{idle.note}</span>}
             </>
           )}
         </div>
@@ -178,10 +178,10 @@ export function HomeFinances() {
   // B: the ring carries the figure itself, so the left heading goes.
   const idle: Idle =
     center === 'value'
-      ? { label: 'Potential home value', value: short(ARV), note: <span className="text-[#8f94a1]">before mortgage and costs</span>, tone: 'text-[#1b2a52]' }
+      ? { label: 'Potential home value', value: short(ARV), note: null, tone: 'text-[#1b2a52]' }
       : { label: 'Estimated cash in your pocket', value: fmt(pocket), note: gain, tone: 'text-[#1b2a52]' }
   const summary = (
-    <div className={cn('flex flex-col gap-8', center === 'pocket' && 'justify-center')}>
+    <div className="flex flex-col justify-between gap-8">
       {center === 'value' && (
         <div className="flex flex-col gap-1">
           <span className="text-[14px] text-[#5b5f6e]">Estimated cash in your pocket</span>
@@ -225,7 +225,7 @@ export function HomeFinances() {
       </div>
       <div className="mt-2 grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12 @min-[820px]:p-8">
         {summary}
-        <div className="flex flex-col">
+        <div className="flex flex-col @min-[820px]:-mt-4">
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"
@@ -259,7 +259,7 @@ export function HomeFinances() {
             <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(selling)}`} />
           </Row>
           <Row dot="pocket" label="In your pocket" value={fmt(pocket)} strong teal />
-          <div className="mt-5 flex flex-col gap-4 px-3">
+          <div className="mt-auto flex flex-col gap-4 px-3 pt-6">
             <p className="text-[13px] leading-5 text-[#8f94a1]">
               Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.
             </p>
