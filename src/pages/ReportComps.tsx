@@ -1,7 +1,8 @@
-import { ArrowLeft, ChevronDown, LayoutGrid, List, MapPin, Plus, X } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, ChevronDown, LayoutGrid, List, MapPin, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
+import { CompareDialog } from '@/components/report/CompareDialog'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import { ReportHeader } from '@/components/report/ReportHeader'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -47,6 +48,7 @@ export default function ReportComps() {
   const [view, setView] = useState<View>('grid')
   const [hl, setHl] = useState<number | null>(null)
   const [focus, setFocus] = useState<{ i: number; n: number } | null>(null)
+  const [comparing, setComparing] = useState<MapComp | null>(null)
 
   const toggle = (c: MapComp) =>
     setPicked((s) => {
@@ -133,6 +135,7 @@ export default function ReportComps() {
                       toggle={() => toggle(c)}
                       hover={(h) => setHl(h ? i : null)}
                       show={() => setFocus((f) => ({ i, n: (f?.n ?? 0) + 1 }))}
+                      compare={() => setComparing(c)}
                     />
                   )
                 })}
@@ -141,6 +144,7 @@ export default function ReportComps() {
           </div>
 
           {/* right: the map */}
+          {comparing && <CompareDialog c={comparing} on={picked.has(comparing.address)} toggle={() => toggle(comparing)} onClose={() => setComparing(null)} />}
           <CompsMap home={HOME} comps={COMPS} muted={muted} hl={hl} focus={focus} className="order-2 h-[320px] shrink-0 sm:h-[400px] lg:order-none lg:h-auto lg:min-w-0 lg:flex-1" />
         </div>
       </div>
@@ -224,7 +228,23 @@ function Picker({ label, value, onChange, options }: { label: string; value: str
 
 /* ---------- a comp, as a card or a row ---------- */
 
-type ItemProps = { c: MapComp; on: boolean; toggle: () => void; hover: (h: boolean) => void; show: () => void }
+type ItemProps = { c: MapComp; on: boolean; toggle: () => void; hover: (h: boolean) => void; show: () => void; compare: () => void }
+
+function CompareButton({ compare, compact }: { compare: () => void; compact?: boolean }) {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation()
+        compare()
+      }}
+      aria-label="Compare with your home"
+      className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#d8dadf] bg-white px-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:border-[#b6b9c3] hover:bg-[var(--line-soft)]"
+    >
+      <ArrowLeftRight className="size-4" />
+      {!compact && 'Compare'}
+    </button>
+  )
+}
 
 function AddRemove({ on, toggle, compact }: { on: boolean; toggle: () => void; compact?: boolean }) {
   return (
@@ -244,7 +264,7 @@ function AddRemove({ on, toggle, compact }: { on: boolean; toggle: () => void; c
   )
 }
 
-function CompCard({ c, on, toggle, hover, show }: ItemProps) {
+function CompCard({ c, on, toggle, hover, show, compare }: ItemProps) {
   const k = KIND[kindOf(c)]
   return (
     <div
@@ -282,14 +302,14 @@ function CompCard({ c, on, toggle, hover, show }: ItemProps) {
         </dl>
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-[#eef0f4] px-4 py-3">
-        <span className="text-[12px] text-[#8f94a1]">{on ? 'In your estimate' : 'Not in your estimate'}</span>
+        <CompareButton compare={compare} />
         <AddRemove on={on} toggle={toggle} />
       </div>
     </div>
   )
 }
 
-function CompRow({ c, on, toggle, hover, show }: ItemProps) {
+function CompRow({ c, on, toggle, hover, show, compare }: ItemProps) {
   const k = KIND[kindOf(c)]
   return (
     <div
@@ -315,7 +335,10 @@ function CompRow({ c, on, toggle, hover, show }: ItemProps) {
           {c.beds} bd · {c.baths} ba · {c.sqft} ft² · {c.condition} · sold {c.sold} · {c.distMi} mi
         </p>
       </div>
-      <AddRemove on={on} toggle={toggle} compact />
+      <div className="flex shrink-0 gap-2">
+        <CompareButton compare={compare} compact />
+        <AddRemove on={on} toggle={toggle} compact />
+      </div>
     </div>
   )
 }

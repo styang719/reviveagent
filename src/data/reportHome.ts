@@ -8,6 +8,7 @@ import comp3 from '@/assets/report/comp-3.jpg'
 import ranch from '@/assets/homes/03-midcentury-ranch.jpg'
 import craftsman from '@/assets/homes/01-craftsman-bungalow.jpg'
 import spanish from '@/assets/homes/02-spanish-revival.jpg'
+import colonial from '@/assets/homes/04-colonial.jpg'
 
 // The report's home and its comps. The home is real (its location and county parcel); the comps are sample sales.
 
@@ -28,7 +29,7 @@ export const HOME: MapPhotosHome = {
 
 export const COMPS: MapComp[] = [
   { address: '23 Emerald Glen', kind: 'arv', price: '$5.71M', sold: 'Oct 4', beds: 4, baths: 3, sqft: '3,237', distMi: 0.4, bearing: 210, condition: 'Excellent', photo: comp1 },
-  { address: '902 Elm St', kind: 'asis', price: '$3.98M', sold: 'Aug 28', beds: 3, baths: 3, sqft: '3,050', distMi: 0.3, bearing: 40, condition: 'Good', photo: hero },
+  { address: '902 Elm St', kind: 'asis', price: '$3.98M', sold: 'Aug 28', beds: 3, baths: 3, sqft: '3,050', distMi: 0.3, bearing: 40, condition: 'Good', photo: colonial },
   { address: '118 Laurel Ave', kind: 'asis', price: '$3.41M', sold: 'Sep 12', beds: 4, baths: 2, sqft: '3,410', distMi: 0.6, bearing: 95, condition: 'Poor', photo: comp3 },
   { address: '56 Hillcrest Ct', kind: 'arv', price: '$4.62M', sold: 'Sep 30', beds: 4, baths: 3, sqft: '3,480', distMi: 0.45, bearing: 330, condition: 'Good', photo: craftsman },
   { address: '310 Oakview Way', kind: 'asis', price: '$4.15M', sold: 'Jul 19', beds: 4, baths: 2.5, sqft: '3,120', distMi: 0.5, bearing: 150, condition: 'Fair', photo: ranch },
