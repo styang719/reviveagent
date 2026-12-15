@@ -103,14 +103,16 @@ function Values({ selected }: { selected: Opp[] }) {
   const gain = selected.reduce((s, o) => s + o.value, 0)
   const arv = AS_IS + gain
   return (
-    <div className="shrink-0 overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white">
-      <div className="flex flex-col gap-1.5 px-5 pb-4 pt-[18px]">
+    <div className="flex shrink-0 flex-col gap-3">
+      <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]">
         <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
-        <span className="text-[26px] font-medium leading-8 tabular-nums">{fmt(AS_IS)}</span>
+        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
         <Condition level={2} word="Fair" />
       </div>
-      <div className="relative flex flex-col gap-1.5 overflow-hidden bg-[linear-gradient(150deg,#1b2a52_0%,#243a70_100%)] px-5 pb-5 pt-[18px] text-white">
-        <span className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-[#5fd3c3]/10 blur-2xl" />
+      <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white shadow-[0_12px_28px_-12px_rgba(27,42,82,0.55)]">
+        <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
+        <span className="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#6f8fe0]/20 blur-2xl" />
+        <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
         <span className="relative text-[13px] text-[#aebbdc]">After Renovation Value</span>
         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span key={arv} className="rp-pop text-[32px] font-medium leading-10 tabular-nums">
