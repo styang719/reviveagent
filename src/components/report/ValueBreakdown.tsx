@@ -71,28 +71,29 @@ function ValueColumns() {
   const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
 
   const col = (word: string, level: number, tone: 'navy' | 'teal', value: string, added: number, delay: number) => (
-    <div className="flex w-[88px] flex-col items-center">
-      <span className="text-[14px] font-medium tabular-nums" style={fade(delay + 500)}>
-        {value}
-      </span>
-      <div className="mt-2.5 flex w-full flex-col justify-end gap-1.5" style={{ height: H }}>
+    <div className="flex w-[76px] flex-col items-center">
+      {/* the figure sits right on top of its own bar */}
+      <div className="flex w-14 flex-col items-center justify-end gap-1" style={{ height: H + 36 }}>
+        <span className={cn('mb-2 whitespace-nowrap text-[20px] font-semibold leading-6 tabular-nums', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')} style={fade(delay + 500)}>
+          {value}
+        </span>
         {added > 0 && (
-          <span className="relative grid place-items-center overflow-hidden rounded-[18px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 6, delay + 700)}>
-            <span className="text-[13px] font-semibold text-white" style={fade(delay + 1300)}>
+          <span className="relative grid w-full place-items-center overflow-hidden rounded-[14px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 4, delay + 700)}>
+            <span className="text-[12px] font-semibold text-white" style={fade(delay + 1300)}>
               +{short(ADDED)}
             </span>
           </span>
         )}
-        <span className="block rounded-[18px] bg-[var(--blue)] motion-reduce:!transition-none" style={grow(base, delay)} />
+        <span className="block w-full rounded-[14px] bg-[#dfe4ec] motion-reduce:!transition-none" style={grow(base, delay)} />
       </div>
-      <span className="mt-2.5 flex flex-col items-center gap-1.5">
-        <span className={cn('text-[13px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
+      <span className="mt-3 flex flex-col items-center gap-1.5">
+        <span className={cn('text-[14px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
         <Dots level={level} tone={tone} />
       </span>
     </div>
   )
   return (
-    <div ref={ref} className="flex items-end justify-center gap-8" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+    <div ref={ref} className="flex items-end gap-6" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
       {col('Fair', 2, 'navy', short(AS_IS), 0, 0)}
       {col('Great', 4, 'teal', short(ARV), H - base, 150)}
     </div>
@@ -120,7 +121,7 @@ export function ValueStrip() {
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 @min-[640px]:grid-cols-[minmax(240px,0.8fr)_minmax(0,1fr)] @min-[640px]:gap-10 @min-[940px]:grid-cols-[minmax(240px,0.8fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-8 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-12 @min-[940px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="self-end">
             <ValueColumns />
           </div>
