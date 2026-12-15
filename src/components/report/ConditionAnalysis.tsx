@@ -102,7 +102,7 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
         <Dots level={level} tone={tone} size={8} />
       </span>
       <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
-      <p className="mb-5 mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
+      <p className="mb-5 mt-1 text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
@@ -121,9 +121,9 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,300px)_minmax(0,300px)] @min-[820px]:justify-center @min-[820px]:gap-x-16 @min-[1100px]:gap-x-24">
+      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20">
         {/* extra room after the ring: its round shape reads closer than the text columns do */}
-        <div className="@min-[820px]:pr-16 @min-[1100px]:pr-28">
+        <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16">
           <ScoreRing />
         </div>
         <div className="flex">
