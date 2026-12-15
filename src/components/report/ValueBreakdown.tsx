@@ -1,5 +1,5 @@
-import { ArrowRight, CalendarClock, HardHat, PencilRuler, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, CalendarClock, ChevronRight, HardHat, PencilRuler, X } from 'lucide-react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
@@ -26,12 +26,15 @@ const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
-/** A key figure: a label on the left, its value on the right. */
-function Line({ label, value, teal }: { label: string; value: string; teal?: boolean }) {
+/** A key figure: a label on the left, its value on the right, and an optional note under them. */
+function Line({ label, value, teal, sub }: { label: string; value: string; teal?: boolean; sub?: ReactNode }) {
   return (
-    <div className="flex min-h-12 flex-1 items-center justify-between gap-4 border-b border-[#eef0f4]">
-      <span className="text-[15px] text-[#5b5f6e]">{label}</span>
-      <span className={cn('shrink-0 text-[17px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
+    <div className={cn('flex min-h-12 flex-1 flex-col justify-center border-b border-[#eef0f4]', sub && 'gap-1 py-3')}>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-[15px] text-[#5b5f6e]">{label}</span>
+        <span className={cn('shrink-0 text-[17px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
+      </div>
+      {sub && <div className="text-[13px] leading-5 text-[#8f94a1]">{sub}</div>}
     </div>
   )
 }
@@ -110,6 +113,7 @@ const HELP = [
  */
 export function ValueStrip() {
   const [open, setOpen] = useState(false)
+  const [sources, setSources] = useState(false)
   return (
     <>
       <section className="flex flex-col gap-6">
@@ -124,11 +128,19 @@ export function ValueStrip() {
           </div>
 
           <div className="flex flex-col">
-            <Line label="As-is value" value={fmt(AS_IS)} />
-            <Line label="Investment" value={fmt(COST)} />
+            <Line
+              label="As-is value"
+              value={fmt(AS_IS)}
+              sub={
+                <button onClick={() => setSources(true)} className="inline-flex items-center gap-1 font-medium text-[var(--blue)] hover:underline">
+                  Compare with {SOURCES.length} online sources <ChevronRight className="size-3.5" />
+                </button>
+              }
+            />
+            <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
             <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
             <Line label="After Renovation Value" value={fmt(ARV)} />
-            <Line label="Timeline" value={TIMELINE} />
+            <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
             {/* the result: a statement-style total row, in plain navy, no extra colour */}
             <div className="flex min-h-12 flex-1 items-center justify-between gap-4">
               <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
@@ -161,6 +173,7 @@ export function ValueStrip() {
         </div>
       </section>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
+      {sources && <SourcesDialog onClose={() => setSources(false)} />}
     </>
   )
 }
@@ -268,5 +281,121 @@ function Row({ label, value, teal, strong }: { label: string; value: string; tea
       <span className={strong ? 'font-medium' : 'text-[#5b5f6e]'}>{label}</span>
       <span className={cn('tabular-nums', teal && 'font-medium text-[var(--green)]', strong && 'text-[16px] font-semibold')}>{value}</span>
     </div>
+  )
+}
+
+// What the big online valuation sites say the home is worth today. Sample figures. Names only, no logos.
+const SOURCES = [
+  { name: 'Zillow', value: 3_820_000 },
+  { name: 'Redfin', value: 3_910_000 },
+  { name: 'Realtor.com', value: 3_870_000 },
+  { name: 'HouseCanary', value: 4_020_000 },
+  { name: 'ATTOM', value: 3_790_000 },
+  { name: 'RentCast', value: 3_740_000 },
+]
+const AVG = Math.round(SOURCES.reduce((s, x) => s + x.value, 0) / SOURCES.length / 100) * 100
+
+/** Online estimates against the home's potential (its value in the condition that sells best nearby). */
+function SourcesDialog({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  const LO = 3_500_000
+  const HI = 5_750_000
+  const TICKS = [3_500_000, 4_000_000, 4_500_000, 5_000_000, 5_500_000]
+  const y = (v: number) => ((v - LO) / (HI - LO)) * 100 // % from the bottom of the plot
+
+  return createPortal(
+    <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#1b1f4f]/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Online estimates compared"
+        onClick={(e) => e.stopPropagation()}
+        className="rp-menu flex max-h-[92dvh] w-full max-w-[820px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-12px_rgba(27,31,79,0.35)] sm:rounded-3xl"
+      >
+        <div className="flex items-start justify-between gap-4 px-6 pb-2 pt-6">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[20px] font-medium leading-7">How online estimates compare</h2>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">Online sites value the home as it is today. None of them account for what it could sell for once updated.</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full text-[#5b5f6e] transition-colors hover:bg-[var(--line-soft)]">
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-6 pb-6">
+          <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 pt-4 text-[13px] text-[#5b5f6e]">
+            <span className="flex items-center gap-2"><span className="h-3 w-5 rounded-[4px] bg-[#1b2a52]" />Online estimate</span>
+            <span className="flex items-center gap-2"><span className="h-3 w-5 rounded-[4px] bg-[#e3e7ef]" />Missed value</span>
+          </div>
+
+          <div className="-mx-6 overflow-x-auto px-6">
+            <div className="min-w-[560px] pt-10">
+              <div className="grid grid-cols-[56px_minmax(0,1fr)]">
+                {/* y axis */}
+                <div className="relative h-[280px]">
+                  {TICKS.map((t) => (
+                    <span key={t} className="absolute right-3 translate-y-1/2 text-[12px] tabular-nums text-[#8f94a1]" style={{ bottom: `${y(t)}%` }}>
+                      {short(t)}
+                    </span>
+                  ))}
+                </div>
+                {/* plot */}
+                <div className="relative h-[280px]">
+                  {TICKS.map((t) => (
+                    <span key={t} className="absolute inset-x-0 border-t border-dotted border-[#e3e7ef]" style={{ bottom: `${y(t)}%` }} />
+                  ))}
+                  <span className="absolute inset-x-0 border-t-2 border-dashed border-[#1b2a52]" style={{ bottom: `${y(ARV)}%` }} />
+                  <span className="absolute left-2 -translate-y-1 text-[13px] font-semibold text-[#1b2a52]" style={{ bottom: `${y(ARV)}%` }}>
+                    Your home’s potential · {short(ARV)}
+                  </span>
+                  <div className="absolute inset-0 grid grid-cols-6">
+                    {SOURCES.map((s) => (
+                      <div key={s.name} className="relative flex justify-center">
+                        <span className="absolute bottom-0 w-8 rounded-t-[6px] bg-[#e3e7ef]" style={{ height: `${y(ARV)}%` }} />
+                        <span className="absolute bottom-0 w-8 bg-[#1b2a52]" style={{ height: `${y(s.value)}%` }} />
+                        <span
+                          className="absolute translate-y-1/2 rounded-md border border-[#1b2a52]/80 bg-white px-2 py-1 text-[13px] font-semibold tabular-nums text-[#1b2a52]"
+                          style={{ bottom: `${y(s.value)}%` }}
+                        >
+                          {short(s.value)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="ml-14 mt-3 grid grid-cols-6 border-t border-[#e3e7ef] pt-3">
+                {SOURCES.map((s) => (
+                  <span key={s.name} className="text-center text-[13px] font-medium text-[#1b2a52]">
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="flex flex-col gap-1 rounded-xl bg-[#f3f5f9] p-4">
+              <span className="text-[13px] text-[#5b5f6e]">Average online estimate</span>
+              <span className="text-[17px] font-medium tabular-nums">{fmt(AVG)}</span>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl bg-[#f3f5f9] p-4">
+              <span className="text-[13px] text-[#5b5f6e]">Our as-is value</span>
+              <span className="text-[17px] font-medium tabular-nums">{fmt(AS_IS)}</span>
+            </div>
+            <div className="flex flex-col gap-1 rounded-xl bg-[#f3f5f9] p-4">
+              <span className="text-[13px] text-[#5b5f6e]">Your home’s potential</span>
+              <span className="text-[17px] font-medium tabular-nums">{fmt(ARV)}</span>
+            </div>
+          </div>
+          <p className="mt-4 text-[12px] leading-5 text-[#8f94a1]">Online estimates are sample figures for this prototype. Potential is the estimated value after updates, based on recent sales nearby.</p>
+        </div>
+      </div>
+    </div>,
+    document.body,
   )
 }
