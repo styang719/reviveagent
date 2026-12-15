@@ -9,7 +9,6 @@ import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 
 const SELLING = 0.06 // agent fees, transfer tax and closing, as a share of the sale price
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
-const pct = (n: number) => `${(n * 100).toFixed(1)}%`
 
 const PARTS = {
   pocket: { label: 'In your pocket', bar: 'bg-[var(--green)] text-white', dot: 'bg-[var(--green)]' },
@@ -17,36 +16,61 @@ const PARTS = {
   mortgage: { label: 'Mortgage', bar: 'bg-[#dfe4ec] text-[#1b2a52]', dot: 'bg-[#c9d0dc]' },
 } as const
 
-/** The sale price split three ways, as soft rounded bars like the other charts. Grows in on first view. */
-function SplitBar({ parts }: { parts: { key: keyof typeof PARTS; value: number }[] }) {
+const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
+
+/**
+ * A step-down bar chart in the style of the value chart: the sale price, what the mortgage and the costs take
+ * off it, and what is left. Each step floats where the one before it ends. Grows in on first view.
+ */
+function Waterfall({ value, mortgage, costs, pocket }: { value: number; mortgage: number; costs: number; pocket: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setShown(true), io.disconnect()), { threshold: 0.6 })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setShown(true), io.disconnect()), { threshold: 0.5 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  const total = parts.reduce((s, p) => s + p.value, 0)
+  const H = 220
+  const y = (n: number) => (n / value) * H
+  const cols = [
+    { label: 'Home value', tag: short(value), from: 0, to: value, bar: 'bg-[#dfe4ec]', tone: 'text-[#1b2a52]' },
+    { label: 'Mortgage', tag: `−${short(mortgage)}`, from: value - mortgage, to: value, bar: 'bg-[#c9d0dc]', tone: 'text-[#5b5f6e]' },
+    { label: 'Costs', tag: `−${short(costs)}`, from: pocket, to: value - mortgage, bar: 'bg-[#1b2a52]', tone: 'text-[#5b5f6e]' },
+    { label: 'In your pocket', tag: short(pocket), from: 0, to: pocket, bar: 'bg-[var(--green)]', tone: 'text-[var(--green)]' },
+  ]
   return (
-    <div ref={ref} role="img" aria-label={parts.map((p) => `${PARTS[p.key].label} ${pct(p.value / total)}`).join(', ')} className="flex flex-col gap-3">
-      <div className="flex h-16 gap-1.5">
-        {parts.map((p, i) => (
-          <div
-            key={p.key}
-            className={cn('grid min-w-0 place-items-center overflow-hidden rounded-[16px] text-[14px] font-semibold tabular-nums transition-[flex-grow] duration-700 ease-out', PARTS[p.key].bar)}
-            style={{ flexGrow: shown ? p.value : 1, flexBasis: 0, transitionDelay: `${i * 120}ms` }}
-          >
-            {p.value / total >= 0.1 && <span className={cn(p.value / total < 0.2 && 'hidden @min-[560px]:inline')}>{pct(p.value / total)}</span>}
+    <div ref={ref} role="img" aria-label={`Home value ${fmt(value)}, less mortgage ${fmt(mortgage)} and costs ${fmt(costs)}, leaves ${fmt(pocket)}`}>
+      <div className="relative grid grid-cols-4 gap-3 border-b border-[#e3e7ef]" style={{ height: H + 28 }}>
+        {cols.map((c, i) => (
+          <div key={c.label} className="relative flex justify-center">
+            {/* a dashed step from the top of this bar across to where the next one starts */}
+            {i < 2 && (
+              <span
+                className={cn('absolute left-1/2 w-[calc(100%+12px)] border-t border-dashed border-[#c9d0dc] transition-opacity duration-300', shown ? 'opacity-100' : 'opacity-0')}
+                style={{ bottom: y(i === 0 ? value : value - mortgage), transitionDelay: '900ms' }}
+              />
+            )}
+            <div
+              className="absolute w-full max-w-[64px] transition-[bottom,height] duration-700 ease-out"
+              style={{ bottom: shown ? y(c.from) : 0, height: shown ? Math.max(4, y(c.to - c.from)) : 0, transitionDelay: `${i * 140}ms` }}
+            >
+              <div className={cn('h-full w-full rounded-[14px]', c.bar)} />
+              <span
+                className={cn('absolute inset-x-[-12px] bottom-full pb-1.5 text-center text-[13px] font-semibold tabular-nums transition-opacity duration-300', c.tone, shown ? 'opacity-100' : 'opacity-0')}
+                style={{ transitionDelay: `${i * 140 + 500}ms` }}
+              >
+                {c.tag}
+              </span>
+            </div>
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-        {parts.map((p) => (
-          <span key={p.key} className="flex items-center gap-1.5 text-[13px] text-[#5b5f6e]">
-            <span className={cn('size-2 rounded-full', PARTS[p.key].dot)} />
-            {PARTS[p.key].label} <span className="tabular-nums text-[#8f94a1]">{pct(p.value / total)}</span>
+      <div className="mt-2.5 grid grid-cols-4 gap-3">
+        {cols.map((c) => (
+          <span key={c.label} className="text-center text-[13px] leading-[18px] text-[#5b5f6e]">
+            {c.label}
           </span>
         ))}
       </div>
@@ -57,7 +81,7 @@ function SplitBar({ parts }: { parts: { key: keyof typeof PARTS; value: number }
 /** A line of the breakdown: a main figure, with smaller lines under it that add up to it. */
 function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; value: ReactNode; dot?: keyof typeof PARTS; strong?: boolean; teal?: boolean; children?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-b border-[#eef0f4] py-4 last:border-b-0">
+    <div className="flex flex-col gap-2 border-b border-[#e3e7ef] py-4 last:border-b-0">
       <div className="flex items-center justify-between gap-4">
         <span className={cn('flex items-center gap-2 text-[14px]', strong ? 'font-semibold text-[#1b2a52]' : 'text-[#5b5f6e]')}>
           {dot && <span className={cn('size-2 rounded-full', PARTS[dot].dot)} />}
@@ -91,20 +115,14 @@ export function HomeFinances() {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12">
-        <div className="flex flex-col gap-7">
+      <div className="grid grid-cols-1 gap-8 @min-[820px]:grid-cols-2 @min-[820px]:gap-10">
+        <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-1">
             <span className="text-[14px] text-[#5b5f6e]">Estimated cash in your pocket</span>
             <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(pocket)}</span>
             <span className="text-[14px] font-medium tabular-nums text-[var(--green)]">+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
           </div>
-          <SplitBar
-            parts={[
-              { key: 'pocket', value: pocket },
-              { key: 'costs', value: costs },
-              { key: 'mortgage', value: mortgage },
-            ]}
-          />
+          <Waterfall value={ARV} mortgage={mortgage} costs={costs} pocket={pocket} />
           <div className="mt-auto flex flex-col gap-4">
             <p className="text-[13px] leading-5 text-[#8f94a1]">
               Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.
@@ -118,13 +136,13 @@ export function HomeFinances() {
           </div>
         </div>
 
-        <div className="flex flex-col">
+        <div className="flex flex-col rounded-2xl bg-[#f3f5f9] px-6 py-2 @min-[700px]:px-7">
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"
             label={<label htmlFor="mortgage">Mortgage balance</label>}
             value={
-              <span className="flex items-center gap-1 rounded-lg border border-[#e3e7ef] px-2.5 py-1 focus-within:border-[var(--blue)] focus-within:ring-2 focus-within:ring-[var(--blue)]/15">
+              <span className="flex items-center gap-1 rounded-lg border border-[#d5dae3] bg-white px-2.5 py-1 focus-within:border-[var(--blue)] focus-within:ring-2 focus-within:ring-[var(--blue)]/15">
                 <span>−</span>
                 <input
                   id="mortgage"
