@@ -26,33 +26,12 @@ const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
-function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
+/** One line of the sheet: a label on the left, its value on the right. */
+function Line({ label, value, teal, big }: { label: string; value: string; teal?: boolean; big?: boolean }) {
   return (
-    <span className="flex gap-[3px]" aria-hidden>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn('size-1.5 rounded-full', i <= level ? (tone === 'navy' ? 'bg-[#1b2a52]' : 'bg-[var(--green)]') : 'bg-[#e3e7ef]')} />
-      ))}
-    </span>
-  )
-}
-
-/** One line of the sheet: a label (with its condition, when it has one) and a value on the right. */
-function Line({ label, cond, tone, value, note, big }: { label: string; cond?: number; tone?: 'navy' | 'teal'; value: string; note?: string; big?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-[#eef0f4] py-3.5 last:border-0">
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className={cn('text-[15px]', big ? 'font-semibold' : 'text-[#5b5f6e]')}>{label}</span>
-        {cond && (
-          <span className="flex items-center gap-1.5 text-[12px]">
-            <span className={cn('font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{SCALE[cond - 1]}</span>
-            <Dots level={cond} tone={tone ?? 'navy'} />
-          </span>
-        )}
-        {note && <span className="text-[12px] text-[#8f94a1]">{note}</span>}
-      </span>
-      <span className={cn('shrink-0 tabular-nums', big ? 'text-[24px] font-semibold leading-8 text-[var(--green)]' : 'text-[17px] font-medium', tone === 'teal' && !big && 'text-[var(--green)]')}>
-        {value}
-      </span>
+    <div className="flex items-baseline justify-between gap-4 border-b border-[#eef0f4] py-3 last:border-0">
+      <span className={cn('text-[14px]', big ? 'font-semibold text-[var(--ink)]' : 'text-[#5b5f6e]')}>{label}</span>
+      <span className={cn('shrink-0 tabular-nums', big ? 'text-[24px] font-semibold leading-8 text-[var(--green)]' : 'text-[16px] font-medium', teal && 'text-[var(--green)]')}>{value}</span>
     </div>
   )
 }
@@ -62,13 +41,13 @@ export function ValueStrip() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <div className="flex max-w-[560px] flex-col">
-        <h3 className="text-[18px] font-medium leading-7">What it takes to get to Great</h3>
+      <div className="flex w-full max-w-[560px] flex-col">
+        <h3 className="text-[15px] font-semibold leading-6">What it takes to get to Great</h3>
         <div className="mt-1 flex flex-col">
-          <Line label="As-is value" cond={2} tone="navy" value={fmt(AS_IS)} />
-          <Line label="Investment" note="Kitchen, baths and interiors" value={fmt(COST)} />
+          <Line label="As-is value" value={fmt(AS_IS)} />
+          <Line label="Investment" value={fmt(COST)} />
           <Line label="Timeline" value={TIMELINE} />
-          <Line label="Added value" cond={4} tone="teal" value={`+${fmt(ADDED)}`} />
+          <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
           <Line label="Return on investment" big value={`${ROI}%`} />
         </div>
         <button onClick={() => setOpen(true)} className="group mt-3 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">

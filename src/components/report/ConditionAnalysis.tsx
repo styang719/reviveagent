@@ -54,7 +54,7 @@ function ScoreRing() {
   const r = 56
   const c = 2 * Math.PI * r
   return (
-    <div className="flex w-fit flex-col items-center gap-4">
+    <div className="flex w-fit flex-col items-center gap-4 @min-[960px]:flex-row @min-[960px]:gap-6">
       <div className="relative size-[132px]">
         <svg viewBox="0 0 132 132" className="size-full -rotate-90">
           <circle cx="66" cy="66" r={r} fill="none" stroke="#d3ece7" strokeWidth="8" />
@@ -79,8 +79,11 @@ function ScoreRing() {
           </span>
         </div>
       </div>
-      <span className="text-[15px]">
-        <span className="font-semibold">Renovation</span> score
+      <span className="flex flex-col items-center gap-1 @min-[960px]:items-start">
+        <span className="text-[15px]">
+          <span className="font-semibold">Renovation</span> score
+        </span>
+        <span className="hidden max-w-[260px] text-[13px] leading-5 text-[#5b5f6e] @min-[960px]:block">How much updating your home could add to its value.</span>
       </span>
     </div>
   )
@@ -121,8 +124,11 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid max-w-[1080px] grid-cols-1 items-center gap-10 py-6 @min-[820px]:grid-cols-[176px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16">
-        <ScoreRing />
+      <div className="grid max-w-[1180px] grid-cols-1 items-center gap-10 py-6 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] @min-[960px]:gap-x-16">
+      <div className="grid grid-cols-1 items-center gap-10 @min-[620px]:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] @min-[620px]:gap-x-10 @min-[960px]:grid-cols-2 @min-[960px]:gap-y-8">
+        <div className="@min-[960px]:col-span-2">
+          <ScoreRing />
+        </div>
         <div>
           <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
         </div>
@@ -130,8 +136,8 @@ export function ConditionAnalysis() {
           <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
         </div>
       </div>
-
       <ValueStrip />
+      </div>
 
       <div className="flex flex-col gap-4 pt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
