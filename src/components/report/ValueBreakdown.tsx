@@ -73,29 +73,45 @@ function ValueColumns() {
   })
   const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
 
-  const col = (word: string, level: number, tone: 'navy' | 'teal', added: number, delay: number) => (
-    <div className="flex w-[64px] flex-col items-center">
-      {/* figures live in the table beside the chart */}
-      <div className="flex w-16 flex-col items-center justify-end gap-2.5" style={{ height: H }}>
-        {added > 0 && (
-          <span className="relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
-            <span className="text-[14px] font-semibold text-white" style={fade(delay + 1300)}>
-              +{short(ADDED)}
-            </span>
+  const bar = (added: number, delay: number) => (
+    <div className="flex h-full w-16 flex-col justify-end gap-2.5">
+      {added > 0 && (
+        <span className="relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
+          <span className="text-[14px] font-semibold text-white" style={fade(delay + 1300)}>
+            +{short(ADDED)}
           </span>
-        )}
-        <span className="block w-full rounded-[16px] bg-[#dfe4ec] motion-reduce:!transition-none" style={grow(base, delay)} />
-      </div>
-      <span className="mt-3 flex flex-col items-center gap-1.5">
-        <span className={cn('text-[14px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
-        <Dots level={level} tone={tone} />
-      </span>
+        </span>
+      )}
+      <span className="block w-full rounded-[16px] bg-[#dfe4ec] motion-reduce:!transition-none" style={grow(base, delay)} />
     </div>
   )
+  const label = (word: string, level: number, tone: 'navy' | 'teal') => (
+    <span className="flex w-16 flex-col items-center gap-1.5">
+      <span className={cn('text-[14px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
+      <Dots level={level} tone={tone} />
+    </span>
+  )
+  // a light guide line across the plot at a value, with the value in small type on the left
+  const guide = (at: number, text: string, delay: number) => (
+    <span className="absolute inset-x-0 flex items-end" style={{ bottom: at, ...fade(delay) }}>
+      <span className="w-14 pb-1 text-[12px] tabular-nums text-[#8f94a1]">{text}</span>
+      <span className="mb-px flex-1 border-t border-dashed border-[#d5dae3]" />
+    </span>
+  )
   return (
-    <div ref={ref} className="flex items-end gap-5" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
-      {col('Fair', 2, 'navy', 0, 0)}
-      {col('Great', 4, 'teal', H - base, 150)}
+    <div ref={ref} className="w-full" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+      <div className="relative" style={{ height: H }}>
+        {guide(base, short(AS_IS), 900)}
+        {guide(H, short(ARV), 1400)}
+        <div className="absolute inset-y-0 left-14 right-0 flex items-end justify-center gap-8">
+          {bar(0, 0)}
+          {bar(H - base, 150)}
+        </div>
+      </div>
+      <div className="ml-14 flex justify-center gap-8 border-t border-[#e3e7ef] pt-3">
+        {label('Fair', 2, 'navy')}
+        {label('Great', 4, 'teal')}
+      </div>
     </div>
   )
 }
@@ -135,7 +151,8 @@ function HelpPanel({ onExplore }: { onExplore: () => void }) {
   return (
     <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
       <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
-      <ul className="mb-8 mt-5 flex flex-col gap-5">
+      {/* the steps spread to fill the panel, so it never ends in an empty gap */}
+      <ul className="my-6 flex flex-1 flex-col justify-evenly gap-5">
         {HELP.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
@@ -167,8 +184,8 @@ export function ValueStrip() {
           <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
-          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:items-center @min-[640px]:gap-8 @min-[700px]:p-7">
+        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_300px] @min-[1300px]:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[minmax(220px,1fr)_minmax(280px,1.4fr)] @min-[640px]:gap-8 @min-[700px]:p-7 @min-[1300px]:grid-cols-[minmax(0,1fr)_440px]">
             <div className="self-end">
               <ValueColumns />
             </div>
