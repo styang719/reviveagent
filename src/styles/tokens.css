@@ -485,3 +485,6 @@
 @keyframes rp-sweep { from { left: -80px; } to { left: 300px; } }
 .rp-pop { animation: rp-pop 0.25s ease-out both; transform-origin: 100% 100%; }
 @keyframes rp-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.rp-ring { animation: rp-ring 1.4s 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+@keyframes rp-ring { from { stroke-dashoffset: var(--rp-c); } }
+@media (prefers-reduced-motion: reduce) { .rp-ring { animation: none; } }

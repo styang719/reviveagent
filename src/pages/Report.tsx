@@ -5,6 +5,7 @@ import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
 import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
+import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -21,6 +22,7 @@ import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 
 const AS_IS = 3_975_700
 const SHOW_AI_SUMMARY = false // the Revive AI summary box, hidden for now
+const SHOW_OPPORTUNITIES = false // the selectable opportunity cards, replaced by the condition analysis for now
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${+(n / 1e3).toFixed(1)}K`)
 
@@ -67,7 +69,7 @@ function status(o: Opp, plan: Plan): { label: string; good: boolean } {
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'opportunities', label: 'Top opportunities' },
+  { id: 'condition', label: 'Home condition' },
   { id: 'comps', label: 'Comparable homes' },
   { id: 'equity', label: 'Home equity' },
   { id: 'history', label: 'Price history' },
@@ -573,7 +575,7 @@ export default function Report() {
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
-  const [active, setActive] = useState<SectionId>('opportunities')
+  const [active, setActive] = useState<SectionId>('condition')
   const [photos, setPhotos] = useState(false)
   const navigate = useNavigate()
   const scroller = useRef<HTMLElement>(null)
@@ -610,6 +612,10 @@ export default function Report() {
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
+            <section id="condition" className="@container scroll-mt-6">
+              <ConditionAnalysis />
+            </section>
+            {SHOW_OPPORTUNITIES && (
             <section id="opportunities" className="@container flex scroll-mt-6 flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Top opportunities for your home</h2>
@@ -622,6 +628,7 @@ export default function Report() {
                 <PlanCard plan={plan} onOpen={() => setPlanOpen(true)} />
               </div>
             </section>
+            )}
             <section id="comps" className="scroll-mt-6">
               <Comps onMap={openComps} />
             </section>
