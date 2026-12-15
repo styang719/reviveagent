@@ -1,9 +1,9 @@
 import { ArrowUp, CalendarClock, X } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import avatar from '@/assets/revive-ai-avatar.webp'
+import avatar from '@/assets/avatar-michelle.jpg'
 import { cn } from '@/lib/utils'
 
-// A floating assistant: a small card in the corner asks a common question, changing every 20 seconds, and
+// Ask your agent: a small card in the corner, with the agent's photo, asks a common question, changing every 20 seconds, and
 // opens a chat that answers it. The answers are written ahead of time for the prototype; anything else is
 // handed to an advisor.
 
@@ -41,7 +41,7 @@ export function ChatHelp() {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', text: 'Hi! I can answer questions about this report and how the work gets done. What would you like to know?' }])
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', text: 'Hi, I’m Michelle. Ask me anything about your home, this report or how the work gets done.' }])
   const [typing, setTyping] = useState(false)
   const [draft, setDraft] = useState('')
   const list = useRef<HTMLDivElement>(null)
@@ -78,7 +78,7 @@ export function ChatHelp() {
         ...m,
         hit
           ? { from: 'bot', text: hit.a }
-          : { from: 'bot', text: 'Good question. An advisor can answer that properly for your home. Would you like a free call?', cta: true },
+          : { from: 'bot', text: 'Good question. Let me look into that for your home and get back to you. Want to set up a quick call?', cta: true },
       ])
     }, 900)
   }
@@ -97,14 +97,14 @@ export function ChatHelp() {
       {open && (
         <div
           role="dialog"
-          aria-label="Chat with the Revive assistant"
+          aria-label="Chat with your agent"
           className="rp-pop flex h-[min(560px,calc(100dvh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_16px_48px_rgba(16,24,40,0.18)]"
         >
           <div className="flex items-center gap-3 border-b border-[#eef0f4] px-4 py-3">
             <Avatar />
             <div className="flex flex-1 flex-col">
-              <span className="text-[15px] font-semibold text-[#1b2a52]">Revive assistant</span>
-              <span className="text-[12px] text-[#5b5f6e]">Answers right away · advisors on call</span>
+              <span className="text-[15px] font-semibold text-[#1b2a52]">Michelle Phillips</span>
+              <span className="text-[12px] text-[#5b5f6e]">Your agent · quick answers, and I follow up personally</span>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid size-8 place-items-center rounded-full text-[#5b5f6e] hover:bg-[#f3f5f9]">
               <X className="size-4" />
@@ -124,7 +124,7 @@ export function ChatHelp() {
                 </p>
                 {m.cta && (
                   <button className="flex h-9 items-center gap-1.5 rounded-lg bg-[#1b2a52] px-3.5 text-[13px] font-medium text-white hover:bg-[#25376a]">
-                    <CalendarClock className="size-4" /> Book a free call
+                    <CalendarClock className="size-4" /> Book a call with Michelle
                   </button>
                 )}
               </div>
@@ -186,7 +186,7 @@ export function ChatHelp() {
         >
           <Avatar />
           <span className="flex min-w-0 flex-col">
-            <span className="text-[12px] text-[#8f94a1]">Ask the Revive assistant</span>
+            <span className="text-[12px] text-[#8f94a1]">Ask me about your home</span>
             {/* keyed so each new question fades in */}
             <span key={i} className="rp-fade truncate text-[14px] font-medium text-[#1b2a52] sm:max-w-[260px]">
               {QA[i].q}
@@ -201,7 +201,7 @@ export function ChatHelp() {
 function Avatar() {
   return (
     <span className="relative shrink-0">
-      <img src={avatar} alt="" className="size-10 rounded-full bg-[#f0f0fb] object-cover" />
+      <img src={avatar} alt="Michelle Phillips" className="size-10 rounded-full bg-[#f0f0fb] object-cover object-top" />
       <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#22c55e] ring-2 ring-white" aria-hidden />
     </span>
   )

@@ -192,7 +192,7 @@ export function HomeFinances() {
     <Active.Provider value={{ active, setActive }}>
       <div className="mt-2 grid grid-cols-1 gap-8 @min-[820px]:grid-cols-2 @min-[820px]:gap-12">
         {summary}
-        <div className="flex flex-col rounded-2xl border border-[#e3e7ef] px-4 py-3 @min-[700px]:px-5 @min-[700px]:py-4">
+        <div className="flex flex-col">
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"
@@ -226,16 +226,16 @@ export function HomeFinances() {
             <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(selling)}`} />
           </Row>
           <Row dot="pocket" label="In your pocket" value={fmt(pocket)} strong teal />
-          <div className="mt-auto flex flex-col gap-4 px-3 pt-6">
-            <p className="text-[13px] leading-5 text-[#8f94a1]">
-              Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.
-            </p>
+          <div className="mt-auto flex flex-col items-start gap-3 px-3 pt-6">
             <button
               onClick={() => setOpen(true)}
-              className="group flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
+              className="group flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
             >
               Explore financial breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
+            <p className="text-[13px] leading-5 text-[#8f94a1]">
+              Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.
+            </p>
           </div>
         </div>
       </div>

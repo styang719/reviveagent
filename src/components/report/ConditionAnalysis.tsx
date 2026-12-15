@@ -51,21 +51,27 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 }
 
 /** A teal ring with a percentage in the middle and a label under it. */
-export function ScoreRing({ value = SCORE, label }: { value?: number; label?: ReactNode }) {
-  const r = 56
+export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?: number; label?: ReactNode; size?: number; inside?: boolean }) {
+  const stroke = size > 150 ? 10 : 8
+  const r = size / 2 - stroke
   const c = 2 * Math.PI * r
+  const text = label ?? (
+    <>
+      <span className="font-semibold">Renovation</span> score
+    </>
+  )
   return (
     <div className="flex w-fit flex-col items-center gap-4">
-      <div className="relative size-[132px]">
-        <svg viewBox="0 0 132 132" className="size-full -rotate-90">
-          <circle cx="66" cy="66" r={r} fill="none" stroke="#d3ece7" strokeWidth="8" />
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3ece7" strokeWidth={stroke} />
           <circle
-            cx="66"
-            cy="66"
+            cx={size / 2}
+            cy={size / 2}
             r={r}
             fill="none"
             stroke="#058071"
-            strokeWidth="8"
+            strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - value / 100)}
@@ -73,20 +79,15 @@ export function ScoreRing({ value = SCORE, label }: { value?: number; label?: Re
             style={{ ['--rp-c' as string]: c }}
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center pl-2">
-          <span className="flex items-start">
-            <span className="text-[36px] font-light leading-none tracking-[-0.02em] tabular-nums">{value}</span>
-            <span className="ml-0.5 text-[16px] font-light leading-none">%</span>
+        <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
+          <span className={cn('flex items-start', inside && 'pl-2')}>
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : 'text-[36px]')}>{value}</span>
+            <span className={cn('ml-0.5 font-light leading-none', inside ? 'text-[20px]' : 'text-[16px]')}>%</span>
           </span>
+          {inside && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
       </div>
-      <span className="text-[15px]">
-        {label ?? (
-          <>
-            <span className="font-semibold">Renovation</span> score
-          </>
-        )}
-      </span>
+      {!inside && <span className="text-[15px]">{text}</span>}
     </div>
   )
 }
@@ -107,7 +108,7 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
         <Dots level={level} tone={tone} size={8} />
       </span>
       <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
-      <p className="mb-5 mt-1 text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
+      <p className="mb-5 mt-1 max-w-[380px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
@@ -115,8 +116,77 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
   )
 }
 
+const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
+const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
+const perFtGap = parseInt(BEST_PER_FT.replace(/[^\d]/g, ''), 10) - parseInt(HOME_PER_FT.replace(/[^\d]/g, ''), 10)
+
+/**
+ * The score and the two conditions, in one of four treatments (prototype): 1 a big ring holding its label,
+ * 2 the row on a soft panel, 3 the two grades joined by the price gap between them, 4 three light cards.
+ */
+function ScoreRow({ look }: { look: 1 | 2 | 3 | 4 }) {
+  if (look === 1)
+    return (
+      <div className="grid grid-cols-1 items-start gap-10 py-4 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-12">
+        <div className="flex justify-center self-center">
+          <ScoreRing size={200} inside />
+        </div>
+        <BigCondition {...TODAY} />
+        <BigCondition {...BEST_COND} />
+      </div>
+    )
+  if (look === 2)
+    return (
+      <div className="grid grid-cols-1 items-stretch gap-8 rounded-3xl bg-[#f6f8fc] p-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-0 @min-[820px]:p-8">
+        <div className="flex items-center justify-center @min-[820px]:pr-10">
+          <ScoreRing size={168} inside />
+        </div>
+        <div className="border-[#e3e7ef] @min-[820px]:border-l @min-[820px]:px-10">
+          <BigCondition {...TODAY} />
+        </div>
+        <div className="border-[#e3e7ef] @min-[820px]:border-l @min-[820px]:pl-10">
+          <BigCondition {...BEST_COND} />
+        </div>
+      </div>
+    )
+  if (look === 3)
+    return (
+      <div className="grid grid-cols-1 items-center gap-10 py-4 @min-[820px]:grid-cols-[auto_minmax(0,1fr)] @min-[820px]:gap-x-14">
+        <div className="flex justify-center">
+          <ScoreRing size={180} inside />
+        </div>
+        <div className="grid grid-cols-1 gap-6 @min-[640px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @min-[640px]:items-start @min-[640px]:gap-6">
+          <BigCondition {...TODAY} />
+          {/* the step between the two grades, and what buyers pay for it */}
+          <div className="flex items-center gap-2 @min-[640px]:mt-3 @min-[640px]:flex-col @min-[640px]:gap-1.5">
+            <span className="h-px w-8 border-t border-dashed border-[#9fb3d9] @min-[640px]:w-20" />
+            <span className="whitespace-nowrap rounded-full bg-[#dff1ed] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[#0b4f47]">+${perFtGap}/ft²</span>
+            <span className="text-[12px] text-[#8f94a1]">what buyers pay more</span>
+          </div>
+          <BigCondition {...BEST_COND} />
+        </div>
+      </div>
+    )
+  return (
+    <div className="grid grid-cols-1 gap-4 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="flex items-center justify-center rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:px-8">
+        <ScoreRing size={156} inside />
+      </div>
+      <div className="relative flex rounded-2xl border border-[#e3e7ef] p-6">
+        <span className="absolute left-6 top-0 h-[3px] w-10 rounded-b-full bg-[#1b2a52]" />
+        <BigCondition {...TODAY} />
+      </div>
+      <div className="relative flex rounded-2xl border border-[#e3e7ef] p-6">
+        <span className="absolute left-6 top-0 h-[3px] w-10 rounded-b-full bg-[var(--green)]" />
+        <BigCondition {...BEST_COND} />
+      </div>
+    </div>
+  )
+}
+
 export function ConditionAnalysis() {
   const [open, setOpen] = useState<Room | null>(null)
+  const [look, setLook] = useState<1 | 2 | 3 | 4>(1) // prototype only
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -126,18 +196,21 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,420px)_minmax(0,420px)] @min-[1300px]:justify-between">
-        {/* extra room after the ring: its round shape reads closer than the text columns do */}
-        <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16 @min-[1300px]:pr-0">
-          <ScoreRing />
-        </div>
-        <div className="flex">
-          <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text={`Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`} to="/report/comps?tab=asis" />
-        </div>
-        <div className="flex">
-          <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="Top sales near you were updated and well kept, ready to move in." to="/report/comps?tab=arv" />
-        </div>
+      {/* prototype only: compare four treatments of the score row */}
+      <div className="flex flex-wrap items-center gap-1 self-start rounded-full bg-[#f3f5f9] p-1 text-[13px]" role="radiogroup" aria-label="Score row style">
+        {(['1 · Big ring', '2 · Soft panel', '3 · Fair → Great', '4 · Light cards'] as const).map((l, k) => (
+          <button
+            key={l}
+            role="radio"
+            aria-checked={look === k + 1}
+            onClick={() => setLook((k + 1) as 1 | 2 | 3 | 4)}
+            className={cn('rounded-full px-3 py-1 font-medium transition-colors', look === k + 1 ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+          >
+            {l}
+          </button>
+        ))}
       </div>
+      <ScoreRow look={look} />
 
       <div className="flex flex-col gap-4 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
