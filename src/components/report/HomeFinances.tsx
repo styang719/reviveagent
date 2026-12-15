@@ -38,8 +38,8 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
     return () => io.disconnect()
   }, [])
   const total = parts.reduce((s, p) => s + p.value, 0)
-  const SIZE = 440
-  const W = 26 // ring thickness
+  const SIZE = 400
+  const W = 24 // ring thickness
   const R = (SIZE - W - 14) / 2 // leaves room for the active slice to swell
   const C = 2 * Math.PI * R
   const GAP = 10 // px of empty ring between slices
@@ -53,7 +53,7 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
 
   return (
     <div ref={ref} className="flex flex-1 flex-col items-center gap-7">
-      <div className="relative my-auto w-full max-w-[440px]">
+      <div className="relative my-auto w-full max-w-[400px]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
           {arcs.map((a, i) => (
             <circle
@@ -81,15 +81,15 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           {focus ? (
             <>
-              <span className="text-[14px] text-[#5b5f6e]">{SLICES[focus.key].label}</span>
-              <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[focus.key].tone)}>{short(focus.value)}</span>
-              <span className="text-[13px] tabular-nums text-[#8f94a1]">{share(focus.value)} of the sale</span>
+              <span className="text-[16px] text-[#5b5f6e]">{SLICES[focus.key].label}</span>
+              <span className={cn('text-[40px] font-semibold leading-[48px] tabular-nums', SLICES[focus.key].tone)}>{short(focus.value)}</span>
+              <span className="text-[15px] tabular-nums text-[#8f94a1]">{share(focus.value)} of the sale</span>
             </>
           ) : (
             <>
-              <span className="text-[14px] text-[#5b5f6e]">{idle.label}</span>
-              <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', idle.tone)}>{idle.value}</span>
-              {idle.note && <span className="max-w-[200px] text-[13px] leading-5 tabular-nums">{idle.note}</span>}
+              <span className="text-[16px] text-[#5b5f6e]">{idle.label}</span>
+              <span className={cn('text-[40px] font-semibold leading-[48px] tabular-nums', idle.tone)}>{idle.value}</span>
+              {idle.note && <span className="max-w-[240px] text-[15px] leading-6 tabular-nums">{idle.note}</span>}
             </>
           )}
         </div>
@@ -162,7 +162,6 @@ function Sub({ label, value, teal }: { label: string; value: string; teal?: bool
 }
 
 export function HomeFinances() {
-  const [center, setCenter] = useState<'value' | 'pocket'>('value') // prototype only: two takes on the ring's middle
   const [mortgage, setMortgage] = useState(675_000)
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -171,15 +170,9 @@ export function HomeFinances() {
   const selling = ARV * SELLING
   const costs = COST + selling
   const pocket = Math.max(0, ARV - mortgage - costs)
-  const asIsPocket = Math.max(0, AS_IS - mortgage - AS_IS * SELLING)
 
-  const gain = <span className="font-medium text-[var(--green)]">+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
-  // A: the figure stays on the left and the ring is centred on the sale price the slices split.
-  // B: the ring carries the figure itself, so the left heading goes.
-  const idle: Idle =
-    center === 'value'
-      ? { label: 'Potential home value', value: short(ARV), note: <span className="font-medium text-[var(--green)]">+{fmt(ADDED)} value increase</span>, tone: 'text-[#1b2a52]' }
-      : { label: 'Estimated cash in your pocket', value: fmt(pocket), note: gain, tone: 'text-[#1b2a52]' }
+  // the ring is centred on the sale price its slices split
+  const idle: Idle = { label: 'Potential home value', value: short(ARV), note: <span className="font-medium text-[var(--green)]">+{fmt(ADDED)} value increase</span>, tone: 'text-[#1b2a52]' }
   const summary = (
     <div className="flex flex-col justify-between gap-8">
       <Donut
@@ -197,25 +190,6 @@ export function HomeFinances() {
 
   return (
     <Active.Provider value={{ active, setActive }}>
-      {/* prototype only: compare the two versions */}
-      <div className="flex items-center gap-1 self-start rounded-full bg-[#f3f5f9] p-1 text-[13px]" role="radiogroup" aria-label="Ring centre">
-        {(
-          [
-            ['value', 'A · Home value'],
-            ['pocket', 'B · Cash in pocket'],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            role="radio"
-            aria-checked={center === v}
-            onClick={() => setCenter(v)}
-            className={cn('rounded-full px-3 py-1 font-medium transition-colors', center === v ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       <div className="mt-2 grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12 @min-[820px]:p-8">
         {summary}
         <div className="flex flex-col @min-[820px]:-mt-4">
