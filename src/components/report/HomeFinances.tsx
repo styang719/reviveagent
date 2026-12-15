@@ -24,7 +24,10 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * The sale price as a donut: what is left in your pocket, the costs and the mortgage. Hover, focus or tap a
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
-function Donut({ parts, active, setActive }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void }) {
+/** What the middle of the ring shows when no slice is picked. */
+type Idle = { label: string; value: string; note: ReactNode; tone: string }
+
+function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void; idle: Idle }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -35,24 +38,23 @@ function Donut({ parts, active, setActive }: { parts: { key: Part; value: number
     return () => io.disconnect()
   }, [])
   const total = parts.reduce((s, p) => s + p.value, 0)
-  const SIZE = 280
-  const W = 34 // ring thickness
-  const R = (SIZE - W - 12) / 2 // leaves room for the active slice to swell
+  const SIZE = 340
+  const W = 22 // ring thickness
+  const R = (SIZE - W - 14) / 2 // leaves room for the active slice to swell
   const C = 2 * Math.PI * R
-  const GAP = 8 // px of empty ring between slices
+  const GAP = 10 // px of empty ring between slices
   const arcs = parts.map((p, i) => {
     const offset = (parts.slice(0, i).reduce((s, q) => s + q.value, 0) / total) * C
     return { ...p, offset, len: Math.max(0, (p.value / total) * C - GAP) }
   })
-  const focus = parts.find((p) => p.key === (active ?? 'pocket'))!
+  const focus = active ? parts.find((p) => p.key === active)! : null
   const share = (v: number) => `${Math.round((v / total) * 100)}%`
   const toggle = (k: Part) => setActive(active === k ? null : k)
 
   return (
     <div ref={ref} className="flex flex-col items-center gap-7">
-      <div className="relative w-full max-w-[280px]">
+      <div className="relative w-full max-w-[340px]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
-          <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="#f3f5f9" strokeWidth={W} />
           {arcs.map((a, i) => (
             <circle
               key={a.key}
@@ -61,7 +63,7 @@ function Donut({ parts, active, setActive }: { parts: { key: Part; value: number
               r={R}
               fill="none"
               stroke={SLICES[a.key].color}
-              strokeWidth={active === a.key ? W + 10 : W}
+              strokeWidth={active === a.key ? W + 8 : W}
               strokeDasharray={`${shown ? a.len : 0} ${C}`}
               strokeDashoffset={-a.offset}
               tabIndex={0}
@@ -77,9 +79,19 @@ function Donut({ parts, active, setActive }: { parts: { key: Part; value: number
           ))}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[14px] text-[#5b5f6e]">{SLICES[focus.key].label}</span>
-          <span className={cn('text-[30px] font-semibold leading-10 tabular-nums', SLICES[focus.key].tone)}>{short(focus.value)}</span>
-          <span className="text-[13px] tabular-nums text-[#8f94a1]">{share(focus.value)} of the sale</span>
+          {focus ? (
+            <>
+              <span className="text-[14px] text-[#5b5f6e]">{SLICES[focus.key].label}</span>
+              <span className={cn('text-[32px] font-semibold leading-10 tabular-nums', SLICES[focus.key].tone)}>{short(focus.value)}</span>
+              <span className="text-[13px] tabular-nums text-[#8f94a1]">{share(focus.value)} of the sale</span>
+            </>
+          ) : (
+            <>
+              <span className="text-[14px] text-[#5b5f6e]">{idle.label}</span>
+              <span className={cn('text-[32px] font-semibold leading-10 tabular-nums', idle.tone)}>{idle.value}</span>
+              <span className="max-w-[200px] text-[13px] leading-5 tabular-nums">{idle.note}</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -150,6 +162,7 @@ function Sub({ label, value, teal }: { label: string; value: string; teal?: bool
 }
 
 export function HomeFinances() {
+  const [center, setCenter] = useState<'value' | 'pocket'>('value') // prototype only: two takes on the ring's middle
   const [mortgage, setMortgage] = useState(675_000)
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -160,14 +173,24 @@ export function HomeFinances() {
   const pocket = Math.max(0, ARV - mortgage - costs)
   const asIsPocket = Math.max(0, AS_IS - mortgage - AS_IS * SELLING)
 
+  const gain = <span className="font-medium text-[var(--green)]">+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
+  // A: the figure stays on the left and the ring is centred on the sale price the slices split.
+  // B: the ring carries the figure itself, so the left heading goes.
+  const idle: Idle =
+    center === 'value'
+      ? { label: 'Potential home value', value: short(ARV), note: <span className="text-[#8f94a1]">before mortgage and costs</span>, tone: 'text-[#1b2a52]' }
+      : { label: 'Estimated cash in your pocket', value: fmt(pocket), note: gain, tone: 'text-[#1b2a52]' }
   const summary = (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-1">
-        <span className="text-[14px] text-[#5b5f6e]">Estimated cash in your pocket</span>
-        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(pocket)}</span>
-        <span className="text-[14px] font-medium tabular-nums text-[var(--green)]">+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
-      </div>
+    <div className={cn('flex flex-col gap-8', center === 'pocket' && 'justify-center')}>
+      {center === 'value' && (
+        <div className="flex flex-col gap-1">
+          <span className="text-[14px] text-[#5b5f6e]">Estimated cash in your pocket</span>
+          <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(pocket)}</span>
+          <span className="text-[14px] tabular-nums">{gain}</span>
+        </div>
+      )}
       <Donut
+        idle={idle}
         parts={[
           { key: 'pocket', value: pocket },
           { key: 'costs', value: costs },
@@ -181,6 +204,25 @@ export function HomeFinances() {
 
   return (
     <Active.Provider value={{ active, setActive }}>
+      {/* prototype only: compare the two versions */}
+      <div className="flex items-center gap-1 self-start rounded-full bg-[#f3f5f9] p-1 text-[13px]" role="radiogroup" aria-label="Ring centre">
+        {(
+          [
+            ['value', 'A · Home value'],
+            ['pocket', 'B · Cash in pocket'],
+          ] as const
+        ).map(([v, label]) => (
+          <button
+            key={v}
+            role="radio"
+            aria-checked={center === v}
+            onClick={() => setCenter(v)}
+            className={cn('rounded-full px-3 py-1 font-medium transition-colors', center === v ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="mt-2 grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12 @min-[820px]:p-8">
         {summary}
         <div className="flex flex-col">
