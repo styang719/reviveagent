@@ -124,7 +124,7 @@ export function ConditionAnalysis() {
       <div className="grid max-w-[1080px] grid-cols-1 items-center gap-10 py-6 @min-[820px]:grid-cols-[176px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16">
         <ScoreRing />
         <div>
-          <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
+          <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text={`Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`} to="/report/comps?tab=asis" />
         </div>
         <div>
           <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
