@@ -84,42 +84,49 @@ const AiIcon = ({ className }: { className?: string }) => <Sparkles className={c
 
 /* ---------- left: pinned summary ---------- */
 
-function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () => void; onOpps: () => void }) {
-  const gain = selected.reduce((s, o) => s + o.value, 0)
-  const potential = AS_IS + gain
+/** Condition on a five-step scale (Poor, Fair, Good, Great, Excellent), as a word and dots. */
+function Condition({ level, word, dark }: { level: number; word: string; dark?: boolean }) {
   return (
-    <div className="flex flex-col gap-3.5 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white px-5 py-[18px]">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-[12px] text-[#5b5f6e]">
-          <span className="size-2 rounded-full bg-[#d8dadf]" /> As-is value today
-        </div>
-        <div className="text-[22px] font-medium leading-8">{fmt(AS_IS)}</div>
-        <button onClick={onComps} className="self-start text-[12px] text-[var(--blue)] hover:underline">
-          Based on 8 similar homes nearby →
-        </button>
-      </div>
-      <div className="h-px bg-[var(--brand-primary-border-subtle)]" />
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-1.5 text-[12px] text-[#5b5f6e]">
-          <span className="size-2 rounded-full bg-[var(--green)]" /> Potential value with Revive
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[22px] font-medium leading-8 tabular-nums">{fmt(potential)}</span>
-          {gain > 0 && <span className="rounded-full bg-[#f7f8f8] px-2 py-0.5 text-[12px] font-medium text-[var(--green)]">+{short(gain)}</span>}
-        </div>
-      </div>
-      <div className="flex h-2 gap-0.5 overflow-hidden rounded">
-        <div className="bg-[#d8dadf] transition-[flex-grow] duration-500" style={{ flexGrow: AS_IS }} />
-        <div className="bg-[var(--green)] transition-[flex-grow] duration-500" style={{ flexGrow: gain }} />
-      </div>
-      <button onClick={onOpps} className="self-start text-[12px] text-[var(--blue)] hover:underline">
-        {selected.length ? `Includes ${selected.length} selected ${selected.length === 1 ? 'opportunity' : 'opportunities'} →` : 'Select opportunities to see your potential →'}
-      </button>
+    <div className="flex items-center gap-2.5">
+      <span className={cn('text-[12px]', dark ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>Condition</span>
+      <span className={cn('text-[14px] font-medium', dark ? 'text-white' : 'text-[var(--ink)]')}>{word}</span>
+      <span className="flex gap-1" aria-label={`${level} of 5`}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className={cn('size-[7px] rounded-full', i <= level ? (dark ? 'bg-[#5fd3c3]' : 'bg-[#1b2a52]') : dark ? 'bg-white/20' : 'bg-[#dfe3ec]')} />
+        ))}
+      </span>
     </div>
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
+function Values({ selected }: { selected: Opp[] }) {
+  const gain = selected.reduce((s, o) => s + o.value, 0)
+  const arv = AS_IS + gain
+  return (
+    <div className="shrink-0 overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white">
+      <div className="flex flex-col gap-1.5 px-5 pb-4 pt-[18px]">
+        <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
+        <span className="text-[26px] font-medium leading-8 tabular-nums">{fmt(AS_IS)}</span>
+        <Condition level={2} word="Fair" />
+      </div>
+      <div className="relative flex flex-col gap-1.5 overflow-hidden bg-[linear-gradient(150deg,#1b2a52_0%,#243a70_100%)] px-5 pb-5 pt-[18px] text-white">
+        <span className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-[#5fd3c3]/10 blur-2xl" />
+        <span className="relative text-[13px] text-[#aebbdc]">After Renovation Value</span>
+        <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span key={arv} className="rp-pop text-[32px] font-medium leading-10 tabular-nums">
+            {gain > 0 ? fmt(arv) : '—'}
+          </span>
+          {gain > 0 && <span className="rounded-full bg-[#5fd3c3]/15 px-2 py-0.5 text-[13px] font-medium text-[#7fe3d6]">+{short(gain)}</span>}
+        </div>
+        <div className="relative">
+          {gain > 0 ? <Condition level={4} word="Great" dark /> : <span className="text-[13px] text-[#aebbdc]">Select an opportunity to see this value.</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LeftSummary({ selected, active, go, onPhotos }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void }) {
   return (
     <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-64px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="hidden pb-1 lg:block">
@@ -139,7 +146,7 @@ function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: 
           </div>
         </div>
       </div>
-      <Values selected={selected} onComps={openComps} onOpps={() => go('opportunities')} />
+      <Values selected={selected} />
       <div className="hidden flex-1 lg:block" />
       <nav className="hidden flex-col gap-2 border-t border-[var(--brand-primary-border-subtle)] pt-5 lg:flex">
         {SECTIONS.map((s) => (
@@ -591,7 +598,7 @@ export default function Report() {
         <ReportHeader className="lg:hidden" />
         <div className="px-4 pt-2 sm:px-10 lg:contents">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} />
           <div className="flex min-w-0 flex-col gap-12">
             {/* Share scrolls with the right column */}
             <div className="-mb-6 hidden justify-end lg:flex">
