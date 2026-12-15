@@ -1,4 +1,4 @@
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, CalendarClock, HardHat, PencilRuler, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
@@ -26,55 +26,65 @@ const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
-function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
+/** One line of the sheet: a label on the left, its value on the right. */
+function Line({ label, value, teal, big }: { label: string; value: string; teal?: boolean; big?: boolean }) {
   return (
-    <span className="flex gap-[3px]" aria-hidden>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn('size-1.5 rounded-full', i <= level ? (tone === 'navy' ? 'bg-[#1b2a52]' : 'bg-[var(--green)]') : 'bg-[#e3e7ef]')} />
-      ))}
-    </span>
-  )
-}
-
-/** One line of the sheet: a label (with its condition, when it has one) and a value on the right. */
-function Line({ label, cond, tone, value, note, big }: { label: string; cond?: number; tone?: 'navy' | 'teal'; value: string; note?: string; big?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-[#eef0f4] py-3.5 last:border-0">
-      <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className={cn('text-[15px]', big ? 'font-semibold' : 'text-[#5b5f6e]')}>{label}</span>
-        {cond && (
-          <span className="flex items-center gap-1.5 text-[12px]">
-            <span className={cn('font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{SCALE[cond - 1]}</span>
-            <Dots level={cond} tone={tone ?? 'navy'} />
-          </span>
-        )}
-        {note && <span className="text-[12px] text-[#8f94a1]">{note}</span>}
-      </span>
-      <span className={cn('shrink-0 tabular-nums', big ? 'text-[24px] font-semibold leading-8 text-[var(--green)]' : 'text-[17px] font-medium', tone === 'teal' && !big && 'text-[var(--green)]')}>
-        {value}
-      </span>
+    <div className="flex items-baseline justify-between gap-4 border-b border-[#e3e7ef] py-3.5 last:border-0">
+      <span className={cn('text-[15px]', big ? 'font-semibold text-[var(--ink)]' : 'text-[#5b5f6e]')}>{label}</span>
+      <span className={cn('shrink-0 tabular-nums', big ? 'text-[26px] font-semibold leading-8 text-[var(--green)]' : 'text-[17px] font-medium', teal && 'text-[var(--green)]')}>{value}</span>
     </div>
   )
 }
 
-/** A plain sheet: as-is value, investment, timeline, added value and return, with a link to the detail. */
+// How the work gets done. Kept brand-neutral: the report can be white-labeled by an agent.
+const HELP = [
+  { icon: PencilRuler, title: 'Design', text: 'Updates planned around what buyers pay for nearby, so the budget goes where it adds the most value.' },
+  { icon: HardHat, title: 'Build', text: 'Licensed contractors handle permits and construction, with one point of contact from start to finish.' },
+  { icon: CalendarClock, title: 'Pay when you sell', text: 'No upfront cost. The renovation is paid back from the sale, so your savings stay untouched.' },
+]
+
+/** The numbers for getting to Great, next to how the work gets done, in one soft grey panel. */
 export function ValueStrip() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <div className="flex max-w-[560px] flex-col">
-        <h3 className="text-[18px] font-medium leading-7">What it takes to get to Great</h3>
-        <div className="mt-1 flex flex-col">
-          <Line label="As-is value" cond={2} tone="navy" value={fmt(AS_IS)} />
-          <Line label="Investment" note="Kitchen, baths and interiors" value={fmt(COST)} />
-          <Line label="Timeline" value={TIMELINE} />
-          <Line label="Added value" cond={4} tone="teal" value={`+${fmt(ADDED)}`} />
-          <Line label="Return on investment" big value={`${ROI}%`} />
+      <section className="grid grid-cols-1 gap-10 rounded-3xl bg-[#f3f5f9] p-6 @min-[600px]:p-8 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[900px]:gap-14 @min-[900px]:p-10">
+        <div className="flex flex-col">
+          <h3 className="text-[18px] font-medium leading-7">What it takes to get to Great</h3>
+          <p className="mt-1 text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
+          <div className="mt-3 flex flex-col">
+            <Line label="As-is value" value={fmt(AS_IS)} />
+            <Line label="Investment" value={fmt(COST)} />
+            <Line label="Timeline" value={TIMELINE} />
+            <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
+            <Line label="Return on investment" big value={`${ROI}%`} />
+          </div>
+          <button onClick={() => setOpen(true)} className="group mt-4 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
+            See detailed breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </button>
         </div>
-        <button onClick={() => setOpen(true)} className="group mt-3 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
-          See detailed breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </div>
+
+        <div className="flex flex-col border-t border-[#e3e7ef] pt-8 @min-[900px]:border-l @min-[900px]:border-t-0 @min-[900px]:pl-14 @min-[900px]:pt-0">
+          <h3 className="text-[18px] font-medium leading-7">How the renovation works</h3>
+          <p className="mt-1 text-[14px] leading-5 text-[#5b5f6e]">One team takes it from plan to finish.</p>
+          <ul className="mt-6 flex flex-col gap-6">
+            {HELP.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+                  <Icon className="size-[18px]" strokeWidth={1.75} />
+                </span>
+                <span className="flex flex-col gap-1">
+                  <span className="text-[15px] font-semibold">{title}</span>
+                  <span className="text-[14px] leading-[21px] text-[#5b5f6e]">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button className="mt-8 flex h-12 items-center justify-center gap-2 self-start rounded-xl bg-[#1b2a52] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:self-stretch">
+            Explore opportunity <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </section>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
     </>
   )

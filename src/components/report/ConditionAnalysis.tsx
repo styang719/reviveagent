@@ -131,9 +131,7 @@ export function ConditionAnalysis() {
         </div>
       </div>
 
-      <ValueStrip />
-
-      <div className="flex flex-col gap-4 pt-8">
+      <div className="flex flex-col gap-4 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="text-[18px] font-medium leading-7">Condition by area</h3>
@@ -191,6 +189,9 @@ export function ConditionAnalysis() {
             )
           })}
         </div>
+      </div>
+      <div className="pt-10">
+        <ValueStrip />
       </div>
       {open && (
         <CompareDialog
