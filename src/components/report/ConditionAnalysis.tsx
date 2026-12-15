@@ -2,7 +2,7 @@ import { ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompareDialog, type Room } from '@/components/report/CompareDialog'
-import { COMPS, HOME } from '@/data/reportHome'
+import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
 // Home condition analysis: a renovation score, the home's condition next to the condition that sells best
@@ -12,6 +12,12 @@ const SCALE = ['Poor', 'Fair', 'Good', 'Great', 'Excellent'] as const
 const SCORE = 82 // renovation score out of 100: how much updates could add to the value
 
 const [front, kitchen, living, bath] = HOME.photos
+const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+const area = (sqft: string) => parseInt(sqft.replace(/,/g, ''), 10)
+// the home's as-is value per ft², and the average for the updated (ARV) homes that sold nearby
+const HOME_PER_FT = dollars(3_975_700 / area(HOME_FACTS.sqft))
+const ARV_COMPS = COMPS.filter((c) => c.kind === 'arv')
+const BEST_PER_FT = dollars(ARV_COMPS.reduce((s, c) => s + (parseFloat(c.price.replace(/[$M]/g, '')) * 1e6) / area(c.sqft), 0) / ARV_COMPS.length)
 const RANK = { Excellent: 4, Good: 3, Fair: 2, Poor: 1 } as const
 // the updated homes in the best condition, best first: what each area is compared with
 const BEST = COMPS.filter((c) => c.kind === 'arv').sort((a, b) => RANK[b.condition] - RANK[a.condition] || a.distMi - b.distMi).slice(0, 3)
@@ -73,10 +79,17 @@ function ScoreRing() {
 }
 
 /** A condition as a big light word with its dots set like a unit, a bold title and one line under it. */
-function BigCondition({ title, level, tone, text, to }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string }) {
+function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
   return (
     <div className="flex flex-col">
-      <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+      <span className="flex items-baseline gap-3">
+        <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+        <span className="h-5 w-px self-center bg-[#d8dadf]" />
+        <span className="text-[15px] font-medium tabular-nums text-[var(--ink)]">
+          {perFt}
+          <span className="ml-0.5 text-[13px] font-normal text-[#8f94a1]">/ft²</span>
+        </span>
+      </span>
       <span className="mt-2">
         <Dots level={level} tone={tone} size={8} />
       </span>
@@ -103,10 +116,10 @@ export function ConditionAnalysis() {
       <div className="grid max-w-[1080px] grid-cols-1 items-center gap-10 py-6 @min-[820px]:grid-cols-[176px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16">
         <ScoreRing />
         <div>
-          <BigCondition title="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
+          <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
         </div>
         <div>
-          <BigCondition title="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
+          <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
         </div>
       </div>
 
