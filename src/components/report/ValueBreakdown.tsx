@@ -151,7 +151,7 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
 /** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
 export function HelpPanel({ onExplore, title = 'One team takes your home to its best condition', items = HELP }: { onExplore: () => void; title?: string; items?: HelpItem[] }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
+    <div className="flex h-full flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
       <span className="text-[15px] font-semibold">{title}</span>
       {/* the steps spread to fill the panel, so it never ends in an empty gap */}
       <ul className="my-6 flex flex-1 flex-col justify-evenly gap-5">

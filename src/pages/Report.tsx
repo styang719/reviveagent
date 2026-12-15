@@ -71,7 +71,7 @@ function status(o: Opp, plan: Plan): { label: string; good: boolean } {
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'condition', label: 'Home condition' },
+  { id: 'condition', label: 'Home potential' },
   { id: 'land', label: 'Land potential' },
   { id: 'equity', label: 'Home equity' },
   { id: 'history', label: 'Price history' },
