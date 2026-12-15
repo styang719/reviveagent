@@ -99,7 +99,7 @@ function ValueColumns() {
     </span>
   )
   return (
-    <div ref={ref} className="w-full" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+    <div ref={ref} className="w-full max-w-[320px]" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
       <div className="relative" style={{ height: H }}>
         {guide(base, short(AS_IS), 900)}
         {guide(H, short(ARV), 1400)}
@@ -184,16 +184,15 @@ export function ValueStrip() {
           <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_300px] @min-[1300px]:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[minmax(220px,1fr)_minmax(280px,1.4fr)] @min-[640px]:gap-8 @min-[700px]:p-7 @min-[1300px]:grid-cols-[minmax(0,1fr)_440px]">
+        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_300px] @min-[1300px]:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[minmax(220px,1fr)_minmax(280px,1.4fr)] @min-[640px]:gap-8 @min-[700px]:p-7 @min-[1300px]:grid-cols-[300px_minmax(0,1fr)] @min-[1300px]:gap-14">
             <div className="self-end">
               <ValueColumns />
             </div>
             <div className="flex flex-col">
               <Line label="As-is value" value={fmt(AS_IS)} sub={<CompareLink onClick={() => setSources(true)} />} />
               <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
-              <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
-              <Line label="After Renovation Value" value={fmt(ARV)} />
+              <Line label="After Renovation Value" value={fmt(ARV)} sub={<span className="font-medium text-[var(--green)]">+{fmt(ADDED)} added value</span>} />
               <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
               <div className="flex items-center justify-between gap-4 pt-4">
                 <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
