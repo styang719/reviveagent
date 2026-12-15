@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, Columns2, FileCheck2, HousePlus, PencilRuler } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
@@ -78,9 +78,41 @@ function Size({ value, title, text, to }: { value: number; title: string; text: 
   )
 }
 
+// where the banner's call to action goes; a placeholder until the legislation page exists
+const BILLS_URL = 'https://leginfo.legislature.ca.gov/'
+
+/** A navy note over the section: new state housing bills that could widen what the lot allows. */
+function BillsBanner() {
+  return (
+    <div className="relative mb-4 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
+      <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
+      <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+      <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-[#8fe3d6]">
+          <Landmark className="size-[18px]" strokeWidth={1.75} />
+        </span>
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[15px] font-semibold leading-6">3 Senate bills may unlock opportunities for your property</span>
+          <span className="text-[13px] leading-5 text-white/70">See how housing legislation could expand what you can build.</span>
+        </span>
+      </div>
+      <a
+        href={BILLS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="relative flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
+      >
+        See the bills <ArrowUpRight className="size-4" />
+        <span className="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  )
+}
+
 export function LandPotential() {
   return (
     <div className="flex flex-col gap-4">
+      <BillsBanner />
       <div className="flex flex-col gap-1">
         <h2 className="text-[22px] font-medium leading-8">Land potential analysis</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</p>
