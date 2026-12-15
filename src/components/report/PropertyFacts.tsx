@@ -2,6 +2,7 @@ import { Bath, BedDouble, ChevronRight, Home as HomeIcon, Trees, X } from 'lucid
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
+import { AS_IS } from '@/data/renovation'
 import { cn } from '@/lib/utils'
 
 /** The home's key facts on one line, each with a small icon. */
@@ -38,7 +39,48 @@ export function DetailsButton() {
   )
 }
 
+const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
+
+/** The home's sales over time, newest first, with the value today on top. */
+function PriceHistory() {
+  const events = [
+    { what: 'As-is value', when: 'Today', price: AS_IS, note: `+${fmt(AS_IS - 1_985_000)} since last sale` },
+    { what: 'Sold', when: 'Jul 26, 2017', price: 1_985_000, note: '+$775,000 (+64%)' },
+    { what: 'Sold', when: 'Dec 17, 2003', price: 1_210_000 },
+  ]
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="rounded-xl bg-[#f6f8fc] px-4 py-3 text-[14px] text-[#5b5f6e]">
+        Up <span className="font-medium text-[var(--green)]">{Math.round((AS_IS / 1_210_000 - 1) * 100)}%</span> since it last sold in 2003
+      </p>
+      <ol>
+        {events.map((e, i) => (
+          <li key={e.when} className="flex gap-3.5">
+            <div className="flex w-3 flex-col items-center">
+              <span className={cn('mt-1 size-2.5 rounded-full', i === 0 ? 'bg-[var(--green)] ring-[3px] ring-[var(--green-soft)]' : 'border-2 border-[#c2ceea] bg-white')} />
+              {i < events.length - 1 && <span className="w-[1.5px] flex-1 bg-[var(--brand-primary-border-subtle)]" />}
+            </div>
+            <div className={cn('flex flex-1 gap-3', i < events.length - 1 && 'pb-5')}>
+              <div className="flex flex-1 flex-col">
+                <span className="text-[14px] font-medium leading-5">{e.what}</span>
+                <span className="text-[13px] text-[#8f94a1]">{e.when}</span>
+              </div>
+              <div className="flex flex-col items-end font-medium">
+                <span className="text-[14px] leading-5 tabular-nums">{fmt(e.price)}</span>
+                {e.note && <span className="text-[13px] text-[var(--green)]">{e.note}</span>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+const TABS = ['Details', 'Price history'] as const
+
 function DetailsDialog({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Details')
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -53,7 +95,7 @@ function DetailsDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
         className="rp-menu flex max-h-[88dvh] w-full max-w-[640px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-12px_rgba(27,31,79,0.35)] sm:rounded-3xl"
       >
-        <div className="flex items-start gap-4 border-b border-[#eef0f4] p-6 pb-5">
+        <div className="flex items-start gap-4 p-6 pb-4">
           <img src={HOME.photos[0].src} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="text-[20px] font-medium leading-7">{HOME.address}</h2>
@@ -63,7 +105,27 @@ function DetailsDialog({ onClose }: { onClose: () => void }) {
             <X className="size-5" />
           </button>
         </div>
-        <div className="overflow-y-auto p-6 pt-5">
+        <div role="tablist" aria-label="Property details" className="flex gap-6 border-b border-[#eef0f4] px-6">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                '-mb-px border-b-2 pb-3 text-[14px] font-medium transition-colors',
+                tab === t ? 'border-[#1b2a52] text-[#1b2a52]' : 'border-transparent text-[#8f94a1] hover:text-[#5b5f6e]',
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" className="overflow-y-auto p-6 pt-5">
+          {tab === 'Price history' ? (
+            <PriceHistory />
+          ) : (
+          <>
           <FactsLine className="mb-6 rounded-xl bg-[#f6f8fc] px-4 py-3 text-[14px]" />
           <div className="grid grid-cols-1 gap-x-10 gap-y-7 sm:grid-cols-2">
             {HOME_FACTS.groups.map((g) => (
@@ -80,6 +142,8 @@ function DetailsDialog({ onClose }: { onClose: () => void }) {
               </section>
             ))}
           </div>
+          </>
+          )}
         </div>
       </div>
     </div>

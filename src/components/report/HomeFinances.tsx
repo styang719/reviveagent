@@ -190,9 +190,9 @@ export function HomeFinances() {
 
   return (
     <Active.Provider value={{ active, setActive }}>
-      <div className="mt-2 grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12 @min-[820px]:p-8">
+      <div className="mt-2 grid grid-cols-1 gap-8 @min-[820px]:grid-cols-2 @min-[820px]:gap-12">
         {summary}
-        <div className="flex flex-col @min-[820px]:-mt-4">
+        <div className="flex flex-col rounded-2xl border border-[#e3e7ef] px-4 py-3 @min-[700px]:px-5 @min-[700px]:py-4">
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"

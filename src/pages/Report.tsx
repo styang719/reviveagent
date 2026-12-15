@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Home as HomeIcon, Sparkles, X, CalendarClock, Banknote, Users, ChevronRight } from 'lucide-react'
+import { ArrowRight, Check, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -8,6 +8,8 @@ import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportH
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { LandPotential } from '@/components/report/LandPotential'
 import { HomeFinances } from '@/components/report/HomeFinances'
+import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
+import { ChatHelp } from '@/components/report/ChatHelp'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -75,7 +77,7 @@ const SECTIONS = [
   { id: 'condition', label: 'Home potential' },
   { id: 'land', label: 'Land potential' },
   { id: 'equity', label: 'Home finances' },
-  { id: 'history', label: 'Price history' },
+  { id: 'projects', label: 'Projects near you' },
 ] as const
 type SectionId = (typeof SECTIONS)[number]['id']
 
@@ -420,116 +422,6 @@ function Comps({ onMap }: { onMap: () => void }) {
   )
 }
 
-function PriceHistory() {
-  const events = [
-    { what: 'As-is value', when: 'Today', price: AS_IS, note: `+${fmt(AS_IS - 1_985_000)} since last sale` },
-    { what: 'Sold', when: 'Jul 26, 2017', price: 1_985_000, note: '+$775,000 (+64%)' },
-    { what: 'Sold', when: 'Dec 17, 2003', price: 1_210_000 },
-  ]
-  return (
-    <div id="history" className="flex scroll-mt-6 flex-col gap-3 rounded-2xl border border-[#e3e7ef] p-6">
-      <div className="flex items-center gap-2 font-medium">
-        <span className="flex-1 text-[15px] font-semibold">Price history</span>
-        <span className="text-[13px] text-[var(--green)]">Up {Math.round((AS_IS / 1_210_000 - 1) * 100)}% since 2003</span>
-      </div>
-      <ol>
-        {events.map((e, i) => (
-          <li key={e.when} className="flex gap-3.5">
-            <div className="flex w-3 flex-col items-center">
-              <span className={cn('mt-1 size-2.5 rounded-full', i === 0 ? 'bg-[var(--green)] ring-[3px] ring-[var(--green-soft)]' : 'border-2 border-[#c2ceea] bg-white')} />
-              {i < events.length - 1 && <span className="w-[1.5px] flex-1 bg-[var(--brand-primary-border-subtle)]" />}
-            </div>
-            <div className={cn('flex flex-1 gap-3', i < events.length - 1 && 'pb-4')}>
-              <div className="flex flex-1 flex-col">
-                <span className="text-[14px] font-medium leading-5">{e.what}</span>
-                <span className="text-[13px] text-[#8f94a1]">{e.when}</span>
-              </div>
-              <div className="flex flex-col items-end font-medium">
-                <span className="text-[14px] leading-5 tabular-nums">{fmt(e.price)}</span>
-                {e.note && <span className="text-[13px] text-[var(--green)]">{e.note}</span>}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
-/* ---------- floating help ---------- */
-
-function Help() {
-  const [shown, setShown] = useState(false)
-  const [open, setOpen] = useState(false)
-  // "Explore opportunity" in the land section opens this panel
-  useEffect(() => {
-    const show = () => (setShown(true), setOpen(true))
-    window.addEventListener('revive:help', show)
-    return () => window.removeEventListener('revive:help', show)
-  }, [])
-  useEffect(() => {
-    const t = setTimeout(() => setShown(true), 1500)
-    return () => clearTimeout(t)
-  }, [])
-  const steps = [
-    { icon: HomeIcon, title: 'See your home’s potential', body: 'Value, opportunities and return — this report.', here: true },
-    { icon: CalendarClock, title: 'Meet your advisor, get a plan', body: 'A free call about your goals, then a fixed estimate before you commit.' },
-    { icon: Banknote, title: 'Flexible financing', body: 'Revive can cover the project cost upfront. You repay when it’s done.' },
-    { icon: Users, title: 'We manage the project', body: 'Vetted pros and one point of contact, start to finish.' },
-  ]
-  return (
-    <div className="fixed bottom-4 right-4 z-[1500] flex flex-col items-end gap-3 sm:bottom-10 sm:right-10">
-      {open && (
-        <div className="rp-pop w-[min(400px,calc(100vw-32px))] rounded-2xl bg-white p-5 shadow-[0_12px_40px_rgba(16,24,40,0.16)]">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-[16px] font-medium">How Revive can help</h2>
-              <p className="text-[12px] text-[#5b5f6e]">From report to finished project, in 4 steps</p>
-            </div>
-            <button onClick={() => setOpen(false)} aria-label="Close" className="grid size-7 place-items-center rounded-md bg-[#f0f3fa] text-[#5b5f6e] hover:bg-[#e1e7f5]">
-              <X className="size-3.5" />
-            </button>
-          </div>
-          <ol className="mt-4">
-            {steps.map((s, i) => (
-              <li key={s.title} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <span className={cn('grid size-9 place-items-center rounded-full', s.here ? 'bg-[var(--blue)] text-white' : 'bg-[#f0f3fa] text-[var(--blue)]')}>
-                    <s.icon className="size-4" />
-                  </span>
-                  {i < steps.length - 1 && <span className="my-1 w-[1.5px] flex-1 bg-[#e1e7f5]" />}
-                </div>
-                <div className="pb-3">
-                  <div className="flex items-center gap-2 text-[14px] font-medium">
-                    {s.title}
-                    {s.here && <span className="rounded-full bg-[#f0f3fa] px-2 py-0.5 text-[11px] font-medium text-[var(--blue)]">You’re here</span>}
-                  </div>
-                  <p className="text-[12px] leading-[18px] text-[#5b5f6e]">{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <button className="mt-1 h-10 w-full rounded-lg bg-[var(--blue)] text-[14px] font-medium text-white hover:bg-[var(--blue-hover)]">Discuss your opportunities with Revive</button>
-        </div>
-      )}
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className={cn('flex items-center gap-3 whitespace-nowrap rounded-2xl bg-[#1b1f4f] px-4 py-3 text-left text-white shadow-[0_12px_32px_rgba(27,31,79,0.28)] transition-all duration-[600ms] ease-out hover:bg-[#252a63]', shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0')}
-      >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
-          <img src={mark} alt="" className="h-[18px]" />
-        </span>
-        <span className="hidden flex-1 pr-2 sm:block">
-          <span className="block text-[14px] font-medium leading-5">See how Revive can help</span>
-          <span className="block text-[12px] text-white/60">In 4 simple steps</span>
-        </span>
-        <span className="text-[14px] font-medium sm:hidden">How Revive helps</span>
-        <ChevronRight className={cn('size-4 text-white/70 transition-transform', open && '-rotate-90')} />
-      </button>
-    </div>
-  )
-}
-
 /* ---------- page ---------- */
 
 export default function Report() {
@@ -629,13 +521,15 @@ export default function Report() {
                 <Comps onMap={openComps} />
               </section>
             )}
-            <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6 pb-24">
+            <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
                 <p className="text-[14px] leading-5 text-[#5b5f6e]">Your equity, and what you could take home if you sell after renovating.</p>
               </div>
               <HomeFinances />
-              <PriceHistory />
+            </section>
+            <section id="projects" className="@container scroll-mt-6 pb-24">
+              <ProjectsNearYou />
             </section>
           </div>
         </div>
@@ -652,7 +546,7 @@ export default function Report() {
         />
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
-      <Help />
+      <ChatHelp />
     </div>
   )
 }
