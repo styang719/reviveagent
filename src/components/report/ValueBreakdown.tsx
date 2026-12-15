@@ -29,7 +29,7 @@ const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 /** A key figure: a label on the left, its value on the right, and an optional note under them. */
 function Line({ label, value, teal, sub }: { label: string; value: string; teal?: boolean; sub?: ReactNode }) {
   return (
-    <div className={cn('flex min-h-12 flex-1 flex-col justify-center border-b border-[#eef0f4]', sub && 'gap-1 py-3')}>
+    <div className="flex flex-col gap-1 border-b border-[#eef0f4] py-4">
       <div className="flex items-center justify-between gap-4">
         <span className="text-[15px] text-[#5b5f6e]">{label}</span>
         <span className={cn('shrink-0 text-[17px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
@@ -74,9 +74,9 @@ function ValueColumns() {
   const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
 
   const col = (word: string, level: number, tone: 'navy' | 'teal', added: number, delay: number) => (
-    <div className="flex w-[80px] flex-col items-center">
+    <div className="flex w-[64px] flex-col items-center">
       {/* figures live in the table beside the chart */}
-      <div className="flex w-[72px] flex-col items-center justify-end gap-2.5" style={{ height: H }}>
+      <div className="flex w-16 flex-col items-center justify-end gap-2.5" style={{ height: H }}>
         {added > 0 && (
           <span className="relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
             <span className="text-[14px] font-semibold text-white" style={fade(delay + 1300)}>
@@ -93,7 +93,7 @@ function ValueColumns() {
     </div>
   )
   return (
-    <div ref={ref} className="flex items-end gap-8" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+    <div ref={ref} className="flex items-end gap-5" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
       {col('Fair', 2, 'navy', 0, 0)}
       {col('Great', 4, 'teal', H - base, 150)}
     </div>
@@ -133,7 +133,7 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
 /** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
 function HelpPanel({ onExplore }: { onExplore: () => void }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6">
+    <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
       <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
       <ul className="mb-8 mt-5 flex flex-col gap-5">
         {HELP.map(({ icon: Icon, title, text }) => (
@@ -148,7 +148,7 @@ function HelpPanel({ onExplore }: { onExplore: () => void }) {
           </li>
         ))}
       </ul>
-      <Cta onClick={onExplore} className="mt-auto self-start max-[480px]:self-stretch" />
+      <Cta onClick={onExplore} className="mt-auto self-stretch" />
     </div>
   )
 }
@@ -167,8 +167,8 @@ export function ValueStrip() {
           <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(260px,300px)]">
-          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-12 @min-[700px]:p-8">
+        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:items-center @min-[640px]:gap-8 @min-[700px]:p-7">
             <div className="self-end">
               <ValueColumns />
             </div>
@@ -178,7 +178,7 @@ export function ValueStrip() {
               <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
               <Line label="After Renovation Value" value={fmt(ARV)} />
               <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
-              <div className="flex min-h-12 flex-1 items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-4 pt-4">
                 <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
                 <span className="shrink-0 text-[17px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
               </div>
