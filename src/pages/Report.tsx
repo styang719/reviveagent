@@ -120,7 +120,7 @@ function Values({ selected, onComps, onOpps }: { selected: Opp[]; onComps: () =>
 
 function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; openComps: () => void }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-[100px] lg:h-[calc(100vh-124px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-124px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -456,7 +456,7 @@ function Equity() {
           <span className="text-[12px] text-[#8f94a1]">6.25% · 30-yr fixed · tap to edit</span>
         </div>
       </div>
-      <div id="history" className="flex scroll-mt-28 flex-col gap-3 border-t border-[var(--brand-primary-border-subtle)] pt-5">
+      <div id="history" className="flex scroll-mt-6 flex-col gap-3 border-t border-[var(--brand-primary-border-subtle)] pt-5">
         <div className="flex items-center gap-2 font-medium">
           <span className="flex-1 text-[14px]">Price history</span>
           <span className="text-[12px] text-[#15803d]">Up {Math.round((AS_IS / 1_210_000 - 1) * 100)}% since 2003</span>
@@ -563,12 +563,13 @@ export default function Report() {
   const [active, setActive] = useState<SectionId>('opportunities')
   const [photos, setPhotos] = useState(false)
   const navigate = useNavigate()
+  const scroller = useRef<HTMLElement>(null)
   const openComps = () => navigate('/report/comps')
   const selected = useMemo(() => OPPS.filter((o) => picked.has(o.k)), [picked])
 
   const go = (id: SectionId) => {
     setActive(id)
-    if (id === 'overview') window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (id === 'overview') scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const toggle = (k: OppKey) =>
@@ -580,17 +581,17 @@ export default function Report() {
     })
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       <ReportHeader />
-      <main className="min-w-0 flex-1 px-4 pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
+      <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 print:overflow-visible pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">
-            <section id="overview" className="flex scroll-mt-28 flex-col gap-4">
+            <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
-            <section id="opportunities" className="@container flex scroll-mt-28 flex-col gap-4">
+            <section id="opportunities" className="@container flex scroll-mt-6 flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Top opportunities for your home</h2>
                 <p className="text-[14px] leading-5 text-[#5b5f6e]">Select the ones you’re interested in. Your potential value on the left updates as you choose.</p>
@@ -602,10 +603,10 @@ export default function Report() {
                 <PlanCard plan={plan} onOpen={() => setPlanOpen(true)} />
               </div>
             </section>
-            <section id="comps" className="scroll-mt-28">
+            <section id="comps" className="scroll-mt-6">
               <Comps onMap={openComps} />
             </section>
-            <section id="equity" className="flex scroll-mt-28 flex-col gap-4 pb-24">
+            <section id="equity" className="flex scroll-mt-6 flex-col gap-4 pb-24">
               <h2 className="text-[22px] font-medium leading-8">Home equity</h2>
               <Equity />
             </section>

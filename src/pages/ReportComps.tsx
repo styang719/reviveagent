@@ -22,9 +22,9 @@ export default function ReportComps() {
   const count = (k: Filter) => (k === 'all' ? COMPS.length : COMPS.filter((c) => c.kind === k).length)
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[var(--ink)]">
+    <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       <ReportHeader />
-      <main className="min-w-0 flex-1 px-4 pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 print:overflow-visible pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
         <div className="mx-auto flex max-w-[1980px] flex-col gap-6">
           <Link to="/report" className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
             <ArrowLeft className="size-4" /> Back to report

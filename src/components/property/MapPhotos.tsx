@@ -252,7 +252,6 @@ function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
   )
 }
 
-const CARD_LIFT = 118 // px the clicked comp sits below the map's middle, leaving room for its card above it
 
 /** The clicked comp's card, pinned above its dot, following the map as it moves and zooms. */
 function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; onClose: () => void }) {
@@ -261,11 +260,21 @@ function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; on
   const ref = useRef<HTMLDivElement>(null)
   useMapEvents({ move: () => redraw((n) => n + 1), zoom: () => redraw((n) => n + 1), click: onClose })
   useEffect(() => {
-    if (ref.current) {
-      L.DomEvent.disableClickPropagation(ref.current)
-      L.DomEvent.disableScrollPropagation(ref.current)
-    }
-  }, [])
+    const el = ref.current
+    if (!el) return
+    L.DomEvent.disableClickPropagation(el)
+    L.DomEvent.disableScrollPropagation(el)
+    // Keep the zoom; pan only as far as needed so the whole card sits inside the map box.
+    const pt = map.latLngToContainerPoint(at)
+    const { x: W, y: H } = map.getSize()
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    const PAD = 16 // sides and bottom; the top keeps 60px clear for the "See all" button
+    const box = { l: pt.x - w / 2, r: pt.x + w / 2, t: pt.y - h, b: pt.y + 12 }
+    const dx = box.l < PAD ? box.l - PAD : box.r > W - PAD ? box.r - (W - PAD) : 0
+    const dy = box.t < 60 ? box.t - 60 : box.b > H - PAD ? box.b - (H - PAD) : 0
+    if (dx || dy) map.panBy([dx, dy], { animate: true, duration: 0.45, easeLinearity: 0.4 })
+  }, [map, at])
   const p = map.latLngToContainerPoint(at)
   return (
     <div ref={ref} className="mp-card absolute z-[700] -translate-x-1/2 -translate-y-full pb-4" style={{ left: p.x, top: p.y }}>
@@ -295,15 +304,8 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
   const fit = () => map?.fitBounds(bounds, FIT)
   const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
-  // clicking a comp zooms in a little and centres it, with its card above the dot
-  const pick = (i: number) => {
-    if (open === i) return setOpen(null)
-    setOpen(i)
-    if (!map) return
-    const z = Math.min(16.5, Math.max(map.getZoom() + 1, 15.5))
-    const centre = map.unproject(map.project(pts[i], z).subtract([0, CARD_LIFT]), z)
-    map.flyTo(centre, z, { duration: 0.7 })
-  }
+  // clicking a comp opens its card above the dot; the card nudges the map just enough to fit (no zoom)
+  const pick = (i: number) => setOpen(open === i ? null : i)
   const done = reach >= maxMi
 
   return (

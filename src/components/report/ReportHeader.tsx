@@ -65,7 +65,7 @@ export function ReportHeader() {
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 
   return (
-    <header className="sticky top-0 z-[1100] bg-white px-4 py-4 sm:px-10 lg:py-5 print:hidden">
+    <header className="relative z-[1100] shrink-0 border-b border-[#eef0f4] bg-white px-4 py-4 sm:px-10 lg:py-5 print:hidden">
       <div className="mx-auto flex max-w-[1980px] items-center justify-between gap-4">
         <Link to="/report" aria-label="Revive" className="shrink-0">
           <img src={logo} alt="Revive" className="h-7 w-auto" />
