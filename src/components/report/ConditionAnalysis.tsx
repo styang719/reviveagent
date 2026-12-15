@@ -89,7 +89,7 @@ function ScoreRing() {
 /** A condition as a big light word with its dots set like a unit, a bold title and one line under it. */
 function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
   return (
-    <div className="flex flex-col items-center text-center">
+    <div className="flex flex-col">
       <span className="flex items-baseline gap-3">
         <span className={cn('text-[26px] font-semibold leading-8 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
         <span className="h-5 w-px self-center bg-[#d8dadf]" />
@@ -102,8 +102,8 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
         <Dots level={level} tone={tone} size={8} />
       </span>
       <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
-      <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
-      <Link to={to} className="group mt-5 flex items-center gap-1.5 text-[14px] font-medium text-[var(--blue)]">
+      <p className="mb-5 mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
+      <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
     </div>
@@ -121,14 +121,12 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-start justify-items-center gap-10 py-6 @min-[820px]:grid-cols-3 @min-[820px]:gap-x-8">
-        <div className="self-center">
-          <ScoreRing />
-        </div>
-        <div>
+      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,300px)_minmax(0,300px)] @min-[820px]:justify-center @min-[820px]:gap-x-16 @min-[1100px]:gap-x-24">
+        <ScoreRing />
+        <div className="flex">
           <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text={`Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`} to="/report/comps?tab=asis" />
         </div>
-        <div>
+        <div className="flex">
           <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="Top sales near you were updated and well kept, ready to move in." to="/report/comps?tab=arv" />
         </div>
       </div>
