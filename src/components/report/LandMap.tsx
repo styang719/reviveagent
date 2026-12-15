@@ -56,7 +56,7 @@ function Controls({ satellite, setSatellite }: { satellite: boolean; setSatellit
 type Part = 'open' | 'house' | 'lot' | null
 
 export function LandMap() {
-  const [satellite, setSatellite] = useState(false)
+  const [satellite, setSatellite] = useState(true) // opens on the satellite view
   const [hover, setHover] = useState<Part>(null)
   const [pack, setPack] = useState<Pack | null>(null)
   useEffect(() => {
