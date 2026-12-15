@@ -14,7 +14,7 @@ export function FactsLine({ className }: { className?: string }) {
     { Icon: Trees, text: `${f.lot} ft² lot` },
   ]
   return (
-    <ul className={cn('flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] leading-5 text-[var(--ink)]', className)}>
+    <ul className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-5 text-[var(--ink)]', className)}>
       {items.map(({ Icon, text }) => (
         <li key={text} className="flex items-center gap-1.5 whitespace-nowrap">
           <Icon className="size-4 text-[#8f94a1]" strokeWidth={1.75} />

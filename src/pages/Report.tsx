@@ -585,7 +585,7 @@ export default function Report() {
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       <ReportHeader />
       <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 print:overflow-visible pb-6 pt-4 sm:px-10 lg:pb-10 lg:pt-6">
-        <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[312px_minmax(0,1fr)] lg:gap-12">
+        <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} openComps={openComps} />
           <div className="flex min-w-0 flex-col gap-12">
             <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
