@@ -30,20 +30,20 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 }
 
 function ScoreRing() {
-  const r = 66
+  const r = 56
   const c = 2 * Math.PI * r
   return (
-    <div className="flex flex-col items-center gap-3 text-center">
-      <div className="relative size-[164px]">
-        <svg viewBox="0 0 164 164" className="size-full -rotate-90">
-          <circle cx="82" cy="82" r={r} fill="none" stroke="#d3ece7" strokeWidth="9" />
+    <div className="flex w-fit flex-col items-center gap-4">
+      <div className="relative size-[132px]">
+        <svg viewBox="0 0 132 132" className="size-full -rotate-90">
+          <circle cx="66" cy="66" r={r} fill="none" stroke="#d3ece7" strokeWidth="8" />
           <circle
-            cx="82"
-            cy="82"
+            cx="66"
+            cy="66"
             r={r}
             fill="none"
             stroke="#058071"
-            strokeWidth="9"
+            strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - SCORE / 100)}
@@ -51,28 +51,32 @@ function ScoreRing() {
             style={{ ['--rp-c' as string]: c }}
           />
         </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center pl-2">
           <span className="flex items-start">
-            <span className="text-[46px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
-            <span className="ml-0.5 mt-0.5 text-[13px] font-light leading-none text-[#5b5f6e]">/100</span>
+            <span className="text-[40px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
+            <span className="ml-0.5 text-[18px] font-light leading-none">%</span>
           </span>
         </div>
       </div>
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-medium">Renovation score</span>
-        <span className="text-[13px] leading-5 text-[#5b5f6e]">High upside from updates</span>
-      </div>
+      <span className="text-[15px]">
+        <span className="font-semibold">Renovation</span> score
+      </span>
     </div>
   )
 }
 
-function BigCondition({ eyebrow, level, tone, text }: { eyebrow: string; level: number; tone: 'navy' | 'teal'; text: string }) {
+/** A condition as a big light word with its dots set like a unit, a bold title and one line under it. */
+function BigCondition({ title, level, tone, text }: { title: string; level: number; tone: 'navy' | 'teal'; text: string }) {
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{eyebrow}</span>
-      <span className={cn('text-[44px] font-medium leading-[48px]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
-      <Dots level={level} tone={tone} size={9} />
-      <p className="mt-1 max-w-[300px] text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
+    <div className="flex flex-col">
+      <span className="flex items-start gap-2.5">
+        <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+        <span className="mt-2">
+          <Dots level={level} tone={tone} size={7} />
+        </span>
+      </span>
+      <span className="mt-3 text-[15px] font-semibold leading-[22px]">{title}</span>
+      <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
     </div>
   )
 }
@@ -87,13 +91,13 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-center gap-8 py-2 @min-[820px]:grid-cols-[210px_1fr_1fr] @min-[820px]:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 py-4 @min-[820px]:grid-cols-[180px_1fr_1fr] @min-[820px]:gap-14">
         <ScoreRing />
-        <div>
-          <BigCondition eyebrow="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." />
+        <div className="@min-[820px]:pt-3">
+          <BigCondition title="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." />
         </div>
-        <div>
-          <BigCondition eyebrow="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." />
+        <div className="@min-[820px]:pt-3">
+          <BigCondition title="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." />
         </div>
       </div>
 
