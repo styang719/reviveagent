@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, HardHat, PencilRuler, X } from 'lucide-react'
+import { ArrowRight, CalendarClock, HardHat, PencilRuler, TrendingUp, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
@@ -26,21 +26,21 @@ const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
-/** One line of the sheet: a label on the left, its value on the right. */
-function Line({ label, value, teal, big }: { label: string; value: string; teal?: boolean; big?: boolean }) {
+/** One line of the sheet: a label on the left, its value on the right. Lines share the column's height evenly. */
+function Line({ label, value, teal }: { label: string; value: string; teal?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-[#e3e7ef] py-3.5 last:border-0">
-      <span className={cn('text-[15px]', big ? 'font-semibold text-[var(--ink)]' : 'text-[#5b5f6e]')}>{label}</span>
-      <span className={cn('shrink-0 tabular-nums', big ? 'text-[26px] font-semibold leading-8 text-[var(--green)]' : 'text-[17px] font-medium', teal && 'text-[var(--green)]')}>{value}</span>
+    <div className="flex min-h-[52px] flex-1 items-center justify-between gap-4 border-b border-[#eef0f4] last:border-0">
+      <span className="text-[15px] text-[#5b5f6e]">{label}</span>
+      <span className={cn('shrink-0 text-[17px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
     </div>
   )
 }
 
 // How the work gets done. Kept brand-neutral: the report can be white-labeled by an agent.
 const HELP = [
-  { icon: PencilRuler, title: 'Design', text: 'Updates planned around what buyers pay for nearby, so the budget goes where it adds the most value.' },
-  { icon: HardHat, title: 'Build', text: 'Licensed contractors handle permits and construction, with one point of contact from start to finish.' },
-  { icon: CalendarClock, title: 'Pay when you sell', text: 'No upfront cost. The renovation is paid back from the sale, so your savings stay untouched.' },
+  { icon: PencilRuler, title: 'Design', text: 'Updates planned around what buyers pay for nearby.' },
+  { icon: HardHat, title: 'Build', text: 'Licensed contractors handle permits and construction.' },
+  { icon: CalendarClock, title: 'Pay when you sell', text: 'No upfront cost. It is paid back from the sale.' },
 ]
 
 /** The numbers for getting to Great, next to how the work gets done, in one soft grey panel. */
@@ -48,26 +48,32 @@ export function ValueStrip() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <section className="grid grid-cols-1 gap-10 rounded-3xl bg-[#f3f5f9] p-6 @min-[600px]:p-8 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[900px]:gap-14 @min-[900px]:p-10">
-        <div className="flex flex-col">
-          <h3 className="text-[18px] font-medium leading-7">What it takes to get to Great</h3>
+      <section className="grid grid-cols-1 gap-8 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[900px]:gap-12">
+        {/* padded like the grey panel beside it, so titles and bottoms line up across */}
+        <div className="flex flex-col @min-[900px]:py-9">
+          <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
           <p className="mt-1 text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
-          <div className="mt-3 flex flex-col">
+          <div className="mt-3 flex flex-1 flex-col">
             <Line label="As-is value" value={fmt(AS_IS)} />
             <Line label="Investment" value={fmt(COST)} />
-            <Line label="Timeline" value={TIMELINE} />
             <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
-            <Line label="Return on investment" big value={`${ROI}%`} />
+            <Line label="After Renovation Value" value={fmt(ARV)} />
+            <Line label="Timeline" value={TIMELINE} />
           </div>
-          <button onClick={() => setOpen(true)} className="group mt-4 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
-            See detailed breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
+          {/* the result: set apart by a tinted band, not by a bigger number */}
+          <div className="mt-4 flex h-12 shrink-0 items-center justify-between gap-4 rounded-xl bg-[#dff1ed] px-4">
+            <span className="flex items-center gap-2.5 text-[15px] font-semibold text-[#0b4f47]">
+              <TrendingUp className="size-[18px] text-[var(--green)]" strokeWidth={2} />
+              Return on investment
+            </span>
+            <span className="text-[17px] font-semibold tabular-nums text-[var(--green)]">{ROI}%</span>
+          </div>
         </div>
 
-        <div className="flex flex-col border-t border-[#e3e7ef] pt-8 @min-[900px]:border-l @min-[900px]:border-t-0 @min-[900px]:pl-14 @min-[900px]:pt-0">
+        <div className="flex flex-col rounded-3xl bg-[#f3f5f9] p-6 @min-[600px]:p-9">
           <h3 className="text-[18px] font-medium leading-7">How the renovation works</h3>
           <p className="mt-1 text-[14px] leading-5 text-[#5b5f6e]">One team takes it from plan to finish.</p>
-          <ul className="mt-6 flex flex-col gap-6">
+          <ul className="mb-8 mt-6 flex flex-col gap-5">
             {HELP.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
@@ -80,7 +86,7 @@ export function ValueStrip() {
               </li>
             ))}
           </ul>
-          <button className="mt-8 flex h-12 items-center justify-center gap-2 self-start rounded-xl bg-[#1b2a52] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:self-stretch">
+          <button onClick={() => setOpen(true)} className="mt-auto flex h-12 items-center justify-center gap-2 self-start rounded-xl bg-[#1b2a52] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:self-stretch">
             Explore opportunity <ArrowRight className="size-4" />
           </button>
         </div>

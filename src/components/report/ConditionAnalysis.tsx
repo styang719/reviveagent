@@ -127,7 +127,7 @@ export function ConditionAnalysis() {
           <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text={`Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`} to="/report/comps?tab=asis" />
         </div>
         <div>
-          <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
+          <BigCondition title="Sells best nearby" level={4} tone="teal" perFt={BEST_PER_FT} text="Top sales near you were updated and well kept, ready to move in." to="/report/comps?tab=arv" />
         </div>
       </div>
 
@@ -155,7 +155,7 @@ export function ConditionAnalysis() {
                 onClick={() => setOpen(a.room)}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white text-left transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
               >
-                <div className="relative aspect-[4/3] overflow-hidden">
+                <div className="relative aspect-video overflow-hidden">
                   <img src={a.photo} alt={`Your ${a.name.toLowerCase()}`} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   <span className={cn('absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium shadow-sm', NEED[need(gap)].cls)}>
                     <span className={cn('size-1.5 rounded-full', NEED[need(gap)].dot)} />
