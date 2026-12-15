@@ -95,7 +95,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?
 /** One condition: the grade set large and light with its price per ft² beside it, then its dots, a bold title, one grey line and a link. */
 function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
   return (
-    <div className="flex max-w-[280px] flex-col">
+    <div className="flex min-w-0 flex-1 flex-col @min-[580px]:max-w-[320px] @min-[960px]:w-[320px] @min-[960px]:flex-none">
       <span className="flex items-baseline gap-3">
         <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
         <span className="text-[16px] tabular-nums text-[var(--ink)]">
@@ -107,7 +107,7 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
         <Dots level={level} tone={tone} size={8} />
       </span>
       <span className="mt-4 text-[17px] font-semibold leading-6">{title}</span>
-      <p className="mt-1 text-[15px] leading-[22px] text-[#5b5f6e]">{text}</p>
+      <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
@@ -121,7 +121,7 @@ const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const,
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 function ScoreRow() {
   return (
-    <div className="flex flex-col gap-10 py-6 @min-[580px]:flex-row @min-[580px]:justify-center @min-[580px]:gap-14 @min-[820px]:gap-20">
+    <div className="flex flex-col gap-10 py-6 @min-[580px]:flex-row @min-[580px]:justify-center @min-[580px]:gap-12 @min-[960px]:gap-16">
       <div className="flex justify-center">
         <ScoreRing size={176} />
       </div>
