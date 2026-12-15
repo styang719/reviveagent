@@ -106,11 +106,6 @@ function Values({ selected }: { selected: Opp[] }) {
   const arv = AS_IS + gain
   return (
     <div className="flex shrink-0 flex-col gap-3">
-      <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]">
-        <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
-        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
-        <Condition level={2} word="Fair" />
-      </div>
       <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white">
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
         <span className="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#6f8fe0]/20 blur-2xl" />
@@ -125,6 +120,11 @@ function Values({ selected }: { selected: Opp[] }) {
         <div className="relative">
           {gain > 0 ? <Condition level={4} word="Great" dark /> : <span className="text-[13px] text-[#aebbdc]">Select an opportunity to see this value.</span>}
         </div>
+      </div>
+      <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]">
+        <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
+        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
+        <Condition level={2} word="Fair" />
       </div>
     </div>
   )

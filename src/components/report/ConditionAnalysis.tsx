@@ -18,6 +18,13 @@ const area = (sqft: string) => parseInt(sqft.replace(/,/g, ''), 10)
 const HOME_PER_FT = dollars(3_975_700 / area(HOME_FACTS.sqft))
 const ARV_COMPS = COMPS.filter((c) => c.kind === 'arv')
 const BEST_PER_FT = dollars(ARV_COMPS.reduce((s, c) => s + (parseFloat(c.price.replace(/[$M]/g, '')) * 1e6) / area(c.sqft), 0) / ARV_COMPS.length)
+// what an area needs, from how far it sits below the condition that sells best nearby
+const need = (gap: number) => (gap <= 0 ? 'ready' : gap === 1 ? 'refresh' : 'reno')
+const NEED = {
+  ready: { label: 'Market ready', cls: 'bg-[var(--green)] text-white', dot: 'bg-white' },
+  refresh: { label: 'Light refresh', cls: 'bg-white text-[#3e62b6]', dot: 'bg-[#3e62b6]' },
+  reno: { label: 'Renovation', cls: 'bg-white text-[#a8641a]', dot: 'bg-[#d08a2e]' },
+} as const
 const RANK = { Excellent: 4, Good: 3, Fair: 2, Poor: 1 } as const
 // the updated homes in the best condition, best first: what each area is compared with
 const BEST = COMPS.filter((c) => c.kind === 'arv').sort((a, b) => RANK[b.condition] - RANK[a.condition] || a.distMi - b.distMi).slice(0, 3)
@@ -149,13 +156,9 @@ export function ConditionAnalysis() {
               >
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <img src={a.photo} alt={`Your ${a.name.toLowerCase()}`} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-                  <span
-                    className={cn(
-                      'absolute left-3 top-3 rounded-full px-2.5 py-1 text-[12px] font-medium shadow-sm',
-                      gap > 0 ? 'bg-white text-[#3e62b6]' : 'bg-[var(--green)] text-white',
-                    )}
-                  >
-                    {gap > 0 ? `${gap} ${gap === 1 ? 'step' : 'steps'} to ${SCALE[a.best - 1]}` : 'On par'}
+                  <span className={cn('absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium shadow-sm', NEED[need(gap)].cls)}>
+                    <span className={cn('size-1.5 rounded-full', NEED[need(gap)].dot)} />
+                    {NEED[need(gap)].label}
                   </span>
                   <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/90 px-3 py-1.5 text-[13px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                     <ArrowLeftRight className="size-3.5" /> Compare
