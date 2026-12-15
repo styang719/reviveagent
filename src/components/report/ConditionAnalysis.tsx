@@ -95,7 +95,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?
 /** One condition: the grade set large and light with its price per ft² beside it, then its dots, a bold title, one grey line and a link. */
 function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
   return (
-    <div className="flex min-w-0 max-w-[400px] flex-col">
+    <div className="flex min-w-0 flex-col">
       <span className="flex items-baseline gap-3">
         <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
         <span className="text-[16px] tabular-nums text-[var(--ink)]">
@@ -121,10 +121,11 @@ const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const,
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 function ScoreRow() {
   return (
-    <div className="grid grid-cols-1 gap-10 py-6 @min-[580px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[580px]:gap-x-12 @min-[960px]:gap-x-16 @min-[1200px]:gap-x-20">
-      <div className="flex justify-center">
+    <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,340px)] @min-[820px]:justify-between @min-[1200px]:grid-cols-[auto_1px_minmax(0,420px)_minmax(0,420px)]">
+      <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
         <ScoreRing size={176} />
       </div>
+      <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
       <BigCondition {...TODAY} />
       <BigCondition {...BEST_COND} />
     </div>

@@ -64,7 +64,7 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
 /** A floor area as a big light number with its unit, a bold title, one line under it and a link to comps. */
 function Size({ value, title, text, to }: { value: number; title: string; text: string; to: string }) {
   return (
-    <div className="flex min-w-0 max-w-[400px] flex-col">
+    <div className="flex min-w-0 flex-col">
       <span className="flex items-baseline gap-1">
         <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums">{fmt(value)}</span>
         <span className="text-[16px]">ft²</span>
@@ -116,9 +116,9 @@ export function LandPotential() {
       </div>
       <BillsBanner />
 
-      {/* same layout as the condition score row above: ring, then two equal columns */}
-      <div className="grid grid-cols-1 gap-10 py-10 @min-[580px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[580px]:gap-x-12 @min-[960px]:gap-x-16 @min-[1200px]:gap-x-20">
-        <div className="flex justify-center">
+      {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
+      <div className="grid grid-cols-1 gap-10 py-10 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,340px)] @min-[820px]:justify-between @min-[1200px]:grid-cols-[auto_1px_minmax(0,420px)_minmax(0,420px)]">
+        <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
           <ScoreRing
             value={OPEN}
             size={176}
@@ -129,6 +129,7 @@ export function LandPotential() {
             }
           />
         </div>
+        <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
         <Size
           value={NOW}
           title="Existing property"
