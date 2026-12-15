@@ -109,7 +109,7 @@ function Values({ selected }: { selected: Opp[] }) {
         <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
         <Condition level={2} word="Fair" />
       </div>
-      <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white shadow-[0_12px_28px_-12px_rgba(27,42,82,0.55)]">
+      <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white">
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
         <span className="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#6f8fe0]/20 blur-2xl" />
         <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
