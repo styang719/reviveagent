@@ -472,6 +472,9 @@
 .mp-card { animation: mp-card-in 0.3s 0.35s ease-out both; }
 .rp-menu { animation: mp-card-in 0.16s ease-out both; }
 @keyframes mp-card-in { from { opacity: 0; margin-top: 8px; } }
+.mp-comp.muted .mp-tag { background: rgba(255, 255, 255, 0.9); color: #8f94a1; font-weight: 500; box-shadow: 0 1px 4px rgba(16, 24, 40, 0.1); }
+.mp-comp.muted .mp-dot { background: #fff; box-shadow: 0 0 0 2px #b6b9c3; }
+.mp-comp.hl .mp-tag { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 2px #1b2a52, 0 6px 16px rgba(16, 24, 40, 0.22); }
 .mp-comp.on .mp-tag { visibility: hidden; } /* its card sits there instead */
 .mp-greyed { filter: grayscale(1) contrast(0.72) brightness(1.1); }
 .mp-radius { transition: fill-opacity 0.6s ease, stroke-opacity 0.6s ease; }

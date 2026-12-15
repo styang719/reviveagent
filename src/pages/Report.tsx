@@ -5,6 +5,7 @@ import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
 import { ReportHeader } from '@/components/report/ReportHeader'
+import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
 import lotAfter from '@/assets/report/lot-after.webp'
@@ -12,7 +13,7 @@ import aduBefore from '@/assets/report/adu-before.webp'
 import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
-import { COMPS, HOME } from '@/data/reportHome'
+import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 
 // Report v6 from Figma ("Report v6 — sticky summary"), as a working page: a pinned summary on the left
 // (photo, values, a static section index) and the report on the right. Picking opportunities updates the
@@ -126,13 +127,13 @@ function LeftSummary({ selected, active, go, onPhotos, openComps }: { selected: 
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
           <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{HOME.photoCount} photos</span>
         </button>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[16px] font-medium leading-6">{HOME.address}</h1>
-          <p className="text-[12px] leading-[18px] text-[#5b5f6e]">
-            San Carlos, CA 94070 · 4 bd · 3.5 ba
-            <br />
-            3,760 ft² home · 10,350 ft² lot
-          </p>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
+          <FactsLine className="mt-2" />
+          <div className="mt-2">
+            <DetailsButton />
+          </div>
         </div>
       </div>
       <Values selected={selected} onComps={openComps} onOpps={() => go('opportunities')} />

@@ -36,3 +36,52 @@ export const COMPS: MapComp[] = [
   { address: '41 Alameda Ter', kind: 'asis', price: '$3.76M', sold: 'Aug 7', beds: 3, baths: 2, sqft: '2,940', distMi: 0.6, bearing: 15, condition: 'Fair', photo: comp3 },
   { address: '1290 Summit Pl', kind: 'arv', price: '$4.88M', sold: 'Oct 21', beds: 4, baths: 3.5, sqft: '3,610', distMi: 0.35, bearing: 120, condition: 'Good', photo: comp1 },
 ]
+
+/** The home's facts for the address block and the "All property details" dialog (sample record details). */
+export const HOME_FACTS = {
+  city: 'San Carlos, CA 94070',
+  beds: 4,
+  baths: 3.5,
+  sqft: '3,760',
+  lot: '10,350',
+  groups: [
+    {
+      title: 'Overview',
+      rows: [
+        ['Property type', 'Single-family home'],
+        ['Year built', '1962'],
+        ['Stories', '2'],
+        ['Style', 'Traditional'],
+      ],
+    },
+    {
+      title: 'Interior',
+      rows: [
+        ['Bedrooms', '4'],
+        ['Bathrooms', '3 full, 1 half'],
+        ['Living area', '3,760 ft²'],
+        ['Heating', 'Forced air'],
+        ['Cooling', 'Central air'],
+        ['Fireplace', '1, living room'],
+      ],
+    },
+    {
+      title: 'Lot and parking',
+      rows: [
+        ['Lot size', '10,350 ft² (0.24 acres)'],
+        ['Zoning', 'R-1, single-family'],
+        ['Garage', '2-car, attached'],
+        ['Pool', 'None'],
+      ],
+    },
+    {
+      title: 'Public record',
+      rows: [
+        ['Parcel number (APN)', '049-430-040'],
+        ['County', 'San Mateo'],
+        ['Last sold', 'Jul 26, 2017'],
+        ['Property tax (2025)', '$22,480'],
+      ],
+    },
+  ],
+} as const

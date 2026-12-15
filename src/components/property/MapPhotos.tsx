@@ -284,10 +284,39 @@ function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; on
   )
 }
 
-function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: MapComp[]; simple?: boolean; onOpen?: () => void }) {
+type MapViewProps = {
+  home: MapPhotosHome
+  comps: MapComp[]
+  simple?: boolean
+  onOpen?: () => void
+  /** comps left out of the estimate, drawn faded */
+  muted?: boolean[]
+  /** the comp hovered in a list beside the map, raised and outlined */
+  hl?: number | null
+  /** open a comp's card from outside (bump `n` to reopen the same one) */
+  focus?: { i: number; n: number } | null
+}
+
+function MapView({ home, comps, simple, onOpen, muted, hl, focus }: MapViewProps) {
   const [satellite, setSatellite] = useState(false)
   const [lotLines, setLotLines] = useState(!simple)
   const [open, setOpen] = useState<number | null>(null)
+  const markers = useRef<(L.Marker | null)[]>([])
+  // faded / highlighted states go straight onto the marker elements, so hovering never rebuilds the icons
+  useEffect(() => {
+    markers.current.forEach((m, i) => {
+      const el = m?.getElement()?.querySelector('.mp-comp')
+      if (!el || !m) return
+      el.classList.toggle('muted', !!muted?.[i])
+      el.classList.toggle('hl', hl === i)
+      m.setZIndexOffset(open === i ? 900 : hl === i ? 800 : muted?.[i] ? -100 : 0)
+    })
+  })
+  const [prevFocus, setPrevFocus] = useState(focus)
+  if (focus !== prevFocus) {
+    setPrevFocus(focus)
+    if (focus) setOpen(focus.i)
+  }
   const [map, setMap] = useState<L.Map | null>(null)
   const [pack, setPack] = useState<Pack | null>(null)
   useEffect(() => {
@@ -349,8 +378,10 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
           <Marker
             key={c.address}
             position={pts[i]}
+            ref={(m) => {
+              markers.current[i] = m
+            }}
             icon={compIcon(c, open === i)}
-            zIndexOffset={open === i ? 900 : 0}
             eventHandlers={{ click: () => pick(i) }}
           />
         ))}
@@ -388,13 +419,18 @@ function MapView({ home, comps, simple, onOpen }: { home: MapPhotosHome; comps: 
 
       {/* bottom left: legend */}
       {simple ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-3 rounded-full bg-white/95 px-3.5 py-2 text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-76px)] flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap rounded-2xl bg-white/95 px-3.5 py-2 text-[12px] sm:rounded-full sm:text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
           <span className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#8f94a1]" /> As-is comps ({comps.filter((c) => c.kind !== 'arv').length})
+            <span className="size-2.5 rounded-full bg-[#8f94a1]" /> As-is comps ({comps.filter((c, i) => c.kind !== 'arv' && !muted?.[i]).length})
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[var(--green)]" /> ARV comps ({comps.filter((c) => c.kind === 'arv').length})
+            <span className="size-2.5 rounded-full bg-[var(--green)]" /> ARV comps ({comps.filter((c, i) => c.kind === 'arv' && !muted?.[i]).length})
           </span>
+          {muted?.some(Boolean) && (
+            <span className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full border-2 border-[#b6b9c3] bg-white" /> Not selected ({muted.filter(Boolean).length})
+            </span>
+          )}
         </div>
       ) : (
       <div className="pointer-events-none absolute bottom-14 left-3 z-[500] flex items-center gap-3 rounded-full border border-[var(--line)] bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-sm">
@@ -521,10 +557,10 @@ export function MapPhotos({ home, comps, className, startTab = 'map' }: { home: 
 }
 
 /** Just the map of the home and its comps (as-is in grey, ARV in teal), with a button to open all comps. */
-export function CompsMap({ home, comps, onOpen, className }: { home: MapPhotosHome; comps: MapComp[]; onOpen?: () => void; className?: string }) {
+export function CompsMap({ className, ...view }: Omit<MapViewProps, 'simple'> & { className?: string }) {
   return (
     <section className={cn('relative h-[400px] overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-[var(--line-soft)]', className)}>
-      <MapView home={home} comps={comps} simple onOpen={onOpen} />
+      <MapView {...view} simple />
     </section>
   )
 }
