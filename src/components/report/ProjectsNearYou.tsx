@@ -106,12 +106,15 @@ export function ProjectsNearYou() {
           <h2 className="text-[22px] font-medium leading-8">Revive projects near you</h2>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Recent homes we worked on within 2 miles, and what the work was worth.</p>
         </div>
-        <button
-          onClick={() => window.dispatchEvent(new Event('revive:help'))}
-          className="group flex items-center gap-1 text-[14px] font-medium text-[var(--blue)] hover:underline"
+        {/* placeholder: point at the real case studies page */}
+        <a
+          href="https://revive.realestate/"
+          target="_blank"
+          rel="noreferrer"
+          className="group flex items-center gap-1.5 rounded-lg border border-[#d5dae3] px-3.5 py-2 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#b6bdca] hover:bg-[#f7f8fb]"
         >
-          Talk about a project like these <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
+          See all case studies <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </a>
       </div>
       <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-3">
         {PROJECTS.map((p) => (

@@ -92,23 +92,22 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?
   )
 }
 
-/** One condition: its price per ft² set large and light, the grade in bold with its dots, one grey line and a link. */
+/** One condition: the grade set large and light with its price per ft² beside it, then its dots, a bold title, one grey line and a link. */
 function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
   return (
-    <div className="flex h-full flex-col">
-      <span className="flex items-baseline gap-1.5 text-[var(--ink)]">
-        <span className="text-[52px] font-light leading-[56px] tracking-[-0.03em] tabular-nums">{perFt}</span>
-        <span className="text-[20px] font-light">/ft²</span>
-      </span>
-      <span className="mt-4 flex items-center gap-2.5">
-        <span className={cn('text-[18px] font-semibold leading-6', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>
-          {SCALE[level - 1]} condition
+    <div className="flex max-w-[280px] flex-col">
+      <span className="flex items-baseline gap-3">
+        <span className={cn('text-[52px] font-light leading-[56px] tracking-[-0.03em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+        <span className="text-[16px] tabular-nums text-[var(--ink)]">
+          {perFt}
+          <span className="ml-0.5 text-[13px] text-[#8f94a1]">/ft²</span>
         </span>
-        <Dots level={level} tone={tone} size={7} />
       </span>
-      <p className="mt-1.5 max-w-[360px] text-[15px] leading-[22px] text-[#5b5f6e]">
-        <span className="font-medium text-[var(--ink)]">{title}.</span> {text}
-      </p>
+      <span className="mt-2.5">
+        <Dots level={level} tone={tone} size={8} />
+      </span>
+      <span className="mt-4 text-[17px] font-semibold leading-6">{title}</span>
+      <p className="mt-1 text-[15px] leading-[22px] text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
@@ -119,10 +118,10 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
 const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
 const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Updated, well kept and ready to move in.', to: '/report/comps?tab=arv' }
 
-/** The score and the two conditions as three open columns that share one top line and one bottom line. */
+/** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 function ScoreRow() {
   return (
-    <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16 @min-[1100px]:gap-x-24 @min-[820px]:pl-4">
+    <div className="flex flex-col gap-10 py-6 @min-[580px]:flex-row @min-[580px]:justify-between @min-[580px]:gap-8 @min-[820px]:gap-12 @min-[820px]:px-4 @min-[1100px]:pr-16">
       <div className="flex justify-center">
         <ScoreRing size={176} />
       </div>

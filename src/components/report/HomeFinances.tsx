@@ -52,9 +52,8 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
   const toggle = (k: Part) => setActive(active === k ? null : k)
 
   return (
-    <div ref={ref} className="@container/donut flex w-full flex-1 flex-col">
-      <div className="flex flex-1 flex-col items-center gap-7 @min-[440px]/donut:flex-row-reverse @min-[440px]/donut:gap-8">
-      <div className="relative my-auto w-full min-w-0 max-w-[400px] flex-1">
+    <div ref={ref} className="flex flex-1 flex-col items-center gap-7">
+      <div className="relative my-auto w-full max-w-[400px]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
           {arcs.map((a, i) => (
             <circle
@@ -96,8 +95,8 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
         </div>
       </div>
 
-      {/* three legend cards: in a row under the ring when narrow, stacked to its left when there is room */}
-      <ul className="grid w-full grid-cols-1 gap-2 @min-[360px]/donut:grid-cols-3 @min-[440px]/donut:w-[148px] @min-[440px]/donut:shrink-0 @min-[440px]/donut:grid-cols-1 @min-[440px]/donut:gap-3">
+      {/* three equal legend cards under the ring, each with its amount and share */}
+      <ul className="grid w-full grid-cols-1 gap-2 @min-[560px]:grid-cols-3">
         {parts.map((p) => (
           <li key={p.key}>
             <button
@@ -108,12 +107,12 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
               onClick={() => toggle(p.key)}
               aria-pressed={active === p.key}
               className={cn(
-                'flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors @min-[360px]/donut:flex-col @min-[360px]/donut:items-start @min-[360px]/donut:gap-1 @min-[440px]/donut:px-4 @min-[440px]/donut:py-3.5',
+                'flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors @min-[560px]:flex-col @min-[560px]:items-start @min-[560px]:gap-1',
                 active === p.key ? 'border-[#d5dae3] bg-[#f3f5f9]' : 'border-[#eef0f4] hover:bg-[#f7f8fb]',
                 active && active !== p.key && 'opacity-50',
               )}
             >
-              <span className="flex flex-1 items-center gap-1.5 text-[13px] leading-4 text-[#5b5f6e] @min-[360px]/donut:flex-none @min-[360px]/donut:text-[12px]">
+              <span className="flex flex-1 items-center gap-1.5 text-[13px] leading-4 text-[#5b5f6e] @min-[560px]:flex-none @min-[560px]:text-[12px]">
                 <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
                 {SLICES[p.key].label}
               </span>
@@ -123,7 +122,6 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
           </li>
         ))}
       </ul>
-      </div>
     </div>
   )
 }
@@ -192,7 +190,7 @@ export function HomeFinances() {
 
   return (
     <Active.Provider value={{ active, setActive }}>
-      <div className="mt-2 grid grid-cols-1 gap-8 @min-[820px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @min-[820px]:gap-12">
+      <div className="mt-2 grid grid-cols-1 gap-8 @min-[820px]:grid-cols-2 @min-[820px]:gap-12">
         {summary}
         <div className="flex flex-col">
           <Row label="Potential home value" value={fmt(ARV)} strong />
