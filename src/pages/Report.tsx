@@ -6,6 +6,7 @@ import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
 import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
+import { LandPotential } from '@/components/report/LandPotential'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -71,6 +72,7 @@ function status(o: Opp, plan: Plan): { label: string; good: boolean } {
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'condition', label: 'Home condition' },
+  { id: 'land', label: 'Land potential' },
   { id: 'equity', label: 'Home equity' },
   { id: 'history', label: 'Price history' },
 ] as const
@@ -645,6 +647,9 @@ export default function Report() {
             </section>
             <section id="condition" className="@container scroll-mt-6">
               <ConditionAnalysis />
+            </section>
+            <section id="land" className="@container scroll-mt-6">
+              <LandPotential />
             </section>
             {SHOW_OPPORTUNITIES && (
             <section id="opportunities" className="@container flex scroll-mt-6 flex-col gap-4">

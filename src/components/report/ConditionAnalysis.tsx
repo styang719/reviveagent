@@ -1,5 +1,5 @@
 import { ArrowLeftRight, ArrowRight } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompareDialog, type Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -50,7 +50,8 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
   )
 }
 
-function ScoreRing() {
+/** A teal ring with a percentage in the middle and a label under it. */
+export function ScoreRing({ value = SCORE, label }: { value?: number; label?: ReactNode }) {
   const r = 56
   const c = 2 * Math.PI * r
   return (
@@ -67,20 +68,24 @@ function ScoreRing() {
             strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={c}
-            strokeDashoffset={c * (1 - SCORE / 100)}
+            strokeDashoffset={c * (1 - value / 100)}
             className="rp-ring"
             style={{ ['--rp-c' as string]: c }}
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center pl-2">
           <span className="flex items-start">
-            <span className="text-[36px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
+            <span className="text-[36px] font-light leading-none tracking-[-0.02em] tabular-nums">{value}</span>
             <span className="ml-0.5 text-[16px] font-light leading-none">%</span>
           </span>
         </div>
       </div>
       <span className="text-[15px]">
-        <span className="font-semibold">Renovation</span> score
+        {label ?? (
+          <>
+            <span className="font-semibold">Renovation</span> score
+          </>
+        )}
       </span>
     </div>
   )

@@ -56,7 +56,7 @@ function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
  * added stacked on top. The columns grow in the first time the chart scrolls into view.
  */
 function ValueColumns() {
-  const H = 232 // px height of the taller column
+  const H = 300 // px height of the taller column
   const base = (AS_IS / ARV) * H
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
@@ -74,17 +74,17 @@ function ValueColumns() {
   const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
 
   const col = (word: string, level: number, tone: 'navy' | 'teal', added: number, delay: number) => (
-    <div className="flex w-[76px] flex-col items-center">
+    <div className="flex w-[80px] flex-col items-center">
       {/* figures live in the table beside the chart */}
-      <div className="flex w-14 flex-col items-center justify-end gap-2.5" style={{ height: H }}>
+      <div className="flex w-[72px] flex-col items-center justify-end gap-2.5" style={{ height: H }}>
         {added > 0 && (
-          <span className="relative grid w-full place-items-center overflow-hidden rounded-[14px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
-            <span className="text-[12px] font-semibold text-white" style={fade(delay + 1300)}>
+          <span className="relative grid w-full place-items-center overflow-hidden rounded-[16px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
+            <span className="text-[14px] font-semibold text-white" style={fade(delay + 1300)}>
               +{short(ADDED)}
             </span>
           </span>
         )}
-        <span className="block w-full rounded-[14px] bg-[#dfe4ec] motion-reduce:!transition-none" style={grow(base, delay)} />
+        <span className="block w-full rounded-[16px] bg-[#dfe4ec] motion-reduce:!transition-none" style={grow(base, delay)} />
       </div>
       <span className="mt-3 flex flex-col items-center gap-1.5">
         <span className={cn('text-[14px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
@@ -93,7 +93,7 @@ function ValueColumns() {
     </div>
   )
   return (
-    <div ref={ref} className="flex items-end gap-6" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+    <div ref={ref} className="flex items-end gap-8" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
       {col('Fair', 2, 'navy', 0, 0)}
       {col('Great', 4, 'teal', H - base, 150)}
     </div>
@@ -130,11 +130,12 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
   )
 }
 
-/** How the work gets done, laid out in a row, with the call to action at the end. */
-function HelpRow({ onExplore }: { onExplore: () => void }) {
+/** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
+function HelpPanel({ onExplore }: { onExplore: () => void }) {
   return (
-    <div className="flex flex-col gap-6 rounded-2xl bg-[#f3f5f9] p-6 @min-[900px]:flex-row @min-[900px]:items-center @min-[900px]:gap-8">
-      <ul className="grid flex-1 grid-cols-1 gap-5 @min-[640px]:grid-cols-3">
+    <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6">
+      <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
+      <ul className="mb-8 mt-5 flex flex-col gap-5">
         {HELP.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
@@ -147,197 +148,44 @@ function HelpRow({ onExplore }: { onExplore: () => void }) {
           </li>
         ))}
       </ul>
-      <Cta onClick={onExplore} className="self-start @min-[900px]:self-center max-[480px]:self-stretch" />
+      <Cta onClick={onExplore} className="mt-auto self-start max-[480px]:self-stretch" />
     </div>
   )
 }
-
-/** A figure with a small label above and an optional note below. */
-function Stat({ label, value, note, teal }: { label: string; value: string; note?: ReactNode; teal?: boolean }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[13px] text-[#5b5f6e]">{label}</span>
-      <span className={cn('text-[22px] font-medium leading-8 tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
-      {note && <span className="text-[13px] leading-5 text-[#8f94a1]">{note}</span>}
-    </div>
-  )
-}
-
-/** Option A: the home today and after renovation as two cards, the plan in one row below. */
-function OptionA({ onSources, onExplore }: { onSources: () => void; onExplore: () => void }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 items-stretch gap-3 @min-[700px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @min-[700px]:gap-4">
-        <div className="flex flex-col gap-5 rounded-2xl border border-[#e3e7ef] p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">Today</span>
-            <span className="flex items-center gap-2 text-[14px] font-medium text-[#1b2a52]">
-              Fair <Dots level={2} tone="navy" />
-            </span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] text-[#5b5f6e]">As-is value</span>
-            <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
-          </div>
-          <div className="mt-auto">
-            <CompareLink onClick={onSources} />
-          </div>
-        </div>
-        <span className="grid size-10 place-items-center self-center justify-self-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] max-[699px]:rotate-90">
-          <ArrowRight className="size-4" />
-        </span>
-        <div className="flex flex-col gap-5 rounded-2xl bg-[#f3f5f9] p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">After renovation</span>
-            <span className="flex items-center gap-2 text-[14px] font-medium text-[var(--green)]">
-              Great <Dots level={4} tone="teal" />
-            </span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] text-[#5b5f6e]">After Renovation Value</span>
-            <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(ARV)}</span>
-          </div>
-          <span className="mt-auto text-[14px] font-medium text-[var(--green)]">+{fmt(ADDED)} added value</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 border-y border-[#eef0f4] py-6 @min-[700px]:grid-cols-3 @min-[700px]:gap-0 @min-[700px]:divide-x @min-[700px]:divide-[#eef0f4]">
-        <div className="@min-[700px]:pr-8">
-          <Stat label="Investment" value={fmt(COST)} note="Pay-at-completion option available" />
-        </div>
-        <div className="@min-[700px]:px-8">
-          <Stat label="Timeline" value={TIMELINE} note="Our in-house team and vetted contractor network take it from plan to finish" />
-        </div>
-        <div className="@min-[700px]:pl-8">
-          <Stat label="Return on investment" value={`${ROI}%`} note={`${fmt(ADDED)} added for ${fmt(COST)} invested`} />
-        </div>
-      </div>
-
-      <HelpRow onExplore={onExplore} />
-    </div>
-  )
-}
-
-/** Option B: the plan as a journey, from the home today to the sale, then the result and the next step. */
-function OptionB({ onSources, onExplore }: { onSources: () => void; onExplore: () => void }) {
-  const steps = [
-    { k: 'Today', label: 'As-is value', value: fmt(AS_IS), cond: { word: 'Fair', level: 2, tone: 'navy' as const }, note: <CompareLink onClick={onSources} /> },
-    { k: 'Invest', label: 'Investment', value: fmt(COST), note: 'Pay-at-completion option available' },
-    { k: 'Renovate', label: 'Timeline', value: TIMELINE, note: 'Our in-house team and vetted contractor network take it from plan to finish' },
-    { k: 'Sell', label: 'After Renovation Value', value: fmt(ARV), cond: { word: 'Great', level: 4, tone: 'teal' as const }, note: <span className="font-medium text-[var(--green)]">+{fmt(ADDED)} added value</span> },
-  ]
-  return (
-    <div className="flex flex-col gap-8">
-      <ol className="grid grid-cols-1 gap-7 @min-[760px]:grid-cols-4 @min-[760px]:gap-6">
-        {steps.map((s, i) => (
-          <li key={s.k} className="relative flex gap-4 @min-[760px]:flex-col @min-[760px]:gap-4">
-            {/* the rail joining the steps: down on a phone, across on wider screens */}
-            {i < steps.length - 1 && (
-              <span className="absolute left-[11px] top-7 h-[calc(100%+4px)] w-px bg-[#e3e7ef] @min-[760px]:left-7 @min-[760px]:top-[11px] @min-[760px]:h-px @min-[760px]:w-[calc(100%-4px)]" />
-            )}
-            <span
-              className={cn(
-                'relative z-10 grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold',
-                i === steps.length - 1 ? 'bg-[var(--green)] text-white' : 'border border-[#cfd5e0] bg-white text-[#1b2a52]',
-              )}
-            >
-              {i + 1}
-            </span>
-            <div className="flex flex-col gap-1">
-              <span className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">
-                {s.k}
-                {s.cond && (
-                  <span className={cn('flex items-center gap-1.5 normal-case tracking-normal', s.cond.tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>
-                    <span className="text-[#cfd5e0]">·</span> {s.cond.word} <Dots level={s.cond.level} tone={s.cond.tone} />
-                  </span>
-                )}
-              </span>
-              <span className="text-[14px] text-[#5b5f6e]">{s.label}</span>
-              <span className="text-[22px] font-medium leading-8 tabular-nums">{s.value}</span>
-              <span className="text-[13px] leading-5 text-[#8f94a1]">{s.note}</span>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="flex flex-col gap-5 rounded-2xl bg-[#f3f5f9] p-6 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:justify-between">
-        <div className="flex flex-col gap-1">
-          <span className="text-[14px] text-[#5b5f6e]">Return on investment</span>
-          <span className="text-[28px] font-medium leading-9 tabular-nums text-[#1b2a52]">{ROI}%</span>
-          <span className="text-[13px] text-[#5b5f6e]">Design, build and pay when you sell, all handled by one team.</span>
-        </div>
-        <Cta onClick={onExplore} className="self-start @min-[760px]:self-center max-[480px]:self-stretch" />
-      </div>
-    </div>
-  )
-}
-
-/** Option C: one card holding the chart and the figures side by side, the plan in a row below. */
-function OptionC({ onSources, onExplore }: { onSources: () => void; onExplore: () => void }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[700px]:grid-cols-[auto_minmax(0,1fr)] @min-[700px]:gap-12 @min-[700px]:p-8">
-        <div className="self-end">
-          <ValueColumns />
-        </div>
-        <div className="flex flex-col">
-          <Line label="As-is value" value={fmt(AS_IS)} sub={<CompareLink onClick={onSources} />} />
-          <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
-          <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
-          <Line label="After Renovation Value" value={fmt(ARV)} />
-          <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
-          <div className="flex min-h-12 flex-1 items-center justify-between gap-4">
-            <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
-            <span className="shrink-0 text-[17px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
-          </div>
-        </div>
-      </div>
-      <HelpRow onExplore={onExplore} />
-    </div>
-  )
-}
-
-const OPTIONS = [
-  { id: 'A', name: 'Before & after' },
-  { id: 'B', name: 'Journey' },
-  { id: 'C', name: 'Chart card' },
-] as const
 
 /**
- * One report section under one title: what the home is worth today, what it takes to reach the condition
- * that sells best, and what it is worth then. Three layouts to compare, picked with the switch at the top.
+ * One report section under one title: a card with the value today and after renovation as bars beside the
+ * key figures, and how the work gets done in a grey panel on the right with the call to action.
  */
 export function ValueStrip() {
   const [open, setOpen] = useState(false)
   const [sources, setSources] = useState(false)
-  const [opt, setOpt] = useState<'A' | 'B' | 'C'>('A')
-  const props = { onSources: () => setSources(true), onExplore: () => setOpen(true) }
   return (
     <>
       <section className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
-            <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
-          </div>
-          {/* prototype only: switch between the layout options */}
-          <div className="flex rounded-full bg-[#f3f5f9] p-1 text-[13px] font-medium" role="tablist" aria-label="Layout option">
-            {OPTIONS.map((o) => (
-              <button
-                key={o.id}
-                role="tab"
-                aria-selected={opt === o.id}
-                onClick={() => setOpt(o.id)}
-                className={cn('rounded-full px-3 py-1.5 transition-colors', opt === o.id ? 'bg-white text-[#1b2a52] shadow-[0_1px_2px_rgba(27,31,79,0.12)]' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-              >
-                {o.id} · {o.name}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
-        {opt === 'A' && <OptionA {...props} />}
-        {opt === 'B' && <OptionB {...props} />}
-        {opt === 'C' && <OptionC {...props} />}
+        <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(260px,300px)]">
+          <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-12 @min-[700px]:p-8">
+            <div className="self-end">
+              <ValueColumns />
+            </div>
+            <div className="flex flex-col">
+              <Line label="As-is value" value={fmt(AS_IS)} sub={<CompareLink onClick={() => setSources(true)} />} />
+              <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
+              <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
+              <Line label="After Renovation Value" value={fmt(ARV)} />
+              <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
+              <div className="flex min-h-12 flex-1 items-center justify-between gap-4">
+                <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
+                <span className="shrink-0 text-[17px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
+              </div>
+            </div>
+          </div>
+          <HelpPanel onExplore={() => setOpen(true)} />
+        </div>
       </section>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
       {sources && <SourcesDialog onClose={() => setSources(false)} />}

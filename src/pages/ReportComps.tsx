@@ -5,7 +5,7 @@ import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { CompareDialog } from '@/components/report/CompareDialog'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import { ReportHeader } from '@/components/report/ReportHeader'
-import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
 // Every comp behind the report's values: the list on the left, the map on the right.
@@ -32,6 +32,14 @@ const KIND = {
   arv: { label: 'ARV', dot: 'bg-[var(--green)]', badge: 'bg-[var(--green)] text-white', strip: 'bg-[var(--green)]/95', strap: 'In your ARV estimate' },
 } as const
 
+// "See comps" from the land potential section narrows the list to homes of about the same floor area
+const HOME_SQFT = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
+const SIZES = {
+  current: { label: `Similar size to your home · about ${HOME_FACTS.sqft} ft²`, list: COMPS.filter((c) => Math.abs(area(c) - HOME_SQFT) / HOME_SQFT <= 0.15) },
+  expanded: { label: 'Similar size after adding floor area · about 5,175 ft²', list: BIG_COMPS },
+} as const
+const ALL = [...COMPS, ...BIG_COMPS]
+
 const TABS: [Tab, string][] = [
   ['all', 'All comps'],
   ['asis', 'As-is comps'],
@@ -42,6 +50,8 @@ const TABS: [Tab, string][] = [
 export default function ReportComps() {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(START))
   const [params] = useSearchParams()
+  const size = SIZES[params.get('size') as keyof typeof SIZES] as (typeof SIZES)[keyof typeof SIZES] | undefined
+  const LIST = size ? size.list : COMPS
   const [tab, setTab] = useState<Tab>(() => (TABS.some(([t]) => t === params.get('tab')) ? (params.get('tab') as Tab) : 'all'))
   const [sort, setSort] = useState<Sort>('near')
   const [beds, setBeds] = useState(0)
@@ -59,7 +69,7 @@ export default function ReportComps() {
     })
 
   const inTab = (c: MapComp, t: Tab) => (t === 'all' ? true : t === 'off' ? !picked.has(c.address) : picked.has(c.address) && kindOf(c) === t)
-  const counts = Object.fromEntries(TABS.map(([t]) => [t, COMPS.filter((c) => inTab(c, t)).length])) as Record<Tab, number>
+  const counts = Object.fromEntries(TABS.map(([t]) => [t, LIST.filter((c) => inTab(c, t)).length])) as Record<Tab, number>
 
   const by: Record<Sort, (a: MapComp, b: MapComp) => number> = {
     near: (a, b) => a.distMi - b.distMi,
@@ -67,11 +77,11 @@ export default function ReportComps() {
     high: (a, b) => num(b.price) - num(a.price),
     low: (a, b) => num(a.price) - num(b.price),
   }
-  const rows = COMPS.map((c, i) => ({ c, i }))
+  const rows = LIST.map((c, i) => ({ c, i }))
     .filter(({ c }) => c.beds >= beds && inTab(c, tab))
     .sort((a, b) => by[sort](a.c, b.c))
 
-  const muted = useMemo(() => COMPS.map((c) => !picked.has(c.address)), [picked])
+  const muted = useMemo(() => LIST.map((c) => !picked.has(c.address)), [picked, LIST])
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-white font-sans text-[var(--ink)] print:block print:h-auto print:overflow-visible">
@@ -86,6 +96,14 @@ export default function ReportComps() {
             </div>
 
             <div className="sticky top-0 z-10 order-3 bg-white pt-1 lg:order-none lg:mt-6">
+              {size && (
+                <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[#f3f5f9] px-4 py-2.5 text-[14px]">
+                  <span className="font-medium text-[#1b2a52]">{size.label}</span>
+                  <Link to="/report/comps" className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--blue)]">
+                    Show all <X className="size-3.5" />
+                  </Link>
+                </div>
+              )}
               <div role="tablist" className="flex gap-6 overflow-x-auto border-b border-[#e1e7f5] [scrollbar-width:none]">
                 {TABS.map(([k, label]) => (
                   <button
@@ -145,7 +163,7 @@ export default function ReportComps() {
 
           {/* right: the map */}
           {comparing && <CompareDialog comps={[comparing]} estimate={{ has: (c) => picked.has(c.address), toggle }} onClose={() => setComparing(null)} />}
-          <CompsMap home={HOME} comps={COMPS} muted={muted} hl={hl} focus={focus} className="order-2 h-[320px] shrink-0 sm:h-[400px] lg:order-none lg:h-auto lg:min-w-0 lg:flex-1" />
+          <CompsMap home={HOME} comps={LIST} muted={muted} hl={hl} focus={focus} className="order-2 h-[320px] shrink-0 sm:h-[400px] lg:order-none lg:h-auto lg:min-w-0 lg:flex-1" />
         </div>
       </div>
     </div>
@@ -193,7 +211,7 @@ function ValueItem({ kind, n, text, label, onTab }: { kind: Kind; n: number; tex
 
 function Values({ picked, onTab }: { picked: Set<string>; onTab: (t: Tab) => void }) {
   const est = (kind: Kind) => {
-    const sel = COMPS.filter((c) => picked.has(c.address) && kindOf(c) === kind)
+    const sel = ALL.filter((c) => picked.has(c.address) && kindOf(c) === kind)
     if (!sel.length) return { n: 0, text: 'Add a comp' }
     const mid = sel.reduce((s, c) => s + num(c.price), 0) / sel.length
     return { n: sel.length, text: `${money(mid * 0.97)} – ${money(mid * 1.03)}` }
