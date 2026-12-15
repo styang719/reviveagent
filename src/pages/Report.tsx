@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Home as HomeIcon, Pencil, Sparkles, X, CalendarClock, Banknote, Users, ChevronRight } from 'lucide-react'
+import { ArrowRight, Check, Home as HomeIcon, Sparkles, X, CalendarClock, Banknote, Users, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { LandPotential } from '@/components/report/LandPotential'
+import { HomeFinances } from '@/components/report/HomeFinances'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -73,7 +74,7 @@ const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'condition', label: 'Home potential' },
   { id: 'land', label: 'Land potential' },
-  { id: 'equity', label: 'Home equity' },
+  { id: 'equity', label: 'Home finances' },
   { id: 'history', label: 'Price history' },
 ] as const
 type SectionId = (typeof SECTIONS)[number]['id']
@@ -419,86 +420,38 @@ function Comps({ onMap }: { onMap: () => void }) {
   )
 }
 
-function Equity() {
-  const [mortgage, setMortgage] = useState(675_000)
-  const [draft, setDraft] = useState<string | null>(null)
-  const equity = Math.max(0, AS_IS - mortgage)
-  const pct = Math.round((equity / AS_IS) * 100)
+function PriceHistory() {
   const events = [
     { what: 'As-is value', when: 'Today', price: AS_IS, note: `+${fmt(AS_IS - 1_985_000)} since last sale` },
     { what: 'Sold', when: 'Jul 26, 2017', price: 1_985_000, note: '+$775,000 (+64%)' },
     { what: 'Sold', when: 'Dec 17, 2003', price: 1_210_000 },
   ]
   return (
-    <div className="flex flex-col gap-5 rounded-[20px] border border-[var(--brand-primary-border-subtle)] bg-white p-6">
-      <div className="flex flex-col gap-1">
-        <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#8f94a1]">
-          <span className="size-2 rounded-full bg-[#15803d]" /> Your equity
-        </span>
-        <div className="flex items-center gap-2.5">
-          <span className="text-[28px] font-medium leading-10 tabular-nums">{fmt(equity)}</span>
-          <span className="rounded-full bg-[var(--green-soft)] px-2.5 py-1 text-[12px] font-medium text-[#15803d]">{pct}% owned</span>
-        </div>
+    <div id="history" className="flex scroll-mt-6 flex-col gap-3 rounded-2xl border border-[#e3e7ef] p-6">
+      <div className="flex items-center gap-2 font-medium">
+        <span className="flex-1 text-[15px] font-semibold">Price history</span>
+        <span className="text-[13px] text-[var(--green)]">Up {Math.round((AS_IS / 1_210_000 - 1) * 100)}% since 2003</span>
       </div>
-      <div className="flex h-2.5 gap-1">
-        <div className="rounded-[5px] bg-[#15803d] transition-[flex-grow] duration-500" style={{ flexGrow: equity }} />
-        <div className="rounded-[5px] bg-[#d8dadf] transition-[flex-grow] duration-500" style={{ flexGrow: mortgage }} />
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f7f8f8] px-4 py-3.5">
-          <span className="text-[12px] font-medium text-[#8f94a1]">Home value</span>
-          <span className="text-[16px] font-medium leading-6">{fmt(AS_IS)}</span>
-          <span className="text-[12px] text-[#8f94a1]">As-is value today</span>
-        </div>
-        <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f7f8f8] px-4 py-3.5">
-          <label htmlFor="mortgage" className="flex items-center gap-1.5 text-[12px] font-medium text-[#8f94a1]">
-            <span className="size-2 rounded-full bg-[#d8dadf]" /> Mortgage balance
-          </label>
-          <div className="flex items-center gap-2 rounded-[10px] border border-[var(--brand-primary-border)] bg-white py-[7px] pl-3 pr-2.5 focus-within:border-[var(--blue)] focus-within:ring-2 focus-within:ring-[var(--blue)]/15">
-            <input
-              id="mortgage"
-              inputMode="numeric"
-              value={draft ?? fmt(mortgage)}
-              onFocus={() => setDraft(String(mortgage))}
-              onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ''))}
-              onBlur={() => {
-                if (draft) setMortgage(Math.min(AS_IS, Number(draft)))
-                setDraft(null)
-              }}
-              onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-              className="min-w-0 flex-1 bg-transparent text-[16px] font-medium leading-6 outline-none"
-            />
-            <Pencil className="size-3.5 text-[#8f94a1]" />
-          </div>
-          <span className="text-[12px] text-[#8f94a1]">6.25% · 30-yr fixed · tap to edit</span>
-        </div>
-      </div>
-      <div id="history" className="flex scroll-mt-6 flex-col gap-3 border-t border-[var(--brand-primary-border-subtle)] pt-5">
-        <div className="flex items-center gap-2 font-medium">
-          <span className="flex-1 text-[14px]">Price history</span>
-          <span className="text-[12px] text-[#15803d]">Up {Math.round((AS_IS / 1_210_000 - 1) * 100)}% since 2003</span>
-        </div>
-        <ol>
-          {events.map((e, i) => (
-            <li key={e.when} className="flex gap-3.5">
-              <div className="flex w-3 flex-col items-center">
-                <span className={cn('mt-1 size-2.5 rounded-full', i === 0 ? 'bg-[var(--green)] ring-[3px] ring-[var(--green-soft)]' : 'border-2 border-[#c2ceea] bg-white')} />
-                {i < events.length - 1 && <span className="w-[1.5px] flex-1 bg-[var(--brand-primary-border-subtle)]" />}
+      <ol>
+        {events.map((e, i) => (
+          <li key={e.when} className="flex gap-3.5">
+            <div className="flex w-3 flex-col items-center">
+              <span className={cn('mt-1 size-2.5 rounded-full', i === 0 ? 'bg-[var(--green)] ring-[3px] ring-[var(--green-soft)]' : 'border-2 border-[#c2ceea] bg-white')} />
+              {i < events.length - 1 && <span className="w-[1.5px] flex-1 bg-[var(--brand-primary-border-subtle)]" />}
+            </div>
+            <div className={cn('flex flex-1 gap-3', i < events.length - 1 && 'pb-4')}>
+              <div className="flex flex-1 flex-col">
+                <span className="text-[14px] font-medium leading-5">{e.what}</span>
+                <span className="text-[13px] text-[#8f94a1]">{e.when}</span>
               </div>
-              <div className={cn('flex flex-1 gap-3', i < events.length - 1 && 'pb-4')}>
-                <div className="flex flex-1 flex-col">
-                  <span className="text-[14px] font-medium leading-5">{e.what}</span>
-                  <span className="text-[12px] text-[#8f94a1]">{e.when}</span>
-                </div>
-                <div className="flex flex-col items-end font-medium">
-                  <span className="text-[14px] leading-5">{fmt(e.price)}</span>
-                  {e.note && <span className="text-[12px] text-[#15803d]">{e.note}</span>}
-                </div>
+              <div className="flex flex-col items-end font-medium">
+                <span className="text-[14px] leading-5 tabular-nums">{fmt(e.price)}</span>
+                {e.note && <span className="text-[13px] text-[var(--green)]">{e.note}</span>}
               </div>
-            </li>
-          ))}
-        </ol>
-      </div>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
@@ -676,9 +629,13 @@ export default function Report() {
                 <Comps onMap={openComps} />
               </section>
             )}
-            <section id="equity" className="flex scroll-mt-6 flex-col gap-4 pb-24">
-              <h2 className="text-[22px] font-medium leading-8">Home equity</h2>
-              <Equity />
+            <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6 pb-24">
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
+                <p className="text-[14px] leading-5 text-[#5b5f6e]">Your equity, and what you could take home if you sell after renovating.</p>
+              </div>
+              <HomeFinances />
+              <PriceHistory />
             </section>
           </div>
         </div>

@@ -1,24 +1,13 @@
-import { ArrowRight, CalendarClock, ChevronRight, HardHat, PencilRuler, X } from 'lucide-react'
+import { ArrowRight, Banknote, ChevronRight, HardHat, PencilRuler, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { HOME, HOME_FACTS } from '@/data/reportHome'
+import { HOME_FACTS } from '@/data/reportHome'
+import { ADDED, ARV, AS_IS, COST, ITEMS, SCALE } from '@/data/renovation'
 import { cn } from '@/lib/utils'
 
 // The money side of the condition analysis: what the home is worth in its condition today, what it takes
 // to bring it to the condition that sells best nearby, and what it is worth then. Sample estimates.
 
-const AS_IS = 3_975_700 // same as the left panel
-const [front, kitchen, living, bath] = HOME.photos
-const SCALE = ['Poor', 'Fair', 'Good', 'Great', 'Excellent'] as const
-const ITEMS = [
-  { name: 'Kitchen', photo: kitchen.src, from: 2, to: 4, cost: 185_000, value: 755_600, work: 'New cabinets, stone counters and appliances' },
-  { name: 'Bathrooms', photo: bath.src, from: 2, to: 4, cost: 140_000, value: 560_000, work: 'New tile, fixtures and vanities in 3 baths' },
-  { name: 'Interiors', photo: living.src, from: 3, to: 4, cost: 65_000, value: 390_000, work: 'Paint, lighting and refinished floors' },
-  { name: 'Exteriors', photo: front.src, from: 3, to: 3, cost: 0, value: 0, work: 'Already market ready. No work needed.' },
-]
-const COST = ITEMS.reduce((s, i) => s + i.cost, 0)
-const ADDED = ITEMS.reduce((s, i) => s + i.value, 0)
-const ARV = AS_IS + ADDED
 const TIMELINE = '3–4 months'
 const ROI = Math.round(((ADDED - COST) / COST) * 100)
 const MAX = Math.max(...ITEMS.map((i) => i.value))
@@ -122,7 +111,7 @@ export type HelpItem = { icon: typeof PencilRuler; title: string; text: string }
 const HELP: HelpItem[] = [
   { icon: PencilRuler, title: 'Design', text: 'Updates chosen for what buyers pay most for nearby.' },
   { icon: HardHat, title: 'Renovate', text: 'Licensed contractors handle permits and the work.' },
-  { icon: CalendarClock, title: 'Pay when you sell', text: 'No upfront cost. It is paid back from the sale.' },
+  { icon: Banknote, title: 'Flexible funding', text: 'Cash out upfront, or defer costs until the work is done or the home sells.' },
 ]
 
 /** A note link under the as-is value: opens the online estimates comparison. */
@@ -211,7 +200,7 @@ export function ValueStrip() {
   )
 }
 
-function BreakdownDialog({ onClose }: { onClose: () => void }) {
+export function BreakdownDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
