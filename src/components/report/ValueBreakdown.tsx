@@ -36,22 +36,30 @@ function Line({ label, value, teal }: { label: string; value: string; teal?: boo
   )
 }
 
-/** A labelled bar on a shared scale: the as-is part in navy, any value added in teal. */
-function Bar({ label, value, base, added = 0 }: { label: string; value: string; base: number; added?: number }) {
-  return (
-    <div className="flex flex-col gap-2.5">
-      <span className="flex items-baseline justify-between gap-4">
-        <span className="text-[14px] text-[#5b5f6e]">{label}</span>
-        <span className="text-[17px] font-medium tabular-nums">{value}</span>
-      </span>
-      <span className="flex h-11 overflow-hidden rounded-lg bg-[#eef0f4]">
-        <span className="h-full bg-[#1b2a52]" style={{ width: `${(base / ARV) * 100}%` }} />
-        {added > 0 && (
-          <span className="flex h-full items-center justify-center border-l-2 border-white bg-[var(--green)] text-[13px] font-medium text-white" style={{ width: `${(added / ARV) * 100}%` }}>
-            +{fmt(added)}
+const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
+
+/** Two columns on one scale: the value today, and after renovation with the value added stacked in teal. */
+function ValueColumns() {
+  const H = 200 // px height of the taller column
+  const base = (AS_IS / ARV) * H
+  const col = (label: string, value: string, top: number) => (
+    <div className="flex w-[84px] flex-col items-center gap-2">
+      <span className="text-[14px] font-medium tabular-nums">{value}</span>
+      <div className="flex w-full flex-col justify-end" style={{ height: H }}>
+        {top > 0 && (
+          <span className="grid place-items-center rounded-t-lg bg-[var(--green)] text-[12px] font-medium text-white" style={{ height: top }}>
+            +{short(ADDED)}
           </span>
         )}
-      </span>
+        <span className={cn('bg-[#1b2a52]', top > 0 ? 'border-t-2 border-white' : 'rounded-t-lg')} style={{ height: base }} />
+      </div>
+      <span className="whitespace-nowrap text-[13px] leading-[18px] text-[#5b5f6e]">{label}</span>
+    </div>
+  )
+  return (
+    <div className="flex items-end justify-center gap-5 @min-[640px]:justify-start" role="img" aria-label={`Value today ${fmt(AS_IS)}, after renovation ${fmt(ARV)}`}>
+      {col('Today', short(AS_IS), 0)}
+      {col('Renovated', short(ARV), H - base)}
     </div>
   )
 }
@@ -77,15 +85,14 @@ export function ValueStrip() {
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
 
-        <div className="grid grid-cols-1 items-center gap-8 @min-[860px]:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] @min-[860px]:gap-14">
-          <div className="flex flex-col gap-7">
-            <Bar label="As-is value today" value={fmt(AS_IS)} base={AS_IS} />
-            <Bar label="After Renovation Value" value={fmt(ARV)} base={AS_IS} added={ADDED} />
-          </div>
+        <div className="grid grid-cols-1 items-end gap-8 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-10">
+          <ValueColumns />
+
           <div className="flex flex-col">
+            <Line label="As-is value" value={fmt(AS_IS)} />
             <Line label="Investment" value={fmt(COST)} />
+            <Line label="After Renovation Value" value={fmt(ARV)} />
             <Line label="Timeline" value={TIMELINE} />
-            <Line label="Net gain" teal value={`+${fmt(ADDED - COST)}`} />
             {/* the result: set apart by a tinted band, not by a bigger number */}
             <div className="mt-4 flex h-12 items-center justify-between gap-4 rounded-xl bg-[#dff1ed] px-4">
               <span className="flex items-center gap-2.5 text-[15px] font-semibold text-[#0b4f47]">
@@ -95,16 +102,17 @@ export function ValueStrip() {
               <span className="text-[17px] font-semibold tabular-nums text-[var(--green)]">{ROI}%</span>
             </div>
           </div>
+
         </div>
 
         <div className="grid grid-cols-1 items-center gap-6 rounded-2xl bg-[#f3f5f9] p-6 @min-[600px]:p-7 @min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
-            <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
-            <button
-              onClick={() => setOpen(true)}
-              className="order-last flex h-11 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:justify-self-stretch @min-[700px]:order-none"
-            >
-              Explore opportunity <ArrowRight className="size-4" />
-            </button>
+          <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
+          <button
+            onClick={() => setOpen(true)}
+            className="order-last flex h-11 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:justify-self-stretch @min-[700px]:order-none"
+          >
+            Explore opportunity <ArrowRight className="size-4" />
+          </button>
           <ul className="grid grid-cols-1 gap-5 @min-[700px]:col-span-2 @min-[700px]:grid-cols-3 @min-[700px]:gap-8">
             {HELP.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3.5">

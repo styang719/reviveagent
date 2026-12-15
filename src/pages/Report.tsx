@@ -23,6 +23,7 @@ import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 const AS_IS = 3_975_700
 const SHOW_AI_SUMMARY = false // the Revive AI summary box, hidden for now
 const SHOW_OPPORTUNITIES = false // the selectable opportunity cards, replaced by the condition analysis for now
+const SHOW_COMPS = false // the comparable homes strip, hidden for now (the map and comps page still show them)
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${+(n / 1e3).toFixed(1)}K`)
 
@@ -70,7 +71,6 @@ function status(o: Opp, plan: Plan): { label: string; good: boolean } {
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'condition', label: 'Home condition' },
-  { id: 'comps', label: 'Comparable homes' },
   { id: 'equity', label: 'Home equity' },
   { id: 'history', label: 'Price history' },
 ] as const
@@ -629,9 +629,11 @@ export default function Report() {
               </div>
             </section>
             )}
-            <section id="comps" className="scroll-mt-6">
-              <Comps onMap={openComps} />
-            </section>
+            {SHOW_COMPS && (
+              <section id="comps" className="scroll-mt-6">
+                <Comps onMap={openComps} />
+              </section>
+            )}
             <section id="equity" className="flex scroll-mt-6 flex-col gap-4 pb-24">
               <h2 className="text-[22px] font-medium leading-8">Home equity</h2>
               <Equity />
