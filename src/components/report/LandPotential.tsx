@@ -84,9 +84,7 @@ const BILLS_URL = 'https://leginfo.legislature.ca.gov/'
 /** A navy note over the section: new state housing bills that could widen what the lot allows. */
 function BillsBanner() {
   return (
-    <div className="relative mb-4 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
-      <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
-      <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+    <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
       <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-[#8fe3d6]">
           <Landmark className="size-[18px]" strokeWidth={1.75} />
@@ -112,11 +110,11 @@ function BillsBanner() {
 export function LandPotential() {
   return (
     <div className="flex flex-col gap-4">
-      <BillsBanner />
       <div className="flex flex-col gap-1">
         <h2 className="text-[22px] font-medium leading-8">Land potential analysis</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</p>
       </div>
+      <BillsBanner />
 
       {/* same rhythm as the condition analysis above: ring, then two left-aligned columns */}
       <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,360px)_minmax(0,420px)] @min-[1300px]:justify-start @min-[1300px]:gap-x-24">
