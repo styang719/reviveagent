@@ -536,7 +536,6 @@ export default function Report() {
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
-  const [look, setLook] = useState<1 | 2 | 3>(1) // prototype only: compare the home finances treatments
   const [active, setActive] = useState<SectionId>('condition')
   const [photos, setPhotos] = useState(false)
   const navigate = useNavigate()
@@ -631,14 +630,11 @@ export default function Report() {
               </section>
             )}
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6 pb-24">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
-                  <p className="text-[14px] leading-5 text-[#5b5f6e]">Your equity, and what you could take home if you sell after renovating.</p>
-                </div>
-                <LookSwitch look={look} setLook={setLook} />
+              <div className="flex flex-col gap-1">
+                <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
+                <p className="text-[14px] leading-5 text-[#5b5f6e]">Your equity, and what you could take home if you sell after renovating.</p>
               </div>
-              <HomeFinances look={look} />
+              <HomeFinances />
               <PriceHistory />
             </section>
           </div>
@@ -661,26 +657,3 @@ export default function Report() {
   )
 }
 
-/** Prototype only: flip between the three home finances treatments. */
-function LookSwitch({ look, setLook }: { look: 1 | 2 | 3; setLook: (l: 1 | 2 | 3) => void }) {
-  const opts = [
-    { v: 1, label: 'Divider' },
-    { v: 2, label: 'Card' },
-    { v: 3, label: 'Navy' },
-  ] as const
-  return (
-    <div className="flex items-center gap-1 rounded-full bg-[#f3f5f9] p-1 text-[13px]" role="radiogroup" aria-label="Section style">
-      {opts.map((o) => (
-        <button
-          key={o.v}
-          role="radio"
-          aria-checked={look === o.v}
-          onClick={() => setLook(o.v)}
-          className={cn('rounded-full px-3 py-1 font-medium transition-colors', look === o.v ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-        >
-          {o.v} · {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}

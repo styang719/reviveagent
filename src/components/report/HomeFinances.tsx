@@ -22,47 +22,46 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
 
 /**
  * The sale price as a donut: what is left in your pocket, the costs and the mortgage. Hover, focus or tap a
- * slice (or its legend line, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
+ * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
-// on the navy panel the navy slice would vanish, so the slices switch to lighter tints there
-const DARK: Record<Part, string> = { pocket: '#3cc7b1', costs: '#8ea8e8', mortgage: '#dfe4ec' }
-
-function Donut({ parts, active, setActive, dark }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void; dark?: boolean }) {
-  const color = (k: Part) => (dark ? DARK[k] : SLICES[k].color)
+function Donut({ parts, active, setActive }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setShown(true), io.disconnect()), { threshold: 0.5 })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setShown(true), io.disconnect()), { threshold: 0.4 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
   const total = parts.reduce((s, p) => s + p.value, 0)
-  const R = 84
+  const SIZE = 280
+  const W = 34 // ring thickness
+  const R = (SIZE - W - 12) / 2 // leaves room for the active slice to swell
   const C = 2 * Math.PI * R
-  const GAP = 6 // px of empty ring between slices
+  const GAP = 8 // px of empty ring between slices
   const arcs = parts.map((p, i) => {
     const offset = (parts.slice(0, i).reduce((s, q) => s + q.value, 0) / total) * C
     return { ...p, offset, len: Math.max(0, (p.value / total) * C - GAP) }
   })
   const focus = parts.find((p) => p.key === (active ?? 'pocket'))!
   const share = (v: number) => `${Math.round((v / total) * 100)}%`
+  const toggle = (k: Part) => setActive(active === k ? null : k)
 
   return (
-    <div ref={ref} className="flex flex-col items-center gap-6 @min-[480px]:flex-row @min-[480px]:gap-8">
-      <div className="relative size-[200px] shrink-0">
-        <svg viewBox="0 0 220 220" className="size-full -rotate-90" onMouseLeave={() => setActive(null)}>
-          <circle cx="110" cy="110" r={R} fill="none" stroke={dark ? 'rgba(255,255,255,0.08)' : '#f3f5f9'} strokeWidth="26" />
+    <div ref={ref} className="flex flex-col items-center gap-7">
+      <div className="relative w-full max-w-[280px]">
+        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
+          <circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="#f3f5f9" strokeWidth={W} />
           {arcs.map((a, i) => (
             <circle
               key={a.key}
-              cx="110"
-              cy="110"
+              cx={SIZE / 2}
+              cy={SIZE / 2}
               r={R}
               fill="none"
-              stroke={color(a.key)}
-              strokeWidth={active === a.key ? 32 : 26}
+              stroke={SLICES[a.key].color}
+              strokeWidth={active === a.key ? W + 10 : W}
               strokeDasharray={`${shown ? a.len : 0} ${C}`}
               strokeDashoffset={-a.offset}
               tabIndex={0}
@@ -71,19 +70,21 @@ function Donut({ parts, active, setActive, dark }: { parts: { key: Part; value: 
               onMouseEnter={() => setActive(a.key)}
               onFocus={() => setActive(a.key)}
               onBlur={() => setActive(null)}
-              onClick={() => setActive(active === a.key ? null : a.key)}
+              onClick={() => toggle(a.key)}
               className="cursor-pointer outline-none transition-[stroke-dasharray,stroke-width,opacity] duration-700 ease-out"
-              style={{ opacity: active && active !== a.key ? 0.35 : 1, transitionDelay: shown ? `${i * 150}ms, 0ms, 0ms` : '0ms' }}
+              style={{ opacity: active && active !== a.key ? 0.3 : 1, transitionDelay: shown ? `${i * 150}ms, 0ms, 0ms` : '0ms' }}
             />
           ))}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className={cn('text-[13px]', dark ? 'text-white/70' : 'text-[#5b5f6e]')}>{SLICES[focus.key].label}</span>
-          <span className={cn('text-[22px] font-semibold leading-8 tabular-nums', dark ? 'text-white' : SLICES[focus.key].tone)}>{short(focus.value)}</span>
-          <span className={cn('text-[13px] tabular-nums', dark ? 'text-white/55' : 'text-[#8f94a1]')}>{share(focus.value)} of the sale</span>
+          <span className="text-[14px] text-[#5b5f6e]">{SLICES[focus.key].label}</span>
+          <span className={cn('text-[30px] font-semibold leading-10 tabular-nums', SLICES[focus.key].tone)}>{short(focus.value)}</span>
+          <span className="text-[13px] tabular-nums text-[#8f94a1]">{share(focus.value)} of the sale</span>
         </div>
       </div>
-      <ul className="flex w-full min-w-0 flex-col gap-1">
+
+      {/* three equal legend cards under the ring, each with its amount and share */}
+      <ul className="grid w-full grid-cols-1 gap-2 @min-[560px]:grid-cols-3">
         {parts.map((p) => (
           <li key={p.key}>
             <button
@@ -91,16 +92,20 @@ function Donut({ parts, active, setActive, dark }: { parts: { key: Part; value: 
               onMouseLeave={() => setActive(null)}
               onFocus={() => setActive(p.key)}
               onBlur={() => setActive(null)}
-              onClick={() => setActive(active === p.key ? null : p.key)}
+              onClick={() => toggle(p.key)}
+              aria-pressed={active === p.key}
               className={cn(
-                'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition-colors',
-                dark ? (active === p.key ? 'bg-white/10' : 'hover:bg-white/10') : active === p.key ? 'bg-[#f3f5f9]' : 'hover:bg-[#f3f5f9]',
+                'flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors @min-[560px]:flex-col @min-[560px]:items-start @min-[560px]:gap-1',
+                active === p.key ? 'border-[#d5dae3] bg-[#f3f5f9]' : 'border-[#eef0f4] hover:bg-[#f7f8fb]',
                 active && active !== p.key && 'opacity-50',
               )}
             >
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: color(p.key) }} />
-              <span className={cn('flex-1 whitespace-nowrap text-[14px]', dark ? 'text-white/80' : 'text-[#5b5f6e]')}>{SLICES[p.key].label}</span>
-              <span className={cn('text-[14px] font-medium tabular-nums', dark && 'text-white')}>{share(p.value)}</span>
+              <span className="flex flex-1 items-center gap-1.5 text-[13px] leading-4 text-[#5b5f6e] @min-[560px]:flex-none @min-[560px]:text-[12px]">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
+                {SLICES[p.key].label}
+              </span>
+              <span className="text-[15px] font-semibold tabular-nums text-[#1b2a52]">{short(p.value)}</span>
+              <span className="text-[12px] tabular-nums text-[#8f94a1]">{share(p.value)}</span>
             </button>
           </li>
         ))}
@@ -144,8 +149,7 @@ function Sub({ label, value, teal }: { label: string; value: string; teal?: bool
   )
 }
 
-/** look: how the chart side is set apart from the breakdown. 1 a thin divider, 2 a soft floating card, 3 a navy panel. */
-export function HomeFinances({ look = 1 }: { look?: 1 | 2 | 3 }) {
+export function HomeFinances() {
   const [mortgage, setMortgage] = useState(675_000)
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -156,13 +160,12 @@ export function HomeFinances({ look = 1 }: { look?: 1 | 2 | 3 }) {
   const pocket = Math.max(0, ARV - mortgage - costs)
   const asIsPocket = Math.max(0, AS_IS - mortgage - AS_IS * SELLING)
 
-  const dark = look === 3
   const summary = (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <span className={cn('text-[14px]', dark ? 'text-white/70' : 'text-[#5b5f6e]')}>Estimated cash in your pocket</span>
-        <span className={cn('text-[32px] font-medium leading-10 tabular-nums', dark && 'text-white')}>{fmt(pocket)}</span>
-        <span className={cn('text-[14px] font-medium tabular-nums', dark ? 'text-[#3cc7b1]' : 'text-[var(--green)]')}>+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
+        <span className="text-[14px] text-[#5b5f6e]">Estimated cash in your pocket</span>
+        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(pocket)}</span>
+        <span className="text-[14px] font-medium tabular-nums text-[var(--green)]">+{fmt(pocket - asIsPocket)} vs. selling as-is</span>
       </div>
       <Donut
         parts={[
@@ -172,37 +175,15 @@ export function HomeFinances({ look = 1 }: { look?: 1 | 2 | 3 }) {
         ]}
         active={active}
         setActive={setActive}
-        dark={dark}
       />
     </div>
   )
 
   return (
     <Active.Provider value={{ active, setActive }}>
-      <div
-        className={cn(
-          'mt-2 grid grid-cols-1 gap-8 @min-[820px]:grid-cols-2',
-          look === 1 ? '@min-[820px]:gap-0' : '@min-[820px]:gap-10',
-        )}
-      >
-        <div
-          className={cn(
-            'flex flex-col justify-center',
-            look === 1 && '@min-[820px]:justify-start @min-[820px]:pr-10',
-            look === 2 && 'rounded-3xl bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_32px_-12px_rgba(27,42,82,0.18)] @min-[700px]:p-7',
-            look === 3 && 'rounded-3xl bg-[#1b2a52] p-6 text-white @min-[700px]:p-7',
-          )}
-        >
-          {summary}
-        </div>
-
-        <div
-          className={cn(
-            'flex flex-col',
-            look === 1 && 'border-t border-[#e3e7ef] pt-4 @min-[820px]:border-l @min-[820px]:border-t-0 @min-[820px]:pl-10 @min-[820px]:pt-0',
-            look !== 1 && '@min-[820px]:pt-2',
-          )}
-        >
+      <div className="mt-2 grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[820px]:grid-cols-2 @min-[820px]:gap-12 @min-[820px]:p-8">
+        {summary}
+        <div className="flex flex-col">
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"
