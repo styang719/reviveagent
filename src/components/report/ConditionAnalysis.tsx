@@ -30,26 +30,20 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 }
 
 function ScoreRing() {
-  const r = 58
+  const r = 66
   const c = 2 * Math.PI * r
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <div className="relative size-[148px]">
-        <svg viewBox="0 0 148 148" className="size-full -rotate-90">
-          <defs>
-            <linearGradient id="rp-score" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#3e62b6" />
-              <stop offset="100%" stopColor="#058071" />
-            </linearGradient>
-          </defs>
-          <circle cx="74" cy="74" r={r} fill="none" stroke="#eef1f6" strokeWidth="10" />
+      <div className="relative size-[164px]">
+        <svg viewBox="0 0 164 164" className="size-full -rotate-90">
+          <circle cx="82" cy="82" r={r} fill="none" stroke="#d3ece7" strokeWidth="9" />
           <circle
-            cx="74"
-            cy="74"
+            cx="82"
+            cy="82"
             r={r}
             fill="none"
-            stroke="url(#rp-score)"
-            strokeWidth="10"
+            stroke="#058071"
+            strokeWidth="9"
             strokeLinecap="round"
             strokeDasharray={c}
             strokeDashoffset={c * (1 - SCORE / 100)}
@@ -57,9 +51,11 @@ function ScoreRing() {
             style={{ ['--rp-c' as string]: c }}
           />
         </svg>
-        <div className="absolute inset-0 flex items-baseline justify-center pt-[50px]">
-          <span className="text-[40px] font-medium leading-none tabular-nums">{SCORE}</span>
-          <span className="ml-0.5 text-[14px] text-[#8f94a1]">/100</span>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex items-start">
+            <span className="text-[46px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
+            <span className="ml-0.5 mt-0.5 text-[13px] font-light leading-none text-[#5b5f6e]">/100</span>
+          </span>
         </div>
       </div>
       <div className="flex flex-col gap-0.5">
@@ -91,12 +87,12 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-[var(--brand-primary-border-subtle)] p-6 @min-[820px]:grid-cols-[200px_1fr_1fr] @min-[820px]:gap-0 @min-[820px]:p-8">
+      <div className="grid grid-cols-1 items-center gap-8 py-2 @min-[820px]:grid-cols-[210px_1fr_1fr] @min-[820px]:gap-12">
         <ScoreRing />
-        <div className="border-t border-[#eef0f4] pt-8 @min-[820px]:ml-8 @min-[820px]:pr-8 @min-[820px]:border-l @min-[820px]:border-t-0 @min-[820px]:py-2 @min-[820px]:pl-10 @min-[820px]:pt-2">
+        <div>
           <BigCondition eyebrow="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." />
         </div>
-        <div className="border-t border-[#eef0f4] pt-8 @min-[820px]:border-l @min-[820px]:border-t-0 @min-[820px]:py-2 @min-[820px]:pl-10 @min-[820px]:pt-2">
+        <div>
           <BigCondition eyebrow="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." />
         </div>
       </div>
