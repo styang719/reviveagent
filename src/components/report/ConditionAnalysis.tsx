@@ -97,7 +97,7 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
   return (
     <div className="flex max-w-[280px] flex-col">
       <span className="flex items-baseline gap-3">
-        <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.02em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+        <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
         <span className="text-[16px] tabular-nums text-[var(--ink)]">
           {perFt}
           <span className="ml-0.5 text-[13px] text-[#8f94a1]">/ft²</span>
@@ -115,13 +115,13 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
   )
 }
 
-const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
-const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Updated, well kept and ready to move in.', to: '/report/comps?tab=arv' }
+const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
+const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
 
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 function ScoreRow() {
   return (
-    <div className="flex flex-col gap-10 py-6 @min-[580px]:flex-row @min-[580px]:justify-between @min-[580px]:gap-8 @min-[820px]:gap-12 @min-[820px]:px-4 @min-[1100px]:pr-16">
+    <div className="flex flex-col gap-10 py-6 @min-[580px]:flex-row @min-[580px]:justify-center @min-[580px]:gap-8 @min-[820px]:gap-14">
       <div className="flex justify-center">
         <ScoreRing size={176} />
       </div>
