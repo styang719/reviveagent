@@ -116,6 +116,9 @@ export function ConditionAnalysis() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-[22px] font-medium leading-8">Home condition analysis</h2>
+        <p className="text-[14px] leading-5 text-[#5b5f6e]">
+          Based on AI analysis of {HOME.photoCount} property photos and 8 comparable home sales nearby.
+        </p>
       </div>
 
       <div className="grid max-w-[1080px] grid-cols-1 items-center gap-10 py-6 @min-[820px]:grid-cols-[176px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16">
@@ -129,9 +132,10 @@ export function ConditionAnalysis() {
       </div>
 
       <div className="flex flex-col gap-4 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="text-[18px] font-medium leading-7">Condition by area</h3>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">Open an area to compare it with the best-condition homes that sold nearby.</p>
           </div>
           <div className="flex items-center gap-4 text-[12px] text-[#5b5f6e]">
             <span className="flex items-center gap-1.5">
