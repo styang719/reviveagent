@@ -103,8 +103,8 @@ export function LandPotential() {
       </div>
 
       {/* same rhythm as the condition analysis above: ring, then two left-aligned columns */}
-      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20">
-        <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16">
+      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,420px)_minmax(0,420px)] @min-[1300px]:justify-between">
+        <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16 @min-[1300px]:pr-0">
           <ScoreRing
             value={OPEN}
             label={
