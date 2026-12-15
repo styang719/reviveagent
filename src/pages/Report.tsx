@@ -582,8 +582,39 @@ export default function Report() {
   const openComps = () => navigate('/report/comps')
   const selected = useMemo(() => OPPS.filter((o) => picked.has(o.k)), [picked])
 
+  // the nav follows the scroll: the active section is the last one whose top has passed a line a third of
+  // the way down the view. After a nav click the
+  // clicked section stays active until the smooth scroll settles, so the highlight doesn't flicker past others.
+  const lock = useRef<number | null>(null)
+  useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const spy = () => {
+      if (lock.current) {
+        window.clearTimeout(lock.current)
+        lock.current = window.setTimeout(() => (lock.current = null), 120)
+        return
+      }
+      // over the last screen of scrolling the line slides down to the bottom, so short sections at the
+      // end of the page still get their turn
+      const max = el.scrollHeight - el.clientHeight
+      const p = max > 0 ? Math.min(1, Math.max(0, (el.scrollTop - (max - el.clientHeight)) / el.clientHeight)) : 0
+      const line = el.getBoundingClientRect().top + el.clientHeight * (1 / 3 + (2 / 3) * p) - 1
+      let cur: SectionId = SECTIONS[0].id
+      for (const { id } of SECTIONS) {
+        const sec = document.getElementById(id)
+        if (sec && sec.getBoundingClientRect().top <= line) cur = id
+      }
+      setActive(cur)
+    }
+    spy()
+    el.addEventListener('scroll', spy, { passive: true })
+    return () => el.removeEventListener('scroll', spy)
+  }, [])
+
   const go = (id: SectionId) => {
     setActive(id)
+    lock.current = window.setTimeout(() => (lock.current = null), 120)
     if (id === 'overview') scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }

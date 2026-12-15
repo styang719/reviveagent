@@ -1,5 +1,5 @@
 import { ArrowRight, CalendarClock, HardHat, PencilRuler, TrendingUp, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
@@ -29,7 +29,7 @@ const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 /** A key figure: a label on the left, its value on the right. */
 function Line({ label, value, teal }: { label: string; value: string; teal?: boolean }) {
   return (
-    <div className="flex h-[52px] items-center justify-between gap-4 border-b border-[#eef0f4]">
+    <div className="flex min-h-12 flex-1 items-center justify-between gap-4 border-b border-[#eef0f4]">
       <span className="text-[15px] text-[#5b5f6e]">{label}</span>
       <span className={cn('shrink-0 text-[17px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
     </div>
@@ -38,28 +38,63 @@ function Line({ label, value, teal }: { label: string; value: string; teal?: boo
 
 const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 
-/** Two columns on one scale: the value today, and after renovation with the value added stacked in teal. */
+function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
+  return (
+    <span className="flex gap-[3px]" aria-hidden>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={cn('size-1.5 rounded-full', i <= level ? (tone === 'navy' ? 'bg-[#1b2a52]' : 'bg-[var(--green)]') : 'bg-[#e3e7ef]')} />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * Two soft columns on one scale: the home as it is (Fair) and after renovation (Great), with the value
+ * added stacked on top. The columns grow in the first time the chart scrolls into view.
+ */
 function ValueColumns() {
-  const H = 200 // px height of the taller column
+  const H = 232 // px height of the taller column
   const base = (AS_IS / ARV) * H
-  const col = (label: string, value: string, top: number) => (
-    <div className="flex w-[84px] flex-col items-center gap-2">
-      <span className="text-[14px] font-medium tabular-nums">{value}</span>
-      <div className="flex w-full flex-col justify-end" style={{ height: H }}>
-        {top > 0 && (
-          <span className="grid place-items-center rounded-t-lg bg-[var(--green)] text-[12px] font-medium text-white" style={{ height: top }}>
-            +{short(ADDED)}
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setShown(true), io.disconnect()), { threshold: 0.6 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const grow = (h: number, delay: number) => ({
+    height: shown ? h : 0,
+    transition: `height 900ms cubic-bezier(0.22, 0.8, 0.3, 1) ${delay}ms`,
+  })
+  const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
+
+  const col = (word: string, level: number, tone: 'navy' | 'teal', value: string, added: number, delay: number) => (
+    <div className="flex w-16 flex-col items-center">
+      <span className="text-[14px] font-medium tabular-nums" style={fade(delay + 500)}>
+        {value}
+      </span>
+      <div className="mt-2 flex w-full flex-col justify-end" style={{ height: H }}>
+        {added > 0 && (
+          <span className="relative block overflow-hidden rounded-t-md border-t-2 border-[var(--green)] bg-[#d5eee9] motion-reduce:!transition-none" style={grow(added, delay + 700)}>
+            <span className="absolute inset-x-0 top-1.5 text-center text-[11px] font-semibold text-[#0b6b5f]" style={fade(delay + 1300)}>
+              +{short(ADDED)}
+            </span>
           </span>
         )}
-        <span className={cn('bg-[#1b2a52]', top > 0 ? 'border-t-2 border-white' : 'rounded-t-lg')} style={{ height: base }} />
+        <span className={cn('block bg-[#dfe5f0] motion-reduce:!transition-none', !added && 'rounded-t-md')} style={grow(base, delay)} />
       </div>
-      <span className="whitespace-nowrap text-[13px] leading-[18px] text-[#5b5f6e]">{label}</span>
+      <span className="mt-2.5 flex flex-col items-center gap-1.5">
+        <span className={cn('text-[13px] font-medium', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{word}</span>
+        <Dots level={level} tone={tone} />
+      </span>
     </div>
   )
   return (
-    <div className="flex items-end justify-center gap-5 @min-[640px]:justify-start" role="img" aria-label={`Value today ${fmt(AS_IS)}, after renovation ${fmt(ARV)}`}>
-      {col('Today', short(AS_IS), 0)}
-      {col('Renovated', short(ARV), H - base)}
+    <div ref={ref} className="flex items-end justify-center gap-6 @min-[640px]:justify-start" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+      {col('Fair', 2, 'navy', short(AS_IS), 0, 0)}
+      {col('Great', 4, 'teal', short(ARV), H - base, 150)}
     </div>
   )
 }
@@ -85,12 +120,15 @@ export function ValueStrip() {
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
 
-        <div className="grid grid-cols-1 items-end gap-8 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-10">
-          <ValueColumns />
+        <div className="grid grid-cols-1 gap-8 @min-[640px]:grid-cols-[auto_minmax(0,1fr)] @min-[640px]:gap-10 @min-[940px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="self-end">
+            <ValueColumns />
+          </div>
 
           <div className="flex flex-col">
             <Line label="As-is value" value={fmt(AS_IS)} />
             <Line label="Investment" value={fmt(COST)} />
+            <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
             <Line label="After Renovation Value" value={fmt(ARV)} />
             <Line label="Timeline" value={TIMELINE} />
             {/* the result: set apart by a tinted band, not by a bigger number */}
@@ -103,29 +141,28 @@ export function ValueStrip() {
             </div>
           </div>
 
-        </div>
-
-        <div className="grid grid-cols-1 items-center gap-6 rounded-2xl bg-[#f3f5f9] p-6 @min-[600px]:p-7 @min-[700px]:grid-cols-[minmax(0,1fr)_auto]">
-          <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
-          <button
-            onClick={() => setOpen(true)}
-            className="order-last flex h-11 items-center justify-center gap-2 justify-self-start rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:justify-self-stretch @min-[700px]:order-none"
-          >
-            Explore opportunity <ArrowRight className="size-4" />
-          </button>
-          <ul className="grid grid-cols-1 gap-5 @min-[700px]:col-span-2 @min-[700px]:grid-cols-3 @min-[700px]:gap-8">
-            {HELP.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
-                  <Icon className="size-[18px]" strokeWidth={1.75} />
-                </span>
-                <span className="flex flex-col gap-1">
-                  <span className="text-[15px] font-semibold">{title}</span>
-                  <span className="text-[14px] leading-[21px] text-[#5b5f6e]">{text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[640px]:col-span-2 @min-[940px]:col-span-1">
+            <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
+            <ul className="mb-6 mt-4 flex flex-col gap-3.5">
+              {HELP.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+                    <Icon className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-[14px] font-semibold">{title}</span>
+                    <span className="text-[13px] leading-5 text-[#5b5f6e]">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <button
+              onClick={() => setOpen(true)}
+              className="mt-auto flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] max-[480px]:self-stretch"
+            >
+              Explore opportunity <ArrowRight className="size-4" />
+            </button>
+          </div>
         </div>
       </section>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
