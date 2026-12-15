@@ -71,13 +71,7 @@ export function LandPotential() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-[18px] font-medium leading-7">What’s available on your lot</h3>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Hover the map to see each part. Drag and zoom to look at the homes around you.</p>
-        </div>
-        <LandMap />
-      </div>
+      <LandMap />
     </div>
   )
 }

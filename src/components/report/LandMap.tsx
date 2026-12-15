@@ -66,13 +66,6 @@ export function LandMap() {
   const ink = satellite ? '#ffffff' : '#1b2a52'
   const neighbours = useMemo(() => LAND.buildings as GeoJSON.FeatureCollection, [])
 
-  const LEGEND: { k: Exclude<Part, null> | 'nb'; label: string; sw: string }[] = [
-    { k: 'lot', label: `Lot line · ${HOME_FACTS.lot} ft²`, sw: 'border-2 border-[#1b2a52] bg-transparent' },
-    { k: 'house', label: `Your house · ${fmt(LAND.houseFt)} ft²`, sw: 'bg-[#1b2a52]' },
-    { k: 'open', label: `Open area · about ${fmt(Math.round(LAND.openFt / 50) * 50)} ft²`, sw: 'bg-[#058071]/35 border border-[#058071]' },
-    { k: 'nb', label: 'Neighboring homes', sw: 'bg-[#d5dae3]' },
-  ]
-
   return (
     <div className="relative h-[440px] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[820px]:h-[480px]">
       <MapContainer
@@ -147,20 +140,6 @@ export function LandMap() {
         <Controls satellite={satellite} setSatellite={setSatellite} />
       </MapContainer>
 
-      {/* legend: hovering an entry lights up that part of the map */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-72px)] flex-col gap-1.5 rounded-xl bg-white/95 px-3.5 py-3 shadow-sm">
-        {LEGEND.map((l) => (
-          <span
-            key={l.k}
-            onMouseEnter={() => l.k !== 'nb' && setHover(l.k)}
-            onMouseLeave={() => setHover(null)}
-            className={cn('pointer-events-auto flex items-center gap-2 text-[12px] text-[#3b4150] transition-opacity', hover && hover !== l.k && 'opacity-50')}
-          >
-            <span className={cn('size-3 shrink-0 rounded-[3px]', l.sw)} />
-            {l.label}
-          </span>
-        ))}
-      </div>
     </div>
   )
 }
