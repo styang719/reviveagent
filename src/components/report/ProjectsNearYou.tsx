@@ -87,7 +87,7 @@ export function ProjectsNearYou() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-[22px] font-medium leading-8">Revive projects near you</h2>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Recent homes we worked on within 2 miles, and what the work was worth.</p>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Explore nearby homes we’ve transformed and the value we’ve helped create.</p>
         </div>
         {/* placeholder: point at the real case studies page */}
         <a

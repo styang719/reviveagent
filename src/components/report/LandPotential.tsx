@@ -64,14 +64,14 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
 /** A floor area as a big light number with its unit, a bold title, one line under it and a link to comps. */
 function Size({ value, title, text, to }: { value: number; title: string; text: string; to: string }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 max-w-[400px] flex-col">
       <span className="flex items-baseline gap-1">
-        <span className="text-[40px] font-light leading-[44px] tracking-[-0.02em] tabular-nums">{fmt(value)}</span>
-        <span className="text-[18px] font-normal">ft²</span>
+        <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums">{fmt(value)}</span>
+        <span className="text-[16px]">ft²</span>
       </span>
-      <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
-      <p className="mb-5 mt-1 text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
-      <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
+      <span className="mt-4 text-[17px] font-semibold leading-6">{title}</span>
+      <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
+      <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
     </div>
@@ -116,11 +116,12 @@ export function LandPotential() {
       </div>
       <BillsBanner />
 
-      {/* same rhythm as the condition analysis above: ring, then two left-aligned columns */}
-      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,360px)_minmax(0,420px)] @min-[1300px]:justify-start @min-[1300px]:gap-x-24">
-        <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16 @min-[1300px]:pr-0">
+      {/* same layout as the condition score row above: ring, then two equal columns */}
+      <div className="grid grid-cols-1 gap-10 py-10 @min-[580px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[580px]:gap-x-12 @min-[960px]:gap-x-16 @min-[1200px]:gap-x-20">
+        <div className="flex justify-center">
           <ScoreRing
             value={OPEN}
+            size={176}
             label={
               <>
                 <span className="font-semibold">Undeveloped</span> land
@@ -128,22 +129,18 @@ export function LandPotential() {
             }
           />
         </div>
-        <div className="flex">
-          <Size
-            value={NOW}
-            title="Existing property"
-            text={`${HOME_FACTS.beds} bed, ${HOME_FACTS.baths} bath · ${HOME_FACTS.lot} ft² lot`}
-            to="/report/comps?size=current"
-          />
-        </div>
-        <div className="flex">
-          <Size
-            value={ALLOWED}
-            title="Addition, remodel or teardown"
-            text={`${fmt(ALLOWED - NOW)} ft² of additional floor area tied to the existing home.`}
-            to="/report/comps?size=expanded"
-          />
-        </div>
+        <Size
+          value={NOW}
+          title="Existing property"
+          text={`${HOME_FACTS.beds} bed, ${HOME_FACTS.baths} bath · ${HOME_FACTS.lot} ft² lot`}
+          to="/report/comps?size=current"
+        />
+        <Size
+          value={ALLOWED}
+          title="Addition, remodel or teardown"
+          text={`${fmt(ALLOWED - NOW)} ft² of additional floor area tied to the existing home.`}
+          to="/report/comps?size=expanded"
+        />
       </div>
 
       <LandMap />
