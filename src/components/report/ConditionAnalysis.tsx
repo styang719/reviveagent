@@ -55,8 +55,8 @@ function ScoreRing() {
         </svg>
         <div className="absolute inset-0 flex items-center justify-center pl-2">
           <span className="flex items-start">
-            <span className="text-[40px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
-            <span className="ml-0.5 text-[18px] font-light leading-none">%</span>
+            <span className="text-[36px] font-light leading-none tracking-[-0.02em] tabular-nums">{SCORE}</span>
+            <span className="ml-0.5 text-[16px] font-light leading-none">%</span>
           </span>
         </div>
       </div>
@@ -71,12 +71,12 @@ function ScoreRing() {
 function BigCondition({ title, level, tone, text, to }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string }) {
   return (
     <div className="flex flex-col">
-      <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
-      <span className="mt-2.5">
+      <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+      <span className="mt-2">
         <Dots level={level} tone={tone} size={8} />
       </span>
       <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
-      <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
+      <p className="mt-1 max-w-[280px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-5 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
         See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
@@ -94,12 +94,12 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-8 py-4 @min-[820px]:grid-cols-[180px_1fr_1fr] @min-[820px]:gap-14">
+      <div className="grid max-w-[1080px] grid-cols-1 items-center gap-10 py-6 @min-[820px]:grid-cols-[176px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-16">
         <ScoreRing />
-        <div className="@min-[820px]:pt-3">
+        <div>
           <BigCondition title="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
         </div>
-        <div className="@min-[820px]:pt-3">
+        <div>
           <BigCondition title="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
         </div>
       </div>
