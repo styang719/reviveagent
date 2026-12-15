@@ -149,17 +149,14 @@ export function LandMap() {
  * either a backyard ADU or the lot split in two. No panning or zooming; it is a picture of their land.
  */
 export function LotPreview({ kind }: { kind: 'adu' | 'split' }) {
-  const [pack, setPack] = useState<Pack | null>(null)
-  useEffect(() => {
-    if (PACK) fetch(`${PACK}map-pack.json`).then((r) => r.json()).then(setPack, () => {})
-  }, [])
   const split = LAND.split as { front: GeoJSON.Geometry; back: GeoJSON.Geometry; line: GeoJSON.Geometry }
   const labels = LAND.splitLabels as { front: [number, number]; back: [number, number] }
   return (
-    <div className="pointer-events-none relative h-56 overflow-hidden rounded-xl bg-[#dfe4ec]" aria-hidden>
+    <div className="pointer-events-none relative h-48 overflow-hidden rounded-xl bg-[#f3f5f9]" aria-hidden>
       <MapContainer
         bounds={lotBounds}
-        boundsOptions={{ padding: [12, 12] }}
+        boundsOptions={{ padding: [18, 18] }}
+        style={{ background: '#f3f5f9' }}
         zoomSnap={0.1}
         dragging={false}
         zoomControl={false}
@@ -171,19 +168,20 @@ export function LotPreview({ kind }: { kind: 'adu' | 'split' }) {
         attributionControl={false}
         className="h-full w-full"
       >
-        {PACK ? pack && <PackLayers pack={pack} satellite /> : <TileLayer url={SATELLITE.url} maxNativeZoom={19} maxZoom={21} />}
+        {/* abstract: no imagery, just the neighbours' lots and homes in soft greys around this lot */}
+        <GeoJSON data={LAND.buildings as GeoJSON.FeatureCollection} style={{ stroke: false, fillColor: '#e1e5ec', fillOpacity: 1 }} />
         {kind === 'split' && (
           <>
-            <GeoJSON data={split.front} style={{ stroke: false, fillColor: '#ffffff', fillOpacity: 0.28 }} />
-            <GeoJSON data={split.back} style={{ stroke: false, fillColor: '#3fe0c5', fillOpacity: 0.34 }} />
-            <GeoJSON data={split.line} style={{ color: '#ffffff', weight: 2.5, dashArray: '7 6' }} />
+            <GeoJSON data={split.front} style={{ stroke: false, fillColor: '#ffffff', fillOpacity: 1 }} />
+            <GeoJSON data={split.back} style={{ stroke: false, fillColor: '#058071', fillOpacity: 0.16 }} />
+            <GeoJSON data={split.line} style={{ color: '#058071', weight: 2, dashArray: '6 5' }} />
           </>
         )}
-        <GeoJSON data={lot} style={{ color: '#ffd24d', weight: 2.5, fill: false }} />
+        <GeoJSON data={lot} style={{ color: '#1b2a52', weight: 2, fill: kind === 'adu', fillColor: '#ffffff', fillOpacity: 1 }} />
         <GeoJSON data={LAND.house as GeoJSON.Geometry} style={{ color: '#1b2a52', weight: 1, fillColor: '#1b2a52', fillOpacity: 0.9 }} />
         {kind === 'adu' && (
-          <GeoJSON data={LAND.adu as GeoJSON.Geometry} style={{ color: '#ffffff', weight: 2, fillColor: '#058071', fillOpacity: 0.9 }}>
-            <Tooltip permanent direction="center" className="land-chip">
+          <GeoJSON data={LAND.adu as GeoJSON.Geometry} style={{ color: '#058071', weight: 1.5, fillColor: '#058071', fillOpacity: 0.85 }}>
+            <Tooltip permanent direction="left" offset={[-10, 0]} className="land-chip">
               ADU
             </Tooltip>
           </GeoJSON>

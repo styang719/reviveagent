@@ -1,7 +1,8 @@
-import { ArrowRight, Columns2, HousePlus } from 'lucide-react'
+import { ArrowRight, CalendarClock, Columns2, FileCheck2, HousePlus, PencilRuler } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
+import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
 import LAND from '@/data/landLot.json'
 import { HOME_FACTS } from '@/data/reportHome'
 
@@ -18,9 +19,16 @@ const fmt = (v: number) => v.toLocaleString('en-US')
 
 // What the lot allows, from California's ADU and SB 9 rules applied to this lot. Sample estimates.
 const OPTIONS = [
-  { kind: 'adu', icon: HousePlus, title: 'ADU', status: 'Eligible', ok: true, label: 'Size', size: 'Up to 1,200 ft²' },
-  { kind: 'split', icon: Columns2, title: 'Lot split', status: 'Needs review', ok: false, label: 'New lots', size: `2 lots of about ${fmt(Math.round(LOT / 2 / 25) * 25)} ft²` },
+  { kind: 'adu', icon: HousePlus, title: 'ADU', status: 'Eligible', ok: true, label: 'Size', size: 'Up to 1,200 ft²', cta: 'Customize my ADU' },
+  { kind: 'split', icon: Columns2, title: 'Lot split', status: 'Eligible', ok: true, label: 'New lots', size: `2 lots of about ${fmt(Math.round(LOT / 2 / 25) * 25)} ft²`, cta: 'Customize my lot' },
 ] as const
+
+// how a build on the lot gets done; the same panel as the renovation section, worded for new building
+const LAND_HELP: HelpItem[] = [
+  { icon: PencilRuler, title: 'Design', text: 'Plans sized to your lot and the city’s rules.' },
+  { icon: FileCheck2, title: 'Permit and build', text: 'Surveys, permits and construction, all handled.' },
+  { icon: CalendarClock, title: 'Pay at completion', text: 'No upfront cost. Pay once the build is done.' },
+]
 
 /** One thing you could build: its name and eligibility, a picture of it on the lot, its size and a next step. */
 function Option({ o }: { o: (typeof OPTIONS)[number] }) {
@@ -45,9 +53,9 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
       </div>
       <button
         onClick={() => window.dispatchEvent(new Event('revive:help'))}
-        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]"
+        className="group mt-auto flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch"
       >
-        Explore opportunity <ArrowRight className="size-4" />
+        {o.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
     </div>
   )
@@ -113,12 +121,15 @@ export function LandPotential() {
       <div className="flex flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
           <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on state rules for this lot. Local review confirms the final details.</p>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[760px]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[880px]:grid-cols-3">
           {OPTIONS.map((o) => (
             <Option key={o.title} o={o} />
           ))}
+          <div className="@min-[640px]:col-span-2 @min-[880px]:col-span-1">
+            <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} onExplore={() => window.dispatchEvent(new Event('revive:help'))} />
+          </div>
         </div>
       </div>
     </div>

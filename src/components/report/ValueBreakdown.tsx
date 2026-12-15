@@ -118,9 +118,10 @@ function ValueColumns() {
 }
 
 // How the work gets done. Kept brand-neutral: the report can be white-labeled by an agent.
-const HELP = [
-  { icon: PencilRuler, title: 'Design', text: 'Updates planned around what buyers pay for nearby.' },
-  { icon: HardHat, title: 'Build', text: 'Licensed contractors handle permits and construction.' },
+export type HelpItem = { icon: typeof PencilRuler; title: string; text: string }
+const HELP: HelpItem[] = [
+  { icon: PencilRuler, title: 'Design', text: 'Updates chosen for what buyers pay most for nearby.' },
+  { icon: HardHat, title: 'Renovate', text: 'Licensed contractors handle permits and the work.' },
   { icon: CalendarClock, title: 'Pay when you sell', text: 'No upfront cost. It is paid back from the sale.' },
 ]
 
@@ -148,13 +149,13 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
 }
 
 /** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
-function HelpPanel({ onExplore }: { onExplore: () => void }) {
+export function HelpPanel({ onExplore, title = 'One team takes your home to its best condition', items = HELP }: { onExplore: () => void; title?: string; items?: HelpItem[] }) {
   return (
     <div className="flex flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
-      <span className="text-[15px] font-semibold">One team takes it from plan to finish</span>
+      <span className="text-[15px] font-semibold">{title}</span>
       {/* the steps spread to fill the panel, so it never ends in an empty gap */}
       <ul className="my-6 flex flex-1 flex-col justify-evenly gap-5">
-        {HELP.map(({ icon: Icon, title, text }) => (
+        {items.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
               <Icon className="size-4" strokeWidth={1.75} />
