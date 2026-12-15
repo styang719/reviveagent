@@ -2,6 +2,7 @@ import { ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompareDialog, type Room } from '@/components/report/CompareDialog'
+import { ValueStrip } from '@/components/report/ValueBreakdown'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
@@ -130,7 +131,9 @@ export function ConditionAnalysis() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 pt-4">
+      <ValueStrip />
+
+      <div className="flex flex-col gap-4 pt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="text-[18px] font-medium leading-7">Condition by area</h3>

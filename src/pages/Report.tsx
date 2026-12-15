@@ -517,7 +517,7 @@ function Help() {
     { icon: Users, title: 'We manage the project', body: 'Vetted pros and one point of contact, start to finish.' },
   ]
   return (
-    <div className="fixed bottom-4 right-4 z-[2500] flex flex-col items-end gap-3 sm:bottom-10 sm:right-10">
+    <div className="fixed bottom-4 right-4 z-[1500] flex flex-col items-end gap-3 sm:bottom-10 sm:right-10">
       {open && (
         <div className="rp-pop w-[min(400px,calc(100vw-32px))] rounded-2xl bg-white p-5 shadow-[0_12px_40px_rgba(16,24,40,0.16)]">
           <div className="flex items-start justify-between">
