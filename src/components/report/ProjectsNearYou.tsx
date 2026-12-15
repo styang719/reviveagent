@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, MapPin } from 'lucide-react'
+import { ArrowRight, MapPin } from 'lucide-react'
 import case1 from '@/assets/cases/case-1.jpg'
 import case2 from '@/assets/cases/case-2.jpg'
 import case3 from '@/assets/cases/case-3.jpg'
@@ -12,11 +12,8 @@ type Project = {
   area: string
   miles: number
   title: string
-  scope: string[]
   status: string
-  weeks: number
   figures: { label: string; value: string; teal?: boolean }[]
-  note: string
 }
 
 const PROJECTS: Project[] = [
@@ -25,44 +22,35 @@ const PROJECTS: Project[] = [
     area: 'White Oaks, San Carlos',
     miles: 0.4,
     title: 'Renovated to sell',
-    scope: ['Kitchen', 'Flooring', 'Exterior paint'],
     status: 'Sold Aug 2026',
-    weeks: 7,
     figures: [
       { label: 'Before', value: '$3.40M' },
       { label: 'Sold for', value: '$4.05M' },
       { label: 'Added', value: '+$650K', teal: true },
     ],
-    note: '6 days on market · 4 offers',
   },
   {
     photo: case1,
     area: 'Devonshire, San Carlos',
     miles: 0.9,
     title: 'Renovated to sell',
-    scope: ['Kitchen', 'Two baths', 'Paint', 'Landscaping'],
     status: 'Sold Oct 2026',
-    weeks: 9,
     figures: [
       { label: 'Before', value: '$2.95M' },
       { label: 'Sold for', value: '$3.62M' },
       { label: 'Added', value: '+$670K', teal: true },
     ],
-    note: '8 days on market · 3 offers',
   },
   {
     photo: case3,
     area: 'Belmont',
     miles: 1.6,
     title: 'Added an ADU',
-    scope: ['1 bed, 1 bath', '520 ft²', 'Separate entry'],
     status: 'Finished Jun 2026',
-    weeks: 16,
     figures: [
       { label: 'Value added', value: '+$410K', teal: true },
       { label: 'Rents for', value: '$3,400/mo' },
     ],
-    note: 'Owners stayed in the main home',
   },
 ]
 
@@ -79,9 +67,8 @@ function ProjectCard({ p }: { p: Project }) {
             <MapPin className="size-3.5 text-[#8f94a1]" /> {p.area} · {p.miles} mi away
           </span>
           <h3 className="text-[16px] font-semibold leading-6 text-[#1b2a52]">{p.title}</h3>
-          <p className="text-[13px] leading-5 text-[#5b5f6e]">{p.scope.join(' · ')}</p>
         </div>
-        <dl className={cn('grid gap-2 rounded-xl bg-[#f6f8fc] p-3', p.figures.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
+        <dl className={cn('mt-auto grid gap-2 rounded-xl bg-[#f6f8fc] p-3', p.figures.length === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
           {p.figures.map((f) => (
             <div key={f.label} className="flex flex-col gap-0.5">
               <dt className="text-[12px] text-[#8f94a1]">{f.label}</dt>
@@ -89,10 +76,6 @@ function ProjectCard({ p }: { p: Project }) {
             </div>
           ))}
         </dl>
-        <div className="mt-auto flex items-center gap-1.5 text-[13px] text-[#5b5f6e]">
-          <CalendarClock className="size-3.5 text-[#8f94a1]" />
-          {p.weeks} weeks of work · {p.note}
-        </div>
       </div>
     </article>
   )

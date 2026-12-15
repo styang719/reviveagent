@@ -97,7 +97,7 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
   return (
     <div className="flex max-w-[280px] flex-col">
       <span className="flex items-baseline gap-3">
-        <span className={cn('text-[52px] font-light leading-[56px] tracking-[-0.03em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+        <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.02em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
         <span className="text-[16px] tabular-nums text-[var(--ink)]">
           {perFt}
           <span className="ml-0.5 text-[13px] text-[#8f94a1]">/ft²</span>
