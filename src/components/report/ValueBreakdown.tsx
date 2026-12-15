@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, HardHat, PencilRuler, TrendingUp, X } from 'lucide-react'
+import { ArrowRight, CalendarClock, HardHat, PencilRuler, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
@@ -70,15 +70,12 @@ function ValueColumns() {
   })
   const fade = (delay: number) => ({ opacity: shown ? 1 : 0, transition: `opacity 500ms ease ${delay}ms` })
 
-  const col = (word: string, level: number, tone: 'navy' | 'teal', value: string, added: number, delay: number) => (
+  const col = (word: string, level: number, tone: 'navy' | 'teal', added: number, delay: number) => (
     <div className="flex w-[76px] flex-col items-center">
-      {/* the figure sits right on top of its own bar */}
-      <div className="flex w-14 flex-col items-center justify-end gap-1" style={{ height: H + 36 }}>
-        <span className={cn('mb-2 whitespace-nowrap text-[20px] font-semibold leading-6 tabular-nums', tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')} style={fade(delay + 500)}>
-          {value}
-        </span>
+      {/* figures live in the table beside the chart */}
+      <div className="flex w-14 flex-col items-center justify-end gap-2.5" style={{ height: H }}>
         {added > 0 && (
-          <span className="relative grid w-full place-items-center overflow-hidden rounded-[14px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 4, delay + 700)}>
+          <span className="relative grid w-full place-items-center overflow-hidden rounded-[14px] bg-[var(--green)] motion-reduce:!transition-none" style={grow(added - 10, delay + 700)}>
             <span className="text-[12px] font-semibold text-white" style={fade(delay + 1300)}>
               +{short(ADDED)}
             </span>
@@ -94,8 +91,8 @@ function ValueColumns() {
   )
   return (
     <div ref={ref} className="flex items-end gap-6" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
-      {col('Fair', 2, 'navy', short(AS_IS), 0, 0)}
-      {col('Great', 4, 'teal', short(ARV), H - base, 150)}
+      {col('Fair', 2, 'navy', 0, 0)}
+      {col('Great', 4, 'teal', H - base, 150)}
     </div>
   )
 }
@@ -132,13 +129,10 @@ export function ValueStrip() {
             <Line label="Added value" teal value={`+${fmt(ADDED)}`} />
             <Line label="After Renovation Value" value={fmt(ARV)} />
             <Line label="Timeline" value={TIMELINE} />
-            {/* the result: set apart by a tinted band, not by a bigger number */}
-            <div className="mt-4 flex h-12 items-center justify-between gap-4 rounded-xl bg-[#dff1ed] px-4">
-              <span className="flex items-center gap-2.5 text-[15px] font-semibold text-[#0b4f47]">
-                <TrendingUp className="size-[18px] text-[var(--green)]" strokeWidth={2} />
-                Return on investment
-              </span>
-              <span className="text-[17px] font-semibold tabular-nums text-[var(--green)]">{ROI}%</span>
+            {/* the result: a statement-style total row, in plain navy, no extra colour */}
+            <div className="flex min-h-12 flex-1 items-center justify-between gap-4">
+              <span className="text-[15px] font-semibold text-[#1b2a52]">Return on investment</span>
+              <span className="shrink-0 text-[17px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
             </div>
           </div>
 
