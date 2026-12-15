@@ -1,3 +1,5 @@
+import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { HOME } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
@@ -66,17 +68,18 @@ function ScoreRing() {
 }
 
 /** A condition as a big light word with its dots set like a unit, a bold title and one line under it. */
-function BigCondition({ title, level, tone, text }: { title: string; level: number; tone: 'navy' | 'teal'; text: string }) {
+function BigCondition({ title, level, tone, text, to }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string }) {
   return (
     <div className="flex flex-col">
-      <span className="flex items-start gap-2.5">
-        <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
-        <span className="mt-2">
-          <Dots level={level} tone={tone} size={7} />
-        </span>
+      <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.01em]', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{SCALE[level - 1]}</span>
+      <span className="mt-2.5">
+        <Dots level={level} tone={tone} size={8} />
       </span>
-      <span className="mt-3 text-[15px] font-semibold leading-[22px]">{title}</span>
+      <span className="mt-4 text-[15px] font-semibold leading-[22px]">{title}</span>
       <p className="mt-1 max-w-[300px] text-[13px] leading-5 text-[#5b5f6e]">{text}</p>
+      <Link to={to} className="group mt-5 flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)]">
+        See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </Link>
     </div>
   )
 }
@@ -94,10 +97,10 @@ export function ConditionAnalysis() {
       <div className="grid grid-cols-1 items-start gap-8 py-4 @min-[820px]:grid-cols-[180px_1fr_1fr] @min-[820px]:gap-14">
         <ScoreRing />
         <div className="@min-[820px]:pt-3">
-          <BigCondition title="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." />
+          <BigCondition title="Your home today" level={2} tone="navy" text="Solid bones with dated finishes, mostly in the kitchen and baths." to="/report/comps?tab=asis" />
         </div>
         <div className="@min-[820px]:pt-3">
-          <BigCondition title="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." />
+          <BigCondition title="Sells best nearby" level={4} tone="teal" text="6 of the 8 top sales near you were in Great condition." to="/report/comps?tab=arv" />
         </div>
       </div>
 

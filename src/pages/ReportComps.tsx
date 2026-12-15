@@ -1,6 +1,6 @@
 import { ArrowLeft, ChevronDown, LayoutGrid, List, MapPin, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import { ReportHeader } from '@/components/report/ReportHeader'
@@ -40,7 +40,8 @@ const TABS: [Tab, string][] = [
 
 export default function ReportComps() {
   const [picked, setPicked] = useState<Set<string>>(() => new Set(START))
-  const [tab, setTab] = useState<Tab>('all')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() => (TABS.some(([t]) => t === params.get('tab')) ? (params.get('tab') as Tab) : 'all'))
   const [sort, setSort] = useState<Sort>('near')
   const [beds, setBeds] = useState(0)
   const [view, setView] = useState<View>('grid')
