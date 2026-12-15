@@ -38,22 +38,22 @@ const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS
 const LOT_LINES_MIN_ZOOM = 16 // below this the county layer is too dense to be useful
 
 // the map view: Esri's light grey canvas (detail to zoom 16), then its street map greyed out for closer zooms
-const STREETS = {
+export const STREETS = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
   labels: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
   close: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
   attribution: 'Map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
 }
-const SATELLITE = {
+export const SATELLITE = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
 }
-const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'
+export const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'
 
 // Previews that can't reach map servers (e.g. a claude.ai artifact) build with VITE_MAP_PACK set to the folder
 // of a baked map pack (scripts/build-map-pack.py): one stitched image per zoom level and the area's lot lines.
-const PACK: string | undefined = import.meta.env.VITE_MAP_PACK
-type Pack = { levels: { z: number; bounds: [[number, number], [number, number]] }[] }
+export const PACK: string | undefined = import.meta.env.VITE_MAP_PACK
+export type Pack = { levels: { z: number; bounds: [[number, number], [number, number]] }[] }
 let parcelsFile: Promise<GeoJSON.FeatureCollection> | undefined
 const packParcels = () => (parcelsFile ??= fetch(`${PACK}parcels.json`).then((r) => r.json()))
 
@@ -86,7 +86,7 @@ function compIcon(c: MapComp, on: boolean) {
 }
 
 /** Wheel zoom only once the map has been clicked, so scrolling the page never gets stuck in the map. */
-function WheelOnFocus() {
+export function WheelOnFocus() {
   const map = useMap()
   useMapEvents({
     click: () => map.scrollWheelZoom.enable(),
@@ -104,7 +104,7 @@ function MapRef({ onMap }: { onMap: (m: L.Map) => void }) {
 type Parcels = GeoJSON.FeatureCollection
 
 /** The county's parcels for the part of the map on screen, refetched as you pan and zoom. */
-function LotLines({ satellite, apn }: { satellite: boolean; apn?: string }) {
+export function LotLines({ satellite, apn }: { satellite: boolean; apn?: string }) {
   const map = useMap()
   const [data, setData] = useState<{ fc: Parcels; v: number } | null>(null)
   const [zoom, setZoom] = useState(map.getZoom())
@@ -191,7 +191,7 @@ function SubjectLot({ apn, satellite, show }: { apn: string; satellite: boolean;
 }
 
 /** The baked map: each zoom level's image, the sharpest ones on top (they cover less ground). */
-function PackLayers({ pack, satellite }: { pack: Pack; satellite: boolean }) {
+export function PackLayers({ pack, satellite }: { pack: Pack; satellite: boolean }) {
   const map = useMap()
   const [zoom, setZoom] = useState(map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })

@@ -27,13 +27,14 @@ const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
 /** A key figure: a label on the left, its value on the right, and an optional note under them. */
-function Line({ label, value, teal, sub }: { label: string; value: string; teal?: boolean; sub?: ReactNode }) {
+function Line({ label, value, teal, sub, valueNote }: { label: string; value: string; teal?: boolean; sub?: ReactNode; valueNote?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 border-b border-[#eef0f4] py-4">
       <div className="flex items-center justify-between gap-4">
         <span className="text-[14px] text-[#5b5f6e]">{label}</span>
         <span className={cn('shrink-0 text-[16px] font-medium tabular-nums', teal && 'text-[var(--green)]')}>{value}</span>
       </div>
+      {valueNote && <div className="text-right text-[13px] leading-5">{valueNote}</div>}
       {sub && <div className="text-[13px] leading-5 text-[#8f94a1]">{sub}</div>}
     </div>
   )
@@ -192,7 +193,7 @@ export function ValueStrip() {
             <div className="flex flex-col">
               <Line label="As-is value" value={fmt(AS_IS)} sub={<CompareLink onClick={() => setSources(true)} />} />
               <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
-              <Line label="After Renovation Value" value={fmt(ARV)} sub={<span className="font-medium text-[var(--green)]">+{fmt(ADDED)} added value</span>} />
+              <Line label="After Renovation Value" value={fmt(ARV)} valueNote={<span className="font-medium tabular-nums text-[var(--green)]">+{fmt(ADDED)} added value</span>} />
               <Line label="Timeline" value={TIMELINE} sub="Our in-house team and vetted contractor network take it from plan to finish" />
               <div className="flex items-center justify-between gap-4 pt-4">
                 <span className="text-[14px] font-semibold text-[#1b2a52]">Return on investment</span>

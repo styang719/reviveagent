@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ScoreRing } from '@/components/report/ConditionAnalysis'
+import { LandMap } from '@/components/report/LandMap'
+import LAND from '@/data/landLot.json'
 import { HOME_FACTS } from '@/data/reportHome'
 
 // Land potential: how much of the lot is open, the home as it stands, and the floor area the lot allows.
@@ -8,7 +10,7 @@ import { HOME_FACTS } from '@/data/reportHome'
 
 const n = (s: string) => parseInt(s.replace(/,/g, ''), 10)
 const LOT = n(HOME_FACTS.lot)
-const FOOTPRINT = 2_280 // ft² of the lot covered by the home and garage
+const FOOTPRINT = LAND.houseFt // ft² of the lot covered by the house (its building outline)
 const OPEN = Math.round(((LOT - FOOTPRINT) / LOT) * 100)
 const NOW = n(HOME_FACTS.sqft)
 const ALLOWED = 5_175 // floor area the zoning allows on this lot
@@ -67,6 +69,14 @@ export function LandPotential() {
             to="/report/comps?size=expanded"
           />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-[18px] font-medium leading-7">What’s available on your lot</h3>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Hover the map to see each part. Drag and zoom to look at the homes around you.</p>
+        </div>
+        <LandMap />
       </div>
     </div>
   )
