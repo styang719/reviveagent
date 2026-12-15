@@ -144,7 +144,7 @@ export default function ReportComps() {
           </div>
 
           {/* right: the map */}
-          {comparing && <CompareDialog c={comparing} on={picked.has(comparing.address)} toggle={() => toggle(comparing)} onClose={() => setComparing(null)} />}
+          {comparing && <CompareDialog comps={[comparing]} estimate={{ has: (c) => picked.has(c.address), toggle }} onClose={() => setComparing(null)} />}
           <CompsMap home={HOME} comps={COMPS} muted={muted} hl={hl} focus={focus} className="order-2 h-[320px] shrink-0 sm:h-[400px] lg:order-none lg:h-auto lg:min-w-0 lg:flex-1" />
         </div>
       </div>

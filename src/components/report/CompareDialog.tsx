@@ -10,9 +10,10 @@ import livingB from '@/assets/cases/case-6.jpg'
 
 // Compare a comp with the home side by side: the facts, then the photos room by room.
 
-type Room = 'kitchen' | 'bath' | 'interior' | 'exterior'
+export type Room = 'kitchen' | 'bath' | 'interior' | 'exterior'
 type Photo = { src: string; room: Room; alt: string }
-type Tab = 'about' | 'all' | Room
+export type CompareTab = 'about' | 'all' | Room
+type Tab = CompareTab
 
 const TABS: [Tab, string][] = [
   ['about', 'About'],
@@ -119,29 +120,43 @@ function About({ c }: { c: MapComp }) {
   )
 }
 
-export function CompareDialog({ c, on, toggle, onClose }: { c: MapComp; on: boolean; toggle: () => void; onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>('all')
+type CompareProps = {
+  /** the homes to compare with; more than one shows a switcher above the right-hand side */
+  comps: MapComp[]
+  /** tab to open on (a room, all photos or the facts) */
+  initialTab?: CompareTab
+  title?: string
+  subtitle?: string
+  /** when given, the footer offers adding the comp to the estimate or removing it */
+  estimate?: { has: (c: MapComp) => boolean; toggle: (c: MapComp) => void }
+  onClose: () => void
+}
+
+export function CompareDialog({ comps, initialTab = 'all', title = 'Compare with your home', subtitle, estimate, onClose }: CompareProps) {
+  const [tab, setTab] = useState<CompareTab>(initialTab)
+  const [idx, setIdx] = useState(0)
+  const c = comps[idx]
+  const on = estimate?.has(c) ?? false
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
 
+  const kindWord = c.kind === 'arv' ? 'ARV comp' : 'As-is comp'
   return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#1b1f4f]/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Compare with your home"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className="rp-menu flex max-h-[92dvh] w-full max-w-[1120px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-12px_rgba(27,31,79,0.35)] sm:rounded-3xl"
       >
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-[20px] font-medium leading-7">Compare with your home</h2>
-            <p className="text-[14px] leading-5 text-[#5b5f6e]">
-              {c.address} · {c.price} · {c.kind === 'arv' ? 'ARV comp' : 'As-is comp'}
-            </p>
+            <h2 className="text-[20px] font-medium leading-7">{title}</h2>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">{subtitle ?? `${c.address} · ${c.price} · ${kindWord}`}</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full text-[#5b5f6e] transition-colors hover:bg-[var(--line-soft)]">
             <X className="size-5" />
@@ -167,34 +182,57 @@ export function CompareDialog({ c, on, toggle, onClose }: { c: MapComp; on: bool
           </div>
         </div>
 
+        {comps.length > 1 && (
+          <div className="flex items-center gap-2 overflow-x-auto px-6 pt-4 [scrollbar-width:none]">
+            <span className="shrink-0 text-[13px] text-[#5b5f6e]">Compare with</span>
+            {comps.map((h, i) => (
+              <button
+                key={h.address}
+                onClick={() => setIdx(i)}
+                aria-pressed={i === idx}
+                className={cn(
+                  'flex h-9 shrink-0 items-center gap-2 rounded-full border pl-1 pr-3 text-[13px] font-medium transition-colors',
+                  i === idx ? 'border-[#1b2a52] bg-[#1b2a52] text-white' : 'border-[#d8dadf] text-[var(--ink)] hover:border-[#b6b9c3]',
+                )}
+              >
+                <img src={h.photo} alt="" className="size-7 rounded-full object-cover" />
+                {h.address}
+                <span className={i === idx ? 'text-white/70' : 'text-[#8f94a1]'}>{h.condition}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="min-h-0 overflow-y-auto px-6 py-5">
           {tab === 'about' ? (
             <About c={c} />
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
               <Gallery photos={HOME_PHOTOS} condition="Fair" filter={tab} head={`Your home · ${HOME.address}`} primary />
-              <Gallery photos={compPhotos(c)} condition={c.condition} filter={tab} head={`This comp · ${c.address}`} />
+              <Gallery key={c.address} photos={compPhotos(c)} condition={c.condition} filter={tab} head={`${c.address} · ${c.price}`} />
             </div>
           )}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-[#eef0f4] px-6 py-4">
-          <span className="mr-auto hidden text-[13px] text-[#5b5f6e] sm:inline">{on ? 'This comp is in your estimate.' : 'This comp is not in your estimate.'}</span>
+          {estimate && <span className="mr-auto hidden text-[13px] text-[#5b5f6e] sm:inline">{on ? 'This comp is in your estimate.' : 'This comp is not in your estimate.'}</span>}
           <div className="flex gap-2">
             <button onClick={onClose} className="h-10 rounded-lg border border-[#d8dadf] px-4 text-[14px] font-medium transition-colors hover:bg-[var(--line-soft)]">
               Close
             </button>
-            <button
-              onClick={toggle}
-              className={cn(
-                'flex h-10 items-center gap-1.5 rounded-lg px-4 text-[14px] font-medium transition-colors',
-                on ? 'border border-[#d8dadf] text-[var(--ink)] hover:bg-[var(--line-soft)]' : 'bg-[#1b2a52] text-white hover:bg-[#24386b]',
-              )}
-            >
-              {on ? <X className="size-4" /> : <Plus className="size-4" />}
-              <span className="sm:hidden">{on ? 'Remove' : 'Add'}</span>
-              <span className="hidden sm:inline">{on ? 'Remove from estimate' : 'Add to estimate'}</span>
-            </button>
+            {estimate && (
+              <button
+                onClick={() => estimate.toggle(c)}
+                className={cn(
+                  'flex h-10 items-center gap-1.5 rounded-lg px-4 text-[14px] font-medium transition-colors',
+                  on ? 'border border-[#d8dadf] text-[var(--ink)] hover:bg-[var(--line-soft)]' : 'bg-[#1b2a52] text-white hover:bg-[#24386b]',
+                )}
+              >
+                {on ? <X className="size-4" /> : <Plus className="size-4" />}
+                <span className="sm:hidden">{on ? 'Remove' : 'Add'}</span>
+                <span className="hidden sm:inline">{on ? 'Remove from estimate' : 'Add to estimate'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
