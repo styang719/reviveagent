@@ -1,7 +1,7 @@
 import { ArrowRight, Columns2, HousePlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ScoreRing } from '@/components/report/ConditionAnalysis'
-import { LandMap } from '@/components/report/LandMap'
+import { LandMap, LotPreview } from '@/components/report/LandMap'
 import LAND from '@/data/landLot.json'
 import { HOME_FACTS } from '@/data/reportHome'
 
@@ -18,61 +18,37 @@ const fmt = (v: number) => v.toLocaleString('en-US')
 
 // What the lot allows, from California's ADU and SB 9 rules applied to this lot. Sample estimates.
 const OPTIONS = [
-  {
-    icon: HousePlus,
-    title: 'ADU',
-    status: 'Eligible',
-    ok: true,
-    lead: 'A detached backyard unit, separate from the main house.',
-    facts: [
-      ['Size', 'Up to 1,200 ft²'],
-      ['Fits in', `The ${fmt(Math.round(LAND.openFt / 50) * 50)} ft² open area`],
-      ['Setbacks', '4 ft from side and rear lot lines'],
-      ['Typical cost', '$350K – $450K'],
-    ],
-  },
-  {
-    icon: Columns2,
-    title: 'Lot split',
-    status: 'Needs review',
-    ok: false,
-    lead: 'Divide the lot into two, each able to hold its own home.',
-    facts: [
-      ['New lots', `2 lots of about ${fmt(Math.round(LOT / 2 / 25) * 25)} ft²`],
-      ['Rule', 'California SB 9 urban lot split'],
-      ['Street access', 'The rear lot needs an access strip'],
-      ['Typical cost', '$60K – $120K in fees and surveys'],
-    ],
-  },
+  { kind: 'adu', icon: HousePlus, title: 'ADU', status: 'Eligible', ok: true, label: 'Size', size: 'Up to 1,200 ft²' },
+  { kind: 'split', icon: Columns2, title: 'Lot split', status: 'Needs review', ok: false, label: 'New lots', size: `2 lots of about ${fmt(Math.round(LOT / 2 / 25) * 25)} ft²` },
 ] as const
 
-/** One thing you could build: an icon, its name and eligibility, one line, then the key facts. */
+/** One thing you could build: its name and eligibility, a picture of it on the lot, its size and a next step. */
 function Option({ o }: { o: (typeof OPTIONS)[number] }) {
   const Icon = o.icon
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-[#e3e7ef] p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f3f5f9] text-[#1b2a52]">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[#e3e7ef] p-5">
+      <div className="flex items-center justify-between gap-4">
+        <span className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f3f5f9] text-[#1b2a52]">
             <Icon className="size-5" strokeWidth={1.75} />
           </span>
-          <div className="flex flex-col">
-            <span className="text-[17px] font-semibold">{o.title}</span>
-            <span className="text-[13px] leading-5 text-[#5b5f6e]">{o.lead}</span>
-          </div>
-        </div>
+          <span className="text-[17px] font-semibold">{o.title}</span>
+        </span>
         <span className={o.ok ? 'shrink-0 rounded-full bg-[#dff1ed] px-2.5 py-1 text-[12px] font-medium text-[#0b4f47]' : 'shrink-0 rounded-full bg-[#f3f5f9] px-2.5 py-1 text-[12px] font-medium text-[#5b5f6e]'}>
           {o.status}
         </span>
       </div>
-      <dl className="flex flex-col">
-        {o.facts.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-4 border-t border-[#eef0f4] py-3">
-            <dt className="text-[14px] text-[#5b5f6e]">{k}</dt>
-            <dd className="text-right text-[14px] font-medium">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <LotPreview kind={o.kind} />
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-[14px] text-[#5b5f6e]">{o.label}</span>
+        <span className="text-[16px] font-medium">{o.size}</span>
+      </div>
+      <button
+        onClick={() => window.dispatchEvent(new Event('revive:help'))}
+        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]"
+      >
+        Explore opportunity <ArrowRight className="size-4" />
+      </button>
     </div>
   )
 }
@@ -103,7 +79,7 @@ export function LandPotential() {
       </div>
 
       {/* same rhythm as the condition analysis above: ring, then two left-aligned columns */}
-      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,420px)_minmax(0,420px)] @min-[1300px]:justify-between">
+      <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-14 @min-[1100px]:gap-x-20 @min-[1300px]:grid-cols-[auto_minmax(0,360px)_minmax(0,420px)] @min-[1300px]:justify-start @min-[1300px]:gap-x-24">
         <div className="@min-[820px]:pl-4 @min-[820px]:pr-10 @min-[1100px]:pl-10 @min-[1100px]:pr-16 @min-[1300px]:pr-0">
           <ScoreRing
             value={OPEN}

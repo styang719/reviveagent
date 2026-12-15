@@ -508,6 +508,12 @@ function Equity() {
 function Help() {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
+  // "Explore opportunity" in the land section opens this panel
+  useEffect(() => {
+    const show = () => (setShown(true), setOpen(true))
+    window.addEventListener('revive:help', show)
+    return () => window.removeEventListener('revive:help', show)
+  }, [])
   useEffect(() => {
     const t = setTimeout(() => setShown(true), 1500)
     return () => clearTimeout(t)
