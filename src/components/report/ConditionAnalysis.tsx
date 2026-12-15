@@ -122,7 +122,10 @@ export function ConditionAnalysis() {
       </div>
 
       <div className="grid grid-cols-1 gap-10 py-6 @min-[820px]:grid-cols-[auto_minmax(0,300px)_minmax(0,300px)] @min-[820px]:justify-center @min-[820px]:gap-x-16 @min-[1100px]:gap-x-24">
-        <ScoreRing />
+        {/* extra room after the ring: its round shape reads closer than the text columns do */}
+        <div className="@min-[820px]:pr-10 @min-[1100px]:pr-16">
+          <ScoreRing />
+        </div>
         <div className="flex">
           <BigCondition title="Your home today" level={2} tone="navy" perFt={HOME_PER_FT} text={`Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`} to="/report/comps?tab=asis" />
         </div>
