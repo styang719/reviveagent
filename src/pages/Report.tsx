@@ -487,9 +487,9 @@ export default function Report() {
         <div className="px-4 pt-2 sm:px-10 lg:contents">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} />
-          <div className="flex min-w-0 flex-col gap-12">
+          <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {/* Share scrolls with the right column */}
-            <div className="-mb-6 hidden justify-end lg:flex">
+            <div className="hidden lg:-mb-[72px] justify-end lg:flex">
               <ShareMenu />
             </div>
             <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
