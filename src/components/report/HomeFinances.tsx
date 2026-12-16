@@ -53,6 +53,34 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
 
   return (
     <div ref={ref} className="flex flex-1 flex-col items-center gap-7">
+      {/* three equal legend cards above the ring, each with its amount and share */}
+      <ul className="grid w-full grid-cols-1 gap-2 @min-[560px]:grid-cols-3">
+        {parts.map((p) => (
+          <li key={p.key}>
+            <button
+              onMouseEnter={() => setActive(p.key)}
+              onMouseLeave={() => setActive(null)}
+              onFocus={() => setActive(p.key)}
+              onBlur={() => setActive(null)}
+              onClick={() => toggle(p.key)}
+              aria-pressed={active === p.key}
+              className={cn(
+                'flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors @min-[560px]:flex-col @min-[560px]:items-start @min-[560px]:gap-1',
+                active === p.key ? 'border-[#d5dae3] bg-[#f3f5f9]' : 'border-[#eef0f4] hover:bg-[#f7f8fb]',
+                active && active !== p.key && 'opacity-50',
+              )}
+            >
+              <span className="flex flex-1 items-center gap-1.5 text-[13px] leading-4 text-[#5b5f6e] @min-[560px]:flex-none @min-[560px]:text-[12px]">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
+                {SLICES[p.key].label}
+              </span>
+              <span className="text-[15px] font-semibold tabular-nums text-[#1b2a52]">{short(p.value)}</span>
+              <span className="text-[12px] tabular-nums text-[#8f94a1]">{share(p.value)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
       <div className="relative my-auto w-full max-w-[400px]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
           {arcs.map((a, i) => (
@@ -94,34 +122,6 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
           )}
         </div>
       </div>
-
-      {/* three equal legend cards under the ring, each with its amount and share */}
-      <ul className="grid w-full grid-cols-1 gap-2 @min-[560px]:grid-cols-3">
-        {parts.map((p) => (
-          <li key={p.key}>
-            <button
-              onMouseEnter={() => setActive(p.key)}
-              onMouseLeave={() => setActive(null)}
-              onFocus={() => setActive(p.key)}
-              onBlur={() => setActive(null)}
-              onClick={() => toggle(p.key)}
-              aria-pressed={active === p.key}
-              className={cn(
-                'flex h-full w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors @min-[560px]:flex-col @min-[560px]:items-start @min-[560px]:gap-1',
-                active === p.key ? 'border-[#d5dae3] bg-[#f3f5f9]' : 'border-[#eef0f4] hover:bg-[#f7f8fb]',
-                active && active !== p.key && 'opacity-50',
-              )}
-            >
-              <span className="flex flex-1 items-center gap-1.5 text-[13px] leading-4 text-[#5b5f6e] @min-[560px]:flex-none @min-[560px]:text-[12px]">
-                <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
-                {SLICES[p.key].label}
-              </span>
-              <span className="text-[15px] font-semibold tabular-nums text-[#1b2a52]">{short(p.value)}</span>
-              <span className="text-[12px] tabular-nums text-[#8f94a1]">{share(p.value)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
@@ -179,8 +179,8 @@ export function HomeFinances() {
         idle={idle}
         parts={[
           { key: 'pocket', value: pocket },
-          { key: 'mortgage', value: mortgage },
           { key: 'costs', value: costs },
+          { key: 'mortgage', value: mortgage },
         ]}
         active={active}
         setActive={setActive}
