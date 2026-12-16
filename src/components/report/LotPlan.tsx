@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowLeft, ArrowUpFromLine, CalendarClock, Car, Check, C
 import { useEffect, useRef, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { LotLines, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, type Pack } from '@/components/property/MapPhotos'
-import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import LAND from '@/data/landLot.json'
 import { ADU_SIZES, FINISHES, LOT_FT, SETBACKS, SPLIT_USES, aduEstimate, splitEstimate, type AduSize, type Finish, type SplitUse } from '@/data/lotPlan'
 import { cn } from '@/lib/utils'
@@ -807,10 +807,11 @@ const VIEWS = [
 ] as const
 const OPTIONS = VIEWS.slice(0, 2)
 
-const LAND_HELP: HelpItem[] = [
-  { icon: PencilRuler, title: 'Design', text: 'Plans sized to your lot and the city’s rules.' },
-  { icon: FileCheck2, title: 'Permit and build', text: 'Surveys, permits and construction, all handled.' },
-  { icon: CalendarClock, title: 'Pay at completion', text: 'No upfront cost. Pay once the build is done.' },
+// how Revive helps, one line each
+const LAND_HELP = [
+  { icon: PencilRuler, text: 'Design sized to your lot' },
+  { icon: FileCheck2, text: 'Permits and build handled' },
+  { icon: CalendarClock, text: 'Pay at completion' },
 ]
 
 function Nav({ kind, open }: { kind: LotKind; open: (k: LotKind) => void }) {
@@ -855,9 +856,24 @@ function Nav({ kind, open }: { kind: LotKind; open: (k: LotKind) => void }) {
 }
 
 function Values() {
+  const [call, setCall] = useState(false)
   return (
-    <div className="@container">
-      <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} cta="Discuss my land" />
+    <div className="flex flex-col gap-4 rounded-2xl bg-[#f3f5f9] p-5">
+      <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">One team, plan to finish</span>
+      <ul className="flex flex-col gap-2.5">
+        {LAND_HELP.map(({ icon: Icon, text }) => (
+          <li key={text} className="flex items-center gap-3 text-[15px] leading-6">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+              <Icon className="size-4" strokeWidth={1.75} />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
+      <button onClick={() => setCall(true)} className="flex h-11 items-center justify-center rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
+        Discuss my land
+      </button>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
