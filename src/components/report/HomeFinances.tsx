@@ -179,8 +179,8 @@ export function HomeFinances() {
         idle={idle}
         parts={[
           { key: 'pocket', value: pocket },
-          { key: 'costs', value: costs },
           { key: 'mortgage', value: mortgage },
+          { key: 'costs', value: costs },
         ]}
         active={active}
         setActive={setActive}
