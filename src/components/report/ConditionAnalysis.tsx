@@ -55,7 +55,7 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
-export function ScoreRing({ value = SCORE, label, size = 132, inside, details }: { value?: number; label?: ReactNode; size?: number; inside?: boolean; details?: RingDetails }) {
+export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, details }: { value?: number; label?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -93,7 +93,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, details }:
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
             <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>%</span>
           </span>
-          {inside && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
+          {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
       </div>
       {!inside && (

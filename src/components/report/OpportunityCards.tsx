@@ -35,9 +35,9 @@ type Card = {
 
 const CARDS: Card[] = [
   {
-    tag: 'Home condition',
+    tag: 'Home potential',
     title: 'Renovation score',
-    ring: <ScoreRing value={SCORE} size={168} inside />,
+    ring: <ScoreRing value={SCORE} size={168} inside bare />,
     text: 'Targeted updates could bring your home up to the condition that sells best nearby.',
     stats: [
       ['Potential value', <span key="v" className="text-[var(--green)]">+{short(ADDED)}</span>],
@@ -57,21 +57,9 @@ const CARDS: Card[] = [
     to: '/report-b/renovation',
   },
   {
-    tag: 'Your land',
+    tag: 'Land potential',
     title: 'Usable land',
-    ring: (
-      <ScoreRing
-        value={OPEN}
-        size={168}
-        inside
-        label={
-          <span className="flex flex-col items-center">
-            <span className="font-semibold">Usable</span>
-            <span>land</span>
-          </span>
-        }
-      />
-    ),
+    ring: <ScoreRing value={OPEN} size={168} inside bare />,
     text: `${ft(LAND.openFt)} ft² of your lot is open, with room to build an ADU or split the lot.`,
     stats: [
       ['Open land', `${ft(LAND.openFt)} ft²`],
