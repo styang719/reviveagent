@@ -173,21 +173,21 @@ function Sizes({ tight }: { tight?: boolean }) {
       <div className={cn('relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white', card)}>
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
         <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
-        <span className="relative text-[13px] text-[#aebbdc]">Allowed on your lot</span>
+        <span className="relative text-[13px] text-[#aebbdc]">Maximum buildable area</span>
         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className={big}>
             {ALLOWED.toLocaleString('en-US')} <span className={unit}>ft²</span>
           </span>
           <span className="rounded-full bg-[#5fd3c3]/15 px-2 py-0.5 text-[13px] font-medium text-[#7fe3d6]">+{(ALLOWED - now).toLocaleString('en-US')} ft²</span>
         </div>
-        <span className="relative text-[14px] leading-5 text-[#c9d3ec]">Room for an ADU, an addition or a lot split</span>
+        <span className="relative text-[14px] leading-5 text-[#c9d3ec]">Potential to expand your living space.</span>
       </div>
       <div className={cn('rounded-2xl bg-[#f3f5f9]', card)}>
         <span className="text-[13px] text-[#5b5f6e]">Your home today</span>
         <span className={big}>
           {HOME_FACTS.sqft} <span className={unit}>ft²</span>
         </span>
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">Remodel, add on or rebuild</span>
+        <span className="text-[14px] leading-5 text-[#5b5f6e]">Existing living space on your property.</span>
       </div>
     </div>
   )
