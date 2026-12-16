@@ -434,6 +434,28 @@ function Comps({ onMap }: { onMap: () => void }) {
 
 /* ---------- page ---------- */
 
+// a prototype-only switch, floating at the top, to flip between the two report directions on one link
+function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
+  const navigate = useNavigate()
+  return (
+    <div className="fixed left-1/2 top-3 z-[1500] flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden" role="radiogroup" aria-label="Prototype version">
+      {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
+        <button
+          key={k}
+          role="radio"
+          aria-checked={variant === k}
+          aria-label={`Version ${label}`}
+          onClick={() => variant !== k && navigate(to)}
+          className={cn('h-8 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors sm:px-4', variant === k ? 'bg-[#1b2a52] text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+        >
+          <span className="hidden sm:inline">Version </span>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
   const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : SECTIONS_B) : SECTIONS), [variant, detail])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
@@ -579,6 +601,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
+      <VersionSwitch variant={variant} />
     </div>
   )
 }
