@@ -185,22 +185,33 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
-      <div className="flex flex-col gap-3">
-        {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
+      {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list */}
+      <div className={cn('grid grid-cols-1 gap-3', scrolled && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
         <button
           onClick={onPhotos}
-          className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:transition-[height] lg:duration-500 lg:ease-out', scrolled ? 'lg:h-[132px]' : 'lg:h-[150px]')}
+          aria-label={`See all ${HOME.photoCount} photos`}
+          className={cn(
+            'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
+            scrolled ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : 'rounded-2xl lg:h-[150px]',
+          )}
         >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-          <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{HOME.photoCount} photos</span>
+          <span
+            className={cn(
+              'absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-opacity',
+              scrolled && 'lg:opacity-0',
+            )}
+          >
+            {HOME.photoCount} photos
+          </span>
         </button>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
-          <FactsLine className="mt-2" />
-          <div className="mt-2">
-            <DetailsButton />
-          </div>
+        </div>
+        <div className={cn('flex flex-col gap-2', scrolled && 'lg:col-span-2')}>
+          <FactsLine />
+          <DetailsButton />
         </div>
       </div>
       <div className="mt-1">
