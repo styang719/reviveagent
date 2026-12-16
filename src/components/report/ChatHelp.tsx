@@ -37,7 +37,8 @@ const ROTATE_MS = 20_000
 
 type Msg = { from: 'bot' | 'me'; text: string; cta?: boolean }
 
-export function ChatHelp() {
+/** `desktopTeaser` false hides the floating question on large screens, where the agent card opens the chat. */
+export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
@@ -182,6 +183,8 @@ export function ChatHelp() {
           className={cn(
             'flex max-w-[calc(100vw-32px)] items-center gap-3 rounded-2xl bg-white py-2.5 pl-2.5 pr-4 text-left shadow-[0_12px_32px_rgba(16,24,40,0.16)] ring-1 ring-[#e3e7ef] transition-all duration-[600ms] ease-out hover:shadow-[0_14px_36px_rgba(16,24,40,0.22)]',
             shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
+            // short screens keep it: the agent card steps aside there once the reader scrolls
+            !desktopTeaser && 'lg:hidden lg:[@media(max-height:819px)]:flex',
           )}
         >
           <Avatar />

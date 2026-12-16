@@ -24,7 +24,7 @@ const RENO_1: Project = {
   photo: case2,
   area: 'White Oaks, San Carlos',
   miles: 0.4,
-  title: 'Renovated to sell',
+  title: 'Renovate to Sell',
   status: 'Sold Aug 2026',
   figures: [
     { label: 'Before', value: '$3.40M' },
@@ -36,7 +36,7 @@ const RENO_2: Project = {
   photo: case1,
   area: 'Devonshire, San Carlos',
   miles: 0.9,
-  title: 'Renovated to sell',
+  title: 'Renovate to Sell',
   status: 'Sold Oct 2026',
   figures: [
     { label: 'Before', value: '$2.95M' },
@@ -48,7 +48,7 @@ const ADU_1: Project = {
   photo: case3,
   area: 'Belmont',
   miles: 1.6,
-  title: 'Added an ADU',
+  title: 'ADU',
   status: 'Finished Jun 2026',
   figures: [
     { label: 'Value added', value: '+$410K', teal: true },
@@ -61,7 +61,7 @@ const RENO_3: Project = {
   photo: kitchen,
   area: 'Brittan Heights, San Carlos',
   miles: 1.1,
-  title: 'Kitchen and bath refresh',
+  title: 'Sell360',
   status: 'Sold May 2026',
   figures: [
     { label: 'Before', value: '$2.60M' },
@@ -73,7 +73,7 @@ const ADU_2: Project = {
   photo: aduRedwoodCity,
   area: 'Farm Hills, Redwood City',
   miles: 2.1,
-  title: 'Built a backyard ADU',
+  title: 'ADU',
   status: 'Finished Mar 2026',
   figures: [
     { label: 'Value added', value: '+$365K', teal: true },
@@ -84,7 +84,7 @@ const SPLIT: Project = {
   photo: newHomeSanMateo,
   area: 'Beresford, San Mateo',
   miles: 2.8,
-  title: 'Split the lot',
+  title: 'Build360',
   status: 'Sold Sep 2026',
   figures: [
     { label: 'New lot sold for', value: '$1.45M', teal: true },

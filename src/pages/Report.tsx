@@ -12,7 +12,6 @@ import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
-import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import avatar from '@/assets/avatar-michelle.jpg'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
@@ -157,24 +156,25 @@ function Values({ selected }: { selected: Opp[] }) {
 
 /** The agent behind the report: a face, a role and one way to reach her. */
 function AgentCard({ className }: { className?: string }) {
-  const [call, setCall] = useState(false)
   return (
-    <div className={cn('flex items-center gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3', className)}>
-      <span className="relative shrink-0">
-        <img src={avatar} alt="" className="size-11 rounded-full bg-[#f0f0fb] object-cover object-top" />
-        <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
-        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
-      </span>
+    <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', className)}>
+      <div className="flex items-center gap-3">
+        <span className="relative shrink-0">
+          <img src={avatar} alt="" className="size-12 rounded-full bg-[#f0f0fb] object-cover object-top" />
+          <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[16px] font-medium leading-6 text-[#1b2a52]">Michelle Phillips</span>
+          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+        </span>
+      </div>
+      {/* opens the chat with Michelle, the same one the floating question opens on small screens */}
       <button
-        onClick={() => setCall(true)}
-        className="h-9 shrink-0 rounded-lg border border-[#d5dae5] px-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+        onClick={() => window.dispatchEvent(new Event('revive:help'))}
+        className="h-10 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
       >
-        Book a call
+        Discuss my home
       </button>
-      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -182,12 +182,12 @@ function AgentCard({ className }: { className?: string }) {
 function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-160px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       <div className="flex flex-col gap-3">
         {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
         <button
           onClick={onPhotos}
-          className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:transition-[height] lg:duration-500 lg:ease-out', scrolled ? 'lg:h-[132px]' : 'lg:h-[198px]')}
+          className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:transition-[height] lg:duration-500 lg:ease-out', scrolled ? 'lg:h-[132px]' : 'lg:h-[150px]')}
         >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
           <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{HOME.photoCount} photos</span>
@@ -822,7 +822,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         />
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
-      <ChatHelp />
+      <ChatHelp desktopTeaser={!!room && !detail} />
       <VersionSwitch variant={variant} />
     </div>
   )
