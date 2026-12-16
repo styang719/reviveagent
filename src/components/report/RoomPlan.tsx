@@ -31,11 +31,11 @@ const perFt = (c: Neighbor) => price(c.price) / sqft(c.sqft)
 // navy shades for the cost bar, darkest for the biggest line
 const SHADES = ['#1b2a52', '#2f4374', '#475b8d', '#6577a6', '#8796bd', '#aab5d2', '#cbd2e5']
 
-function SectionHead({ title, text }: { title: string; text: string }) {
+function SectionHead({ title, text }: { title: string; text?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <h2 className="text-[24px] font-medium leading-8">{title}</h2>
-      <p className="max-w-[640px] text-[15px] leading-6 text-[#5b5f6e]">{text}</p>
+      {text && <p className="max-w-[640px] text-[15px] leading-6 text-[#5b5f6e]">{text}</p>}
     </div>
   )
 }
@@ -180,10 +180,15 @@ function BeforeAfter({ room, hl }: { room: PlanRoom; hl: number | null }) {
       </div>
       {after ? (
         <>
-          <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-medium text-[#1b2a52] backdrop-blur-md">Today</span>
-          <span className="pointer-events-none absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/85 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
-            <Sparkles className="size-3.5 text-[#7fe0d0]" /> AI preview
-          </span>
+          {/* each label shows only over its own side of the handle */}
+          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-medium text-[#1b2a52] backdrop-blur-md">Today</span>
+          </div>
+          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
+            <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/85 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
+              <Sparkles className="size-3.5" /> AI preview
+            </span>
+          </div>
           {/* the handle */}
           <span className={cn('pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.3)]', glide)} style={{ left: `${pos}%` }}>
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -233,20 +238,9 @@ function Opportunities({ room }: { room: PlanRoom }) {
   const ready = room.cost === 0
   return (
     <section className="flex flex-col gap-8">
-      <SectionHead
-        title={ready ? 'What’s already working' : 'Top renovation opportunities'}
-        text={ready ? 'From your photos, compared with homes that sold nearby.' : 'From your photos, compared with homes that sold nearby. Each one is numbered on the room.'}
-      />
+      <SectionHead title={ready ? 'What’s already working' : 'Top renovation opportunities'} />
       <div className="grid grid-cols-1 items-start gap-8 @min-[900px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] @min-[900px]:gap-12">
-        <div className="flex flex-col gap-3">
-          <BeforeAfter room={room} hl={hl} />
-          {!ready && room.neighborPhoto && (
-            <p className="flex items-start gap-2 text-[13px] leading-5 text-[#8f94a1]">
-              <Sparkles className="mt-0.5 size-3.5 shrink-0" />
-              The after image is an AI-generated preview, based on your photos and the homes that sold best nearby. The final design is chosen with you.
-            </p>
-          )}
-        </div>
+        <BeforeAfter room={room} hl={hl} />
         <ol className="flex flex-col">
           {room.findings.map((f, i) => (
             <li
