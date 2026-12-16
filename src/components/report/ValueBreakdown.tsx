@@ -124,7 +124,7 @@ function CompareLink({ onClick }: { onClick: () => void }) {
   )
 }
 
-function Cta({ onClick, className }: { onClick: () => void; className?: string }) {
+function Cta({ onClick, className, label = 'Explore opportunity' }: { onClick: () => void; className?: string; label?: string }) {
   return (
     <button
       onClick={onClick}
@@ -133,13 +133,13 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
         className,
       )}
     >
-      Explore opportunity <ArrowRight className="size-4" />
+      {label} <ArrowRight className="size-4" />
     </button>
   )
 }
 
 /** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
-export function HelpPanel({ title = 'One team takes your home to its best condition', items = HELP }: { title?: string; items?: HelpItem[] }) {
+export function HelpPanel({ title = 'One team takes your home to its best condition', items = HELP, cta }: { title?: string; items?: HelpItem[]; cta?: string }) {
   const [call, setCall] = useState(false)
   return (
     <div className="flex h-full flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
@@ -158,7 +158,7 @@ export function HelpPanel({ title = 'One team takes your home to its best condit
           </li>
         ))}
       </ul>
-      <Cta onClick={() => setCall(true)} className="mt-auto self-stretch" />
+      <Cta onClick={() => setCall(true)} label={cta} className="mt-auto self-stretch" />
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )

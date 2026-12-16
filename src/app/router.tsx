@@ -57,6 +57,10 @@ export const router = createRouter([
   // the Report v6 Map & photos section on its own (live map, satellite, county lot lines, comps, gallery)
   { path: '/report-map', element: <ReportMap />, errorElement: <RouteError /> },
   { path: '/report', element: <Report />, errorElement: <RouteError /> },
+  // version B: one opportunities section with flip cards, each opening its own deeper page
+  { path: '/report-b', element: <Report key="b" variant="b" />, errorElement: <RouteError /> },
+  { path: '/report-b/renovation', element: <Report key="b-renovation" variant="b" detail="renovation" />, errorElement: <RouteError /> },
+  { path: '/report-b/land', element: <Report key="b-land" variant="b" detail="land" />, errorElement: <RouteError /> },
   { path: '/report/comps', element: <ReportComps />, errorElement: <RouteError /> },
   {
     element: <AppLayout />,

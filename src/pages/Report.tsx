@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -10,6 +10,7 @@ import { LandPotential } from '@/components/report/LandPotential'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
+import { OpportunityCards } from '@/components/report/OpportunityCards'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
@@ -81,6 +82,14 @@ const SECTIONS = [
   { id: 'projects', label: 'Projects near you' },
 ] as const
 type SectionId = (typeof SECTIONS)[number]['id']
+type Section = { id: SectionId; label: string }
+// version B folds home and land potential into one opportunities section
+const SECTIONS_B: Section[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'condition', label: 'Opportunities' },
+  { id: 'equity', label: 'Home finances' },
+  { id: 'projects', label: 'Projects near you' },
+]
 
 const AI_GRADIENT = 'linear-gradient(170deg, #ba99f7 14%, #1369eb 85%)'
 const AiText = ({ children, className }: { children: React.ReactNode; className?: string }) => (
@@ -136,7 +145,7 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void }) {
+function LeftSummary({ selected, active, go, onPhotos, sections }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[] }) {
   return (
     <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-64px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="hidden pb-1 lg:block">
@@ -158,8 +167,8 @@ function LeftSummary({ selected, active, go, onPhotos }: { selected: Opp[]; acti
       </div>
       <Values selected={selected} />
       <div className="hidden flex-1 lg:block" />
-      <nav className="hidden flex-col gap-2 border-t border-[var(--brand-primary-border-subtle)] pt-5 lg:flex">
-        {SECTIONS.map((s) => (
+      <nav className={cn('hidden flex-col gap-2 border-t border-[var(--brand-primary-border-subtle)] pt-5', sections.length > 0 && 'lg:flex')}>
+        {sections.map((s) => (
           <button
             key={s.id}
             onClick={() => go(s.id)}
@@ -425,7 +434,8 @@ function Comps({ onMap }: { onMap: () => void }) {
 
 /* ---------- page ---------- */
 
-export default function Report() {
+export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
+  const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : SECTIONS_B) : SECTIONS), [variant, detail])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
@@ -454,8 +464,8 @@ export default function Report() {
       const max = el.scrollHeight - el.clientHeight
       const p = max > 0 ? Math.min(1, Math.max(0, (el.scrollTop - (max - el.clientHeight)) / el.clientHeight)) : 0
       const line = el.getBoundingClientRect().top + el.clientHeight * (1 / 3 + (2 / 3) * p) - 1
-      let cur: SectionId = SECTIONS[0].id
-      for (const { id } of SECTIONS) {
+      let cur: SectionId = 'overview'
+      for (const { id } of sections) {
         const sec = document.getElementById(id)
         if (sec && sec.getBoundingClientRect().top <= line) cur = id
       }
@@ -464,7 +474,7 @@ export default function Report() {
     spy()
     el.addEventListener('scroll', spy, { passive: true })
     return () => el.removeEventListener('scroll', spy)
-  }, [])
+  }, [sections])
 
   const go = (id: SectionId) => {
     setActive(id)
@@ -487,22 +497,40 @@ export default function Report() {
         <ReportHeader className="lg:hidden" />
         <div className="px-4 pt-2 sm:px-10 lg:contents">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {/* Share scrolls with the right column */}
             <div className="hidden lg:-mb-[72px] justify-end lg:flex">
               <ShareMenu />
             </div>
+            {detail ? (
+              <>
+                <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
+                  <ArrowLeft className="size-4" /> Back to your report
+                </button>
+                <section className="@container -mt-8 lg:-mt-16">{detail === 'renovation' ? <ConditionAnalysis /> : <LandPotential />}</section>
+                <section className="@container pb-24"><ReadyNote /></section>
+              </>
+            ) : (
+              <>
             <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
-            <section id="condition" className="@container scroll-mt-6">
-              <ConditionAnalysis />
-            </section>
-            <section id="land" className="@container scroll-mt-6">
-              <LandPotential />
-            </section>
+            {variant === 'b' ? (
+              <section id="condition" className="@container scroll-mt-6">
+                <OpportunityCards />
+              </section>
+            ) : (
+              <>
+                <section id="condition" className="@container scroll-mt-6">
+                  <ConditionAnalysis />
+                </section>
+                <section id="land" className="@container scroll-mt-6">
+                  <LandPotential />
+                </section>
+              </>
+            )}
             {SHOW_OPPORTUNITIES && (
             <section id="opportunities" className="@container flex scroll-mt-6 flex-col gap-4">
               <div className="flex flex-col gap-1">
@@ -533,6 +561,8 @@ export default function Report() {
               <ProjectsNearYou />
               <ReadyNote />
             </section>
+              </>
+            )}
           </div>
         </div>
         </div>

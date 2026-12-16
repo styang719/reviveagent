@@ -4,6 +4,7 @@ import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalys
 import { LandMap, LotPreview } from '@/components/report/LandMap'
 import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
 import LAND from '@/data/landLot.json'
+import { ALLOWED, OPEN } from '@/data/scores'
 import { HOME_FACTS } from '@/data/reportHome'
 
 // Land potential: how much of the lot is open, the home as it stands, and the floor area the lot allows.
@@ -12,9 +13,7 @@ import { HOME_FACTS } from '@/data/reportHome'
 const n = (s: string) => parseInt(s.replace(/,/g, ''), 10)
 const LOT = n(HOME_FACTS.lot)
 // share of the lot that is open and usable: not built on and outside the setbacks (the open area on the map)
-const OPEN = Math.round((LAND.openFt / LOT) * 100)
 const NOW = n(HOME_FACTS.sqft)
-const ALLOWED = 5_175 // floor area the zoning allows on this lot
 const fmt = (v: number) => v.toLocaleString('en-US')
 const ft = (v: number) => `${fmt(v)} ft²`
 const OPEN_DETAILS: RingDetails = {

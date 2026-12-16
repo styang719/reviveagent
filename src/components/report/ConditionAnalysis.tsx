@@ -5,13 +5,13 @@ import { CompareDialog, type Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
 import { ADDED } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { SCORE } from '@/data/scores'
 import { cn } from '@/lib/utils'
 
 // Home condition analysis: a renovation score, the home's condition next to the condition that sells best
 // nearby, then the same comparison area by area. Sample results from the AI photo analysis.
 
 const SCALE = ['Poor', 'Fair', 'Good', 'Great', 'Excellent'] as const
-const SCORE = 82 // renovation score out of 100: how much updates could add to the value
 
 const [front, kitchen, living, bath] = HOME.photos
 const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
