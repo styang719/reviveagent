@@ -97,7 +97,7 @@ function BillsBanner() {
   return (
     <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
       <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-[#8fe3d6]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-white">
           <Landmark className="size-[18px]" strokeWidth={1.75} />
         </span>
         <span className="flex flex-col gap-0.5">

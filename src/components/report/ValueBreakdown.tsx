@@ -192,8 +192,8 @@ export function ValueStrip() {
                 <span className="text-[14px] font-semibold text-[#1b2a52]">Return on investment</span>
                 <span className="shrink-0 text-[16px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
               </div>
-              <p className="pt-1 text-[13px] leading-5 text-[#8f94a1]">
-                Every $1 you invest could add about <span className="font-semibold tabular-nums text-[var(--green)]">${PER_DOLLAR}</span> to your home’s value.
+              <p className="mt-3 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5 text-[#5b5f6e]">
+                Every $1 you invest could add about <span className="font-semibold tabular-nums text-[#1b2a52]">${PER_DOLLAR}</span> to your home’s value.
               </p>
             </div>
           </div>
