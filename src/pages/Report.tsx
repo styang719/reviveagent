@@ -496,8 +496,8 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   }, [tabs, scroller])
   return (
     <>
-      <header ref={bar} className="border-b border-[#e3e7ef] bg-white print:hidden">
-        <div className={'mx-auto grid h-16 max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]'}>
+      <header ref={bar} className="bg-white print:hidden">
+        <div className={'mx-auto grid h-[76px] max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[104px] lg:grid-cols-[1fr_auto_1fr]'}>
           <div className="flex items-center">
             <ReportLogo />
           </div>
@@ -513,7 +513,7 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
           </div>
         </div>
         {tabs && (
-          <div className="flex px-4 pb-3 sm:px-10 lg:hidden">
+          <div className="flex px-4 pb-4 sm:px-10 lg:hidden">
             <IconTabs tab={tab} setTab={setTab} full />
           </div>
         )}
@@ -635,7 +635,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', variant === 'b' && !detail && '[&_[id]]:scroll-mt-24')}
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
-        <div className="px-4 pb-6 pt-6 sm:px-10 lg:px-10 lg:pb-10 lg:pt-8">
+        <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
