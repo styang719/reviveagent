@@ -153,9 +153,9 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, room, openRoom, closeRoom }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; room: Room | null; openRoom: (r: Room) => void; closeRoom: () => void }) {
+function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', room && 'max-lg:hidden')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]')}>
       <div className="flex flex-col gap-3">
         {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
         <button
@@ -183,32 +183,11 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, room,
         inert={!scrolled}
         className={cn(
           'hidden flex-col gap-1 border-t border-[var(--brand-primary-border-subtle)] pt-4 transition-[opacity,transform] duration-500 ease-out',
-          (sections.length > 0 || room) && 'lg:flex',
+          sections.length > 0 && 'lg:flex',
           scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        {/* in a room plan, the list becomes the rooms, with the way back on top */}
-        {room && (
-          <>
-            <button onClick={closeRoom} className="group mb-1 flex items-center gap-1.5 py-[3px] text-left text-[14px] leading-5 text-[#5b5f6e] transition-colors hover:text-[var(--ink)]">
-              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Back to your report
-            </button>
-            {PLAN.map((r) => (
-              <button
-                key={r.key}
-                onClick={() => openRoom(r.key)}
-                className={cn('flex items-center justify-between gap-3 py-[3px] text-left text-[14px] leading-5 transition-colors', room === r.key ? 'font-medium text-[var(--ink)]' : 'text-[#8f94a1] hover:text-[var(--ink)]')}
-              >
-                <span className="flex items-center gap-1.5">
-                  {room === r.key && <span>→</span>}
-                  {r.name}
-                </span>
-                <span className="tabular-nums">{r.cost ? `$${Math.round(r.cost / 1e3)}K` : '—'}</span>
-              </button>
-            ))}
-          </>
-        )}
-        {!room && sections.map((s) => (
+        {sections.map((s) => (
           <button
             key={s.id}
             onClick={() => go(s.id)}
@@ -707,10 +686,10 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         ref={scroller}
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', variant === 'b' && !detail && '[&_[id]]:scroll-mt-24')}
       >
-        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
+        <TopBar tabs={variant === 'b' && !detail && !room} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
-        <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled || !!room} room={room} openRoom={openRoom} closeRoom={closeRoom} />
+        <div className={cn('mx-auto grid grid-cols-1 gap-8 lg:gap-12', room && !detail ? 'max-w-[1120px]' : 'max-w-[1980px] lg:grid-cols-[352px_minmax(0,1fr)]')}>
+          {!(room && !detail) && <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />}
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {room && !detail ? (
               <RoomPlan room={room} open={openRoom} close={closeRoom} />

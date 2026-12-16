@@ -4,10 +4,10 @@ import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import type { Room } from '@/components/report/CompareDialog'
 import { PLAN, type PlanRoom } from '@/data/improvePlan'
 import { ADDED, AS_IS, COST, SCALE } from '@/data/renovation'
-import { COMPS, HOME_FACTS } from '@/data/reportHome'
+import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
-// One room's improvement plan, shown in the report's right column in place of the sections. It reads top to
+// One room's improvement plan, a page of its own opened from the report's condition cards. It reads top to
 // bottom: the headline (what the room could add), the few figures behind it, where the opportunity lies on
 // the room's own photo, how it compares with updated homes nearby, what the work costs, then the whole plan.
 
@@ -43,8 +43,8 @@ function Headline({ room }: { room: PlanRoom }) {
   return (
     <header className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">Improvement plan · {room.name}</span>
-        <h2 className="max-w-[780px] text-[30px] font-medium leading-[38px] tracking-[-0.01em] @min-[640px]:text-[36px] @min-[640px]:leading-[44px]">
+        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">{HOME.address} · {room.name} plan</span>
+        <h1 className="max-w-[900px] text-[30px] font-medium leading-[38px] tracking-[-0.015em] @min-[640px]:text-[38px] @min-[640px]:leading-[48px] @min-[960px]:text-[46px] @min-[960px]:leading-[56px]">
           {ready ? (
             <>Your {room.word} already match the homes that sold best nearby.</>
           ) : (
@@ -52,8 +52,8 @@ function Headline({ room }: { room: PlanRoom }) {
               Updating your {room.word} could add <span className="text-[var(--green)]">+{money(room.value)}</span> to your home’s value.
             </>
           )}
-        </h2>
-        <p className="max-w-[640px] text-[16px] leading-[26px] text-[#5b5f6e]">{room.summary}</p>
+        </h1>
+        <p className="max-w-[680px] text-[17px] leading-[28px] text-[#5b5f6e]">{room.summary}</p>
       </div>
       {/* the figures behind the headline, as a quiet band rather than boxes */}
       <dl className="grid grid-cols-2 gap-y-6 border-y border-[#e9ecf2] py-6 @min-[720px]:grid-cols-4 @min-[720px]:divide-x @min-[720px]:divide-[#e9ecf2]">
@@ -325,23 +325,29 @@ function WholePlan({ room, open }: { room: PlanRoom; open: (r: Room) => void }) 
   )
 }
 
-/** Room chips for small screens, where the left column's room list isn't shown. */
-function RoomChips({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
+/** The page's own bar: the way back on the left, the rooms on the right. It stays at the top while reading. */
+function RoomBar({ room, open, close }: { room: PlanRoom; open: (r: Room) => void; close: () => void }) {
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:hidden">
-      {PLAN.map((r) => (
-        <button
-          key={r.key}
-          onClick={() => open(r.key)}
-          className={cn(
-            'flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors',
-            r.key === room.key ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]',
-          )}
-        >
-          <img src={r.photo} alt="" className="size-7 rounded-full object-cover" />
-          {r.name}
-        </button>
-      ))}
+    <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 bg-white px-4 py-3 sm:-mx-10 sm:px-10 md:flex-row md:items-center md:justify-between">
+      <button onClick={close} className="group flex shrink-0 items-center gap-2 self-start text-[14px] font-medium text-[#5b5f6e] transition-colors hover:text-[#1b2a52] md:self-auto">
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> Back to your report
+      </button>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
+        {PLAN.map((r) => (
+          <button
+            key={r.key}
+            onClick={() => open(r.key)}
+            aria-current={r.key === room.key ? 'page' : undefined}
+            className={cn(
+              'flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors',
+              r.key === room.key ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e] hover:bg-[#e9ecf2] hover:text-[#1b2a52]',
+            )}
+          >
+            <img src={r.photo} alt="" className="size-7 rounded-full object-cover" />
+            {r.name}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -349,18 +355,15 @@ function RoomChips({ room, open }: { room: PlanRoom; open: (r: Room) => void }) 
 export function RoomPlan({ room: key, open, close }: { room: Room; open: (r: Room) => void; close: () => void }) {
   const room = PLAN.find((r) => r.key === key) ?? PLAN[0]
   return (
-    <div key={room.key} className="@container flex animate-[roomIn_400ms_ease-out] flex-col gap-16 pb-24 lg:gap-20">
-      <div className="flex flex-col gap-6">
-        <button onClick={close} className="group flex items-center gap-2 self-start text-[14px] font-medium text-[#5b5f6e] transition-colors hover:text-[#1b2a52]">
-          <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> Back to your report
-        </button>
-        <RoomChips room={room} open={open} />
+    <div className="@container">
+      <RoomBar room={room} open={open} close={close} />
+      <div key={room.key} className="mt-8 flex animate-[roomIn_400ms_ease-out] flex-col gap-16 pb-24 lg:mt-10 lg:gap-20">
         <Headline room={room} />
+        <Opportunities room={room} />
+        <Neighbors room={room} />
+        {room.cost > 0 && <Costs room={room} />}
+        <WholePlan room={room} open={open} />
       </div>
-      <Opportunities room={room} />
-      <Neighbors room={room} />
-      {room.cost > 0 && <Costs room={room} />}
-      <WholePlan room={room} open={open} />
     </div>
   )
 }
