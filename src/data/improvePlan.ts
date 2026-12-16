@@ -2,6 +2,7 @@ import { ITEMS } from '@/data/renovation'
 import type { Room } from '@/components/report/CompareDialog'
 import kitchenUpdated from '@/assets/cases/case-5.jpg'
 import livingUpdated from '@/assets/cases/case-6.jpg'
+import kitchenGalley from '@/assets/cases/case-4.jpg'
 
 // The improvement plan, room by room: where the opportunity lies and what the work costs. Sample results from
 // the AI photo analysis; each room's cost lines add up to its estimate in renovation.ts.
@@ -34,6 +35,9 @@ export type PlanRoom = {
   neighborPhoto?: string
   /** this room next to the same room in updated homes nearby */
   versus: { feature: string; yours: string; theirs: string }[]
+  /** the same room in each of the best-selling homes nearby (in the order of NEIGHBORS in RoomPlan): its
+   *  photo when we have one, and which of the `versus` features it has. `flip` mirrors a stand-in photo. */
+  nearby: { photo?: string; flip?: boolean; has: boolean[] }[]
 }
 
 const item = (name: string) => ITEMS.find((i) => i.name === name)!
@@ -77,6 +81,11 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Appliances', yours: 'Mixed, older', theirs: 'Matched stainless suite' },
       { feature: 'Lighting', yours: 'Ceiling fan, one pendant', theirs: 'Recessed and pendants' },
     ],
+    nearby: [
+      { photo: kitchenUpdated, has: [true, true, true, true] },
+      { photo: kitchenGalley, has: [true, true, true, false] },
+      { photo: kitchenUpdated, flip: true, has: [false, true, true, true] },
+    ],
   },
   {
     key: 'bath',
@@ -109,6 +118,7 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Shower', yours: 'Tub and shower combo', theirs: 'Glass walk-in shower' },
       { feature: 'Lighting', yours: 'Single overhead light', theirs: 'Sconces and a quiet fan' },
     ],
+    nearby: [{ has: [true, true, true, true] }, { has: [true, true, false, true] }, { has: [true, false, true, true] }],
   },
   {
     key: 'interior',
@@ -141,6 +151,7 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Lighting', yours: 'Brass fixtures, fans', theirs: 'Modern and recessed' },
       { feature: 'Doors', yours: 'Mixed styles', theirs: 'Matching doors and handles' },
     ],
+    nearby: [{ photo: livingUpdated, has: [true, true, true, true] }, { has: [true, true, true, false] }, { has: [true, false, true, true] }],
   },
   {
     key: 'exterior',
@@ -164,5 +175,6 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Siding and paint', yours: 'Good shape', theirs: 'Good shape' },
       { feature: 'Front yard', yours: 'Well kept', theirs: 'Well kept' },
     ],
+    nearby: [{ has: [true, true, true] }, { has: [true, true, true] }, { has: [true, true, true] }],
   },
 ]

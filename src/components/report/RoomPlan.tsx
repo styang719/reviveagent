@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, ChevronsLeftRight, Images, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, ChevronsLeftRight, Images, Minus, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
@@ -276,76 +276,94 @@ function Opportunities({ room }: { room: PlanRoom }) {
 
 function Neighbors({ room }: { room: PlanRoom }) {
   const [open, setOpen] = useState<number | null>(null)
-  const avg = NEIGHBORS.reduce((s, n) => s + perFt(n), 0) / NEIGHBORS.length
-  const top = Math.max(avg, HOME_PER_FT)
-  const bars = [
-    { label: 'Your home today', value: HOME_PER_FT, color: 'bg-[#c9d0de]' },
-    { label: 'Updated homes nearby', value: avg, color: 'bg-[var(--green)]' },
-  ]
   return (
     <section className="flex flex-col gap-8">
-      <SectionHead title="Compare with homes nearby" text={`What updated homes nearby sold for. Open one to see its ${room.word} next to yours.`} />
-      {/* the one number to take away: price per square foot, today and in updated homes */}
-      <div className="flex flex-col gap-4">
-        {bars.map((b) => (
-          <div key={b.label} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 @min-[640px]:grid-cols-[200px_1fr_auto]">
-            <span className="text-[14px] text-[#5b5f6e]">{b.label}</span>
-            <span className="order-last col-span-2 h-3 overflow-hidden rounded-full bg-[#f3f5f9] @min-[640px]:order-none @min-[640px]:col-span-1">
-              <span className={cn('block h-full rounded-full', b.color)} style={{ width: `${(b.value / top) * 100}%` }} />
-            </span>
-            <span className="text-[16px] font-medium tabular-nums text-[#1b2a52]">{money(b.value)}/ft²</span>
-          </div>
-        ))}
+      <SectionHead title="Compare with homes nearby" text={`The ${room.word}s of the best-selling homes nearby, and which of your top opportunities they already have.`} />
+      <div className="grid grid-cols-1 gap-5 @min-[720px]:grid-cols-3">
+        {NEIGHBORS.map((c, i) => {
+          const n = room.nearby[i]
+          const ft = perFt(c)
+          return (
+            <article key={c.address} className="flex flex-col overflow-hidden rounded-3xl ring-1 ring-[#e6e9f0]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-[#f3f5f9]">
+                <img src={n.photo ?? c.photo} alt={`The ${room.word} at ${c.address}`} className={cn('size-full object-cover', n.flip && '-scale-x-100')} />
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-medium text-[#1b2a52] backdrop-blur-md">{c.condition}</span>
+              </div>
+              <div className="flex flex-1 flex-col gap-5 p-5">
+                <div className="flex flex-col gap-0.5">
+                  <h3 className="text-[17px] font-medium leading-6">{c.address}</h3>
+                  <span className="text-[13px] leading-5 text-[#8f94a1]">
+                    Sold {c.price} · {c.distMi} mi away
+                  </span>
+                </div>
+                {/* which of the room's top opportunities this home already has */}
+                <ul className="flex flex-col gap-2.5 text-[14px] leading-5">
+                  {room.versus.map((v, k) => (
+                    <li key={v.feature} className={cn('flex items-start gap-2.5', n.has[k] ? 'text-[#1b2a52]' : 'text-[#a3a8b4]')}>
+                      {n.has[k] ? <Check className="mt-px size-4 shrink-0 text-[var(--green)]" /> : <Minus className="mt-px size-4 shrink-0" />}
+                      {n.has[k] ? v.theirs : `${v.feature}: not updated`}
+                    </li>
+                  ))}
+                </ul>
+                {/* price per square foot, theirs next to yours */}
+                <div className="mt-auto flex flex-col gap-2 rounded-2xl bg-[#f6f8fc] p-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[13px] text-[#5b5f6e]">Sold per ft²</span>
+                    <span className="text-[20px] font-medium tabular-nums text-[#1b2a52]">{money(ft)}</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[13px] text-[#8f94a1]">Your home today</span>
+                    <span className="text-[14px] tabular-nums text-[#5b5f6e]">{money(HOME_PER_FT)}</span>
+                  </div>
+                  <span className="text-[13px] font-medium text-[var(--green)]">+{Math.round((ft / HOME_PER_FT - 1) * 100)}% more per ft²</span>
+                </div>
+                <button
+                  onClick={() => setOpen(i)}
+                  className="group flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+                >
+                  Compare in detail <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </div>
+            </article>
+          )
+        })}
       </div>
-      {/* the homes behind that number */}
-      <ul className="flex flex-col border-t border-[#eef0f4]">
-        {NEIGHBORS.map((c, i) => (
-          <li key={c.address}>
-            <button onClick={() => setOpen(i)} className="group flex w-full items-center gap-4 border-b border-[#eef0f4] py-4 text-left">
-              <img src={c.photo} alt="" className="h-14 w-[76px] shrink-0 rounded-xl object-cover" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[16px] font-medium leading-6">{c.address}</span>
-                <span className="text-[13px] leading-5 text-[#8f94a1]">
-                  {c.condition} · Sold {c.price} · {c.distMi} mi away
-                </span>
-              </span>
-              <span className="hidden text-[15px] tabular-nums text-[#5b5f6e] @min-[640px]:block">{money(perFt(c))}/ft²</span>
-              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#f3f5f9] px-3.5 py-2 text-[14px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#1b2a52] group-hover:text-white">
-                Compare <ArrowRight className="size-3.5" />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
       {open !== null && <CompareModal room={room} start={open} onClose={() => setOpen(null)} />}
     </section>
   )
 }
 
-/** What differs, feature by feature, ending with what each sold for per square foot. */
-function Versus({ room, c }: { room: PlanRoom; c?: Neighbor }) {
-  const avg = NEIGHBORS.reduce((s, n) => s + perFt(n), 0) / NEIGHBORS.length
+/** What differs, feature by feature, ending with what the home sold for per square foot. */
+function Versus({ room, c, n }: { room: PlanRoom; c: Neighbor; n: number }) {
+  const has = room.nearby[n].has
   return (
     <div className="flex flex-col text-[14px] leading-[22px]">
       <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 pb-3 text-[12px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">
         <span />
         <span>Your home</span>
-        <span>{c ? c.address : 'Updated homes nearby'}</span>
+        <span>{c.address}</span>
       </div>
-      {room.versus.map((v) => (
+      {room.versus.map((v, k) => (
         <div key={v.feature} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 border-t border-[#eef0f4] py-3.5">
           <span className="font-medium text-[#1b2a52]">{v.feature}</span>
           <span className="text-[#5b5f6e]">{v.yours}</span>
-          <span className="flex items-start gap-2 text-[#1b2a52]">
-            <Check className="mt-[3px] size-4 shrink-0 text-[var(--green)]" />
-            {v.theirs}
-          </span>
+          {has[k] ? (
+            <span className="flex items-start gap-2 text-[#1b2a52]">
+              <Check className="mt-[3px] size-4 shrink-0 text-[var(--green)]" />
+              {v.theirs}
+            </span>
+          ) : (
+            <span className="flex items-start gap-2 text-[#a3a8b4]">
+              <Minus className="mt-[3px] size-4 shrink-0" />
+              Not updated
+            </span>
+          )}
         </div>
       ))}
       <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 border-t border-[#eef0f4] py-3.5">
         <span className="font-medium text-[#1b2a52]">Price per ft²</span>
         <span className="tabular-nums text-[#5b5f6e]">About {money(HOME_PER_FT)} today</span>
-        <span className="font-medium tabular-nums text-[#1b2a52]">{c ? `${money(perFt(c))} sold` : `About ${money(avg)} on average`}</span>
+        <span className="font-medium tabular-nums text-[#1b2a52]">{money(perFt(c))} sold</span>
       </div>
     </div>
   )
@@ -363,7 +381,7 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [onClose])
-  const theirs = room.neighborPhoto ?? c.photo ?? room.photo
+  const mine = room.nearby[n]
   return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#1b1f4f]/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
       <div
@@ -409,7 +427,7 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
               </figcaption>
             </figure>
             <figure key={c.address} className="flex flex-col gap-3">
-              <img src={theirs} alt={`The ${room.word} at ${c.address}`} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              <img src={mine.photo ?? c.photo} alt={`The ${room.word} at ${c.address}`} className={cn('aspect-[4/3] w-full rounded-2xl object-cover', mine.flip && '-scale-x-100')} />
               <figcaption className="flex items-center justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="text-[16px] font-medium leading-6">{c.address}</span>
@@ -423,7 +441,7 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
               </figcaption>
             </figure>
           </div>
-          <Versus room={room} c={c} />
+          <Versus room={room} c={c} n={n} />
         </div>
       </div>
     </div>,
@@ -434,32 +452,65 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
 /* ---------- what it costs ---------- */
 
 function Costs({ room }: { room: PlanRoom }) {
+  const [hl, setHl] = useState<number | null>(null)
   const lines = [...room.costs].sort((a, b) => b.cost - a.cost)
+  // the ring: one arc per line, each its share of the total, with a small gap between
+  const R = 50
+  const C = 2 * Math.PI * R
+  const GAP = 1.6
+  const arcs = lines.map((l, i) => {
+    const before = lines.slice(0, i).reduce((sum, x) => sum + x.cost, 0)
+    return { len: Math.max((l.cost / room.cost) * C - GAP, 0.5), offset: -(before / room.cost) * C }
+  })
+  const shown = hl === null ? null : lines[hl]
   return (
     <section id="room-costs" className="flex scroll-mt-8 flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHead title="Cost breakdown" text="Estimated from local contractor pricing. Your final quote comes after a home visit." />
-        <div className="flex flex-col items-start @min-[640px]:items-end">
-          <span className="text-[13px] text-[#8f94a1]">Total for your {room.word}</span>
-          <span className="text-[30px] font-medium leading-9 tabular-nums text-[#1b2a52]">{money(room.cost)}</span>
+      <SectionHead title="Cost breakdown" text="Estimated from local contractor pricing. Your final quote comes after a home visit." />
+      <div className="grid grid-cols-1 items-center gap-10 @min-[720px]:grid-cols-[260px_minmax(0,1fr)] @min-[720px]:gap-14">
+        <div className="relative mx-auto size-[240px] @min-[720px]:size-[260px]" onMouseLeave={() => setHl(null)}>
+          <svg viewBox="0 0 120 120" className="size-full -rotate-90">
+            {lines.map((l, i) => (
+              <circle
+                key={l.item}
+                cx="60"
+                cy="60"
+                r={R}
+                fill="none"
+                stroke={SHADES[i]}
+                strokeWidth={hl === i ? 13 : 11}
+                strokeDasharray={`${arcs[i].len} ${C}`}
+                strokeDashoffset={arcs[i].offset}
+                onMouseEnter={() => setHl(i)}
+                className={cn('cursor-default transition-[stroke-width,opacity] duration-200', hl !== null && hl !== i && 'opacity-35')}
+              />
+            ))}
+          </svg>
+          {/* the total, or the line being pointed at */}
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-10 text-center">
+            <span className="text-[13px] leading-5 text-[#8f94a1]">{shown ? shown.item : `Total for your ${room.word}`}</span>
+            <span className="text-[28px] font-medium leading-9 tabular-nums text-[#1b2a52]">{money(shown ? shown.cost : room.cost)}</span>
+            {shown && <span className="text-[13px] tabular-nums text-[#8f94a1]">{Math.round((shown.cost / room.cost) * 100)}% of the total</span>}
+          </div>
         </div>
-      </div>
-      {/* the whole cost as one bar, each line its share */}
-      <div className="flex h-3 gap-[3px] overflow-hidden rounded-full">
-        {lines.map((l, i) => (
-          <span key={l.item} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(l.cost / room.cost) * 100}%`, background: SHADES[i] }} title={`${l.item}: ${money(l.cost)}`} />
-        ))}
-      </div>
-      <ul className="grid grid-cols-1 gap-x-12 @min-[720px]:grid-cols-2">
-        {lines.map((l, i) => (
-          <li key={l.item} className="flex items-center gap-3 border-b border-[#eef0f4] py-3.5 text-[15px]">
-            <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: SHADES[i] }} />
-            <span className="min-w-0 flex-1 truncate">{l.item}</span>
-            <span className="text-[13px] tabular-nums text-[#8f94a1]">{Math.round((l.cost / room.cost) * 100)}%</span>
-            <span className="w-[76px] text-right font-medium tabular-nums">{money(l.cost)}</span>
+        <ul className="flex flex-col" onMouseLeave={() => setHl(null)}>
+          {lines.map((l, i) => (
+            <li
+              key={l.item}
+              onMouseEnter={() => setHl(i)}
+              className={cn('flex items-center gap-3 border-b border-[#eef0f4] py-3.5 text-[15px] transition-opacity first:pt-0 last:border-0', hl !== null && hl !== i && 'opacity-45')}
+            >
+              <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: SHADES[i] }} />
+              <span className="min-w-0 flex-1 truncate">{l.item}</span>
+              <span className="text-[13px] tabular-nums text-[#8f94a1]">{Math.round((l.cost / room.cost) * 100)}%</span>
+              <span className="w-[76px] text-right font-medium tabular-nums">{money(l.cost)}</span>
+            </li>
+          ))}
+          <li className="flex items-center justify-between border-t border-[#dfe3ec] pt-4 text-[15px]">
+            <span className="font-medium">Total</span>
+            <span className="font-semibold tabular-nums text-[#1b2a52]">{money(room.cost)}</span>
           </li>
-        ))}
-      </ul>
+        </ul>
+      </div>
     </section>
   )
 }
@@ -470,9 +521,8 @@ function Sheet({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
   const [call, setCall] = useState(false)
   return (
     <div className="flex flex-col rounded-3xl ring-1 ring-inset ring-[#e6e9f0]">
-      <div className="flex items-baseline justify-between px-6 pb-3 pt-6">
+      <div className="px-6 pb-3 pt-6">
         <span className="text-[18px] font-medium">Renovation breakdown</span>
-        <span className="text-[13px] text-[#8f94a1]">Cost · Value</span>
       </div>
       <ul className="flex flex-col gap-1 px-3">
         {PLAN.map((r) => {
@@ -599,8 +649,8 @@ export function RoomPlan({ room: key, open, close }: { room: Room; open: (r: Roo
           <div key={room.key} className="@container flex animate-[roomIn_400ms_ease-out] flex-col gap-16 lg:gap-20">
             <Header room={room} toCosts={toCosts} />
             <Opportunities room={room} />
-            <Neighbors room={room} />
             {room.cost > 0 && <Costs room={room} />}
+            <Neighbors room={room} />
           </div>
           <div className="mt-10 lg:hidden">
             <Sheet room={room} open={open} />
