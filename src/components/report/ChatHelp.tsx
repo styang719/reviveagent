@@ -1,11 +1,11 @@
-import { ArrowUp, CalendarClock, X } from 'lucide-react'
+import { ArrowUp, CalendarClock, Sparkles, X } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import avatar from '@/assets/avatar-michelle.jpg'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { cn } from '@/lib/utils'
 
-// Ask your agent: a small card in the corner, with the agent's photo, asks a common question, changing every 20 seconds, and
-// opens a chat that answers it. The answers are written ahead of time for the prototype; anything else is
-// handed to an advisor.
+// Ask Revive AI: a small card in the corner asks a common question, changing every 20 seconds, and opens a chat
+// that answers it. It is the AI assistant, not the agent, so it reads apart from the agent card, which books a
+// meeting with her. The answers are written ahead of time for the prototype; anything else is handed to the agent.
 
 const QA = [
   {
@@ -37,14 +37,14 @@ const ROTATE_MS = 20_000
 
 type Msg = { from: 'bot' | 'me'; text: string; cta?: boolean }
 
-/** `desktopTeaser` false hides the floating question on large screens, where the agent card opens the chat. */
-export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) {
+export function ChatHelp() {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', text: 'Hi, I’m Michelle. Ask me anything about your home, this report or how the work gets done.' }])
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'bot', text: 'Hi, I’m Revive AI. Ask me anything about your home, this report or how the work gets done.' }])
   const [typing, setTyping] = useState(false)
   const [draft, setDraft] = useState('')
+  const [call, setCall] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
 
@@ -79,7 +79,7 @@ export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) 
         ...m,
         hit
           ? { from: 'bot', text: hit.a }
-          : { from: 'bot', text: 'Good question. Let me look into that for your home and get back to you. Want to set up a quick call?', cta: true },
+          : { from: 'bot', text: 'Good question. Michelle, your agent, can go through that with you. Want to set up a quick call?', cta: true },
       ])
     }, 900)
   }
@@ -98,14 +98,14 @@ export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) 
       {open && (
         <div
           role="dialog"
-          aria-label="Chat with your agent"
+          aria-label="Ask Revive AI"
           className="rp-pop flex h-[min(560px,calc(100dvh-120px))] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_16px_48px_rgba(16,24,40,0.18)]"
         >
           <div className="flex items-center gap-3 border-b border-[#eef0f4] px-4 py-3">
             <Avatar />
             <div className="flex flex-1 flex-col">
-              <span className="text-[15px] font-semibold text-[#1b2a52]">Michelle Phillips</span>
-              <span className="text-[12px] text-[#5b5f6e]">Real estate expert</span>
+              <span className="text-[15px] font-semibold text-[#1b2a52]">Revive AI</span>
+              <span className="text-[12px] text-[#5b5f6e]">Instant answers about your home</span>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid size-8 place-items-center rounded-full text-[#5b5f6e] hover:bg-[#f3f5f9]">
               <X className="size-4" />
@@ -124,7 +124,7 @@ export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) 
                   {m.text}
                 </p>
                 {m.cta && (
-                  <button className="flex h-9 items-center gap-1.5 rounded-lg bg-[#1b2a52] px-3.5 text-[13px] font-medium text-white hover:bg-[#25376a]">
+                  <button onClick={() => setCall(true)} className="flex h-9 items-center gap-1.5 rounded-lg bg-[#1b2a52] px-3.5 text-[13px] font-medium text-white hover:bg-[#25376a]">
                     <CalendarClock className="size-4" /> Book a call with Michelle
                   </button>
                 )}
@@ -181,22 +181,19 @@ export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) 
             ask(QA[i].q)
           }}
           className={cn(
-            'flex max-w-[calc(100vw-32px)] items-center gap-3 rounded-2xl bg-white py-2.5 pl-2.5 pr-4 text-left shadow-[0_12px_32px_rgba(16,24,40,0.16)] ring-1 ring-[#e3e7ef] transition-all duration-[600ms] ease-out hover:shadow-[0_14px_36px_rgba(16,24,40,0.22)]',
+            'flex max-w-[calc(100vw-32px)] items-center gap-2 rounded-full bg-white py-3 pl-4 pr-5 text-left shadow-[0_12px_32px_rgba(16,24,40,0.14)] ring-1 ring-[#c9d6f8] transition-all duration-[600ms] ease-out hover:shadow-[0_14px_36px_rgba(16,24,40,0.2)]',
             shown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
-            // short screens keep it: the agent card steps aside there once the reader scrolls
-            !desktopTeaser && 'lg:hidden lg:[@media(max-height:819px)]:flex',
           )}
+          aria-label={`Ask Revive AI: ${QA[i].q}`}
         >
-          <Avatar />
-          <span className="flex min-w-0 flex-col">
-            <span className="text-[12px] text-[#8f94a1]">Ask me about your home</span>
-            {/* keyed so each new question fades in */}
-            <span key={i} className="rp-fade truncate text-[14px] font-medium text-[#1b2a52] sm:max-w-[260px]">
-              {QA[i].q}
-            </span>
+          <Sparkles className="size-4 shrink-0 text-[#8d8cf2]" strokeWidth={2} />
+          {/* keyed so each new question fades in */}
+          <span key={i} className="rp-fade truncate text-[15px] font-medium text-[#1b2a52] sm:max-w-[300px]">
+            {QA[i].q}
           </span>
         </button>
       )}
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -204,8 +201,9 @@ export function ChatHelp({ desktopTeaser = true }: { desktopTeaser?: boolean }) 
 function Avatar() {
   return (
     <span className="relative shrink-0">
-      <img src={avatar} alt="Michelle Phillips" className="size-10 rounded-full bg-[#f0f0fb] object-cover object-top" />
-      <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-[#22c55e] ring-2 ring-white" aria-hidden />
+      <span className="grid size-10 place-items-center rounded-full bg-[#f1efff]" aria-hidden>
+        <Sparkles className="size-[18px] text-[#8d8cf2]" strokeWidth={2} />
+      </span>
     </span>
   )
 }

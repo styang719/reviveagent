@@ -12,6 +12,7 @@ import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import avatar from '@/assets/avatar-michelle.jpg'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
@@ -154,8 +155,9 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
-/** The agent behind the report: a face, a role and one way to reach her. */
+/** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
 function AgentCard({ className }: { className?: string }) {
+  const [call, setCall] = useState(false)
   return (
     <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', className)}>
       <div className="flex items-center gap-3">
@@ -168,13 +170,13 @@ function AgentCard({ className }: { className?: string }) {
           <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
         </span>
       </div>
-      {/* opens the chat with Michelle, the same one the floating question opens on small screens */}
       <button
-        onClick={() => window.dispatchEvent(new Event('revive:help'))}
+        onClick={() => setCall(true)}
         className="h-10 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
       >
         Discuss my home
       </button>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -822,7 +824,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         />
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
-      <ChatHelp desktopTeaser={!!room && !detail} />
+      <ChatHelp />
       <VersionSwitch variant={variant} />
     </div>
   )
