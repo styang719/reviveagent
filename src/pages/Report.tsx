@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, House, LandPlot, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
@@ -14,7 +14,6 @@ import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
-import logoWhite from '@/assets/revive-wordmark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
 import lotAfter from '@/assets/report/lot-after.webp'
 import aduBefore from '@/assets/report/adu-before.webp'
@@ -565,81 +564,8 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   )
 }
 
-/** The pill bar's tabs: white thumb on navy, as in the bar's other actions. */
-function DarkTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
-  const i = TABS.findIndex(([k]) => k === tab)
-  return (
-    <div className="relative grid w-full grid-cols-2 sm:w-max" role="radiogroup" aria-label="Report">
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-0 rounded-full bg-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{ width: '50%', transform: `translateX(${i * 100}%)` }}
-      />
-      {TABS.map(([k, label]) => {
-        const Icon = TAB_ICON[k]
-        const on = tab === k
-        return (
-          <button
-            key={k}
-            role="radio"
-            aria-checked={on}
-            onClick={() => setTab(k)}
-            className={cn(
-              'relative z-10 flex h-9 min-w-0 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors duration-300 sm:px-5',
-              on ? 'text-[#1b2a52]' : 'text-white/70 hover:text-white',
-            )}
-          >
-            <Icon className="size-4 shrink-0 max-[400px]:hidden" strokeWidth={1.75} />
-            <span className="truncate">{label}</span>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
-// the other top bar for version B: one navy pill floating at the top, with the logo, the two tabs in the
-// middle and Share. Once the reader scrolls, it draws in to just the tabs.
-function PillBar({ tab, setTab, compact }: { tab: Tab; setTab: (t: Tab) => void; compact: boolean }) {
-  return (
-    <>
-      {/* holds the bar's place at the top of the page */}
-      <div className="h-[84px] print:hidden lg:h-[104px]" />
-      <div className="pointer-events-none fixed inset-x-0 top-3 z-[1100] flex justify-center px-3 print:hidden sm:px-10 lg:top-6">
-        <div
-          className={cn(
-            'pointer-events-auto relative flex h-[52px] items-center rounded-full bg-[#1b2a52] px-2 shadow-[0_12px_32px_-8px_rgba(16,24,40,0.35)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-            compact ? 'w-full overflow-hidden sm:w-[396px]' : 'w-full',
-          )}
-        >
-          {/* logo and Share fade out as the bar draws in */}
-          <div className={cn('flex w-full items-center justify-between pl-3 transition-opacity duration-300', compact ? 'pointer-events-none opacity-0' : 'opacity-100')} inert={compact}>
-            <Link to="/report" aria-label="Revive" className="flex shrink-0">
-              <img src={logoWhite} alt="Revive" className="h-7 w-auto" />
-            </Link>
-            <ShareMenu dark />
-          </div>
-          {/* the tabs stay centred: in the middle of the full bar, or filling the small one */}
-          <div
-            className={cn(
-              'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300',
-              compact ? 'w-[calc(100%-12px)] opacity-100 sm:w-auto' : 'opacity-0 max-lg:pointer-events-none lg:opacity-100',
-            )}
-          >
-            <DarkTabs tab={tab} setTab={setTab} />
-          </div>
-        </div>
-      </div>
-      {/* on small screens the tabs have their own row until the bar draws in */}
-      <div className="flex px-4 pb-4 sm:px-10 lg:hidden">
-        <IconTabs tab={tab} setTab={setTab} full />
-      </div>
-    </>
-  )
-}
-
 // a prototype-only control, kept apart from the product UI: a small dark chip in the bottom corner
-function VersionSwitch({ variant, bar, setBar }: { variant: 'a' | 'b'; bar: Bar; setBar: (b: Bar) => void }) {
+function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
   const navigate = useNavigate()
   return (
     <div
@@ -660,33 +586,8 @@ function VersionSwitch({ variant, bar, setBar }: { variant: 'a' | 'b'; bar: Bar;
           {label}
         </button>
       ))}
-      {variant === 'b' && (
-        <>
-          <span className="mx-1 h-4 w-px bg-white/20" />
-          <span className="hidden pr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-white/50 lg:inline">Bar</span>
-          {(['classic', 'pill'] as const).map((k) => (
-            <button
-              key={k}
-              aria-pressed={bar === k}
-              onClick={() => setBar(k)}
-              className={cn('grid h-7 place-items-center rounded-full px-2.5 text-[12px] font-semibold capitalize transition-colors', bar === k ? 'bg-white text-[#111827]' : 'text-white/70 hover:text-white')}
-            >
-              {k}
-            </button>
-          ))}
-        </>
-      )}
     </div>
   )
-}
-
-type Bar = 'classic' | 'pill'
-const readBar = (): Bar => {
-  try {
-    return localStorage.getItem('rp-bar') === 'pill' ? 'pill' : 'classic'
-  } catch {
-    return 'classic'
-  }
 }
 
 
@@ -702,16 +603,6 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
   const [active, setActive] = useState<SectionId>('condition')
   const [scrolled, setScrolled] = useState(false)
   const [photos, setPhotos] = useState(false)
-  // prototype only: which top bar version B uses, remembered in this browser
-  const [bar, setBarState] = useState<Bar>(readBar)
-  const setBar = (b: Bar) => {
-    setBarState(b)
-    try {
-      localStorage.setItem('rp-bar', b)
-    } catch {
-      // private windows can refuse storage; the choice then lasts for this visit only
-    }
-  }
   const navigate = useNavigate()
   const scroller = useRef<HTMLElement>(null)
   const openComps = () => navigate('/report/comps')
@@ -797,11 +688,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         ref={scroller}
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', variant === 'b' && !detail && '[&_[id]]:scroll-mt-24')}
       >
-        {variant === 'b' && !detail && bar === 'pill' ? (
-          <PillBar tab={tab} setTab={setTab} compact={scrolled} />
-        ) : (
-          <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
-        )}
+        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />
@@ -899,7 +786,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
-      <VersionSwitch variant={variant} bar={bar} setBar={setBar} />
+      <VersionSwitch variant={variant} />
     </div>
   )
 }
