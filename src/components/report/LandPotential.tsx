@@ -11,8 +11,8 @@ import { HOME_FACTS } from '@/data/reportHome'
 
 const n = (s: string) => parseInt(s.replace(/,/g, ''), 10)
 const LOT = n(HOME_FACTS.lot)
-const FOOTPRINT = LAND.houseFt // ft² of the lot covered by the house (its building outline)
-const OPEN = Math.round(((LOT - FOOTPRINT) / LOT) * 100)
+// share of the lot that is open and usable: not built on and outside the setbacks (the open area on the map)
+const OPEN = Math.round((LAND.openFt / LOT) * 100)
 const NOW = n(HOME_FACTS.sqft)
 const ALLOWED = 5_175 // floor area the zoning allows on this lot
 const fmt = (v: number) => v.toLocaleString('en-US')
@@ -124,7 +124,7 @@ export function LandPotential() {
             size={176}
             label={
               <>
-                <span className="font-semibold">Undeveloped</span> land
+                <span className="font-semibold">Usable</span> land
               </>
             }
           />
