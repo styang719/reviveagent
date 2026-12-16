@@ -104,7 +104,7 @@ export function ChatHelp() {
             <Avatar />
             <div className="flex flex-1 flex-col">
               <span className="text-[15px] font-semibold text-[#1b2a52]">Michelle Phillips</span>
-              <span className="text-[12px] text-[#5b5f6e]">Your agent · quick answers, and I follow up personally</span>
+              <span className="text-[12px] text-[#5b5f6e]">Real estate expert</span>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close chat" className="grid size-8 place-items-center rounded-full text-[#5b5f6e] hover:bg-[#f3f5f9]">
               <X className="size-4" />

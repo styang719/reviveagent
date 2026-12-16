@@ -346,34 +346,37 @@ function Neighbors({ room }: { room: PlanRoom }) {
 /** What differs, feature by feature, ending with what the home sold for per square foot. */
 function Versus({ room, c, n }: { room: PlanRoom; c: Neighbor; n: number }) {
   const has = room.nearby[n].has
+  // each row: the feature on top, then the two values in the same two columns as the photos above
+  const row = 'flex flex-col gap-1.5 border-t border-[#eef0f4] py-4'
+  const label = 'text-[13px] text-[#8f94a1]'
+  const cols = 'grid grid-cols-2 items-start gap-5'
   return (
-    <div className="flex flex-col text-[14px] leading-[22px]">
-      <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 pb-3 text-[12px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">
-        <span />
-        <span>Your home</span>
-        <span>{c.address}</span>
-      </div>
+    <div className="flex flex-col text-[15px] leading-[22px]">
       {room.versus.map((v, k) => (
-        <div key={v.feature} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 border-t border-[#eef0f4] py-3.5">
-          <span className="font-medium text-[#1b2a52]">{v.feature}</span>
-          <span className="text-[#5b5f6e]">{v.yours}</span>
-          {has[k] ? (
-            <span className="flex items-start gap-2 text-[#1b2a52]">
-              <Check className="mt-[3px] size-4 shrink-0 text-[var(--green)]" />
-              {v.theirs}
-            </span>
-          ) : (
-            <span className="flex items-start gap-2 text-[#a3a8b4]">
-              <Minus className="mt-[3px] size-4 shrink-0" />
-              Not updated
-            </span>
-          )}
+        <div key={v.feature} className={row}>
+          <span className={label}>{v.feature}</span>
+          <div className={cols}>
+            <span className="text-[#5b5f6e]">{v.yours}</span>
+            {has[k] ? (
+              <span className="flex items-start gap-2 text-[#1b2a52]">
+                <Check className="mt-[3px] size-4 shrink-0 text-[var(--green)]" />
+                {v.theirs}
+              </span>
+            ) : (
+              <span className="flex items-start gap-2 text-[#a3a8b4]">
+                <Minus className="mt-[3px] size-4 shrink-0" />
+                Not updated
+              </span>
+            )}
+          </div>
         </div>
       ))}
-      <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 border-t border-[#eef0f4] py-3.5">
-        <span className="font-medium text-[#1b2a52]">Price per ft²</span>
-        <span className="tabular-nums text-[#5b5f6e]">About {money(HOME_PER_FT)} today</span>
-        <span className="font-medium tabular-nums text-[#1b2a52]">{money(perFt(c))} sold</span>
+      <div className={row}>
+        <span className={label}>Price per ft²</span>
+        <div className={cols}>
+          <span className="tabular-nums text-[#5b5f6e]">About {money(HOME_PER_FT)} today</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{money(perFt(c))} sold</span>
+        </div>
       </div>
     </div>
   )
@@ -417,7 +420,6 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
     return () => window.removeEventListener('keydown', key)
   }, [onClose])
   const theirs = room.nearby[n]
-  const next = NEIGHBORS[(n + 1) % NEIGHBORS.length]
   const round = 'grid size-9 shrink-0 place-items-center rounded-full text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#f3f5f9]'
   return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#1b1f4f]/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
@@ -480,9 +482,6 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
             </figure>
           </div>
           <Versus room={room} c={c} n={n} />
-          <button onClick={() => step(1)} className="group flex items-center gap-1.5 self-end text-[15px] font-medium text-[var(--blue)] hover:underline">
-            Next home: {next.address} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
         </div>
       </div>
     </div>,

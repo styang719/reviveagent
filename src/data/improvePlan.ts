@@ -3,6 +3,18 @@ import type { Room } from '@/components/report/CompareDialog'
 import kitchenUpdated from '@/assets/cases/case-5.jpg'
 import livingUpdated from '@/assets/cases/case-6.jpg'
 import kitchenGalley from '@/assets/cases/case-4.jpg'
+// AI-generated stand-ins: previews of the work, and rooms in the homes that sold nearby
+import kitchenAfter from '@/assets/rooms/kitchen-after.jpg'
+import kitchenN1 from '@/assets/rooms/kitchen-n1.jpg'
+import kitchenN2 from '@/assets/rooms/kitchen-n2.jpg'
+import kitchenN3 from '@/assets/rooms/kitchen-n3.jpg'
+import bathToday from '@/assets/rooms/bath-today.jpg'
+import bathAfter from '@/assets/rooms/bath-after.jpg'
+import bathN1 from '@/assets/rooms/bath-n1.jpg'
+import bathN2 from '@/assets/rooms/bath-n2.jpg'
+import bathN3 from '@/assets/rooms/bath-n3.jpg'
+import livingN2 from '@/assets/rooms/living-n2.jpg'
+import livingN3 from '@/assets/rooms/living-n3.jpg'
 
 // The improvement plan, room by room: where the opportunity lies and what the work costs. Sample results from
 // the AI photo analysis; each room's cost lines add up to its estimate in renovation.ts.
@@ -59,7 +71,7 @@ export const PLAN: PlanRoom[] = [
     appeal: [46, 88],
     today: 'Your kitchen has its original oak cabinets, laminate counters and mixed, older appliances.',
     best: 'Best-selling homes nearby have stone counters, a matched stainless suite and bright, layered lighting.',
-    neighborPhoto: kitchenUpdated,
+    neighborPhoto: kitchenAfter,
     findings: [
       { title: 'Original cabinets', text: 'Painted oak doors from the 1990s. Updated kitchens nearby have flat-panel, soft-close cabinets.', at: [62, 28] },
       { title: 'Laminate counters', text: 'Stone counters and a full backsplash are standard in the homes that sold best.', at: [52, 60] },
@@ -82,9 +94,9 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Lighting', yours: 'Ceiling fan, one pendant', theirs: 'Recessed and pendants' },
     ],
     nearby: [
-      { photos: [kitchenUpdated, kitchenGalley], has: [true, true, true, true] },
-      { photos: [kitchenGalley, kitchenUpdated], has: [true, true, true, false] },
-      { photos: [kitchenUpdated, kitchenGalley], flip: true, has: [false, true, true, true] },
+      { photos: [kitchenN1, kitchenUpdated], has: [true, true, true, true] },
+      { photos: [kitchenN2, kitchenGalley], has: [true, true, true, true] },
+      { photos: [kitchenN3], has: [true, true, true, false] },
     ],
   },
   {
@@ -93,16 +105,18 @@ export const PLAN: PlanRoom[] = [
     word: 'bathrooms',
     photos: 5,
     ...base('Bathrooms'),
+    photo: bathToday,
+    neighborPhoto: bathAfter,
     summary: 'Three baths with dated tile and fixtures. Updated baths are one of the first things buyers notice.',
     weeks: '6–8 weeks',
     appeal: [52, 86],
-    today: 'Your three baths have dated tile, older fixtures and builder-grade vanities.',
+    today: 'Your three baths have dated tile, oak vanities with cultured marble tops and older fixtures.',
     best: 'Best-selling homes nearby have new tile, glass showers and modern vanities and fixtures.',
     findings: [
-      { title: 'Dated tile', text: 'Small beige tile on floors and walls. Large-format tile reads as new and is easier to clean.', at: [82, 38] },
-      { title: 'Builder-grade vanities', text: 'Single-sink vanities with cultured marble tops. Homes that sold best have stone-topped double vanities.', at: [25, 68] },
-      { title: 'Tub and shower combos', text: 'A glass walk-in shower in the primary bath is what buyers here expect.', at: [68, 56] },
-      { title: 'Weak lighting and fans', text: 'New lighting and quiet ventilation make small rooms feel fresh.', at: [38, 10] },
+      { title: 'Dated tile', text: 'Beige ceramic tile on floors and the tub deck. Large-format tile reads as new and is easier to clean.', at: [52, 76] },
+      { title: 'Builder-grade vanities', text: 'Oak doors with cultured marble tops. Homes that sold best have stone tops and modern fixtures.', at: [22, 70] },
+      { title: 'Framed shower and built-in tub', text: 'A glass walk-in shower in the primary bath is what buyers here expect.', at: [70, 55] },
+      { title: 'Dated lighting', text: 'A bulb strip over the mirror. Sconces and a quiet fan make the room feel fresh.', at: [30, 11] },
     ],
     costs: [
       { item: 'Tile floors and showers', cost: 46_000 },
@@ -113,12 +127,12 @@ export const PLAN: PlanRoom[] = [
       { item: 'Design, permits and labor', cost: 28_000 },
     ],
     versus: [
-      { feature: 'Tile', yours: 'Small beige tile', theirs: 'Large-format porcelain' },
-      { feature: 'Vanity', yours: 'Single sink, cultured marble', theirs: 'Double sink, stone top' },
-      { feature: 'Shower', yours: 'Tub and shower combo', theirs: 'Glass walk-in shower' },
-      { feature: 'Lighting', yours: 'Single overhead light', theirs: 'Sconces and a quiet fan' },
+      { feature: 'Tile', yours: 'Beige ceramic', theirs: 'New stone or porcelain' },
+      { feature: 'Vanity', yours: 'Oak, cultured marble', theirs: 'Stone top, modern fixtures' },
+      { feature: 'Shower', yours: 'Framed door, tiled tub', theirs: 'Glass walk-in shower' },
+      { feature: 'Lighting', yours: 'Bulb strip over mirror', theirs: 'Sconces and a quiet fan' },
     ],
-    nearby: [{ has: [true, true, true, true] }, { has: [true, true, false, true] }, { has: [true, false, true, true] }],
+    nearby: [{ photos: [bathN1], has: [true, true, true, true] }, { photos: [bathN2], has: [true, true, true, true] }, { photos: [bathN3], has: [true, true, true, false] }],
   },
   {
     key: 'interior',
@@ -151,7 +165,7 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Lighting', yours: 'Brass fixtures, fans', theirs: 'Modern and recessed' },
       { feature: 'Doors', yours: 'Mixed styles', theirs: 'Matching doors and handles' },
     ],
-    nearby: [{ photos: [livingUpdated], has: [true, true, true, true] }, { has: [true, true, true, false] }, { has: [true, false, true, true] }],
+    nearby: [{ photos: [livingUpdated], has: [true, true, true, true] }, { photos: [livingN2], has: [true, true, true, false] }, { photos: [livingN3], has: [true, true, false, true] }],
   },
   {
     key: 'exterior',
