@@ -154,10 +154,13 @@ export function HelpPanel({
   title = 'One team takes your home to its best condition',
   items = HELP,
   cta,
+  secondary,
 }: {
   title?: string
   items?: HelpItem[]
   cta?: string
+  /** a quieter second action under the main one */
+  secondary?: { label: string; onClick: () => void }
 }) {
   const [call, setCall] = useState(false)
   return (
@@ -178,6 +181,14 @@ export function HelpPanel({
         ))}
       </ul>
       <Cta onClick={() => setCall(true)} label={cta} className="mt-auto self-stretch" />
+      {secondary && (
+        <button
+          onClick={secondary.onClick}
+          className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d5dae5] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+        >
+          {secondary.label} <ArrowRight className="size-4" />
+        </button>
+      )}
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
@@ -193,100 +204,19 @@ function useOpenPlan() {
     })
 }
 
-const ROOM_KEY: Record<string, string> = { Kitchen: 'kitchen', Bathrooms: 'bath', Interiors: 'interior', Exteriors: 'exterior' }
-const WORK = ITEMS.filter((i) => i.cost > 0)
-const SHADE = ['#1b2a52', '#4a6196', '#9fb0d4']
-
-// TEMP: three placements of the cost breakdown action, to compare (localStorage ctaOpt = d | e | f)
-const readOpt = () => {
-  try {
-    return localStorage.getItem('ctaOpt') ?? 'd'
-  } catch {
-    return 'd'
-  }
-}
-
-/** Option d: a row across the foot of the card, one tile per room with its cost. */
-function RoomRow({ open }: { open: (room?: string) => void }) {
-  return (
-    <div className="flex flex-col gap-4 border-t border-[#eef0f4] pt-6 @min-[640px]:col-span-2">
-      <div className="flex items-center justify-between gap-4">
-        <span className="text-[16px] font-medium text-[#1b2a52]">Where the {fmt(COST)} goes</span>
-        <button onClick={() => open()} className="inline-flex items-center gap-1 text-[14px] font-medium text-[var(--blue)] hover:underline">
-          See cost breakdown <ArrowRight className="size-4" />
-        </button>
-      </div>
-      <div className="grid grid-cols-1 gap-3 @min-[560px]:grid-cols-3">
-        {WORK.map((i) => (
-          <button
-            key={i.name}
-            onClick={() => open(ROOM_KEY[i.name])}
-            className="group flex items-center gap-3 rounded-xl border border-[#e3e7ef] p-2.5 pr-3.5 text-left transition-colors hover:border-[#c9d0de] hover:bg-[#f6f8fc]"
-          >
-            <img src={i.photo} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-[15px] font-medium leading-5 text-[#1b2a52]">{i.name}</span>
-              <span className="text-[14px] tabular-nums text-[#5b5f6e]">{fmt(i.cost)}</span>
-            </span>
-            <ChevronRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" />
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** Option f: where the money goes, as one stacked bar, in place of the per-dollar note. */
-function CostSplit({ open }: { open: (room?: string) => void }) {
-  return (
-    <button onClick={() => open()} className="group mt-3 flex flex-col gap-3 rounded-xl bg-[#f3f5f9] p-4 text-left transition-colors hover:bg-[#eceff5]">
-      <span className="flex items-center justify-between gap-3">
-        <span className="text-[14px] font-medium text-[#1b2a52]">Cost by room</span>
-        <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[14px] font-medium text-[var(--blue)] group-hover:underline">
-          See breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </span>
-      </span>
-      <span className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
-        {WORK.map((i, k) => (
-          <span key={i.name} style={{ flex: i.cost, background: SHADE[k] }} />
-        ))}
-      </span>
-      <span className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#5b5f6e]">
-        {WORK.map((i, k) => (
-          <span key={i.name} className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full" style={{ background: SHADE[k] }} />
-            {i.name} <span className="tabular-nums text-[#1b2a52]">{short(i.cost)}</span>
-          </span>
-        ))}
-      </span>
-    </button>
-  )
-}
-
 /**
  * One report section under one title: a card with the value today and after renovation as bars beside the
  * key figures, and how the work gets done in a grey panel on the right with the call to action.
  */
 export function ValueStrip() {
   const [sources, setSources] = useState(false)
-  const [opt] = useState(readOpt)
   const openPlan = useOpenPlan()
   return (
     <>
       <section className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
-            <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
-          </div>
-          {opt === 'e' && (
-            <button
-              onClick={() => openPlan()}
-              className="flex h-11 shrink-0 items-center gap-2 rounded-xl border border-[#d5dae5] bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
-            >
-              See cost breakdown by room <ArrowRight className="size-4" />
-            </button>
-          )}
+        <div className="flex flex-col gap-1">
+          <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
           <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-2 @min-[640px]:gap-8 @min-[880px]:col-span-2">
@@ -302,17 +232,12 @@ export function ValueStrip() {
                 <span className="text-[14px] font-semibold text-[#1b2a52]">Return on investment</span>
                 <span className="shrink-0 text-[16px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
               </div>
-              {opt === 'f' ? (
-                <CostSplit open={openPlan} />
-              ) : (
-                <p className="mt-3 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5 text-[#5b5f6e]">
+              <p className="mt-3 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5 text-[#5b5f6e]">
                   Every $1 you invest could add about <span className="font-semibold tabular-nums text-[#1b2a52]">${PER_DOLLAR}</span> to your home’s value.
-                </p>
-              )}
+              </p>
             </div>
-            {opt === 'd' && <RoomRow open={openPlan} />}
           </div>
-          <HelpPanel />
+          <HelpPanel secondary={{ label: 'See cost breakdown', onClick: () => openPlan() }} />
         </div>
       </section>
       {sources && <SourcesDialog onClose={() => setSources(false)} />}
