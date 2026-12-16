@@ -8,7 +8,6 @@ import kitchenAfter from '@/assets/rooms/kitchen-after.jpg'
 import kitchenN1 from '@/assets/rooms/kitchen-n1.jpg'
 import kitchenN2 from '@/assets/rooms/kitchen-n2.jpg'
 import kitchenN3 from '@/assets/rooms/kitchen-n3.jpg'
-import bathToday from '@/assets/rooms/bath-today.jpg'
 import bathAfter from '@/assets/rooms/bath-after.jpg'
 import bathN1 from '@/assets/rooms/bath-n1.jpg'
 import bathN2 from '@/assets/rooms/bath-n2.jpg'
@@ -105,7 +104,6 @@ export const PLAN: PlanRoom[] = [
     word: 'bathrooms',
     photos: 5,
     ...base('Bathrooms'),
-    photo: bathToday,
     neighborPhoto: bathAfter,
     summary: 'Three baths with dated tile and fixtures. Updated baths are one of the first things buyers notice.',
     weeks: '6–8 weeks',
