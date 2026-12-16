@@ -96,7 +96,7 @@ function FlipCard({ c }: { c: Card }) {
       onFocus={() => setBack(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setBack(false)}
       onClick={() => setBack(true)}
-      className="relative h-[460px] overflow-hidden rounded-2xl border border-[#e3e7ef] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30"
+      className="relative min-h-[460px] overflow-hidden rounded-2xl border border-[#e3e7ef] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30"
     >
       {/* front */}
       <div className={cn('absolute inset-0 flex flex-col bg-white p-6 transition-opacity duration-300', back ? 'opacity-0' : 'opacity-100')} aria-hidden={back}>

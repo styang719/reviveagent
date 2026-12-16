@@ -48,7 +48,16 @@ function Dots({ level, tone }: { level: number; tone: 'navy' | 'teal' }) {
  * added stacked on top. The columns grow in the first time the chart scrolls into view.
  */
 function ValueColumns() {
-  const H = 300 // px height of the taller column
+  // the plot fills whatever height the figures beside it take, so the chart and the list line up
+  const plot = useRef<HTMLDivElement>(null)
+  const [H, setH] = useState(300) // px height of the taller column
+  useEffect(() => {
+    const el = plot.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setH(Math.max(220, el.clientHeight)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const base = (AS_IS / ARV) * H
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
@@ -91,8 +100,8 @@ function ValueColumns() {
     </span>
   )
   return (
-    <div ref={ref} className="w-full" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
-      <div className="relative" style={{ height: H }}>
+    <div ref={ref} className="flex h-full min-h-[320px] w-full flex-col pt-6" role="img" aria-label={`Fair today ${fmt(AS_IS)}; Great after renovation ${fmt(ARV)}`}>
+      <div ref={plot} className="relative flex-1">
         {guide(base, short(AS_IS), 900)}
         {guide(H, short(ARV), 1400)}
         <div className="absolute inset-y-0 left-14 right-0 flex items-end justify-center gap-8">
@@ -144,17 +153,17 @@ export function HelpPanel({ title = 'One team takes your home to its best condit
   const [call, setCall] = useState(false)
   return (
     <div className="flex h-full flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
-      <span className="text-[15px] font-semibold">{title}</span>
+      <span className="text-[20px] font-medium leading-7 text-[#1b2a52]">{title}</span>
       {/* the steps spread to fill the panel, so it never ends in an empty gap */}
       <ul className="my-6 flex flex-1 flex-col justify-evenly gap-5">
         {items.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
-              <Icon className="size-4" strokeWidth={1.75} />
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+              <Icon className="size-[18px]" strokeWidth={1.75} />
             </span>
-            <span className="flex flex-col gap-0.5">
-              <span className="text-[14px] font-semibold">{title}</span>
-              <span className="text-[13px] leading-5 text-[#5b5f6e]">{text}</span>
+            <span className="flex flex-col gap-1">
+              <span className="text-[16px] font-semibold">{title}</span>
+              <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{text}</span>
             </span>
           </li>
         ))}
@@ -180,7 +189,7 @@ export function ValueStrip() {
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
           <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#e3e7ef] p-6 @min-[640px]:grid-cols-2 @min-[640px]:gap-8 @min-[880px]:col-span-2">
-            <div className="self-end">
+            <div className="flex">
               <ValueColumns />
             </div>
             <div className="flex flex-col">
