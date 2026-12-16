@@ -9,6 +9,7 @@ import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { LandPotential } from '@/components/report/LandPotential'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
+import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
@@ -528,8 +529,9 @@ export default function Report() {
               </div>
               <HomeFinances />
             </section>
-            <section id="projects" className="@container scroll-mt-6 pb-24">
+            <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
               <ProjectsNearYou />
+              <ReadyNote />
             </section>
           </div>
         </div>
