@@ -22,6 +22,10 @@ export type PlanRoom = {
   weeks: string
   /** buyer appeal out of 100, today and after the work: how the room scores against the homes that sold nearby */
   appeal: [number, number]
+  /** why the room is rated as it is today */
+  today: string
+  /** what the best-selling homes nearby have, which is why they rate higher */
+  best: string
   /** where the opportunity lies (or, for a room that is ready, what is already working), each pinned to a
    *  spot on the room's photo as x and y percentages of a 4:3 crop */
   findings: { title: string; text: string; at: [number, number] }[]
@@ -49,6 +53,8 @@ export const PLAN: PlanRoom[] = [
     summary: 'Solid layout with original finishes. The kitchen is where buyers nearby see the biggest gap.',
     weeks: '8–10 weeks',
     appeal: [46, 88],
+    today: 'Your kitchen has its original oak cabinets, laminate counters and mixed, older appliances.',
+    best: 'Best-selling homes nearby have stone counters, a matched stainless suite and bright, layered lighting.',
     neighborPhoto: kitchenUpdated,
     findings: [
       { title: 'Original cabinets', text: 'Painted oak doors from the 1990s. Updated kitchens nearby have flat-panel, soft-close cabinets.', at: [62, 28] },
@@ -81,6 +87,8 @@ export const PLAN: PlanRoom[] = [
     summary: 'Three baths with dated tile and fixtures. Updated baths are one of the first things buyers notice.',
     weeks: '6–8 weeks',
     appeal: [52, 86],
+    today: 'Your three baths have dated tile, older fixtures and builder-grade vanities.',
+    best: 'Best-selling homes nearby have new tile, glass showers and modern vanities and fixtures.',
     findings: [
       { title: 'Dated tile', text: 'Small beige tile on floors and walls. Large-format tile reads as new and is easier to clean.', at: [82, 38] },
       { title: 'Builder-grade vanities', text: 'Single-sink vanities with cultured marble tops. Homes that sold best have stone-topped double vanities.', at: [25, 68] },
@@ -111,6 +119,8 @@ export const PLAN: PlanRoom[] = [
     summary: 'Good bones and sound hardwood. Paint, floors and lighting are a light lift with a strong return.',
     weeks: '3–4 weeks',
     appeal: [68, 90],
+    today: 'Your hardwood floors are sound, but the paint is worn and the lighting is dated.',
+    best: 'Best-selling homes nearby have fresh neutral paint, refinished floors and updated lighting.',
     neighborPhoto: livingUpdated,
     findings: [
       { title: 'Worn paint', text: 'Scuffed walls in warm tones. A fresh, light neutral photographs best and appeals to most buyers.', at: [28, 25] },
@@ -141,6 +151,8 @@ export const PLAN: PlanRoom[] = [
     summary: 'Roof, siding and landscaping are in good condition, in line with the homes that sold recently nearby.',
     weeks: 'None',
     appeal: [84, 84],
+    today: 'Your roof, siding and front yard are well kept, with no visible wear.',
+    best: 'Best-selling homes nearby are in similar shape outside, so no work is needed here.',
     findings: [
       { title: 'Roof and siding', text: 'Both are in good shape, with no visible wear or damage.', at: [62, 17] },
       { title: 'Curb appeal', text: 'A welcoming entry and well-kept front yard.', at: [57, 67] },
