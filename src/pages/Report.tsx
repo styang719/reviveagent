@@ -164,7 +164,6 @@ function Values({ selected, tight }: { selected: Opp[]; tight?: boolean }) {
 /** The land tab's pair: the floor area the lot allows against the home today, each with a bar to the same scale. */
 function Sizes({ tight }: { tight?: boolean }) {
   const now = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
-  const pct = Math.round((now / ALLOWED) * 100)
   const T = 'lg:[@media(max-height:859px)]:'
   const card = cn('flex flex-col gap-1.5 px-5 pb-5 pt-[18px]', tight && `${T}gap-1 ${T}py-3`)
   const big = cn('text-[32px] font-medium leading-10 tabular-nums', tight && `${T}text-[26px] ${T}leading-8`)
@@ -181,16 +180,14 @@ function Sizes({ tight }: { tight?: boolean }) {
           </span>
           <span className="rounded-full bg-[#5fd3c3]/15 px-2 py-0.5 text-[13px] font-medium text-[#7fe3d6]">+{(ALLOWED - now).toLocaleString('en-US')} ft²</span>
         </div>
-        <span className="relative mt-1 h-1.5 rounded-full bg-[#5fd3c3]" />
+        <span className="relative text-[14px] leading-5 text-[#c9d3ec]">Room for an ADU, an addition or a lot split</span>
       </div>
       <div className={cn('rounded-2xl bg-[#f3f5f9]', card)}>
         <span className="text-[13px] text-[#5b5f6e]">Your home today</span>
         <span className={big}>
           {HOME_FACTS.sqft} <span className={unit}>ft²</span>
         </span>
-        <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#dfe3ec]" aria-label={`${pct}% of what the lot allows`}>
-          <span className="block h-full rounded-full bg-[#1b2a52]" style={{ width: `${pct}%` }} />
-        </span>
+        <span className="text-[14px] leading-5 text-[#5b5f6e]">Remodel, add on or rebuild</span>
       </div>
     </div>
   )
