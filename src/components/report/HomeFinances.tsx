@@ -149,7 +149,6 @@ function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; 
     >
       <div className="flex items-center justify-between gap-4">
         <span className={cn('flex items-center gap-2 text-[14px]', strong ? 'font-semibold text-[#1b2a52]' : 'text-[#5b5f6e]')}>
-          {dot && <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[dot].color }} />}
           {label}
         </span>
         <span className={cn('shrink-0 text-[16px] tabular-nums', strong ? 'font-semibold' : 'font-medium', teal && 'text-[var(--green)]')}>{value}</span>
