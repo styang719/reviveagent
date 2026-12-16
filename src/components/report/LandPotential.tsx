@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
 import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
@@ -44,6 +44,7 @@ const LAND_HELP: HelpItem[] = [
 /** One thing you could build: its name and eligibility, a picture of it on the lot, its size and a next step. */
 function Option({ o }: { o: (typeof OPTIONS)[number] }) {
   const Icon = o.icon
+  const [, setParams] = useSearchParams()
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-[#e3e7ef] p-5">
       <div className="flex items-center justify-between gap-4">
@@ -63,7 +64,12 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
         <span className="text-[16px] font-medium">{o.size}</span>
       </div>
       <button
-        onClick={() => window.dispatchEvent(new Event('revive:help'))}
+        onClick={() =>
+          setParams((p) => {
+            p.set('lot', o.kind)
+            return p
+          })
+        }
         className="group mt-auto flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch"
       >
         {o.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
