@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 const TIMELINE = '3–4 months'
 const ROI = Math.round(((ADDED - COST) / COST) * 100)
+const PER_DOLLAR = (ADDED / COST).toFixed(2) // value added for each dollar spent
 const MAX = Math.max(...ITEMS.map((i) => i.value))
 const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 
@@ -191,6 +192,9 @@ export function ValueStrip() {
                 <span className="text-[14px] font-semibold text-[#1b2a52]">Return on investment</span>
                 <span className="shrink-0 text-[16px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
               </div>
+              <p className="pt-1 text-[13px] leading-5 text-[#8f94a1]">
+                Every $1 you invest could add about <span className="font-semibold tabular-nums text-[var(--green)]">${PER_DOLLAR}</span> to your home’s value.
+              </p>
             </div>
           </div>
           <HelpPanel />
