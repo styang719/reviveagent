@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME_FACTS } from '@/data/reportHome'
 import { ADDED, ARV, AS_IS, COST, ITEMS, SCALE } from '@/data/renovation'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { cn } from '@/lib/utils'
 
 // The money side of the condition analysis: what the home is worth in its condition today, what it takes
@@ -138,7 +139,8 @@ function Cta({ onClick, className }: { onClick: () => void; className?: string }
 }
 
 /** How the work gets done, stacked in a grey panel, with the call to action at the bottom. */
-export function HelpPanel({ onExplore, title = 'One team takes your home to its best condition', items = HELP }: { onExplore: () => void; title?: string; items?: HelpItem[] }) {
+export function HelpPanel({ title = 'One team takes your home to its best condition', items = HELP }: { title?: string; items?: HelpItem[] }) {
+  const [call, setCall] = useState(false)
   return (
     <div className="flex h-full flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
       <span className="text-[15px] font-semibold">{title}</span>
@@ -156,7 +158,8 @@ export function HelpPanel({ onExplore, title = 'One team takes your home to its 
           </li>
         ))}
       </ul>
-      <Cta onClick={onExplore} className="mt-auto self-stretch" />
+      <Cta onClick={() => setCall(true)} className="mt-auto self-stretch" />
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -166,7 +169,6 @@ export function HelpPanel({ onExplore, title = 'One team takes your home to its 
  * key figures, and how the work gets done in a grey panel on the right with the call to action.
  */
 export function ValueStrip() {
-  const [open, setOpen] = useState(false)
   const [sources, setSources] = useState(false)
   return (
     <>
@@ -191,10 +193,9 @@ export function ValueStrip() {
               </div>
             </div>
           </div>
-          <HelpPanel onExplore={() => setOpen(true)} />
+          <HelpPanel />
         </div>
       </section>
-      {open && <BreakdownDialog onClose={() => setOpen(false)} />}
       {sources && <SourcesDialog onClose={() => setSources(false)} />}
     </>
   )

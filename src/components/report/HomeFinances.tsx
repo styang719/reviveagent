@@ -7,7 +7,6 @@ import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 // What selling after the renovation could leave in the owner's pocket: the value after renovation, less the
 // mortgage, the renovation and the cost of selling. Sample estimates; the mortgage can be edited.
 
-const ROI = Math.round(((ADDED - COST) / COST) * 100) // return on the renovation spend
 const SELLING = 0.06 // agent fees, transfer tax and closing, as a share of the sale price
 const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
@@ -26,9 +25,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-type Idle = { label: string; value: string; note: ReactNode; tone: string }
-
-function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void; idle: Idle }) {
+function Donut({ parts, active, setActive }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -58,16 +55,13 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5 @min-[480px]/donut:px-7 @min-[480px]/donut:pt-6">
         <div className="flex flex-col gap-1">
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Potential proceeds after improvements</span>
-          <span className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(ARV)}</span>
-            <span className="text-[14px] text-[#5b5f6e]">{idle.label.toLowerCase()}</span>
-          </span>
+          <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(ARV)}</span>
         </div>
         <span className="mt-1 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47]">+{fmt(ADDED)} value increase</span>
       </div>
 
-      <div className="grid flex-1 grid-cols-1 items-center gap-6 px-5 py-6 @min-[520px]/donut:grid-cols-[minmax(0,280px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8 @min-[480px]/donut:px-7">
-        <div className="relative mx-auto w-full max-w-[320px]">
+      <div className="grid flex-1 grid-cols-1 items-center gap-6 px-5 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8 @min-[480px]/donut:px-7">
+        <div className="relative mx-auto w-full max-w-[420px]">
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
             {arcs.map((a, i) => (
               <circle
@@ -94,9 +88,9 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
           </svg>
           {/* the middle answers the question people come for: what is left for them */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-[14px] text-[#5b5f6e]">{SLICES[focus?.key ?? 'pocket'].label}</span>
-            <span className={cn('text-[30px] font-semibold leading-9 tabular-nums', SLICES[focus?.key ?? 'pocket'].tone)}>{short((focus ?? parts[0]).value)}</span>
-            <span className="text-[13px] tabular-nums text-[#8f94a1]">{pct((focus ?? parts[0]).value)}% of the sale</span>
+            <span className="text-[15px] text-[#5b5f6e]">{SLICES[focus?.key ?? 'pocket'].label}</span>
+            <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[focus?.key ?? 'pocket'].tone)}>{short((focus ?? parts[0]).value)}</span>
+            <span className="text-[14px] tabular-nums text-[#8f94a1]">{pct((focus ?? parts[0]).value)}% of the sale</span>
           </div>
         </div>
 
@@ -136,19 +130,6 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
         </ul>
       </div>
 
-      {/* three supporting numbers along the foot of the card */}
-      <dl className="grid grid-cols-3 border-t border-[#eef0f4]">
-        {[
-          ['Strategic investment', short(COST)],
-          ['Estimated return on investment', `${ROI}%`],
-          ['Estimated project timeline', '3–4 months'],
-        ].map(([k, v], i) => (
-          <div key={k} className={cn('flex flex-col gap-0.5 px-5 py-4 @min-[480px]/donut:px-7', i > 0 && 'border-l border-[#eef0f4]')}>
-            <dt className="text-[13px] leading-[18px] text-[#8f94a1]">{k}</dt>
-            <dd className="mt-auto pt-1 text-[18px] font-semibold tabular-nums text-[#1b2a52]">{v}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
@@ -199,11 +180,9 @@ export function HomeFinances() {
   const pocket = Math.max(0, ARV - mortgage - costs)
 
   // the ring is centred on the sale price its slices split
-  const idle: Idle = { label: 'Potential home value', value: short(ARV), note: <span className="font-medium text-[var(--green)]">+{fmt(ADDED)} value increase</span>, tone: 'text-[#1b2a52]' }
   const summary = (
     <div className="flex @min-[880px]:col-span-2">
       <Donut
-        idle={idle}
         parts={[
           { key: 'pocket', value: pocket },
           { key: 'costs', value: costs },

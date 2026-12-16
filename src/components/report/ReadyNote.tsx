@@ -3,9 +3,9 @@ import mark from '@/assets/revive-mark.svg'
 
 // what one team takes care of, in a line each
 const POINTS = [
-  { title: 'Plans and permits', text: 'Design sized to your home and lot, and the city paperwork.' },
-  { title: 'The work itself', text: 'Our in-house team builds it, start to finish.' },
-  { title: 'Funding that fits', text: 'Cash out upfront, or pay once the work is done or the home sells.' },
+  { title: 'Find the right opportunities', text: 'Expert guidance on which improvements make the most sense for your home and goals.' },
+  { title: 'Bring your vision to life', text: 'From design and permits to construction, we manage the entire process.' },
+  { title: 'Make the investment possible', text: 'Flexible funding and payment options, including the ability to defer costs.' },
 ]
 
 /** A quiet close to the report: what the team does, and an open door to talk when the owner is ready. */
@@ -33,7 +33,9 @@ export function ReadyNote() {
         </button>
         <span className="text-[13px] text-white/55">No cost and no commitment.</span>
       </div>
-      <ul className="flex flex-col @min-[960px]:border-l @min-[960px]:border-white/15 @min-[960px]:pl-14">
+      <div className="flex flex-col gap-4 @min-[960px]:border-l @min-[960px]:border-white/15 @min-[960px]:pl-14">
+      <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">How we can help</span>
+      <ul className="flex flex-col">
         {POINTS.map((p, i) => (
           <li key={p.title} className={`flex flex-col gap-1 py-4 ${i ? 'border-t border-white/10' : 'pt-0'} ${i === POINTS.length - 1 ? 'pb-0' : ''}`}>
             <span className="text-[16px] font-semibold leading-6">{p.title}</span>
@@ -41,6 +43,7 @@ export function ReadyNote() {
           </li>
         ))}
       </ul>
+      </div>
     </div>
   )
 }

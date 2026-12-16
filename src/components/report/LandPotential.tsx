@@ -169,7 +169,7 @@ export function LandPotential() {
             <Option key={o.title} o={o} />
           ))}
           <div className="@min-[640px]:col-span-2 @min-[880px]:col-span-1">
-            <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} onExplore={() => window.dispatchEvent(new Event('revive:help'))} />
+            <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} />
           </div>
         </div>
       </div>
