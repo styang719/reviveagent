@@ -8,7 +8,8 @@ type View = 'menu' | 'invite'
 
 /** The standalone report's top bar: the Revive logo on the left, a Share menu on the right
  *  (copy link · download report · invite). */
-export function ShareMenu() {
+/** `dark` gives the button a white pill look, for a dark top bar. */
+export function ShareMenu({ dark }: { dark?: boolean } = {}) {
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View>('menu')
   const [email, setEmail] = useState('')
@@ -70,7 +71,11 @@ export function ShareMenu() {
             onClick={toggle}
             aria-haspopup="menu"
             aria-expanded={open}
-            className="flex h-9 items-center gap-2 rounded-lg border border-[#b6b9c3] bg-white pl-3.5 pr-2.5 text-[14px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line-soft)]"
+            className={
+              dark
+                ? 'flex h-9 items-center gap-2 rounded-full bg-white pl-3.5 pr-2.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ecf5]'
+                : 'flex h-9 items-center gap-2 rounded-lg border border-[#b6b9c3] bg-white pl-3.5 pr-2.5 text-[14px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line-soft)]'
+            }
           >
             <Share2 className="size-4" />
             Share
