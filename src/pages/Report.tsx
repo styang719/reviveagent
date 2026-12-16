@@ -21,8 +21,6 @@ import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
-import { ADDED } from '@/data/renovation'
-import LAND from '@/data/landLot.json'
 
 // Report v6 from Figma ("Report v6 — sticky summary"), as a working page: a pinned summary on the left
 // (photo, values, a static section index) and the report on the right. Picking opportunities updates the
@@ -454,17 +452,14 @@ function HouseSparkle({ className, strokeWidth }: { className?: string; strokeWi
   )
 }
 
-const TAB_INFO: Record<Tab, { icon: (p: { className?: string; strokeWidth?: number }) => React.ReactNode; sub: string }> = {
-  home: { icon: HouseSparkle, sub: `+$${(ADDED / 1e6).toFixed(2)}M potential value` },
-  land: { icon: LandPlot, sub: `${LAND.openFt.toLocaleString('en-US')} ft² open land` },
-}
+const TAB_ICON: Record<Tab, (p: { className?: string; strokeWidth?: number }) => React.ReactNode> = { home: HouseSparkle, land: LandPlot }
 
-/** Version B's tabs: each one is an icon tile, a name and the one number that matters for it. */
+/** Version B's tabs: an icon and a name, the chosen one filled navy. */
 function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; full?: boolean }) {
   return (
-    <div className={cn('flex gap-2', full && 'w-full')} role="radiogroup" aria-label="Report">
+    <div className={cn('flex gap-1.5', full && 'w-full')} role="radiogroup" aria-label="Report">
       {TABS.map(([k, label]) => {
-        const { icon: Icon, sub } = TAB_INFO[k]
+        const Icon = TAB_ICON[k]
         const on = tab === k
         return (
           <button
@@ -473,18 +468,13 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
             aria-checked={on}
             onClick={() => setTab(k)}
             className={cn(
-              'flex min-w-0 items-center gap-3 rounded-2xl border py-2 pl-2 pr-5 text-left transition-[background-color,border-color,box-shadow]',
-              full && 'max-lg:flex-1 max-lg:justify-center max-lg:px-3',
-              on ? 'border-[#1b2a52] bg-[#1b2a52] shadow-[0_6px_16px_rgba(27,42,82,0.22)]' : 'border-transparent hover:bg-[#f6f8fc]',
+              'flex h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-medium transition-[background-color,color,box-shadow]',
+              full && 'max-lg:flex-1 max-lg:px-3',
+              on ? 'bg-[#1b2a52] text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]' : 'text-[#5b5f6e] hover:bg-[#f3f5f9] hover:text-[#1b2a52]',
             )}
           >
-            <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', full && 'max-lg:hidden', on ? 'bg-white/12 text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
-              <Icon className="size-[18px]" strokeWidth={1.75} />
-            </span>
-            <span className={cn('flex min-w-0 flex-col', full && 'max-lg:items-center')}>
-              <span className={cn('truncate text-[14px] font-semibold leading-5', on ? 'text-white' : 'text-[#5b5f6e]')}>{label}</span>
-              <span className={cn('truncate text-[12px] leading-4', on ? 'text-white/70' : 'text-[#8f94a1]')}>{sub}</span>
-            </span>
+            <Icon className={cn('size-[18px] shrink-0', full && 'max-[400px]:hidden')} strokeWidth={1.75} />
+            <span className="truncate">{label}</span>
           </button>
         )
       })}
@@ -507,7 +497,7 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   return (
     <>
       <header ref={bar} className="border-b border-[#e3e7ef] bg-white print:hidden">
-        <div className={cn('mx-auto grid max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:grid-cols-[1fr_auto_1fr]', tabs ? 'h-16 lg:h-[80px]' : 'h-16 lg:h-[72px]')}>
+        <div className={'mx-auto grid h-16 max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]'}>
           <div className="flex items-center">
             <ReportLogo />
           </div>
