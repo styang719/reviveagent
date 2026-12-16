@@ -144,7 +144,7 @@ function Cta({ onClick, className, label = 'Explore opportunity' }: { onClick: (
         className,
       )}
     >
-      {label} <ArrowRight className="size-4" />
+      {label}
     </button>
   )
 }
@@ -186,7 +186,7 @@ export function HelpPanel({
           onClick={secondary.onClick}
           className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d5dae5] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
         >
-          {secondary.label} <ArrowRight className="size-4" />
+          {secondary.label}
         </button>
       )}
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
