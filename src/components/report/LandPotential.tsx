@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ScoreRing } from '@/components/report/ConditionAnalysis'
+import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
 import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
 import LAND from '@/data/landLot.json'
@@ -16,6 +16,18 @@ const OPEN = Math.round((LAND.openFt / LOT) * 100)
 const NOW = n(HOME_FACTS.sqft)
 const ALLOWED = 5_175 // floor area the zoning allows on this lot
 const fmt = (v: number) => v.toLocaleString('en-US')
+const ft = (v: number) => `${fmt(v)} ft²`
+const OPEN_DETAILS: RingDetails = {
+  title: `Usable land · ${OPEN}%`,
+  text: 'The open part of your lot that isn’t built on and sits outside the setbacks. This is where an ADU or an addition could go.',
+  rows: [
+    ['Lot', ft(LOT)],
+    ['House footprint', ft(LAND.houseFt)],
+    ['Setbacks and driveway', ft(LOT - LAND.houseFt - LAND.openFt)],
+    ['Usable open area', <span key="v" className="text-[var(--green)]">{ft(LAND.openFt)}</span>],
+  ],
+  note: 'Estimated from the lot outline and typical setbacks. The city confirms final setbacks at permitting.',
+}
 
 // What the lot allows, from California's ADU and SB 9 rules applied to this lot. Sample estimates.
 const OPTIONS = [
@@ -122,6 +134,7 @@ export function LandPotential() {
           <ScoreRing
             value={OPEN}
             size={176}
+            details={OPEN_DETAILS}
             label={
               <>
                 <span className="font-semibold">Usable</span> land

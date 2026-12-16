@@ -1,8 +1,9 @@
-import { ArrowLeftRight, ArrowRight } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Info } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CompareDialog, type Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
+import { ADDED } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
@@ -51,7 +52,10 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 }
 
 /** A teal ring with a percentage in the middle and a label under it. */
-export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?: number; label?: ReactNode; size?: number; inside?: boolean }) {
+/** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
+export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
+
+export function ScoreRing({ value = SCORE, label, size = 132, inside, details }: { value?: number; label?: ReactNode; size?: number; inside?: boolean; details?: RingDetails }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -60,9 +64,14 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?
       <span className="font-semibold">Renovation</span> score
     </>
   )
+  const tipId = `ring-tip-${value}`
   return (
-    <div className="flex w-fit flex-col items-center gap-4">
-      <div className="relative" style={{ width: size, height: size }}>
+    <div
+      className={cn('group/ring relative flex w-fit flex-col items-center gap-4 rounded-2xl outline-none', details && 'cursor-default focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30')}
+      tabIndex={details ? 0 : undefined}
+      aria-describedby={details ? tipId : undefined}
+    >
+      <div className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3ece7" strokeWidth={stroke} />
           <circle
@@ -87,7 +96,36 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside }: { value?
           {inside && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
       </div>
-      {!inside && <span className="text-[15px]">{text}</span>}
+      {!inside && (
+        <span className="flex items-center gap-1.5 text-[15px]">
+          {text}
+          {details && <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />}
+        </span>
+      )}
+      {details && <RingCard id={tipId} details={details} />}
+    </div>
+  )
+}
+
+/** The card under a ring on hover or focus: what the number means and the figures behind it. */
+function RingCard({ id, details }: { id: string; details: RingDetails }) {
+  return (
+    <div
+      id={id}
+      role="tooltip"
+      className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[300px] -translate-x-1/2 translate-y-1 rounded-2xl border border-[#e3e7ef] bg-white p-5 text-left opacity-0 shadow-[0_12px_32px_rgba(16,24,40,0.12)] transition-[opacity,transform,visibility] duration-200 group-hover/ring:visible group-hover/ring:translate-y-0 group-hover/ring:opacity-100 group-focus-visible/ring:visible group-focus-visible/ring:translate-y-0 group-focus-visible/ring:opacity-100 @min-[820px]:left-0 @min-[820px]:translate-x-0"
+    >
+      <span className="block text-[15px] font-semibold leading-6 text-[#1b2a52]">{details.title}</span>
+      <p className="mt-1 text-[14px] leading-[21px] text-[#5b5f6e]">{details.text}</p>
+      <dl className="mt-3 flex flex-col">
+        {details.rows.map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-4 border-t border-[#eef0f4] py-2 text-[14px]">
+            <dt className="text-[#5b5f6e]">{k}</dt>
+            <dd className="font-medium tabular-nums text-[var(--ink)]">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {details.note && <p className="mt-1 text-[12px] leading-[18px] text-[#8f94a1]">{details.note}</p>}
     </div>
   )
 }
@@ -115,6 +153,17 @@ function BigCondition({ title, level, tone, text, to, perFt }: { title: string; 
   )
 }
 
+const SCORE_DETAILS: RingDetails = {
+  title: `Renovation score · ${SCORE}%`,
+  text: 'How much updating could lift your home’s value, measured against the best-condition homes that sold nearby. Higher means more to gain.',
+  rows: [
+    ['Photos analyzed', HOME.photoCount],
+    ['Nearby sales compared', COMPS.length],
+    ['Biggest gains', AREAS.filter((a) => a.best - a.yours >= 2).map((a) => a.name).join(', ')],
+    ['Potential value added', <span key="v" className="text-[var(--green)]">+{dollars(ADDED)}</span>],
+  ],
+}
+
 const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
 const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
 
@@ -123,7 +172,7 @@ function ScoreRow() {
   return (
     <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
       <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
-        <ScoreRing size={176} />
+        <ScoreRing size={176} details={SCORE_DETAILS} />
       </div>
       <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
       <BigCondition {...TODAY} />
