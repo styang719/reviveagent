@@ -150,9 +150,9 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[] }) {
+function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-8 lg:h-[calc(100dvh-72px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-40px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -169,7 +169,15 @@ function LeftSummary({ selected, active, go, onPhotos, sections }: { selected: O
       </div>
       <Values selected={selected} />
       <div className="hidden flex-1 lg:block" />
-      <nav className={cn('hidden flex-col gap-2 border-t border-[var(--brand-primary-border-subtle)] pt-5', sections.length > 0 && 'lg:flex')}>
+      {/* the section list sits below the fold at first, so it waits for the reader to scroll, then slides up into place */}
+      <nav
+        inert={!scrolled}
+        className={cn(
+          'hidden flex-col gap-1 border-t border-[var(--brand-primary-border-subtle)] pt-4 transition-[opacity,transform] duration-500 ease-out',
+          sections.length > 0 && 'lg:flex',
+          scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
+        )}
+      >
         {sections.map((s) => (
           <button
             key={s.id}
@@ -571,6 +579,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
   const [active, setActive] = useState<SectionId>('condition')
+  const [scrolled, setScrolled] = useState(false)
   const [photos, setPhotos] = useState(false)
   const navigate = useNavigate()
   const scroller = useRef<HTMLElement>(null)
@@ -585,6 +594,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
     const el = scroller.current
     if (!el) return
     const spy = () => {
+      setScrolled(el.scrollTop > 40)
       if (lock.current) {
         window.clearTimeout(lock.current)
         lock.current = window.setTimeout(() => (lock.current = null), 120)
@@ -637,7 +647,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {detail ? (
               <>
