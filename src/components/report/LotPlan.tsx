@@ -1,11 +1,12 @@
 import L from 'leaflet'
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, Crosshair, HousePlus, Minus, Move, Plus, RotateCw, Undo2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { AlertTriangle, ArrowLeft, ArrowUpFromLine, Car, Check, ChevronRight, Columns2, Crosshair, DoorOpen, Home, HousePlus, Minus, Plus, RotateCw, Ruler, ScrollText, Undo2, Warehouse } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { LotLines, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, type Pack } from '@/components/property/MapPhotos'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import LAND from '@/data/landLot.json'
-import { ADU_SIZES, FINISHES, LOT_FT, SPLIT_USES, aduEstimate, splitEstimate, type AduSize, type Finish, type SplitUse } from '@/data/lotPlan'
+import avatar from '@/assets/avatar-michelle.jpg'
+import { ADU_SIZES, FINISHES, LOT_FT, SETBACKS, SPLIT_USES, aduEstimate, splitEstimate, type AduSize, type Finish, type SplitUse } from '@/data/lotPlan'
 import { cn } from '@/lib/utils'
 
 // The land plan, a page of its own opened from the report's "What can you build" cards: a light
@@ -13,13 +14,10 @@ import { cn } from '@/lib/utils'
 // with their totals. The right side: the estimate, the lot itself where the ADU can be dragged and turned
 // (or the split line moved), the few choices that change the numbers, and what it all costs.
 
-export type LotKind = 'adu' | 'split'
+export type LotKind = 'adu' | 'split' | 'rules'
 
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
-const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 const fmt = (n: number) => n.toLocaleString('en-US')
-const roi = (cost: number, value: number) => Math.round(((value - cost) / cost) * 100)
-const SHADES = ['#1b2a52', '#2f4374', '#475b8d', '#6577a6', '#8796bd', '#aab5d2']
 
 /* ---------- geometry: the lot in feet around a fixed point, and back to map coordinates ---------- */
 
@@ -137,7 +135,7 @@ function Legend({ items, satellite }: { items: [string, string][]; satellite: bo
   )
 }
 
-function LotMap({ kind, size, pos, setPos, share, children }: { kind: LotKind; size: AduSize; pos: AduPos; setPos: (p: AduPos) => void; share: number; children?: React.ReactNode }) {
+function LotMap({ kind, size, pos, setPos, share, children }: { kind: 'adu' | 'split'; size: AduSize; pos: AduPos; setPos: (p: AduPos) => void; share: number; children?: React.ReactNode }) {
   const [satellite, setSatellite] = useState(true)
   const [pack, setPack] = useState<Pack | null>(null)
   const [drag, setDrag] = useState<Pt | null>(null)
@@ -311,7 +309,7 @@ function FitChip({ fits }: { fits: boolean }) {
   )
 }
 
-/* ---------- the choices that change the numbers ---------- */
+/* ---------- the steps: the choices that change the estimate ---------- */
 
 function PlanThumb({ s, on }: { s: AduSize; on: boolean }) {
   // the unit drawn to a common scale, so sizes compare at a glance
@@ -331,69 +329,37 @@ function PlanThumb({ s, on }: { s: AduSize; on: boolean }) {
   )
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{children}</span>
+/** A numbered step: what to do, then the control. */
+function Step({ n, title, text, children }: { n: number; title: string; text?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-[14px] font-semibold text-white">{n}</span>
+        <span className="flex flex-col gap-0.5">
+          <h2 className="text-[18px] font-medium leading-7">{title}</h2>
+          {text && <p className="text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>}
+        </span>
+      </div>
+      {children}
+    </section>
+  )
 }
 
-function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Choice({ on, onClick, children, className }: { on: boolean; onClick: () => void; children: React.ReactNode; className?: string }) {
   return (
     <button
       role="radio"
       aria-checked={on}
       onClick={onClick}
-      className={cn('flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors', on ? 'bg-[#eef1f7] ring-1 ring-inset ring-[#1b2a52]/20' : 'ring-1 ring-inset ring-[#e6e9f0] hover:bg-[#f6f8fc]')}
+      className={cn('flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors', on ? 'bg-[#eef1f7] ring-[1.5px] ring-inset ring-[#1b2a52]' : 'ring-1 ring-inset ring-[#e3e7ef] hover:bg-[#f6f8fc]', className)}
     >
       {children}
     </button>
   )
 }
 
-function AduControls({ size, setSize, finish, setFinish }: { size: AduSize; setSize: (s: AduSize) => void; finish: Finish; setFinish: (f: Finish) => void }) {
-  return (
-    <div className="flex flex-col gap-6">
-      <div role="radiogroup" aria-label="ADU size" className="flex flex-col gap-2.5">
-        <Label>Size</Label>
-        {ADU_SIZES.map((s) => {
-          const on = s.key === size.key
-          return (
-            <Choice key={s.key} on={on} onClick={() => setSize(s)}>
-              <PlanThumb s={s} on={on} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{s.name}</span>
-                <span className="text-[13px] leading-5 text-[#8f94a1]">
-                  {fmt(s.ft)} ft² · {s.baths} bath{s.baths > 1 ? 's' : ''}
-                </span>
-              </span>
-              <span className="text-[14px] font-medium tabular-nums text-[#5b5f6e]">{short(aduEstimate(s, finish).cost)}</span>
-            </Choice>
-          )
-        })}
-      </div>
-      <div role="radiogroup" aria-label="Finish" className="flex flex-col gap-2.5">
-        <Label>Finish</Label>
-        <div className="grid grid-cols-2 gap-2">
-          {FINISHES.map((f) => {
-            const on = f.key === finish
-            return (
-              <button
-                key={f.key}
-                role="radio"
-                aria-checked={on}
-                onClick={() => setFinish(f.key)}
-                className={cn('flex flex-col gap-0.5 rounded-2xl px-3.5 py-3 text-left transition-colors', on ? 'bg-[#eef1f7] ring-1 ring-inset ring-[#1b2a52]/20' : 'ring-1 ring-inset ring-[#e6e9f0] hover:bg-[#f6f8fc]')}
-              >
-                <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{f.name}</span>
-                <span className="text-[13px] leading-[18px] text-[#8f94a1]">{f.text}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      <p className="flex items-start gap-2 text-[13px] leading-5 text-[#8f94a1]">
-        <Move className="mt-0.5 size-3.5 shrink-0" /> Drag the ADU on the map to place it, and turn it with the round handle.
-      </p>
-    </div>
-  )
+function Radio({ on }: { on: boolean }) {
+  return <span className={cn('grid size-5 shrink-0 place-items-center rounded-full ring-1 ring-inset', on ? 'bg-[#1b2a52] ring-[#1b2a52]' : 'ring-[#b6bdca]')}>{on && <span className="size-2 rounded-full bg-white" />}</span>
 }
 
 // a new lot needs 4 ft of side and rear setback from the existing home
@@ -406,204 +372,514 @@ const clearance = (share: number) => {
   return Math.min(...HOUSE.map((p) => dist(p) * side))
 }
 const splitOk = (share: number) => clearance(share) >= 4
-
-function SplitControls({ share, setShare, use, setUse }: { share: number; setShare: (n: number) => void; use: SplitUse; setUse: (u: SplitUse) => void }) {
-  const est = splitEstimate(share, use)
-  const ok = splitOk(share)
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Label>New lot size</Label>
-        <div className="flex items-baseline justify-between">
-          <span className="text-[24px] font-medium tabular-nums text-[#1b2a52]">{fmt(est.back)} ft²</span>
-          <span className="text-[14px] tabular-nums text-[#5b5f6e]">{Math.round(share * 100)}% of the lot</span>
-        </div>
-        <input
-          type="range"
-          min={40}
-          max={60}
-          step={1}
-          value={Math.round(share * 100)}
-          onChange={(e) => setShare(+e.target.value / 100)}
-          aria-label="New lot share of the lot"
-          className="lp-range w-full"
-          style={{ ['--p' as string]: `${(share * 100 - 40) * 5}%` }}
-        />
-        <div className="flex justify-between text-[12px] text-[#8f94a1]">
-          <span>40%</span>
-          <span>60%</span>
-        </div>
-        {!ok && (
-          <p role="status" className="flex items-start gap-2 rounded-xl bg-[#fff4e5] px-3 py-2.5 text-[13px] leading-5 text-[#8a4f0e]">
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> The line comes within 4 ft of your home. Keep the new lot at {Math.round(maxShare() * 100)}% or less.
-          </p>
-        )}
-      </div>
-      <div role="radiogroup" aria-label="Plan for the new lot" className="flex flex-col gap-2.5">
-        <Label>The new lot</Label>
-        {SPLIT_USES.map((u) => {
-          const on = u.key === use
-          const e = splitEstimate(share, u.key)
-          return (
-            <Choice key={u.key} on={on} onClick={() => setUse(u.key)}>
-              <span className={cn('grid size-5 shrink-0 place-items-center rounded-full ring-1 ring-inset', on ? 'bg-[#1b2a52] ring-[#1b2a52]' : 'ring-[#b6bdca]')}>{on && <span className="size-2 rounded-full bg-white" />}</span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{u.name}</span>
-                <span className="text-[13px] leading-5 text-[#8f94a1]">{u.text}</span>
-              </span>
-              <span className="text-[14px] font-medium tabular-nums text-[var(--green)]">+{short(e.gain)}</span>
-            </Choice>
-          )
-        })}
-      </div>
-      <p className="text-[13px] leading-5 text-[#8f94a1]">California’s SB 9 allows one split into two lots, each at least 40% of the original.</p>
-    </div>
-  )
-}
-
 function maxShare() {
   let s = 0.6
   while (s > 0.4 && !splitOk(s)) s -= 0.01
   return s
 }
 
-/* ---------- the estimate: three figures up top, the cost lines below ---------- */
+type Adu = { size: AduSize; setSize: (s: AduSize) => void; finish: Finish; setFinish: (f: Finish) => void; pos: AduPos; setPos: (p: AduPos) => void }
 
-function Stat({ label, children, sub }: { label: string; children: React.ReactNode; sub: React.ReactNode }) {
+function AduSteps({ size, setSize, finish, setFinish, pos, setPos, guide }: Adu & { guide: () => void }) {
   return (
-    <div className="flex flex-col gap-1.5 px-6 py-6 @min-[640px]:px-7">
-      <dt className="text-[13px] text-[#8f94a1]">{label}</dt>
-      <dd className="text-[28px] font-medium leading-9 tabular-nums">{children}</dd>
-      <dd className="text-[13px] leading-5 text-[#8f94a1]">{sub}</dd>
+    <>
+      <Step
+        n={1}
+        title="Place it on your lot"
+        text={
+          <>
+            Drag the ADU to move it, and turn it with the round handle. The dashed area keeps 4 ft from the lot lines.{' '}
+            <GuideLink onClick={guide} />
+          </>
+        }
+      >
+        <LotMap kind="adu" size={size} pos={pos} setPos={setPos} share={0.5} />
+      </Step>
+      <Step n={2} title="Choose a size" text="Up to 1,200 ft² on your lot.">
+        <div role="radiogroup" aria-label="ADU size" className="grid grid-cols-1 gap-2 @min-[520px]:grid-cols-2">
+          {ADU_SIZES.map((s) => {
+            const on = s.key === size.key
+            return (
+              <Choice key={s.key} on={on} onClick={() => setSize(s)}>
+                <PlanThumb s={s} on={on} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{s.name}</span>
+                  <span className="text-[13px] leading-5 text-[#8f94a1]">
+                    {fmt(s.ft)} ft² · {s.baths} bath{s.baths > 1 ? 's' : ''}
+                  </span>
+                </span>
+              </Choice>
+            )
+          })}
+        </div>
+      </Step>
+      <Step n={3} title="Choose a finish">
+        <div role="radiogroup" aria-label="Finish" className="grid grid-cols-1 gap-2 @min-[520px]:grid-cols-2">
+          {FINISHES.map((f) => {
+            const on = f.key === finish
+            return (
+              <Choice key={f.key} on={on} onClick={() => setFinish(f.key)} className="py-3.5">
+                <Radio on={on} />
+                <span className="flex min-w-0 flex-col">
+                  <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{f.name}</span>
+                  <span className="text-[13px] leading-5 text-[#8f94a1]">{f.text}</span>
+                </span>
+              </Choice>
+            )
+          })}
+        </div>
+      </Step>
+    </>
+  )
+}
+
+function SplitSteps({ share, setShare, use, setUse, guide }: { share: number; setShare: (n: number) => void; use: SplitUse; setUse: (u: SplitUse) => void; guide: () => void }) {
+  const est = splitEstimate(share, use)
+  const ok = splitOk(share)
+  return (
+    <>
+      <Step
+        n={1}
+        title="Size the new lot"
+        text={
+          <>
+            Move the slider to place the line. Each lot must keep at least 40% of the land, and your home stays on the front lot. <GuideLink onClick={guide} />
+          </>
+        }
+      >
+        <LotMap kind="split" size={ADU_SIZES[0]} pos={START} setPos={() => {}} share={share} />
+        <div className="flex flex-col gap-3 rounded-2xl bg-[#f6f8fc] px-5 py-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="text-[15px] text-[#5b5f6e]">New lot</span>
+            <span className="tabular-nums">
+              <span className="text-[20px] font-medium text-[#1b2a52]">{fmt(est.back)} ft²</span>
+              <span className="text-[14px] text-[#8f94a1]"> · {Math.round(share * 100)}%</span>
+            </span>
+          </div>
+          <input
+            type="range"
+            min={40}
+            max={60}
+            step={1}
+            value={Math.round(share * 100)}
+            onChange={(e) => setShare(+e.target.value / 100)}
+            aria-label="New lot share of the lot"
+            className="lp-range w-full"
+            style={{ ['--p' as string]: `${(share * 100 - 40) * 5}%` }}
+          />
+          <div className="flex justify-between text-[12px] text-[#8f94a1]">
+            <span>40%</span>
+            <span>60%</span>
+          </div>
+          {!ok && (
+            <p role="status" className="flex items-start gap-2 rounded-xl bg-[#fff4e5] px-3 py-2.5 text-[13px] leading-5 text-[#8a4f0e]">
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> The line comes within 4 ft of your home. Keep the new lot at {Math.round(maxShare() * 100)}% or less.
+            </p>
+          )}
+        </div>
+      </Step>
+      <Step n={2} title="Choose a plan for the new lot">
+        <div role="radiogroup" aria-label="Plan for the new lot" className="grid grid-cols-1 gap-2 @min-[520px]:grid-cols-2">
+          {SPLIT_USES.map((u) => {
+            const on = u.key === use
+            return (
+              <Choice key={u.key} on={on} onClick={() => setUse(u.key)} className="items-start py-3.5">
+                <span className="pt-0.5">
+                  <Radio on={on} />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{u.name}</span>
+                  <span className="text-[13px] leading-5 text-[#8f94a1]">{u.text}</span>
+                </span>
+              </Choice>
+            )
+          })}
+        </div>
+      </Step>
+    </>
+  )
+}
+
+function GuideLink({ onClick }: { onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="font-medium text-[var(--blue)] hover:underline">
+      See build guidelines
+    </button>
+  )
+}
+
+/* ---------- the estimate: beside the steps, reading back each choice and the math behind each line ---------- */
+
+type Line = { item: string; note: string; cost: number }
+
+function Tag({ children, tone = 'grey' }: { children: React.ReactNode; tone?: 'grey' | 'ok' | 'warn' }) {
+  return (
+    <span
+      className={cn(
+        'flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium',
+        tone === 'ok' ? 'bg-[#dff1ed] text-[#0b4f47]' : tone === 'warn' ? 'bg-[#fff4e5] text-[#8a4f0e]' : 'bg-[#f3f5f9] text-[#1b2a52]',
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+function Figure({ label, note, children, strong }: { label: string; note?: string; children: React.ReactNode; strong?: boolean }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <span className="flex min-w-0 flex-col">
+        <span className={cn('text-[15px] leading-6', strong ? 'font-medium text-[var(--ink)]' : 'text-[#5b5f6e]')}>{label}</span>
+        {note && <span className="text-[13px] leading-5 text-[#8f94a1]">{note}</span>}
+      </span>
+      <span className="shrink-0 text-right">{children}</span>
     </div>
   )
 }
 
-function Costs({ lines, total, months }: { lines: { item: string; cost: number }[]; total: number; months: string }) {
-  const [hl, setHl] = useState<number | null>(null)
-  const sorted = [...lines].sort((a, b) => b.cost - a.cost)
-  return (
-    <section id="lot-costs" className="flex scroll-mt-8 flex-col gap-6">
-      <div className="flex flex-col gap-1.5">
-        <h2 className="text-[24px] font-medium leading-8">Cost breakdown</h2>
-        <p className="max-w-[640px] text-[15px] leading-6 text-[#5b5f6e]">Estimated from local builder pricing. Your final quote comes after a site visit.</p>
-      </div>
-      <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" onMouseLeave={() => setHl(null)}>
-        {sorted.map((l, i) => (
-          <span
-            key={l.item}
-            onMouseEnter={() => setHl(i)}
-            className={cn('h-full transition-[flex-grow,opacity] duration-300', hl !== null && hl !== i && 'opacity-35')}
-            style={{ flexGrow: l.cost, background: SHADES[i] }}
-          />
-        ))}
-      </div>
-      <ul className="flex flex-col" onMouseLeave={() => setHl(null)}>
-        {sorted.map((l, i) => (
-          <li
-            key={l.item}
-            onMouseEnter={() => setHl(i)}
-            className={cn('flex items-center gap-3 border-b border-[#eef0f4] py-3.5 text-[15px] transition-opacity first:pt-0', hl !== null && hl !== i && 'opacity-45')}
-          >
-            <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: SHADES[i] }} />
-            <span className="min-w-0 flex-1 truncate">{l.item}</span>
-            <span className="text-[13px] tabular-nums text-[#8f94a1]">{Math.round((l.cost / total) * 100)}%</span>
-            <span className="w-[92px] text-right font-medium tabular-nums">{money(l.cost)}</span>
-          </li>
-        ))}
-        <li className="flex items-center justify-between pt-4 text-[15px]">
-          <span className="font-medium">Total</span>
-          <span className="font-semibold tabular-nums text-[#1b2a52]">{money(total)}</span>
-        </li>
-        <li className="flex items-center justify-between pt-2 text-[14px] text-[#5b5f6e]">
-          <span>Timeline</span>
-          <span className="tabular-nums">{months}</span>
-        </li>
-      </ul>
-    </section>
-  )
-}
-
-/* ---------- the left sheet: both options, then the totals for the one open ---------- */
-
-type State = { size: AduSize; finish: Finish; share: number; use: SplitUse }
-
-const OPTIONS = [
-  { kind: 'adu', icon: HousePlus, name: 'Backyard ADU' },
-  { kind: 'split', icon: Columns2, name: 'Lot split' },
-] as const
-
-function Sheet({ kind, open, st }: { kind: LotKind; open: (k: LotKind) => void; st: State }) {
+function Estimate({ tags, lines, total, totalLabel, returns }: { tags: React.ReactNode; lines: Line[]; total: number; totalLabel: string; returns: React.ReactNode }) {
   const [call, setCall] = useState(false)
-  const adu = aduEstimate(st.size, st.finish)
-  const split = splitEstimate(st.share, st.use)
-  const figs = { adu: { cost: adu.cost, gain: adu.value }, split: { cost: split.cost, gain: split.gain } }
   return (
-    <div className="flex flex-col rounded-3xl ring-1 ring-inset ring-[#e6e9f0]">
-      <div className="px-6 pb-3 pt-6">
-        <span className="text-[18px] font-medium">What you can build</span>
+    <aside aria-label="Your estimate" aria-live="polite" className="flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-[#e3e7ef] shadow-[0_8px_30px_rgba(16,24,40,0.06)]">
+      <div className="flex flex-col gap-3 px-6 pb-5 pt-6">
+        <span className="text-[18px] font-medium">Your estimate</span>
+        <div className="flex flex-wrap gap-1.5">{tags}</div>
       </div>
-      <ul className="flex flex-col gap-1 px-3">
-        {OPTIONS.map((o) => {
-          const on = o.kind === kind
-          const Icon = o.icon
-          return (
-            <li key={o.kind}>
-              <button
-                onClick={() => open(o.kind)}
-                aria-current={on ? 'page' : undefined}
-                className={cn('group flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors', on ? 'bg-[#eef1f7] ring-1 ring-inset ring-[#1b2a52]/15' : 'hover:bg-[#f6f8fc]')}
-              >
-                <span className={cn('grid size-14 shrink-0 place-items-center rounded-xl', on ? 'bg-white text-[#1b2a52]' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
-                  <Icon className="size-6" strokeWidth={1.6} />
-                </span>
-                <span className={cn('min-w-0 flex-1 text-[17px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{o.name}</span>
-                <span className="flex shrink-0 flex-col items-end tabular-nums">
-                  <span className="text-[17px] font-medium leading-6">{short(figs[o.kind].cost)}</span>
-                  <span className="text-[14px] font-medium leading-5 text-[var(--green)]">+{short(figs[o.kind].gain)}</span>
-                </span>
-                <ChevronRight className={cn('size-4 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-[#1b2a52]' : 'text-[#b6b9c3]')} />
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <dl className="mx-6 mt-4 flex flex-col gap-3 border-t border-dashed border-[#dfe3ec] py-5 text-[15px] leading-6">
-        {kind === 'adu' ? (
-          <>
-            <Row k="Build cost" v={money(adu.cost)} />
-            <Row k="Value added" v={`+${money(adu.value)}`} teal />
-            <Row k="Return on cost" v={`${roi(adu.cost, adu.value)}%`} />
-            <Row k="Rental income" v={`${money(adu.rent)} / mo`} total />
-          </>
-        ) : (
-          <>
-            <Row k="Total cost" v={money(split.cost)} />
-            <Row k={st.use === 'build' ? 'New home sale' : 'New lot value'} v={money(split.value)} />
-            <Row k="Timeline" v={split.months} />
-            <Row k="Net gain" v={`+${money(split.gain)}`} total teal />
-          </>
-        )}
-      </dl>
-      <div className="flex flex-col gap-4 rounded-b-3xl bg-[#f6f8fc] px-6 py-6">
-        <p className="text-[14px] leading-[22px] text-[#5b5f6e]">Revive handles design, permits and the build with vetted local teams. Pay when it’s done.</p>
+      {/* what it costs: one line per piece, each with what drives it */}
+      <div className="flex flex-col gap-3.5 border-t border-[#eef0f4] px-6 py-5">
+        {lines.map((l) => (
+          <Figure key={l.item} label={l.item} note={l.note}>
+            <span key={l.cost} className="rp-pop inline-block text-[15px] font-medium tabular-nums text-[#1b2a52]">
+              {money(l.cost)}
+            </span>
+          </Figure>
+        ))}
+        <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-dashed border-[#dfe3ec] pt-4">
+          <span className="text-[15px] font-medium">{totalLabel}</span>
+          <span key={total} className="rp-pop inline-block text-[24px] font-medium tabular-nums text-[#1b2a52]">
+            {money(total)}
+          </span>
+        </div>
+      </div>
+      {/* what it brings back */}
+      <div className="flex flex-col gap-3.5 bg-[#f6f8fc] px-6 py-5">{returns}</div>
+      <div className="flex flex-col gap-3 bg-[#f6f8fc] px-6 pb-6">
         <button
           onClick={() => setCall(true)}
-          className="flex h-12 items-center justify-center rounded-xl bg-white text-[16px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+          className="flex h-12 items-center justify-center rounded-xl bg-[#1b2a52] text-[16px] font-medium text-white transition-colors hover:bg-[#14204a]"
         >
           Explore this opportunity
         </button>
+        <p className="text-center text-[13px] leading-5 text-[#8f94a1]">Sample estimate. Your quote comes after a site visit.</p>
       </div>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+    </aside>
+  )
+}
+
+function AduEstimate({ size, finish, pos }: { size: AduSize; finish: Finish; pos: AduPos }) {
+  const e = aduEstimate(size, finish)
+  const fits = aduFits(size, pos)
+  return (
+    <Estimate
+      tags={
+        <>
+          <Tag>
+            {size.name} · {fmt(size.ft)} ft²
+          </Tag>
+          <Tag>{finish === 'premium' ? 'Premium' : 'Standard'} finish</Tag>
+          <Tag tone={fits ? 'ok' : 'warn'}>
+            {fits ? <Check className="size-3.5" strokeWidth={2.5} /> : <AlertTriangle className="size-3.5" />}
+            {fits ? 'Fits your lot' : 'Outside the setbacks'}
+          </Tag>
+        </>
+      }
+      lines={e.lines}
+      total={e.cost}
+      totalLabel="Build cost"
+      returns={
+        <>
+          <Figure label="Value added" note={e.valueNote} strong>
+            <span key={e.value} className="rp-pop inline-block text-[20px] font-medium tabular-nums text-[var(--green)]">
+              +{money(e.value)}
+            </span>
+          </Figure>
+          <Figure label="Rental income" note={`Pays back the build in about ${Math.round(e.payback)} years`}>
+            <span key={e.rent} className="rp-pop inline-block text-[15px] font-medium tabular-nums text-[#1b2a52]">
+              {money(e.rent)} / mo
+            </span>
+          </Figure>
+          <Figure label="Timeline">
+            <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{e.months}</span>
+          </Figure>
+        </>
+      }
+    />
+  )
+}
+
+function SplitEstimate({ share, use }: { share: number; use: SplitUse }) {
+  const e = splitEstimate(share, use)
+  const ok = splitOk(share)
+  return (
+    <Estimate
+      tags={
+        <>
+          <Tag>New lot · {fmt(e.back)} ft²</Tag>
+          <Tag>{use === 'build' ? 'Build and sell' : 'Sell the lot'}</Tag>
+          <Tag tone={ok ? 'ok' : 'warn'}>
+            {ok ? <Check className="size-3.5" strokeWidth={2.5} /> : <AlertTriangle className="size-3.5" />}
+            {ok ? 'Meets SB 9' : 'Too close to your home'}
+          </Tag>
+        </>
+      }
+      lines={e.lines}
+      total={e.cost}
+      totalLabel="Total cost"
+      returns={
+        <>
+          <Figure label={use === 'build' ? 'New home sale' : 'New lot value'} note={e.valueNote}>
+            <span key={e.value} className="rp-pop inline-block text-[15px] font-medium tabular-nums text-[#1b2a52]">
+              {money(e.value)}
+            </span>
+          </Figure>
+          <Figure label="Net gain" note="Sale minus all costs" strong>
+            <span key={e.gain} className="rp-pop inline-block text-[20px] font-medium tabular-nums text-[var(--green)]">
+              +{money(e.gain)}
+            </span>
+          </Figure>
+          <Figure label="Timeline">
+            <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{e.months}</span>
+          </Figure>
+        </>
+      }
+    />
+  )
+}
+
+function aduFits(size: AduSize, pos: AduPos) {
+  const hw = size.w / 2
+  const hd = size.d / 2
+  return ([[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]] as Pt[]).every((p) => inside(place(pos.c, pos.deg, p), OPEN))
+}
+
+/* ---------- build guidelines: what zoning allows on this lot ---------- */
+
+/** The lot drawn upright, street at the bottom: where the main home can go once each setback is kept. */
+function SetbackDiagram() {
+  const k = 1.7 // px per ft
+  const W = 69 * k
+  const H = 150 * k
+  const x0 = 120
+  const y0 = 28
+  const { front, side, rear } = SETBACKS
+  const env = { x: x0 + side * k, y: y0 + rear * k, w: (69 - side * 2) * k, h: (150 - front - rear) * k }
+  const dim = 'fill-[#5b5f6e] text-[11px] font-medium'
+  return (
+    <div className="grid place-items-center rounded-3xl bg-[#f6f8fc] px-4 py-6 ring-1 ring-[#e6e9f0]">
+      <svg viewBox="0 0 360 340" className="h-auto w-full max-w-[420px]" role="img" aria-label="Your lot with a 20 ft front, 10 ft side and 20 ft rear setback">
+        {/* the lot, and the area left once setbacks are kept */}
+        <rect x={x0} y={y0} width={W} height={H} rx={3} className="fill-white stroke-[#1b2a52]" strokeWidth={2} />
+        <rect x={env.x} y={env.y} width={env.w} height={env.h} rx={2} className="fill-[#058071]/10 stroke-[#058071]" strokeWidth={1.5} strokeDasharray="5 4" />
+        <text x={x0 + W / 2} y={env.y + env.h / 2} textAnchor="middle" className="fill-[#0b4f47] text-[12px] font-semibold">
+          Main home
+        </text>
+        <text x={x0 + W / 2} y={env.y + env.h / 2 + 16} textAnchor="middle" className="fill-[#0b4f47] text-[11px]">
+          can go here
+        </text>
+        {/* setback measures */}
+        <text x={x0 + W / 2} y={y0 + (rear * k) / 2 + 4} textAnchor="middle" className={dim}>
+          Rear {rear} ft
+        </text>
+        <text x={x0 + W / 2} y={y0 + H - (front * k) / 2 + 4} textAnchor="middle" className={dim}>
+          Front {front} ft
+        </text>
+        <line x1={x0} x2={env.x} y1={y0 + H / 2 - 40} y2={y0 + H / 2 - 40} className="stroke-[#8f94a1]" strokeWidth={1} />
+        <text x={x0 - 8} y={y0 + H / 2 - 36} textAnchor="end" className={dim}>
+          Side {side} ft
+        </text>
+        <line x1={env.x + env.w} x2={x0 + W} y1={y0 + H / 2 - 40} y2={y0 + H / 2 - 40} className="stroke-[#8f94a1]" strokeWidth={1} />
+        <text x={x0 + W + 8} y={y0 + H / 2 - 36} className={dim}>
+          Side {side} ft
+        </text>
+        {/* the lot's own size */}
+        <text x={x0 + W + 8} y={y0 + H - 6} className="fill-[#8f94a1] text-[11px]">
+          150 ft deep
+        </text>
+        <text x={x0 - 8} y={y0 + H - 6} textAnchor="end" className="fill-[#8f94a1] text-[11px]">
+          69 ft wide
+        </text>
+        {/* the street */}
+        <rect x={20} y={y0 + H + 14} width={320} height={22} rx={11} className="fill-[#e3e7ef]" />
+        <text x={180} y={y0 + H + 29} textAnchor="middle" className="fill-[#5b5f6e] text-[11px] font-medium">
+          Crestview Drive
+        </text>
+      </svg>
     </div>
   )
 }
 
-function Row({ k, v, teal, total }: { k: string; v: string; teal?: boolean; total?: boolean }) {
+const GLANCE = [
+  { label: 'Largest home', value: '5,175 ft²', note: 'Floor area on this lot' },
+  { label: 'Height', value: '28 ft', note: 'Two stories' },
+  { label: 'ADU', value: '1,200 ft²', note: 'Allowed, detached' },
+  { label: 'Lot split', value: 'Allowed', note: 'Under SB 9' },
+]
+
+const RULES: { icon: typeof Ruler; title: string; value: string; text: string }[] = [
+  { icon: Ruler, title: 'Lot size', value: '10,350 ft²', text: 'About a quarter acre (0.24 acres).' },
+  { icon: Home, title: 'Largest home', value: '5,175 ft²', text: 'Half the lot area in floor space. Your home is 3,760 ft², leaving 1,415 ft² to add.' },
+  { icon: ArrowUpFromLine, title: 'Height', value: '28 ft', text: 'Measured within 15 ft of the front and rear of the building. Two stories.' },
+  { icon: Car, title: 'Parking', value: '2 spaces', text: 'Two covered spaces for the main home. An ADU needs none this close to transit.' },
+  { icon: HousePlus, title: 'ADU', value: 'Up to 1,200 ft²', text: 'Detached, up to 16 ft tall, 4 ft from the side and rear lot lines. An 800 ft² ADU is always allowed by state law.' },
+  { icon: DoorOpen, title: 'Junior ADU', value: 'Up to 500 ft²', text: 'A unit inside your home, with its own entrance and a small kitchen.' },
+  { icon: Columns2, title: 'Lot split', value: 'Allowed', text: 'One split into two lots under SB 9. Each keeps at least 40% of the land and 1,200 ft².' },
+  { icon: Warehouse, title: 'Garage', value: '20 ft back', text: 'A garage sits 20 ft from the front lot line and 5 ft behind the front of the home.' },
+]
+
+const CANNOT = [
+  'Build past the 20 ft front, 10 ft side or 20 ft rear setbacks with the main home.',
+  'Go above 28 ft, or past two stories.',
+  'Count on tandem parking for the main home beyond a single-car garage.',
+]
+
+function Guidelines() {
   return (
-    <div className={cn('flex justify-between gap-4', total && 'border-t border-[#eef0f4] pt-3')}>
-      <dt className={total ? 'font-medium text-[var(--ink)]' : 'text-[#5b5f6e]'}>{k}</dt>
-      <dd className={cn('tabular-nums', total ? 'font-semibold' : 'font-medium', teal ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{v}</dd>
+    <div className="flex flex-col gap-14">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-[#e6e9f0] ring-1 ring-[#e6e9f0] @min-[720px]:grid-cols-4">
+        {GLANCE.map((g) => (
+          <div key={g.label} className="flex flex-col gap-1 bg-white px-6 py-5">
+            <span className="text-[13px] text-[#8f94a1]">{g.label}</span>
+            <span className="text-[24px] font-medium leading-8 tabular-nums text-[#1b2a52]">{g.value}</span>
+            <span className="text-[13px] leading-5 text-[#8f94a1]">{g.note}</span>
+          </div>
+        ))}
+      </div>
+
+      <section className="grid grid-cols-1 items-center gap-8 @min-[840px]:grid-cols-[minmax(0,1fr)_320px] @min-[840px]:gap-12">
+        <SetbackDiagram />
+        <div className="flex flex-col gap-4">
+          <h2 className="text-[22px] font-medium leading-8">Setbacks</h2>
+          <p className="text-[15px] leading-6 text-[#5b5f6e]">How far the main home must stay from each lot line. ADUs can sit closer, 4 ft from the side and rear.</p>
+          <dl className="flex flex-col">
+            {(
+              [
+                ['Front', SETBACKS.front],
+                ['Sides', SETBACKS.side],
+                ['Rear', SETBACKS.rear],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="flex justify-between border-b border-[#eef0f4] py-3 text-[15px] last:border-0">
+                <dt className="text-[#5b5f6e]">{k}</dt>
+                <dd className="font-medium tabular-nums text-[#1b2a52]">{v} ft</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-medium leading-8">The rules for your lot</h2>
+        <ul className="flex flex-col">
+          {RULES.map((r) => (
+            <li key={r.title} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 border-b border-[#eef0f4] py-5 last:border-0 @min-[720px]:grid-cols-[40px_200px_minmax(0,1fr)]">
+              <span className="grid size-10 place-items-center rounded-full bg-[#f3f5f9] text-[#1b2a52]">
+                <r.icon className="size-[18px]" strokeWidth={1.75} />
+              </span>
+              <span className="flex flex-col pt-2 @min-[720px]:pt-0">
+                <span className="text-[16px] font-medium leading-6 @min-[720px]:leading-10">{r.title}</span>
+                <span className="text-[15px] leading-6 tabular-nums text-[#1b2a52] @min-[720px]:hidden">{r.value}</span>
+              </span>
+              <span className="col-start-2 mt-1 flex flex-col gap-0.5 @min-[720px]:col-start-3 @min-[720px]:mt-0">
+                <span className="hidden text-[16px] font-medium leading-6 tabular-nums text-[#1b2a52] @min-[720px]:block @min-[720px]:pt-2">{r.value}</span>
+                <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{r.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 @min-[840px]:grid-cols-2">
+        <div className="flex flex-col gap-3 rounded-3xl bg-[#f6f8fc] p-6">
+          <h3 className="text-[17px] font-medium">What you can’t do</h3>
+          <ul className="flex flex-col gap-2.5">
+            {CANNOT.map((c) => (
+              <li key={c} className="flex gap-2.5 text-[14px] leading-[22px] text-[#5b5f6e]">
+                <Minus className="mt-[3px] size-4 shrink-0 text-[#8f94a1]" />
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-3 rounded-3xl p-6 ring-1 ring-inset ring-[#e6e9f0]">
+          <h3 className="text-[17px] font-medium">Worth checking</h3>
+          <p className="text-[14px] leading-[22px] text-[#5b5f6e]">
+            Parts of San Carlos sit in a Hillside Overlay, which can lower how much of the lot a home may cover. HOA rules or private covenants may also apply. Your Revive team confirms these with the city before design starts.
+          </p>
+        </div>
+      </section>
+
+      <p className="text-[13px] leading-5 text-[#8f94a1]">
+        From San Carlos Municipal Code Title 18 (zone RS-3) and California ADU and SB 9 law. A guide, not legal advice; the city confirms what applies at permitting.
+      </p>
+    </div>
+  )
+}
+
+/* ---------- the left side: the three views of the land, and a person to talk to ---------- */
+
+const VIEWS = [
+  { kind: 'adu', icon: HousePlus, name: 'Backyard ADU', text: 'Estimate a home in your backyard' },
+  { kind: 'split', icon: Columns2, name: 'Lot split', text: 'Estimate splitting your lot in two' },
+  { kind: 'rules', icon: ScrollText, name: 'Build guidelines', text: 'What zoning allows on your lot' },
+] as const
+
+function Nav({ kind, open }: { kind: LotKind; open: (k: LotKind) => void }) {
+  return (
+    <nav aria-label="Your land" className="flex flex-col gap-1 rounded-3xl p-3 ring-1 ring-inset ring-[#e6e9f0]">
+      <span className="px-3 pb-2 pt-3 text-[18px] font-medium">Explore your land</span>
+      {VIEWS.map((v) => {
+        const on = v.kind === kind
+        return (
+          <button
+            key={v.kind}
+            onClick={() => open(v.kind)}
+            aria-current={on ? 'page' : undefined}
+            className={cn('group flex w-full items-center gap-4 rounded-2xl px-3 py-3 text-left transition-colors', on ? 'bg-[#eef1f7] ring-1 ring-inset ring-[#1b2a52]/15' : 'hover:bg-[#f6f8fc]')}
+          >
+            <span className={cn('grid size-12 shrink-0 place-items-center rounded-xl', on ? 'bg-white text-[#1b2a52]' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
+              <v.icon className="size-[22px]" strokeWidth={1.6} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={cn('text-[17px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{v.name}</span>
+              <span className="text-[14px] leading-5 text-[#8f94a1]">{v.text}</span>
+            </span>
+            <ChevronRight className={cn('size-4 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-[#1b2a52]' : 'text-[#b6b9c3]')} />
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+function Agent() {
+  const [call, setCall] = useState(false)
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl p-4 ring-1 ring-inset ring-[#e6e9f0]">
+      <div className="flex items-center gap-3">
+        <span className="relative shrink-0">
+          <img src={avatar} alt="" className="size-12 rounded-full bg-[#f0f0fb] object-cover object-top" />
+          <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[16px] font-medium leading-6 text-[#1b2a52]">Michelle Phillips</span>
+          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+        </span>
+      </div>
+      <button onClick={() => setCall(true)} className="h-10 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]">
+        Discuss my land
+      </button>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -624,33 +900,36 @@ function BackButton({ onClick }: { onClick: () => void }) {
 
 /* ---------- the page ---------- */
 
+const HEAD = {
+  adu: { title: 'Backyard ADU', tag: 'Eligible', text: `A detached home in your backyard. Each choice updates the estimate beside it.` },
+  split: { title: 'Lot split', tag: 'Eligible', text: `Divide your ${fmt(LOT_FT)} ft² lot in two under SB 9. Each choice updates the estimate beside it.` },
+  rules: { title: 'Build guidelines', tag: 'Zone RS-3', text: 'Your lot is zoned for single-family homes, low density. Here is what the city and state allow you to build.' },
+} as const
+
 export function LotPlan({ kind, open, close }: { kind: LotKind; open: (k: LotKind) => void; close: () => void }) {
   const [size, setSize] = useState(ADU_SIZES[1])
   const [finish, setFinish] = useState<Finish>('standard')
   const [pos, setPos] = useState<AduPos>(START)
   const [share, setShare] = useState(0.5)
   const [use, setUse] = useState<SplitUse>('sell')
-  const st = { size, finish, share, use }
   const page = useRef<HTMLDivElement>(null)
   const pane = useRef<HTMLDivElement>(null)
   useEffect(() => {
     page.current?.scrollTo({ top: 0 })
     pane.current?.scrollTo({ top: 0 })
   }, [kind])
-
-  const adu = useMemo(() => aduEstimate(size, finish), [size, finish])
-  const split = useMemo(() => splitEstimate(share, use), [share, use])
-  const toCosts = () => document.getElementById('lot-costs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  const isAdu = kind === 'adu'
+  const head = HEAD[kind]
+  const guide = () => open('rules')
 
   return (
-    <div ref={page} className="h-dvh overflow-y-auto bg-white font-sans text-[var(--ink)] lg:grid lg:grid-cols-[432px_minmax(0,1fr)] lg:overflow-hidden">
+    <div ref={page} className="h-dvh overflow-y-auto bg-white font-sans text-[var(--ink)] lg:grid lg:grid-cols-[392px_minmax(0,1fr)] lg:overflow-hidden">
       <aside className="hidden lg:flex lg:h-dvh lg:flex-col lg:pl-10">
         <div className="flex h-[104px] shrink-0 items-center">
           <BackButton onClick={close} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto pb-8 [scrollbar-width:none]">
-          <Sheet kind={kind} open={open} st={st} />
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-8 [scrollbar-width:none]">
+          <Nav kind={kind} open={open} />
+          <Agent />
         </div>
       </aside>
       <div ref={pane} className="min-w-0 px-4 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:pl-12 lg:pr-10 lg:pt-[104px]">
@@ -658,95 +937,51 @@ export function LotPlan({ kind, open, close }: { kind: LotKind; open: (k: LotKin
           <span className="self-start">
             <BackButton onClick={close} />
           </span>
-          <div className="flex gap-2">
-            {OPTIONS.map((o) => (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-10 sm:px-10">
+            {VIEWS.map((v) => (
               <button
-                key={o.kind}
-                onClick={() => open(o.kind)}
-                className={cn('flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-colors', o.kind === kind ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}
+                key={v.kind}
+                onClick={() => open(v.kind)}
+                className={cn('flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-colors', v.kind === kind ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}
               >
-                <o.icon className="size-4" strokeWidth={1.75} />
-                {o.name}
+                <v.icon className="size-4" strokeWidth={1.75} />
+                {v.name}
               </button>
             ))}
           </div>
         </div>
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-6 pb-24 pt-4 lg:mx-0 lg:pt-0">
-          <div key={kind} className="@container flex animate-[roomIn_400ms_ease-out] flex-col gap-16 lg:gap-20">
-            <header className="flex flex-col gap-6">
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-[28px] font-medium leading-9 tracking-[-0.01em]">{isAdu ? 'Backyard ADU' : 'Lot split'}</h1>
-                  <span className="flex items-center gap-1.5 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-medium text-[#0b4f47]">
-                    <span className="size-1.5 rounded-full bg-[var(--green)]" /> Eligible
-                  </span>
-                </div>
-                <p className="max-w-[680px] text-[15px] leading-6 text-[#5b5f6e]">
-                  {isAdu
-                    ? `A detached home in your backyard, up to 1,200 ft². Choose a size and place it on your ${fmt(LOT_FT)} ft² lot.`
-                    : `Divide your ${fmt(LOT_FT)} ft² lot in two under SB 9, then sell the new lot or build on it.`}
-                </p>
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-10 pb-24 pt-4 lg:mx-0 lg:pt-0">
+          <div key={kind} className="@container flex animate-[roomIn_400ms_ease-out] flex-col gap-10">
+            <header className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-[28px] font-medium leading-9 tracking-[-0.01em]">{head.title}</h1>
+                <span className="flex items-center gap-1.5 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-medium text-[#0b4f47]">
+                  <span className="size-1.5 rounded-full bg-[var(--green)]" /> {head.tag}
+                </span>
               </div>
-              <dl className="grid grid-cols-1 divide-y divide-[#eef0f4] overflow-hidden rounded-3xl bg-white ring-1 ring-[#e6e9f0] @min-[720px]:grid-cols-3 @min-[720px]:divide-x @min-[720px]:divide-y-0">
-                {isAdu ? (
-                  <>
-                    <Stat label="Build cost" sub={<CostLink onClick={toCosts} />}>
-                      <span key={adu.cost} className="rp-pop inline-block text-[#1b2a52]">{money(adu.cost)}</span>
-                    </Stat>
-                    <Stat label="Value added" sub={`${roi(adu.cost, adu.value)}% return on cost`}>
-                      <span key={adu.value} className="rp-pop inline-block text-[var(--green)]">+{money(adu.value)}</span>
-                    </Stat>
-                    <Stat label="Rental income" sub={`Pays back in about ${Math.round(adu.payback)} years`}>
-                      <span key={adu.rent} className="rp-pop inline-block text-[#1b2a52]">
-                        {money(adu.rent)}
-                        <span className="text-[15px] font-normal text-[#8f94a1]"> / mo</span>
-                      </span>
-                    </Stat>
-                  </>
-                ) : (
-                  <>
-                    <Stat label="Total cost" sub={<CostLink onClick={toCosts} />}>
-                      <span key={split.cost} className="rp-pop inline-block text-[#1b2a52]">{money(split.cost)}</span>
-                    </Stat>
-                    <Stat label={use === 'build' ? 'New home sale' : 'New lot value'} sub={use === 'build' ? `${fmt(split.homeFt)} ft² new home` : `${fmt(split.back)} ft² lot`}>
-                      <span key={split.value} className="rp-pop inline-block text-[#1b2a52]">{money(split.value)}</span>
-                    </Stat>
-                    <Stat label="Net gain" sub="After split and build costs">
-                      <span key={split.gain} className="rp-pop inline-block text-[var(--green)]">+{money(split.gain)}</span>
-                    </Stat>
-                  </>
-                )}
-              </dl>
+              <p className="max-w-[680px] text-[15px] leading-6 text-[#5b5f6e]">{head.text}</p>
             </header>
-
-            <section className="flex flex-col gap-6">
-              <div className="flex flex-col gap-1.5">
-                <h2 className="text-[24px] font-medium leading-8">{isAdu ? 'Plan it on your lot' : 'Draw the new lot'}</h2>
-                <p className="max-w-[640px] text-[15px] leading-6 text-[#5b5f6e]">
-                  {isAdu ? 'The dashed area is your backyard after setbacks: 4 ft from the lot lines and 6 ft from your home.' : 'Move the line to size the new lot. Your home stays on the front lot.'}
-                </p>
+            {kind === 'rules' ? (
+              <Guidelines />
+            ) : (
+              // the calculator: the steps on the left, the estimate they drive held beside them
+              <div className="grid grid-cols-1 items-start gap-10 @min-[860px]:grid-cols-[minmax(0,1fr)_340px] @min-[860px]:gap-10">
+                <div className="flex min-w-0 flex-col gap-12">
+                  {kind === 'adu' ? (
+                    <AduSteps size={size} setSize={setSize} finish={finish} setFinish={setFinish} pos={pos} setPos={setPos} guide={guide} />
+                  ) : (
+                    <SplitSteps share={share} setShare={setShare} use={use} setUse={setUse} guide={guide} />
+                  )}
+                </div>
+                <div className="@min-[860px]:sticky @min-[860px]:top-6">{kind === 'adu' ? <AduEstimate size={size} finish={finish} pos={pos} /> : <SplitEstimate share={share} use={use} />}</div>
               </div>
-              <div className="grid grid-cols-1 gap-8 @min-[840px]:grid-cols-[minmax(0,1fr)_300px] @min-[840px]:gap-8">
-                <LotMap kind={kind} size={size} pos={pos} setPos={setPos} share={share} />
-                {isAdu ? <AduControls size={size} setSize={setSize} finish={finish} setFinish={setFinish} /> : <SplitControls share={share} setShare={setShare} use={use} setUse={setUse} />}
-              </div>
-            </section>
-
-            {isAdu ? <Costs lines={adu.lines} total={adu.cost} months={adu.months} /> : <Costs lines={split.lines} total={split.cost} months={split.months} />}
+            )}
           </div>
-          <div className="mt-10 lg:hidden">
-            <Sheet kind={kind} open={open} st={st} />
+          <div className="flex flex-col gap-4 lg:hidden">
+            <Agent />
           </div>
         </div>
       </div>
     </div>
-  )
-}
-
-function CostLink({ onClick }: { onClick: () => void }) {
-  return (
-    <button onClick={onClick} className="group flex items-center gap-1 font-medium text-[var(--blue)] hover:underline">
-      See cost breakdown <ArrowRight className="size-3.5 rotate-90 transition-transform group-hover:translate-y-0.5" />
-    </button>
   )
 }

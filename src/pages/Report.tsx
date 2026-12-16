@@ -648,7 +648,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
   // a room's improvement plan, opened from a "Condition by area" card, takes over the right column
   const room = (PLAN.some((r) => r.key === params.get('room')) ? params.get('room') : null) as Room | null
   // the land plan (ADU or lot split), opened from a "What can you build" card, takes over the page the same way
-  const lot = (['adu', 'split'].includes(params.get('lot') ?? '') ? params.get('lot') : null) as LotKind | null
+  const lot = (['adu', 'split', 'rules'].includes(params.get('lot') ?? '') ? params.get('lot') : null) as LotKind | null
   const sections = useMemo<readonly Section[]>(() => (room || lot ? [] : variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab, room, lot])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })

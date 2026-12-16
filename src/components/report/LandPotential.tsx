@@ -125,6 +125,7 @@ export function BillsBanner() {
 }
 
 export function LandPotential({ map = true }: { map?: boolean }) {
+  const [, setParams] = useSearchParams()
   // with the map moved to the top of the page, the bills banner goes up with it
   return (
     <div className="flex flex-col gap-4">
@@ -168,7 +169,19 @@ export function LandPotential({ map = true }: { map?: boolean }) {
       <div className="flex flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
           <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².{' '}
+            <button
+              onClick={() =>
+                setParams((p) => {
+                  p.set('lot', 'rules')
+                  return p
+                })
+              }
+              className="font-medium text-[var(--blue)] hover:underline"
+            >
+              See build guidelines
+            </button>
+          </p>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[880px]:grid-cols-3">
           {OPTIONS.map((o) => (

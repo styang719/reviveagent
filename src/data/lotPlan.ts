@@ -38,16 +38,18 @@ const VALUE_PER_FT = 620 // what a finished ADU adds to a home's value nearby, p
 
 export function aduEstimate(s: AduSize, finish: Finish) {
   const build = s.ft * PER_FT
+  // each line says what drives it, so the estimate reads back the reader's choices
   const lines = [
-    { item: 'Construction', cost: build },
-    { item: 'Site work and utilities', cost: 48_000 },
-    { item: 'Design and permits', cost: 26_000 },
-    ...(finish === 'premium' ? [{ item: 'Premium finishes', cost: Math.round((build * 0.15) / 1_000) * 1_000 }] : []),
+    { item: 'Construction', note: `${s.ft.toLocaleString('en-US')} ft² at $${PER_FT}/ft²`, cost: build },
+    ...(finish === 'premium' ? [{ item: 'Premium finishes', note: '15% on construction', cost: Math.round((build * 0.15) / 1_000) * 1_000 }] : []),
+    { item: 'Site work and utilities', note: 'Foundation, water, sewer, power', cost: 48_000 },
+    { item: 'Design and permits', note: 'Plans, engineering, city fees', cost: 26_000 },
   ]
   const cost = lines.reduce((sum, l) => sum + l.cost, 0)
   const value = Math.round((s.ft * VALUE_PER_FT * (finish === 'premium' ? 1.08 : 1)) / 1_000) * 1_000
   const rent = Math.round((s.rent * (finish === 'premium' ? 1.06 : 1)) / 50) * 50
-  return { lines, cost, value, rent, payback: cost / (rent * 12), months: s.ft > 800 ? '10–12 months' : '8–10 months' }
+  const valueNote = `${s.ft.toLocaleString('en-US')} ft² at $${Math.round(VALUE_PER_FT * (finish === 'premium' ? 1.08 : 1))}/ft²`
+  return { lines, cost, value, valueNote, rent, payback: cost / (rent * 12), months: s.ft > 800 ? '10–12 months' : '8–10 months' }
 }
 
 /* ---------- lot split (SB 9) ---------- */
@@ -66,15 +68,19 @@ export function splitEstimate(share: number, use: SplitUse) {
   const back = Math.round((LOT_FT * share) / 10) * 10
   const front = LOT_FT - back
   const splitLines = [
-    { item: 'Utilities to the new lot', cost: 45_000 },
-    { item: 'Survey and parcel map', cost: 25_000 },
-    { item: 'City fees and permits', cost: 20_000 },
-    { item: 'Legal and title', cost: 10_000 },
+    { item: 'Utilities to the new lot', note: 'Water, sewer and power', cost: 45_000 },
+    { item: 'Survey and parcel map', note: 'Draws the new lot line', cost: 25_000 },
+    { item: 'City fees and permits', note: 'San Carlos, under SB 9', cost: 20_000 },
+    { item: 'Legal and title', note: 'A new deed for the lot', cost: 10_000 },
   ]
   // a new home takes about a third of its lot, up to two stories
   const homeFt = Math.round((back * 0.36) / 50) * 50
-  const lines = use === 'build' ? [{ item: `New ${homeFt.toLocaleString('en-US')} ft² home`, cost: homeFt * HOME_BUILD_PER_FT }, ...splitLines] : splitLines
+  const lines = use === 'build' ? [{ item: 'New home', note: `${homeFt.toLocaleString('en-US')} ft² at $${HOME_BUILD_PER_FT}/ft²`, cost: homeFt * HOME_BUILD_PER_FT }, ...splitLines] : splitLines
   const cost = lines.reduce((sum, l) => sum + l.cost, 0)
   const value = use === 'build' ? Math.round((homeFt * HOME_SALE_PER_FT) / 1_000) * 1_000 : Math.round((back * LAND_PER_FT) / 1_000) * 1_000
-  return { back, front, homeFt, lines, cost, value, gain: value - cost, months: use === 'build' ? '18–24 months' : '6–9 months' }
+  const valueNote = use === 'build' ? `${homeFt.toLocaleString('en-US')} ft² at $${HOME_SALE_PER_FT.toLocaleString('en-US')}/ft²` : `${back.toLocaleString('en-US')} ft² at $${LAND_PER_FT}/ft²`
+  return { back, front, homeFt, lines, cost, value, valueNote, gain: value - cost, months: use === 'build' ? '18–24 months' : '6–9 months' }
 }
+
+// the main home's setbacks in feet (San Carlos, zone RS-3)
+export const SETBACKS = { front: 20, side: 10, rear: 20 }
