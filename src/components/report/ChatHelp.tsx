@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { cn } from '@/lib/utils'
 
-// Ask Revive AI: a small card in the corner asks a common question, changing every 20 seconds, and opens a chat
+// Ask Revive AI: a small card in the corner asks a common question, changing every 5 seconds, and opens a chat
 // that answers it. It is the AI assistant, not the agent, so it reads apart from the agent card, which books a
 // meeting with her. The answers are written ahead of time for the prototype; anything else is handed to the agent.
 
@@ -33,7 +33,7 @@ const QA = [
     a: 'From recent sales of similar homes nearby, checked against 6 online sources. Your advisor can go through the numbers with you.',
   },
 ]
-const ROTATE_MS = 20_000
+const ROTATE_MS = 5_000
 
 type Msg = { from: 'bot' | 'me'; text: string; cta?: boolean }
 
@@ -56,7 +56,7 @@ export function ChatHelp() {
     return () => (clearTimeout(t), window.removeEventListener('revive:help', openChat))
   }, [])
 
-  // a different question every 20 seconds while the chat is closed
+  // a different question every 5 seconds while the chat is closed
   useEffect(() => {
     if (open) return
     const t = setInterval(() => setI((n) => (n + 1) % QA.length), ROTATE_MS)
