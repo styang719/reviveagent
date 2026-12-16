@@ -369,7 +369,7 @@ function Tile({ on, onClick, children, className }: { on: boolean; onClick: () =
       role="radio"
       aria-checked={on}
       onClick={onClick}
-      className={cn('flex flex-col rounded-2xl px-3 py-2.5 text-left transition-colors', on ? 'bg-[#eef1f7] ring-[1.5px] ring-inset ring-[#1b2a52]' : 'ring-1 ring-inset ring-[#e3e7ef] hover:bg-[#f6f8fc]', className)}
+      className={cn('flex flex-col gap-1 rounded-2xl px-4 py-4 text-left transition-colors', on ? 'bg-[#eef1f7] ring-[1.5px] ring-inset ring-[#1b2a52]' : 'ring-1 ring-inset ring-[#e3e7ef] hover:bg-[#f6f8fc]', className)}
     >
       {children}
     </button>
@@ -380,14 +380,14 @@ function AduSteps({ size, setSize, finish, setFinish, pos, setPos, guide }: Adu 
   return (
     <>
       <Step n={1} title="Choose a size">
-        <div role="radiogroup" aria-label="ADU size" className="grid grid-cols-3 gap-2 @min-[560px]:grid-cols-5">
+        <div role="radiogroup" aria-label="ADU size" className="grid grid-cols-3 gap-2.5 @min-[560px]:grid-cols-5">
           {ADU_SIZES.map((s) => {
             const on = s.key === size.key
             return (
-              <Tile key={s.key} on={on} onClick={() => setSize(s)} className="items-start gap-1 pt-1.5">
+              <Tile key={s.key} on={on} onClick={() => setSize(s)} className="items-start gap-1.5 px-3 pb-4 pt-3">
                 <PlanThumb s={s} on={on} />
                 <span className={cn('text-[15px] leading-5 tabular-nums', on ? 'font-medium text-[#1b2a52]' : 'text-[var(--ink)]')}>{fmt(s.ft)} ft²</span>
-                <span className="text-[13px] leading-[18px] text-[#8f94a1]">
+                <span className="whitespace-nowrap text-[13px] leading-[18px] text-[#8f94a1]">
                   {s.baths > 1 && s.beds < 3 ? `${s.beds} bed, ${s.baths} bath` : s.beds ? `${s.beds} bedroom${s.beds > 1 ? 's' : ''}` : 'Studio'}
                 </span>
               </Tile>
@@ -396,7 +396,7 @@ function AduSteps({ size, setSize, finish, setFinish, pos, setPos, guide }: Adu 
         </div>
       </Step>
       <Step n={2} title="Choose a finish">
-        <div role="radiogroup" aria-label="Finish" className="grid grid-cols-2 gap-2">
+        <div role="radiogroup" aria-label="Finish" className="grid grid-cols-2 gap-3">
           {FINISHES.map((f) => {
             const on = f.key === finish
             return (
@@ -429,7 +429,7 @@ function SplitSteps({ share, setShare, use, setUse, guide }: { share: number; se
   return (
     <>
       <Step n={1} title="Choose a plan for the new lot">
-        <div role="radiogroup" aria-label="Plan for the new lot" className="grid grid-cols-2 gap-2">
+        <div role="radiogroup" aria-label="Plan for the new lot" className="grid grid-cols-2 gap-3">
           {SPLIT_USES.map((u) => {
             const on = u.key === use
             return (
@@ -450,7 +450,7 @@ function SplitSteps({ share, setShare, use, setUse, guide }: { share: number; se
           </>
         }
       >
-        <div className="flex flex-col gap-2 rounded-2xl px-4 py-3 ring-1 ring-inset ring-[#e3e7ef]">
+        <div className="flex flex-col gap-2 rounded-2xl px-5 py-4 ring-1 ring-inset ring-[#e3e7ef]">
           <div className="flex items-center gap-4">
             <span className="w-[132px] shrink-0 tabular-nums">
               <span className="text-[18px] font-medium text-[#1b2a52]">{fmt(est.back)} ft²</span>

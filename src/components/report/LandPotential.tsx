@@ -169,19 +169,7 @@ export function LandPotential({ map = true }: { map?: boolean }) {
       <div className="flex flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
           <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².{' '}
-            <button
-              onClick={() =>
-                setParams((p) => {
-                  p.set('lot', 'rules')
-                  return p
-                })
-              }
-              className="font-medium text-[var(--blue)] hover:underline"
-            >
-              See build guidelines
-            </button>
-          </p>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[880px]:grid-cols-3">
           {OPTIONS.map((o) => (
@@ -192,6 +180,59 @@ export function LandPotential({ map = true }: { map?: boolean }) {
           </div>
         </div>
       </div>
+
+      <Guidelines
+        open={() =>
+          setParams((p) => {
+            p.set('lot', 'rules')
+            return p
+          })
+        }
+      />
+    </div>
+  )
+}
+
+// the zoning rules that matter most, in brief; the full set is on the build guidelines page
+const GLANCE = [
+  { label: 'Largest home', value: '5,175 ft²', note: 'Floor area on this lot' },
+  { label: 'Height', value: '28 ft', note: 'Up to two stories' },
+  { label: 'Setbacks', value: '20 · 10 · 20 ft', note: 'Front, sides, rear' },
+  { label: 'ADU', value: '1,200 ft²', note: 'Detached, 4 ft from lot lines' },
+]
+
+/** Build guidelines in brief: the zone, four key limits and the way into the full rules. */
+function Guidelines({ open }: { open: () => void }) {
+  return (
+    <div className="flex flex-col gap-4 pt-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
+            <span className="rounded-full bg-[#f3f5f9] px-2.5 py-0.5 text-[13px] font-medium text-[#1b2a52]">Zone RS-3</span>
+          </div>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">Zoned for single-family homes, low density. The limits that shape what you can build.</p>
+        </div>
+        <button
+          onClick={open}
+          className="group flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
+        >
+          See all build guidelines <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </button>
+      </div>
+      <button
+        onClick={open}
+        aria-label="See all build guidelines"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-[#e3e7ef] text-left ring-1 ring-[#e3e7ef] transition-shadow hover:shadow-[0_6px_20px_rgba(16,24,40,0.08)] @min-[720px]:grid-cols-4"
+      >
+        {GLANCE.map((g) => (
+          <span key={g.label} className="flex flex-col gap-1 bg-white px-5 py-4">
+            <span className="text-[13px] text-[#8f94a1]">{g.label}</span>
+            <span className="text-[20px] font-medium leading-7 tabular-nums text-[#1b2a52]">{g.value}</span>
+            <span className="text-[13px] leading-5 text-[#8f94a1]">{g.note}</span>
+          </span>
+        ))}
+      </button>
     </div>
   )
 }
