@@ -127,7 +127,7 @@ export function ShareMenu() {
 export function ReportLogo() {
   return (
     <Link to="/report" aria-label="Revive" className="shrink-0 self-start">
-      <img src={logo} alt="Revive" className="h-7 w-auto" />
+      <img src={logo} alt="Revive" className="h-8 w-auto lg:h-9" />
     </Link>
   )
 }

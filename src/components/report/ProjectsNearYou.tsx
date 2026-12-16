@@ -4,8 +4,8 @@ import case2 from '@/assets/cases/case-2.jpg'
 import case3 from '@/assets/cases/case-3.jpg'
 import kitchen from '@/assets/report/kitchen.jpg'
 import aduBelmont from '@/assets/projects/adu-belmont.webp'
-import aduFarmHills from '@/assets/projects/adu-farmhills.webp'
-import splitBeresford from '@/assets/projects/split-beresford.webp'
+import aduRedwoodCity from '@/assets/projects/adu-redwood-city.webp'
+import newHomeSanMateo from '@/assets/projects/new-home-san-mateo.webp'
 import { cn } from '@/lib/utils'
 
 // Recent projects near the home, as short case studies: what was done, how long it took and what it was worth.
@@ -18,8 +18,6 @@ type Project = {
   title: string
   status: string
   figures: { label: string; value: string; teal?: boolean }[]
-  /** the photo is an aerial of the lot, with its lot line and the new build drawn on */
-  map?: 'adu' | 'split'
 }
 
 const RENO_1: Project = {
@@ -72,8 +70,7 @@ const RENO_3: Project = {
   ],
 }
 const ADU_2: Project = {
-  photo: aduFarmHills,
-  map: 'adu',
+  photo: aduRedwoodCity,
   area: 'Farm Hills, Redwood City',
   miles: 2.1,
   title: 'Built a backyard ADU',
@@ -84,8 +81,7 @@ const ADU_2: Project = {
   ],
 }
 const SPLIT: Project = {
-  photo: splitBeresford,
-  map: 'split',
+  photo: newHomeSanMateo,
   area: 'Beresford, San Mateo',
   miles: 2.8,
   title: 'Split the lot',
@@ -96,9 +92,9 @@ const SPLIT: Project = {
   ],
 }
 
-const ADU_1_MAP: Project = { ...ADU_1, photo: aduBelmont, map: 'adu' }
+const ADU_1_LAND: Project = { ...ADU_1, photo: aduBelmont }
 
-const SETS = { all: [RENO_1, RENO_2, ADU_1], home: [RENO_1, RENO_2, RENO_3], land: [ADU_1_MAP, ADU_2, SPLIT] }
+const SETS = { all: [RENO_1, RENO_2, ADU_1], home: [RENO_1, RENO_2, RENO_3], land: [ADU_1_LAND, ADU_2, SPLIT] }
 
 function ProjectCard({ p }: { p: Project }) {
   return (
@@ -106,17 +102,6 @@ function ProjectCard({ p }: { p: Project }) {
       <div className="relative aspect-[3/2] overflow-hidden bg-[#f3f5f9]">
         <img src={p.photo} alt={`${p.title} in ${p.area}`} className="size-full object-cover" loading="lazy" />
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[12px] font-medium text-[#1b2a52] shadow-sm">{p.status}</span>
-        {p.map && (
-          // what the drawing on the aerial means
-          <span className="absolute bottom-3 left-3 flex items-center gap-3 rounded-full bg-[#111827]/70 px-3 py-1 text-[12px] font-medium text-white backdrop-blur">
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px] border-2 border-[#ffd24d]" /> Lot line
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px] bg-[#058071] ring-1 ring-white" /> {p.map === 'adu' ? 'New ADU' : 'New home'}
-            </span>
-          </span>
-        )}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex flex-col gap-1">
