@@ -152,7 +152,7 @@ function Values({ selected }: { selected: Opp[] }) {
 
 function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-40px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:pb-1 lg:top-6 lg:h-[calc(100dvh-40px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -167,7 +167,9 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
           </div>
         </div>
       </div>
-      <Values selected={selected} />
+      <div className="mt-3">
+        <Values selected={selected} />
+      </div>
       <div className="hidden flex-1 lg:block" />
       {/* the section list sits below the fold at first, so it waits for the reader to scroll, then slides up into place */}
       <nav
@@ -462,10 +464,21 @@ function HouseSparkle({ className, strokeWidth }: { className?: string; strokeWi
 
 const TAB_ICON: Record<Tab, (p: { className?: string; strokeWidth?: number }) => React.ReactNode> = { home: HouseSparkle, land: LandPlot }
 
-/** Version B's tabs: an icon and a name, the chosen one filled navy. */
+/** Version B's tabs: a slim segmented control whose navy thumb glides to the chosen tab. */
 function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; full?: boolean }) {
+  const i = TABS.findIndex(([k]) => k === tab)
   return (
-    <div className={cn('flex gap-1.5', full && 'w-full')} role="radiogroup" aria-label="Report">
+    <div
+      className={cn('relative grid grid-cols-2 rounded-full bg-[#f3f5f9] p-1 ring-1 ring-inset ring-[#e6e9f0]', full ? 'w-full' : 'w-max')}
+      role="radiogroup"
+      aria-label="Report"
+    >
+      {/* the thumb */}
+      <span
+        aria-hidden
+        className="absolute bottom-1 left-1 top-1 rounded-full bg-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.3),0_6px_14px_rgba(27,42,82,0.16)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ width: 'calc(50% - 4px)', transform: `translateX(${i * 100}%)` }}
+      />
       {TABS.map(([k, label]) => {
         const Icon = TAB_ICON[k]
         const on = tab === k
@@ -476,12 +489,12 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
             aria-checked={on}
             onClick={() => setTab(k)}
             className={cn(
-              'flex h-11 min-w-0 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-medium transition-[background-color,color,box-shadow]',
-              full && 'max-lg:flex-1 max-lg:px-3',
-              on ? 'bg-[#1b2a52] text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]' : 'text-[#5b5f6e] hover:bg-[#f3f5f9] hover:text-[#1b2a52]',
+              'relative z-10 flex h-10 min-w-0 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-medium tracking-[-0.005em] transition-colors duration-300',
+              full && 'max-lg:px-3',
+              on ? 'text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]',
             )}
           >
-            <Icon className={cn('size-[18px] shrink-0', full && 'max-[400px]:hidden')} strokeWidth={1.75} />
+            <Icon className={cn('size-4 shrink-0', full && 'max-[400px]:hidden')} strokeWidth={1.75} />
             <span className="truncate">{label}</span>
           </button>
         )
@@ -535,7 +548,7 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
             float ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0',
           )}
         >
-          <div className="flex w-full rounded-[20px] border border-[#e3e7ef] bg-white/90 p-1.5 shadow-[0_10px_30px_rgba(16,24,40,0.12)] backdrop-blur lg:w-auto">
+          <div className="flex w-full rounded-full bg-white/80 p-1 shadow-[0_10px_30px_rgba(16,24,40,0.14)] backdrop-blur-md lg:w-auto">
             <IconTabs tab={tab} setTab={setTab} full />
           </div>
         </div>
