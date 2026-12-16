@@ -615,33 +615,6 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   )
 }
 
-// a prototype-only control, kept apart from the product UI: a small dark chip in the bottom corner
-function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
-  const navigate = useNavigate()
-  return (
-    <div
-      className="fixed bottom-4 left-3 z-[1500] flex items-center gap-1 rounded-full bg-[#111827]/80 p-1 text-white shadow-lg backdrop-blur print:hidden lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2"
-      role="radiogroup"
-      aria-label="Prototype version"
-    >
-      <span className="hidden pl-2.5 pr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-white/50 lg:inline">Prototype</span>
-      {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
-        <button
-          key={k}
-          role="radio"
-          aria-checked={variant === k}
-          aria-label={`Version ${label}`}
-          onClick={() => variant !== k && navigate(to)}
-          className={cn('grid h-7 min-w-7 place-items-center rounded-full px-2 text-[12px] font-semibold transition-colors', variant === k ? 'bg-white text-[#111827]' : 'text-white/70 hover:text-white')}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'land' ? 'land' : 'home'
@@ -859,7 +832,6 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
-      <VersionSwitch variant={variant} />
     </div>
   )
 }
