@@ -29,7 +29,7 @@ export function ReadyNote() {
           onClick={talk}
           className="group mt-2 flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
         >
-          Talk about your home <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          Let’s talk about your home <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
         <span className="text-[13px] text-white/55">No cost and no commitment.</span>
       </div>
