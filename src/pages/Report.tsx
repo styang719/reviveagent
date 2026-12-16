@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { LandPotential } from '@/components/report/LandPotential'
+import { LandMap } from '@/components/report/LandMap'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
@@ -458,31 +459,41 @@ function Pill({ on, onClick, label, children }: { on: boolean; onClick: () => vo
   )
 }
 
-// the bar floating at the top: the prototype version switch, and in version B the two report tabs beside it
-function TopSwitch({ variant, tab, setTab }: { variant: 'a' | 'b'; tab: Tab; setTab: (t: Tab) => void }) {
+// version B's two report tabs, floating at the top of the page on larger screens
+function TopTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <div className="fixed left-1/2 top-3 z-[1500] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden lg:flex" role="radiogroup" aria-label="Report">
+      {TABS.map(([k, label]) => (
+        <Pill key={k} on={tab === k} onClick={() => setTab(k)}>
+          {label}
+        </Pill>
+      ))}
+    </div>
+  )
+}
+
+// a prototype-only control, kept apart from the product UI: a small dark chip in the bottom corner
+function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
   const navigate = useNavigate()
   return (
-    <div className="fixed left-1/2 top-3 z-[1500] flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden">
-      <div className="flex items-center gap-1" role="radiogroup" aria-label="Prototype version">
-        {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
-          <Pill key={k} on={variant === k} label={`Version ${label}`} onClick={() => variant !== k && navigate(to)}>
-            <span className={cn(variant === 'b' ? 'hidden' : 'hidden sm:inline')}>Version </span>
-            {label}
-          </Pill>
-        ))}
-      </div>
-      {variant === 'b' && (
-        <>
-          <span aria-hidden className="mx-1 hidden h-5 w-px bg-[#e3e7ef] lg:block" />
-          <div className="hidden items-center gap-1 lg:flex" role="radiogroup" aria-label="Report">
-            {TABS.map(([k, label]) => (
-              <Pill key={k} on={tab === k} onClick={() => setTab(k)}>
-                {label}
-              </Pill>
-            ))}
-          </div>
-        </>
-      )}
+    <div
+      className="fixed bottom-4 left-3 z-[1500] flex items-center gap-1 rounded-full bg-[#111827]/80 p-1 text-white shadow-lg backdrop-blur print:hidden lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2"
+      role="radiogroup"
+      aria-label="Prototype version"
+    >
+      <span className="hidden pl-2.5 pr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-white/50 lg:inline">Prototype</span>
+      {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
+        <button
+          key={k}
+          role="radio"
+          aria-checked={variant === k}
+          aria-label={`Version ${label}`}
+          onClick={() => variant !== k && navigate(to)}
+          className={cn('grid h-7 min-w-7 place-items-center rounded-full px-2 text-[12px] font-semibold transition-colors', variant === k ? 'bg-white text-[#111827]' : 'text-white/70 hover:text-white')}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   )
 }
@@ -490,7 +501,7 @@ function TopSwitch({ variant, tab, setTab }: { variant: 'a' | 'b'; tab: Tab; set
 // on smaller screens the two tabs sit at the top of the report instead, full width
 function InlineTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
-    <div className="sticky top-[60px] z-[900] grid grid-cols-2 gap-1 rounded-full border border-[#e3e7ef] bg-[#f3f5f9]/95 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.06)] backdrop-blur lg:hidden" role="radiogroup" aria-label="Report">
+    <div className="sticky top-3 z-[900] grid grid-cols-2 gap-1 rounded-full border border-[#e3e7ef] bg-[#f3f5f9]/95 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.06)] backdrop-blur lg:hidden" role="radiogroup" aria-label="Report">
       {TABS.map(([k, label]) => (
         <button
           key={k}
@@ -595,17 +606,18 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
             ) : (
               <>
             {variant === 'b' && <InlineTabs tab={tab} setTab={setTab} />}
-            <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
-              <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
+            <section id="overview" className="@container flex scroll-mt-6 flex-col gap-4">
+              {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
+              {variant === 'b' && tab === 'land' ? <LandMap /> : <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />}
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
             {variant === 'b' ? (
               tab === 'land' ? (
-                <section id="land" className="@container scroll-mt-32 lg:scroll-mt-6">
-                  <LandPotential />
+                <section id="land" className="@container scroll-mt-20 lg:scroll-mt-6">
+                  <LandPotential map={false} />
                 </section>
               ) : (
-                <section id="condition" className="@container scroll-mt-32 lg:scroll-mt-6">
+                <section id="condition" className="@container scroll-mt-20 lg:scroll-mt-6">
                   <ConditionAnalysis />
                 </section>
               )
@@ -669,7 +681,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
-      <TopSwitch variant={variant} tab={tab} setTab={setTab} />
+      {variant === 'b' && !detail && <TopTabs tab={tab} setTab={setTab} />}
+      <VersionSwitch variant={variant} />
     </div>
   )
 }

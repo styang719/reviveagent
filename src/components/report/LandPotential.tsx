@@ -118,7 +118,7 @@ function BillsBanner() {
   )
 }
 
-export function LandPotential() {
+export function LandPotential({ map = true }: { map?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -156,7 +156,7 @@ export function LandPotential() {
         />
       </div>
 
-      <LandMap />
+      {map && <LandMap />}
 
       <div className="flex flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
