@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, PencilRuler, Sparkles } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
@@ -95,45 +95,14 @@ function Size({ value, title, text, to }: { value: number; title: string; text: 
   )
 }
 
-// where the banner's call to action goes; a placeholder until the legislation page exists
-const BILLS_URL = 'https://leginfo.legislature.ca.gov/'
-
-/** A navy note over the section: new state housing bills that could widen what the lot allows. */
-export function BillsBanner() {
-  return (
-    <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#f3f5f9] px-5 py-4 text-[#1b2a52] @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
-      <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52] shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
-          <Landmark className="size-[18px]" strokeWidth={1.75} />
-        </span>
-        <span className="flex flex-col gap-0.5">
-          <span className="text-[15px] font-semibold leading-6">3 Senate bills may unlock opportunities for your property</span>
-          <span className="text-[13px] leading-5 text-[#5b5f6e]">See how housing legislation could expand what you can build.</span>
-        </span>
-      </div>
-      <a
-        href={BILLS_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="relative flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#b6bdca]"
-      >
-        See the bills <ArrowUpRight className="size-4" />
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
-    </div>
-  )
-}
-
 export function LandPotential({ map = true }: { map?: boolean }) {
   const [, setParams] = useSearchParams()
-  // with the map moved to the top of the page, the bills banner goes up with it
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-[22px] font-medium leading-8">Land potential analysis</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</p>
       </div>
-      {map && <BillsBanner />}
 
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
       <div className="grid grid-cols-1 gap-10 py-10 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
@@ -166,6 +135,15 @@ export function LandPotential({ map = true }: { map?: boolean }) {
 
       {map && <LandMap />}
 
+      <Guidelines
+        open={() =>
+          setParams((p) => {
+            p.set('lot', 'rules')
+            return p
+          })
+        }
+      />
+
       <div className="flex flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
           <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
@@ -181,14 +159,6 @@ export function LandPotential({ map = true }: { map?: boolean }) {
         </div>
       </div>
 
-      <Guidelines
-        open={() =>
-          setParams((p) => {
-            p.set('lot', 'rules')
-            return p
-          })
-        }
-      />
     </div>
   )
 }
@@ -213,15 +183,15 @@ function Bill({ href, children }: { href: string; children: React.ReactNode }) {
 function Guidelines({ open }: { open: () => void }) {
   const b = 'font-semibold text-[var(--ink)]'
   return (
-    <div className="flex flex-col gap-5 pt-10">
+    <div className="flex flex-col gap-4 pt-6">
       <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
-      {/* a soft card with a faint AI tint, so the summary sits on the page rather than floating */}
-      <div className="flex flex-col gap-4 rounded-3xl bg-[linear-gradient(135deg,#f8f8ff_0%,#f6f8fc_100%)] p-6 ring-1 ring-inset ring-[#e8e8f8] @min-[720px]:px-8 @min-[720px]:py-7">
+      {/* a light grey card, so the summary sits on the page rather than floating */}
+      <div className="flex flex-col gap-4 rounded-3xl bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
         <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
           <Sparkles className="size-[18px] text-[#8d8cf2]" strokeWidth={2} /> Summary
         </span>
         {/* the summary reads as prose, set off by a quiet rule on the left */}
-        <div className="ml-2 flex flex-col gap-4 border-l-2 border-[#dcdaf8] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
+        <div className="ml-2 flex flex-col gap-4 border-l-2 border-[#d9deea] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
           <p>
             Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
             <span className={b}>28 ft</span> in height, kept <span className={b}>20 ft</span> from the front, <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.

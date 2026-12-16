@@ -6,7 +6,7 @@ import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
 import { ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
-import { BillsBanner, LandPotential } from '@/components/report/LandPotential'
+import { LandPotential } from '@/components/report/LandPotential'
 import { LandMap } from '@/components/report/LandMap'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
@@ -752,10 +752,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
             <section id="overview" className="@container flex scroll-mt-6 flex-col gap-4">
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
               {variant === 'b' && tab === 'land' ? (
-                <>
-                  <LandMap />
-                  <BillsBanner />
-                </>
+                <LandMap />
               ) : (
                 <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               )}
