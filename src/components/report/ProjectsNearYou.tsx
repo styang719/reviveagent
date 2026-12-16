@@ -2,6 +2,9 @@ import { ArrowRight, MapPin } from 'lucide-react'
 import case1 from '@/assets/cases/case-1.jpg'
 import case2 from '@/assets/cases/case-2.jpg'
 import case3 from '@/assets/cases/case-3.jpg'
+import kitchen from '@/assets/report/kitchen.jpg'
+import aduAfter from '@/assets/report/adu-after.webp'
+import lotAfter from '@/assets/report/lot-after.webp'
 import { cn } from '@/lib/utils'
 
 // Recent projects near the home, as short case studies: what was done, how long it took and what it was worth.
@@ -16,43 +19,79 @@ type Project = {
   figures: { label: string; value: string; teal?: boolean }[]
 }
 
-const PROJECTS: Project[] = [
-  {
-    photo: case2,
-    area: 'White Oaks, San Carlos',
-    miles: 0.4,
-    title: 'Renovated to sell',
-    status: 'Sold Aug 2026',
-    figures: [
-      { label: 'Before', value: '$3.40M' },
-      { label: 'Sold for', value: '$4.05M' },
-      { label: 'Added', value: '+$650K', teal: true },
-    ],
-  },
-  {
-    photo: case1,
-    area: 'Devonshire, San Carlos',
-    miles: 0.9,
-    title: 'Renovated to sell',
-    status: 'Sold Oct 2026',
-    figures: [
-      { label: 'Before', value: '$2.95M' },
-      { label: 'Sold for', value: '$3.62M' },
-      { label: 'Added', value: '+$670K', teal: true },
-    ],
-  },
-  {
-    photo: case3,
-    area: 'Belmont',
-    miles: 1.6,
-    title: 'Added an ADU',
-    status: 'Finished Jun 2026',
-    figures: [
-      { label: 'Value added', value: '+$410K', teal: true },
-      { label: 'Rents for', value: '$3,400/mo' },
-    ],
-  },
-]
+const RENO_1: Project = {
+  photo: case2,
+  area: 'White Oaks, San Carlos',
+  miles: 0.4,
+  title: 'Renovated to sell',
+  status: 'Sold Aug 2026',
+  figures: [
+    { label: 'Before', value: '$3.40M' },
+    { label: 'Sold for', value: '$4.05M' },
+    { label: 'Added', value: '+$650K', teal: true },
+  ],
+}
+const RENO_2: Project = {
+  photo: case1,
+  area: 'Devonshire, San Carlos',
+  miles: 0.9,
+  title: 'Renovated to sell',
+  status: 'Sold Oct 2026',
+  figures: [
+    { label: 'Before', value: '$2.95M' },
+    { label: 'Sold for', value: '$3.62M' },
+    { label: 'Added', value: '+$670K', teal: true },
+  ],
+}
+const ADU_1: Project = {
+  photo: case3,
+  area: 'Belmont',
+  miles: 1.6,
+  title: 'Added an ADU',
+  status: 'Finished Jun 2026',
+  figures: [
+    { label: 'Value added', value: '+$410K', teal: true },
+    { label: 'Rents for', value: '$3,400/mo' },
+  ],
+}
+
+// version B's tabs show only the projects like the tab's own: renovations, or ADUs and lot splits
+const RENO_3: Project = {
+  photo: kitchen,
+  area: 'Brittan Heights, San Carlos',
+  miles: 1.1,
+  title: 'Kitchen and bath refresh',
+  status: 'Sold May 2026',
+  figures: [
+    { label: 'Before', value: '$2.60M' },
+    { label: 'Sold for', value: '$2.98M' },
+    { label: 'Added', value: '+$380K', teal: true },
+  ],
+}
+const ADU_2: Project = {
+  photo: aduAfter,
+  area: 'Farm Hills, Redwood City',
+  miles: 2.1,
+  title: 'Built a backyard ADU',
+  status: 'Finished Mar 2026',
+  figures: [
+    { label: 'Value added', value: '+$365K', teal: true },
+    { label: 'Rents for', value: '$3,100/mo' },
+  ],
+}
+const SPLIT: Project = {
+  photo: lotAfter,
+  area: 'Beresford, San Mateo',
+  miles: 2.8,
+  title: 'Split the lot',
+  status: 'Sold Sep 2026',
+  figures: [
+    { label: 'New lot sold for', value: '$1.45M', teal: true },
+    { label: 'Kept', value: 'Original home' },
+  ],
+}
+
+const SETS = { all: [RENO_1, RENO_2, ADU_1], home: [RENO_1, RENO_2, RENO_3], land: [ADU_1, ADU_2, SPLIT] }
 
 function ProjectCard({ p }: { p: Project }) {
   return (
@@ -81,13 +120,13 @@ function ProjectCard({ p }: { p: Project }) {
   )
 }
 
-export function ProjectsNearYou() {
+export function ProjectsNearYou({ only = 'all' }: { only?: 'all' | 'home' | 'land' }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-[22px] font-medium leading-8">Revive projects near you</h2>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Explore nearby homes we’ve transformed and the value we’ve helped create.</p>
+          <p className="text-[14px] leading-5 text-[#5b5f6e]">{only === 'land' ? 'Explore nearby lots where we’ve added a home or split the land, and the value it created.' : 'Explore nearby homes we’ve transformed and the value we’ve helped create.'}</p>
         </div>
         {/* placeholder: point at the real case studies page */}
         <a
@@ -100,7 +139,7 @@ export function ProjectsNearYou() {
         </a>
       </div>
       <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-3">
-        {PROJECTS.map((p) => (
+        {SETS[only].map((p) => (
           <ProjectCard key={p.area} p={p} />
         ))}
       </div>

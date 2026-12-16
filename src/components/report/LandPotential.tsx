@@ -93,7 +93,7 @@ function Size({ value, title, text, to }: { value: number; title: string; text: 
 const BILLS_URL = 'https://leginfo.legislature.ca.gov/'
 
 /** A navy note over the section: new state housing bills that could widen what the lot allows. */
-function BillsBanner() {
+export function BillsBanner() {
   return (
     <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
       <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
@@ -119,13 +119,14 @@ function BillsBanner() {
 }
 
 export function LandPotential({ map = true }: { map?: boolean }) {
+  // with the map moved to the top of the page, the bills banner goes up with it
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-[22px] font-medium leading-8">Land potential analysis</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</p>
       </div>
-      <BillsBanner />
+      {map && <BillsBanner />}
 
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
       <div className="grid grid-cols-1 gap-10 py-10 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">

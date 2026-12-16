@@ -1,12 +1,12 @@
-import { ArrowLeft, ArrowRight, Check, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, LandPlot, type LucideIcon, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
-import { ReportHeader, ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
+import { ReportLogo, ShareMenu } from '@/components/report/ReportHeader'
 import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
-import { LandPotential } from '@/components/report/LandPotential'
+import { BillsBanner, LandPotential } from '@/components/report/LandPotential'
 import { LandMap } from '@/components/report/LandMap'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
@@ -21,6 +21,8 @@ import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { ADDED } from '@/data/renovation'
+import LAND from '@/data/landLot.json'
 
 // Report v6 from Figma ("Report v6 — sticky summary"), as a working page: a pinned summary on the left
 // (photo, values, a static section index) and the report on the right. Picking opportunities updates the
@@ -152,10 +154,7 @@ function Values({ selected }: { selected: Opp[] }) {
 
 function LeftSummary({ selected, active, go, onPhotos, sections }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[] }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-64px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
-      <div className="hidden pb-1 lg:block">
-        <ReportLogo />
-      </div>
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-0 lg:h-[calc(100dvh-160px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
         <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -445,35 +444,141 @@ const TABS: [Tab, string][] = [
   ['land', 'Optimize your land'],
 ]
 
-function Pill({ on, onClick, label, children }: { on: boolean; onClick: () => void; label?: string; children: React.ReactNode }) {
-  return (
-    <button
-      role="radio"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onClick}
-      className={cn('h-8 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors sm:px-4', on ? 'bg-[#1b2a52] text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-    >
-      {children}
-    </button>
-  )
+// the report's top bar, fixed above the scrolling page with a line under it: the logo, version B's two
+// tabs in the middle (their own row on smaller screens), and Share
+type TabStyle = 1 | 2 | 3
+const TAB_INFO: Record<Tab, { icon: LucideIcon; sub: string }> = {
+  home: { icon: PaintRoller, sub: `+$${(ADDED / 1e6).toFixed(2)}M potential value` },
+  land: { icon: LandPlot, sub: `${LAND.openFt.toLocaleString('en-US')} ft² open land` },
 }
 
-// version B's two report tabs, floating at the top of the page on larger screens
-function TopTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+/** Style 1: quiet text tabs with a navy underline that sits on the bar's bottom line. */
+function UnderlineTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; full?: boolean }) {
   return (
-    <div className="fixed left-1/2 top-3 z-[1500] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden lg:flex" role="radiogroup" aria-label="Report">
+    <div className={cn('flex self-stretch', full ? 'w-full' : 'gap-10')} role="radiogroup" aria-label="Report">
       {TABS.map(([k, label]) => (
-        <Pill key={k} on={tab === k} onClick={() => setTab(k)}>
+        <button
+          key={k}
+          role="radio"
+          aria-checked={tab === k}
+          onClick={() => setTab(k)}
+          className={cn(
+            'relative flex items-center justify-center whitespace-nowrap text-[15px] font-medium transition-colors',
+            full && 'h-12 flex-1',
+            tab === k ? 'text-[#1b2a52]' : 'text-[#8f94a1] hover:text-[#1b2a52]',
+          )}
+        >
           {label}
-        </Pill>
+          <span className={cn('absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#1b2a52] transition-transform duration-300', tab === k ? 'scale-x-100' : 'scale-x-0')} />
+        </button>
       ))}
     </div>
   )
 }
 
+/** Style 2: each tab is an icon tile, a name and the one number that matters for it. */
+function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; full?: boolean }) {
+  return (
+    <div className={cn('flex gap-2', full && 'w-full')} role="radiogroup" aria-label="Report">
+      {TABS.map(([k, label]) => {
+        const { icon: Icon, sub } = TAB_INFO[k]
+        const on = tab === k
+        return (
+          <button
+            key={k}
+            role="radio"
+            aria-checked={on}
+            onClick={() => setTab(k)}
+            className={cn(
+              'flex min-w-0 items-center gap-3 rounded-2xl border py-2 pl-2 pr-5 text-left transition-[background-color,border-color,box-shadow]',
+              full && 'flex-1 justify-center px-3',
+              on ? 'border-[#d5dae3] bg-white shadow-[0_4px_14px_rgba(16,24,40,0.08)]' : 'border-transparent hover:bg-[#f6f8fc]',
+            )}
+          >
+            <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', full && 'hidden', on ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
+              <Icon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className={cn('flex min-w-0 flex-col', full && 'items-center')}>
+              <span className={cn('truncate text-[14px] font-semibold leading-5', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label}</span>
+              <span className="truncate text-[12px] leading-4 text-[#8f94a1]">{sub}</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Style 3: a segmented track whose white thumb slides to the chosen tab; hovering the other one previews it. */
+function SlidingTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; full?: boolean }) {
+  const [hover, setHover] = useState<Tab | null>(null)
+  const i = TABS.findIndex(([k]) => k === tab)
+  return (
+    <div className={cn('relative grid grid-cols-2 rounded-full bg-[#eef1f6] p-1', full ? 'w-full' : 'w-[440px]')} role="radiogroup" aria-label="Report" onMouseLeave={() => setHover(null)}>
+      {/* the thumb */}
+      <span
+        aria-hidden
+        className="absolute bottom-1 top-1 rounded-full bg-white shadow-[0_2px_10px_rgba(16,24,40,0.12)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.4,0.5,1)]"
+        style={{ left: 4, width: 'calc(50% - 4px)', transform: `translateX(${i * 100}%)` }}
+      />
+      {TABS.map(([k, label]) => {
+        const { icon: Icon, sub } = TAB_INFO[k]
+        const on = tab === k
+        const peek = hover === k && !on
+        return (
+          <button
+            key={k}
+            role="radio"
+            aria-checked={on}
+            onClick={() => setTab(k)}
+            onMouseEnter={() => setHover(k)}
+            className="relative z-10 flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3"
+          >
+            <Icon className={cn('size-4 shrink-0 transition-colors', full && 'hidden', on ? 'text-[var(--green)]' : 'text-[#8f94a1]')} strokeWidth={2} />
+            {/* the label slides up to reveal its headline figure on hover */}
+            <span className="relative h-5 min-w-0 overflow-hidden text-[14px] font-medium leading-5">
+              <span className={cn('block truncate transition-transform duration-300', peek && '-translate-y-full', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label}</span>
+              <span className={cn('absolute inset-x-0 top-full block truncate text-center text-[#1b2a52] transition-transform duration-300', peek && '-translate-y-full')}>{sub}</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// the report's top bar, fixed above the scrolling page with a line under it: the logo, version B's two
+// tabs in the middle (their own row on smaller screens), and Share
+function TopBar({ tabs, tab, setTab, look }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; look: TabStyle }) {
+  const Tabs = look === 1 ? UnderlineTabs : look === 2 ? IconTabs : SlidingTabs
+  return (
+    <header className="relative z-[1100] shrink-0 border-b border-[#e3e7ef] bg-white print:hidden">
+      <div className={cn('mx-auto grid max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:grid-cols-[1fr_auto_1fr]', look === 2 && tabs ? 'h-16 lg:h-[80px]' : 'h-16 lg:h-[72px]')}>
+        <div className="flex items-center">
+          <ReportLogo />
+        </div>
+        {tabs ? (
+          <div className="hidden self-stretch lg:flex lg:items-center">
+            <Tabs tab={tab} setTab={setTab} />
+          </div>
+        ) : (
+          <span className="hidden lg:block" />
+        )}
+        <div className="flex justify-end">
+          <ShareMenu />
+        </div>
+      </div>
+      {tabs && (
+        <div className={cn('flex px-4 sm:px-10 lg:hidden', look !== 1 && 'pb-3')}>
+          <Tabs tab={tab} setTab={setTab} full />
+        </div>
+      )}
+    </header>
+  )
+}
+
 // a prototype-only control, kept apart from the product UI: a small dark chip in the bottom corner
-function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
+function VersionSwitch({ variant, look, setLook }: { variant: 'a' | 'b'; look: TabStyle; setLook: (l: TabStyle) => void }) {
   const navigate = useNavigate()
   return (
     <div
@@ -494,32 +599,34 @@ function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
           {label}
         </button>
       ))}
+      {variant === 'b' && (
+        <>
+          <span className="mx-1 h-4 w-px bg-white/20" />
+          <span className="hidden pl-1 pr-1 text-[11px] font-medium uppercase tracking-[0.08em] text-white/50 lg:inline">Tabs</span>
+          {([1, 2, 3] as const).map((l) => (
+            <button
+              key={l}
+              aria-label={`Tab style ${l}`}
+              aria-pressed={look === l}
+              onClick={() => setLook(l)}
+              className={cn('grid h-7 min-w-7 place-items-center rounded-full px-2 text-[12px] font-semibold transition-colors', look === l ? 'bg-white text-[#111827]' : 'text-white/70 hover:text-white')}
+            >
+              {l}
+            </button>
+          ))}
+        </>
+      )}
     </div>
   )
 }
 
-// on smaller screens the two tabs sit at the top of the report instead, full width
-function InlineTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
-  return (
-    <div className="sticky top-3 z-[900] grid grid-cols-2 gap-1 rounded-full border border-[#e3e7ef] bg-[#f3f5f9]/95 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.06)] backdrop-blur lg:hidden" role="radiogroup" aria-label="Report">
-      {TABS.map(([k, label]) => (
-        <button
-          key={k}
-          role="radio"
-          aria-checked={tab === k}
-          onClick={() => setTab(k)}
-          className={cn('h-10 rounded-full text-[14px] font-medium transition-colors', tab === k ? 'bg-white text-[#1b2a52] shadow-[0_1px_3px_rgba(16,24,40,0.08)]' : 'text-[#5b5f6e]')}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'land' ? 'land' : 'home'
+  const look = ([1, 2, 3].includes(Number(params.get('look'))) ? Number(params.get('look')) : 1) as TabStyle
+  // the tab and the prototype's tab style both live in the URL, so a shared link opens the same view
+  const setQuery = (t: Tab, l: TabStyle) => setParams({ ...(t === 'land' && { tab: 'land' }), ...(l !== 1 && { look: String(l) }) }, { replace: true })
   const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
@@ -564,7 +671,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
   // switching tabs keeps the reader's place: past the map, they land at the top of the new tab's analysis
   const setTab = (t: Tab) => {
     if (t === tab) return
-    setParams(t === 'land' ? { tab: 'land' } : {}, { replace: true })
+    setQuery(t, look)
     const el = scroller.current
     if (el && el.scrollTop > 400) setTimeout(() => document.getElementById(t === 'land' ? 'land' : 'condition')?.scrollIntoView({ block: 'start' }), 60)
   }
@@ -584,17 +691,12 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
-      <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-6 print:overflow-visible lg:px-10 lg:pb-10 lg:pt-6">
-        {/* phones: logo and Share in a bar that scrolls away */}
-        <ReportHeader className="lg:hidden" />
-        <div className="px-4 pt-2 sm:px-10 lg:contents">
+      <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} look={look} />
+      <main ref={scroller} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-6 print:overflow-visible lg:px-10 lg:pb-10 lg:pt-8">
+        <div className="px-4 pt-6 sm:px-10 lg:contents">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
-            {/* Share scrolls with the right column */}
-            <div className="hidden lg:-mb-[72px] justify-end lg:flex">
-              <ShareMenu />
-            </div>
             {detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
@@ -605,19 +707,25 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
               </>
             ) : (
               <>
-            {variant === 'b' && <InlineTabs tab={tab} setTab={setTab} />}
             <section id="overview" className="@container flex scroll-mt-6 flex-col gap-4">
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
-              {variant === 'b' && tab === 'land' ? <LandMap /> : <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />}
+              {variant === 'b' && tab === 'land' ? (
+                <>
+                  <LandMap />
+                  <BillsBanner />
+                </>
+              ) : (
+                <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
+              )}
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
             {variant === 'b' ? (
               tab === 'land' ? (
-                <section id="land" className="@container scroll-mt-20 lg:scroll-mt-6">
+                <section id="land" className="@container scroll-mt-6">
                   <LandPotential map={false} />
                 </section>
               ) : (
-                <section id="condition" className="@container scroll-mt-20 lg:scroll-mt-6">
+                <section id="condition" className="@container scroll-mt-6">
                   <ConditionAnalysis />
                 </section>
               )
@@ -660,8 +768,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
             </section>
             )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
-              <ProjectsNearYou />
-              <ReadyNote />
+              <ProjectsNearYou only={variant === 'b' ? tab : 'all'} />
+              <ReadyNote steps={variant === 'b' ? tab : undefined} />
             </section>
               </>
             )}
@@ -681,8 +789,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
-      {variant === 'b' && !detail && <TopTabs tab={tab} setTab={setTab} />}
-      <VersionSwitch variant={variant} />
+      <VersionSwitch variant={variant} look={look} setLook={(l) => setQuery(tab, l)} />
     </div>
   )
 }
