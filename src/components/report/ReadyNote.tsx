@@ -20,18 +20,23 @@ export function ReadyNote() {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-16 -right-10 -z-10 h-[300px] w-auto opacity-[0.06] @min-[960px]:-bottom-20 @min-[960px]:h-[360px]"
       />
-      <div className="flex flex-col gap-4">
-        <h2 className="text-[24px] font-medium leading-8">Explore your next steps</h2>
-        <p className="max-w-[440px] text-[15px] leading-6 text-white/75">
-          Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.
-        </p>
-        <button
-          onClick={talk}
-          className="group mt-2 flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
-        >
-          Let’s talk about your home <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
-        <span className="text-[13px] text-white/55">No cost and no commitment.</span>
+      {/* the message at the top, the button at the foot, so the column fills the banner's height */}
+      <div className="flex flex-col gap-8 @min-[960px]:justify-between">
+        <div className="flex flex-col gap-5">
+          <h2 className="text-[28px] font-medium leading-9 @min-[960px]:text-[32px] @min-[960px]:leading-10">Explore your next steps</h2>
+          <p className="max-w-[460px] text-[16px] leading-7 text-white/75 @min-[960px]:text-[17px] @min-[960px]:leading-8">
+            Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.
+          </p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <button
+            onClick={talk}
+            className="group flex h-12 items-center gap-2 self-start rounded-xl bg-white px-6 text-[16px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
+          >
+            Let’s talk about your home <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </button>
+          <span className="text-[14px] text-white/55">No cost and no commitment.</span>
+        </div>
       </div>
       <div className="flex flex-col gap-4 @min-[960px]:border-l @min-[960px]:border-white/15 @min-[960px]:pl-14">
       <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">How we can help</span>
