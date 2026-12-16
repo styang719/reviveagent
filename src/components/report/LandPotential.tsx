@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, Landmark, PencilRuler, Sparkles } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
@@ -193,46 +193,51 @@ export function LandPotential({ map = true }: { map?: boolean }) {
   )
 }
 
-// the zoning rules that matter most, in brief; the full set is on the build guidelines page
-const GLANCE = [
-  { label: 'Largest home', value: '5,175 ft²', note: 'Floor area on this lot' },
-  { label: 'Height', value: '28 ft', note: 'Up to two stories' },
-  { label: 'Setbacks', value: '20 · 10 · 20 ft', note: 'Front, sides, rear' },
-  { label: 'ADU', value: '1,200 ft²', note: 'Detached, 4 ft from lot lines' },
-]
+// the state bills the summary points to, on the legislature's site
+const BILLS = {
+  sb9: 'https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202120220SB9',
+  sb79: 'https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260SB79',
+}
 
-/** Build guidelines in brief: the zone, four key limits and the way into the full rules. */
-function Guidelines({ open }: { open: () => void }) {
+function Bill({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 pt-10">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
-            <span className="rounded-full bg-[#f3f5f9] px-2.5 py-0.5 text-[13px] font-medium text-[#1b2a52]">Zone RS-3</span>
-          </div>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Zoned for single-family homes, low density. The limits that shape what you can build.</p>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-baseline gap-0.5 font-medium text-[var(--blue)] underline decoration-[var(--blue)]/30 underline-offset-[3px] hover:decoration-[var(--blue)]">
+      {children}
+      <ArrowUpRight className="size-3.5 self-center" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  )
+}
+
+/** Build guidelines in brief, written as a short summary: the zone and its limits, what state law adds, what to check, and the way into the full rules. */
+function Guidelines({ open }: { open: () => void }) {
+  const b = 'font-semibold text-[var(--ink)]'
+  return (
+    <div className="flex flex-col gap-5 pt-10">
+      <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
+      <div className="flex flex-col gap-4">
+        <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
+          <Sparkles className="size-[18px] text-[#8d8cf2]" strokeWidth={2} /> Summary
+        </span>
+        {/* the summary reads as prose, set off by a quiet rule on the left */}
+        <div className="ml-2 flex max-w-[760px] flex-col gap-4 border-l-2 border-[#e4e3fb] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
+          <p>
+            Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
+            <span className={b}>28 ft</span> in height, kept <span className={b}>20 ft</span> from the front, <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.
+          </p>
+          <p>
+            State law adds more. You can build a detached <span className={b}>ADU up to 1,200 ft²</span> and a junior ADU inside the home, and <Bill href={BILLS.sb9}>SB 9</Bill> lets you{' '}
+            <span className={b}>split the lot in two</span>. <Bill href={BILLS.sb79}>SB 79</Bill> may allow more homes on lots near Caltrain.
+          </p>
+          <p>Worth checking: whether the Hillside Overlay or any HOA rules apply. The city confirms what applies at permitting.</p>
+          <button
+            onClick={open}
+            className="group mt-2 flex h-10 items-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch max-[480px]:justify-center"
+          >
+            See full build guidelines <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </button>
         </div>
-        <button
-          onClick={open}
-          className="group flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
-        >
-          See all build guidelines <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
       </div>
-      <button
-        onClick={open}
-        aria-label="See all build guidelines"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-[#e3e7ef] text-left ring-1 ring-[#e3e7ef] transition-shadow hover:shadow-[0_6px_20px_rgba(16,24,40,0.08)] @min-[720px]:grid-cols-4"
-      >
-        {GLANCE.map((g) => (
-          <span key={g.label} className="flex flex-col gap-1 bg-white px-5 py-4">
-            <span className="text-[13px] text-[#8f94a1]">{g.label}</span>
-            <span className="text-[20px] font-medium leading-7 tabular-nums text-[#1b2a52]">{g.value}</span>
-            <span className="text-[13px] leading-5 text-[#8f94a1]">{g.note}</span>
-          </span>
-        ))}
-      </button>
     </div>
   )
 }
