@@ -23,6 +23,7 @@ import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
@@ -87,7 +88,8 @@ const SECTIONS = [
   { id: 'equity', label: 'Home finances' },
   { id: 'projects', label: 'Projects near you' },
 ] as const
-type SectionId = (typeof SECTIONS)[number]['id']
+// the land tab also lists the build guidelines and the build options, which sit inside the land section
+type SectionId = (typeof SECTIONS)[number]['id'] | 'guidelines' | 'build'
 type Section = { id: SectionId; label: string }
 // version B splits the report into two tabs: improving the home, and making the most of the land
 const SECTIONS_HOME: Section[] = [
@@ -99,6 +101,8 @@ const SECTIONS_HOME: Section[] = [
 const SECTIONS_LAND: Section[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'land', label: 'Land potential' },
+  { id: 'guidelines', label: 'Build guidelines' },
+  { id: 'build', label: 'Customize your build' },
   { id: 'projects', label: 'Projects near you' },
 ]
 
@@ -157,6 +161,41 @@ function Values({ selected, tight }: { selected: Opp[]; tight?: boolean }) {
   )
 }
 
+/** The land tab's pair: the floor area the lot allows against the home today, each with a bar to the same scale. */
+function Sizes({ tight }: { tight?: boolean }) {
+  const now = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
+  const pct = Math.round((now / ALLOWED) * 100)
+  const T = 'lg:[@media(max-height:859px)]:'
+  const card = cn('flex flex-col gap-1.5 px-5 pb-5 pt-[18px]', tight && `${T}gap-1 ${T}py-3`)
+  const big = cn('text-[32px] font-medium leading-10 tabular-nums', tight && `${T}text-[26px] ${T}leading-8`)
+  const unit = 'text-[16px] font-normal'
+  return (
+    <div className={cn('flex shrink-0 flex-col gap-3', tight && `${T}gap-2`)}>
+      <div className={cn('relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white', card)}>
+        <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
+        <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+        <span className="relative text-[13px] text-[#aebbdc]">Allowed on your lot</span>
+        <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className={big}>
+            {ALLOWED.toLocaleString('en-US')} <span className={unit}>ft²</span>
+          </span>
+          <span className="rounded-full bg-[#5fd3c3]/15 px-2 py-0.5 text-[13px] font-medium text-[#7fe3d6]">+{(ALLOWED - now).toLocaleString('en-US')} ft²</span>
+        </div>
+        <span className="relative mt-1 h-1.5 rounded-full bg-[#5fd3c3]" />
+      </div>
+      <div className={cn('rounded-2xl bg-[#f3f5f9]', card)}>
+        <span className="text-[13px] text-[#5b5f6e]">Your home today</span>
+        <span className={big}>
+          {HOME_FACTS.sqft} <span className={unit}>ft²</span>
+        </span>
+        <span className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#dfe3ec]" aria-label={`${pct}% of what the lot allows`}>
+          <span className="block h-full rounded-full bg-[#1b2a52]" style={{ width: `${pct}%` }} />
+        </span>
+      </div>
+    </div>
+  )
+}
+
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
 function AgentCard({ tight }: { tight?: boolean }) {
   const [call, setCall] = useState(false)
@@ -183,7 +222,7 @@ function AgentCard({ tight }: { tight?: boolean }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
+function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; land?: boolean }) {
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
@@ -217,7 +256,8 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
         </div>
       </div>
       <div className={cn('mt-1', scrolled && 'lg:[@media(max-height:859px)]:mt-0')}>
-        <Values selected={selected} tight={scrolled} />
+        {/* the land tab compares sizes; everywhere else the cards show value */}
+        {land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
       <AgentCard tight={scrolled} />
@@ -737,7 +777,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={variant === 'b' && (tab === 'land' || detail === 'land')} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {detail ? (
               <>
@@ -760,17 +800,17 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
             </section>
             {variant === 'b' ? (
               tab === 'land' ? (
-                <section id="land" className="@container scroll-mt-6">
+                <section id="land" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
                   <LandPotential map={false} />
                 </section>
               ) : (
-                <section id="condition" className="@container scroll-mt-6">
+                <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
                   <ConditionAnalysis />
                 </section>
               )
             ) : (
               <>
-                <section id="condition" className="@container scroll-mt-6">
+                <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
                   <ConditionAnalysis />
                 </section>
                 <section id="land" className="@container scroll-mt-6">

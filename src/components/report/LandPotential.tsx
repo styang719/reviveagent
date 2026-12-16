@@ -105,7 +105,7 @@ export function LandPotential({ map = true }: { map?: boolean }) {
       </div>
 
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
-      <div className="grid grid-cols-1 gap-10 py-10 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
+      <div className="grid grid-cols-1 gap-10 pb-10 pt-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
         <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
           <ScoreRing
             value={OPEN}
@@ -144,7 +144,7 @@ export function LandPotential({ map = true }: { map?: boolean }) {
         }
       />
 
-      <div className="flex flex-col gap-4 pt-6">
+      <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
           <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
@@ -183,7 +183,7 @@ function Bill({ href, children }: { href: string; children: React.ReactNode }) {
 function Guidelines({ open }: { open: () => void }) {
   const b = 'font-semibold text-[var(--ink)]'
   return (
-    <div className="flex flex-col gap-4 pt-6">
+    <div id="guidelines" className="flex scroll-mt-6 flex-col gap-4 pt-6">
       <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
       {/* a light grey card, so the summary sits on the page rather than floating */}
       <div className="flex flex-col gap-4 rounded-3xl bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
