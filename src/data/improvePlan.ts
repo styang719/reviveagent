@@ -133,7 +133,7 @@ export const PLAN: PlanRoom[] = [
     word: 'exteriors',
     photos: 4,
     ...base('Exteriors'),
-    summary: 'Roof, siding and landscaping are all in good shape. Spend your budget inside, where it adds the most.',
+    summary: 'Roof, siding and landscaping are in good condition, in line with the homes that sold recently nearby.',
     weeks: 'None',
     findings: [
       { title: 'Roof and siding', text: 'Both are in good shape, with no visible wear or damage.', at: [62, 17] },

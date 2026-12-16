@@ -688,7 +688,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       >
         <TopBar tabs={variant === 'b' && !detail && !room} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
-        <div className={cn('mx-auto grid grid-cols-1 gap-8 lg:gap-12', room && !detail ? 'max-w-[1120px]' : 'max-w-[1980px] lg:grid-cols-[352px_minmax(0,1fr)]')}>
+        <div className={cn('mx-auto grid grid-cols-1 gap-8 lg:gap-12', room && !detail ? 'max-w-[1320px]' : 'max-w-[1980px] lg:grid-cols-[352px_minmax(0,1fr)]')}>
           {!(room && !detail) && <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />}
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {room && !detail ? (

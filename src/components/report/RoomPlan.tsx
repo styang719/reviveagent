@@ -8,8 +8,8 @@ import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
 
 // One room's improvement plan, a page of its own opened from the report's condition cards. It reads top to
-// bottom: the headline (what the room could add), the few figures behind it, where the opportunity lies on
-// the room's own photo, how it compares with updated homes nearby, what the work costs, then the whole plan.
+// bottom: the room and its figures, what we found on the room's own photo, how it compares with updated
+// homes nearby, and what the work costs. The room list beside it holds the totals for the whole plan.
 
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 const short = (n: number) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
@@ -43,47 +43,38 @@ function Headline({ room }: { room: PlanRoom }) {
   return (
     <header className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">{HOME.address} · {room.name} plan</span>
-        <h1 className="max-w-[900px] text-[30px] font-medium leading-[38px] tracking-[-0.015em] @min-[640px]:text-[38px] @min-[640px]:leading-[48px] @min-[960px]:text-[46px] @min-[960px]:leading-[56px]">
-          {ready ? (
-            <>Your {room.word} already match the homes that sold best nearby.</>
-          ) : (
-            <>
-              Updating your {room.word} could add <span className="text-[var(--green)]">+{money(room.value)}</span> to your home’s value.
-            </>
-          )}
-        </h1>
+        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">{HOME.address} · Improvement plan</span>
+        <h1 className="text-[34px] font-medium leading-[42px] tracking-[-0.015em] @min-[640px]:text-[40px] @min-[640px]:leading-[48px]">{room.name}</h1>
         <p className="max-w-[680px] text-[17px] leading-[28px] text-[#5b5f6e]">{room.summary}</p>
       </div>
-      {/* the figures behind the headline, as a quiet band rather than boxes */}
+      {/* the figures, as a quiet band rather than boxes */}
       <dl className="grid grid-cols-2 gap-y-6 border-y border-[#e9ecf2] py-6 @min-[720px]:grid-cols-4 @min-[720px]:divide-x @min-[720px]:divide-[#e9ecf2]">
-        <Figure label="Estimated cost" value={ready ? '$0' : money(room.cost)} />
-        <Figure label="Return on investment" value={ready ? '—' : `${roi(room.cost, room.value)}%`} note={ready ? undefined : `About $${(room.value / room.cost).toFixed(2)} for every $1`} />
-        <Figure label="Typical timeline" value={room.weeks} />
-        <div className="flex flex-col gap-1.5 @min-[720px]:pl-8">
+        <div className="flex flex-col gap-1.5">
           <dt className="text-[13px] text-[#8f94a1]">Condition</dt>
-          <dd className="flex flex-col gap-1.5">
-            <span className="flex items-center gap-2 text-[20px] font-medium leading-7">
-              {SCALE[room.from - 1]}
-              {!ready && (
-                <>
-                  <ArrowRight className="size-4 text-[#8f94a1]" />
-                  <span className="text-[var(--green)]">{SCALE[room.to - 1]}</span>
-                </>
-              )}
-            </span>
+          <dd className="flex items-center gap-2 text-[20px] font-medium leading-7 text-[#1b2a52]">
+            {SCALE[room.from - 1]}
+            {!ready && (
+              <>
+                <ArrowRight className="size-4 text-[#8f94a1]" />
+                {SCALE[room.to - 1]}
+              </>
+            )}
           </dd>
+          <dd className="text-[13px] leading-5 text-[#8f94a1]">{ready ? 'In line with homes nearby' : 'Current → after the work'}</dd>
         </div>
+        <Figure label="Estimated cost" value={ready ? '$0' : money(room.cost)} />
+        <Figure label="Estimated value added" value={ready ? '—' : `+${money(room.value)}`} teal={!ready} note={ready ? undefined : `${roi(room.cost, room.value)}% return on cost`} />
+        <Figure label="Typical timeline" value={ready ? 'No work needed' : room.weeks} />
       </dl>
     </header>
   )
 }
 
-function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
+function Figure({ label, value, note, teal }: { label: string; value: string; note?: string; teal?: boolean }) {
   return (
-    <div className="flex flex-col gap-1.5 [&:not(:first-child)]:@min-[720px]:pl-8">
+    <div className="flex flex-col gap-1.5 @min-[720px]:pl-8">
       <dt className="text-[13px] text-[#8f94a1]">{label}</dt>
-      <dd className="text-[20px] font-medium leading-7 tabular-nums text-[#1b2a52]">{value}</dd>
+      <dd className={cn('text-[20px] font-medium leading-7 tabular-nums', teal ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{value}</dd>
       {note && <dd className="text-[13px] leading-5 text-[#8f94a1]">{note}</dd>}
     </div>
   )
@@ -97,8 +88,8 @@ function Opportunities({ room }: { room: PlanRoom }) {
   return (
     <section className="flex flex-col gap-8">
       <SectionHead
-        title={ready ? 'What’s already working' : 'Where the opportunity lies'}
-        text={ready ? 'What we saw in your photos that buyers nearby look for.' : 'What we found in your photos, numbered on the room so you can see each one.'}
+        title="What we found"
+        text={ready ? 'From your photos, compared with homes that sold nearby.' : 'From your photos, compared with homes that sold nearby. Each item is numbered on the room.'}
       />
       <div className="grid grid-cols-1 items-start gap-8 @min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @min-[900px]:gap-12">
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#f3f5f9]" onMouseLeave={() => setHl(null)}>
@@ -142,7 +133,7 @@ function Opportunities({ room }: { room: PlanRoom }) {
               <span className="flex flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="text-[16px] font-medium leading-6">{f.title}</span>
-                  {!ready && i === 0 && <span className="rounded-full bg-[#dff1ed] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0b4f47]">Biggest impact</span>}
+                  {!ready && i === 0 && <span className="rounded-full bg-[#dff1ed] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#0b4f47]">Largest gap</span>}
                 </span>
                 <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{f.text}</span>
               </span>
@@ -267,87 +258,81 @@ function Costs({ room }: { room: PlanRoom }) {
   )
 }
 
-/* ---------- the whole plan, and on to the next room ---------- */
+/* ---------- the rooms, side by side with what each costs and adds ---------- */
 
-function WholePlan({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
+function RoomList({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
   const [call, setCall] = useState(false)
-  const next = PLAN[(PLAN.findIndex((r) => r.key === room.key) + 1) % PLAN.length]
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-8 rounded-[28px] bg-[#1b2a52] p-6 text-white @min-[640px]:p-10">
-        <div className="flex flex-col gap-6 @min-[900px]:flex-row @min-[900px]:items-end @min-[900px]:justify-between">
-          <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-white/55">Your whole plan</span>
-            <h3 className="max-w-[560px] text-[24px] font-medium leading-8">
-              {PLAN.filter((r) => r.cost).length} rooms, one team, about <span className="tabular-nums">{money(COST)}</span> in all.
-            </h3>
-          </div>
-          <button
-            onClick={() => setCall(true)}
-            className="group flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-white px-6 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7] @min-[900px]:self-auto"
-          >
-            Schedule a home visit <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
-        </div>
-        {/* each room's share of the plan */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-5 border-t border-white/15 pt-6 @min-[720px]:grid-cols-4">
-          {PLAN.map((r) => (
-            <button key={r.key} onClick={() => open(r.key)} className="group flex flex-col gap-1 text-left">
-              <span className={cn('flex items-center gap-1.5 text-[13px]', r.key === room.key ? 'text-white' : 'text-white/55 group-hover:text-white')}>
-                {r.key === room.key && <span className="size-1.5 rounded-full bg-[#7fe0d0]" />}
-                {r.name}
-              </span>
-              <span className="text-[18px] font-medium tabular-nums">{r.cost ? short(r.cost) : '$0'}</span>
-              <span className="text-[13px] tabular-nums text-[#7fe0d0]">{r.value ? `+${short(r.value)} value` : 'Market ready'}</span>
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-x-10 gap-y-2 text-[14px] text-white/70">
-          <span>
-            Potential value increase <span className="font-semibold tabular-nums text-white">+{money(ADDED)}</span>
+    <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+      <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">Rooms</span>
+      <ul className="flex flex-col gap-1">
+        {PLAN.map((r) => {
+          const on = r.key === room.key
+          return (
+            <li key={r.key}>
+              <button
+                onClick={() => open(r.key)}
+                aria-current={on ? 'page' : undefined}
+                className={cn('flex w-full items-center gap-3.5 rounded-2xl p-3 text-left transition-colors', on ? 'bg-[#1b2a52] text-white' : 'hover:bg-[#f6f8fc]')}
+              >
+                <img src={r.photo} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-[16px] font-medium leading-6">{r.name}</span>
+                  <span className={cn('text-[13px] leading-5', on ? 'text-white/65' : 'text-[#8f94a1]')}>
+                    {r.cost ? `${SCALE[r.from - 1]} → ${SCALE[r.to - 1]}` : `${SCALE[r.from - 1]} · No work needed`}
+                  </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
+                  <span className="text-[16px] font-medium leading-6">{r.cost ? short(r.cost) : '$0'}</span>
+                  <span className={cn('text-[13px] font-medium leading-5', on ? 'text-[#7fe0d0]' : 'text-[var(--green)]')}>{r.value ? `+${short(r.value)}` : '—'}</span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {/* the plan in total */}
+      <div className="flex flex-col gap-5 rounded-2xl bg-[#f3f5f9] p-5">
+        <div className="flex items-start justify-between gap-4">
+          <span className="flex flex-col gap-1">
+            <span className="text-[14px] leading-5 text-[#5b5f6e]">Total estimated cost</span>
+            <span className="text-[13px] leading-5 text-[#8f94a1]">Estimated value added</span>
           </span>
-          <span>
-            Return on investment <span className="font-semibold tabular-nums text-white">{roi(COST, ADDED)}%</span>
+          <span className="flex flex-col items-end gap-0.5 tabular-nums">
+            <span className="text-[24px] font-medium leading-7 text-[#1b2a52]">{money(COST)}</span>
+            <span className="text-[14px] font-medium leading-5 text-[var(--green)]">+{money(ADDED)}</span>
           </span>
-          <span>Flexible funding, including deferring costs until you sell.</span>
         </div>
+        <p className="text-[13px] leading-5 text-[#5b5f6e]">Flexible funding is available, including deferring costs until you sell.</p>
+        <button
+          onClick={() => setCall(true)}
+          className="flex h-12 items-center justify-center rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24366a]"
+        >
+          Schedule a home visit
+        </button>
       </div>
-      <button onClick={() => open(next.key)} className="group flex items-center justify-end gap-4 self-end text-right">
-        <span className="flex flex-col">
-          <span className="text-[13px] text-[#8f94a1]">Next room</span>
-          <span className="text-[20px] font-medium leading-7 group-hover:underline">{next.name}</span>
-        </span>
-        <img src={next.photo} alt="" className="size-14 rounded-2xl object-cover" />
-        <ArrowRight className="size-5 text-[#1b2a52] transition-transform group-hover:translate-x-1" />
-      </button>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
-    </section>
+    </aside>
   )
 }
 
-/** The page's own bar: the way back on the left, the rooms on the right. It stays at the top while reading. */
-function RoomBar({ room, open, close }: { room: PlanRoom; open: (r: Room) => void; close: () => void }) {
+/** On small screens the room list moves below the plan, so rooms switch from chips at the top. */
+function RoomChips({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
   return (
-    <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 bg-white px-4 py-3 sm:-mx-10 sm:px-10 md:flex-row md:items-center md:justify-between">
-      <button onClick={close} className="group flex shrink-0 items-center gap-2 self-start text-[14px] font-medium text-[#5b5f6e] transition-colors hover:text-[#1b2a52] md:self-auto">
-        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> Back to your report
-      </button>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0">
-        {PLAN.map((r) => (
-          <button
-            key={r.key}
-            onClick={() => open(r.key)}
-            aria-current={r.key === room.key ? 'page' : undefined}
-            className={cn(
-              'flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors',
-              r.key === room.key ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e] hover:bg-[#e9ecf2] hover:text-[#1b2a52]',
-            )}
-          >
-            <img src={r.photo} alt="" className="size-7 rounded-full object-cover" />
-            {r.name}
-          </button>
-        ))}
-      </div>
+    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:hidden">
+      {PLAN.map((r) => (
+        <button
+          key={r.key}
+          onClick={() => open(r.key)}
+          className={cn(
+            'flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium transition-colors',
+            r.key === room.key ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]',
+          )}
+        >
+          <img src={r.photo} alt="" className="size-7 rounded-full object-cover" />
+          {r.name}
+        </button>
+      ))}
     </div>
   )
 }
@@ -355,14 +340,21 @@ function RoomBar({ room, open, close }: { room: PlanRoom; open: (r: Room) => voi
 export function RoomPlan({ room: key, open, close }: { room: Room; open: (r: Room) => void; close: () => void }) {
   const room = PLAN.find((r) => r.key === key) ?? PLAN[0]
   return (
-    <div className="@container">
-      <RoomBar room={room} open={open} close={close} />
-      <div key={room.key} className="mt-8 flex animate-[roomIn_400ms_ease-out] flex-col gap-16 pb-24 lg:mt-10 lg:gap-20">
-        <Headline room={room} />
-        <Opportunities room={room} />
-        <Neighbors room={room} />
-        {room.cost > 0 && <Costs room={room} />}
-        <WholePlan room={room} open={open} />
+    <div className="flex flex-col gap-6 pb-24">
+      <button onClick={close} className="group flex items-center gap-2 self-start text-[14px] font-medium text-[#5b5f6e] transition-colors hover:text-[#1b2a52]">
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" /> Back to your report
+      </button>
+      <RoomChips room={room} open={open} />
+      <div className="grid grid-cols-1 gap-16 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-14">
+        <div className="order-last lg:order-first">
+          <RoomList room={room} open={open} />
+        </div>
+        <div key={room.key} className="@container flex min-w-0 animate-[roomIn_400ms_ease-out] flex-col gap-16 lg:gap-20">
+          <Headline room={room} />
+          <Opportunities room={room} />
+          <Neighbors room={room} />
+          {room.cost > 0 && <Costs room={room} />}
+        </div>
       </div>
     </div>
   )
