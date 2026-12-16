@@ -154,13 +154,10 @@ export function HelpPanel({
   title = 'One team takes your home to its best condition',
   items = HELP,
   cta,
-  secondary,
 }: {
   title?: string
   items?: HelpItem[]
   cta?: string
-  /** a quieter second action under the main one */
-  secondary?: { label: string; onClick: () => void }
 }) {
   const [call, setCall] = useState(false)
   return (
@@ -181,14 +178,6 @@ export function HelpPanel({
         ))}
       </ul>
       <Cta onClick={() => setCall(true)} label={cta} className="mt-auto self-stretch" />
-      {secondary && (
-        <button
-          onClick={secondary.onClick}
-          className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d5dae5] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
-        >
-          {secondary.label} <ArrowRight className="size-4" />
-        </button>
-      )}
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
@@ -198,15 +187,6 @@ export function HelpPanel({
  * One report section under one title: a card with the value today and after renovation as bars beside the
  * key figures, and how the work gets done in a grey panel on the right with the call to action.
  */
-// TEMP: three placements of the cost breakdown link, to compare (localStorage ctaOpt = a | b | c)
-const readOpt = () => {
-  try {
-    return localStorage.getItem('ctaOpt') ?? 'a'
-  } catch {
-    return 'a'
-  }
-}
-
 /** Opens the room-by-room plan, starting with the room with the largest cost. */
 function useOpenPlan() {
   const [, setParams] = useSearchParams()
@@ -219,7 +199,6 @@ function useOpenPlan() {
 
 export function ValueStrip() {
   const [sources, setSources] = useState(false)
-  const [opt] = useState(readOpt)
   const openPlan = useOpenPlan()
   const breakdownLink = (
     <button onClick={openPlan} className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
@@ -244,14 +223,10 @@ export function ValueStrip() {
                 label="Investment"
                 value={fmt(COST)}
                 sub={
-                  opt === 'a' ? (
-                    <span className="flex flex-col gap-1.5">
-                      Pay-at-completion option available
-                      {breakdownLink}
-                    </span>
-                  ) : (
-                    'Pay-at-completion option available'
-                  )
+                  <span className="flex flex-col gap-1.5">
+                    Pay-at-completion option available
+                    {breakdownLink}
+                  </span>
                 }
               />
               <Line label="After Renovation Value" value={fmt(ARV)} valueNote={<span className="font-medium tabular-nums text-[var(--green)]">+{fmt(ADDED)}</span>} />
@@ -263,17 +238,9 @@ export function ValueStrip() {
               <p className="mt-3 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5 text-[#5b5f6e]">
                 Every $1 you invest could add about <span className="font-semibold tabular-nums text-[#1b2a52]">${PER_DOLLAR}</span> to your home’s value.
               </p>
-              {opt === 'b' && (
-                <button
-                  onClick={openPlan}
-                  className="mt-4 flex h-11 items-center justify-center gap-2 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
-                >
-                  See cost breakdown by room <ArrowRight className="size-4" />
-                </button>
-              )}
             </div>
           </div>
-          <HelpPanel secondary={opt === 'c' ? { label: 'See cost breakdown by room', onClick: openPlan } : undefined} />
+          <HelpPanel />
         </div>
       </section>
       {sources && <SourcesDialog onClose={() => setSources(false)} />}
