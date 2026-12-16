@@ -18,7 +18,7 @@ type Part = 'pocket' | 'costs' | 'mortgage'
 const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
   pocket: { label: 'In your pocket', color: 'var(--green)', tone: 'text-[var(--green)]' },
   costs: { label: 'Estimated costs', color: '#1b2a52', tone: 'text-[#1b2a52]' },
-  mortgage: { label: 'Mortgage', color: '#c9d0dc', tone: 'text-[#5b5f6e]' },
+  mortgage: { label: 'Mortgage payoff', color: '#c9d0dc', tone: 'text-[#5b5f6e]' },
 }
 
 /**
@@ -57,7 +57,7 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
     <div ref={ref} className="@container/donut flex h-full w-full flex-col rounded-2xl border border-[#e3e7ef] bg-white">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5 @min-[480px]/donut:px-7 @min-[480px]/donut:pt-6">
         <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Where your sale goes</span>
+          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Potential proceeds after improvements</span>
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(ARV)}</span>
             <span className="text-[14px] text-[#5b5f6e]">{idle.label.toLowerCase()}</span>
@@ -139,13 +139,13 @@ function Donut({ parts, active, setActive, idle }: { parts: { key: Part; value: 
       {/* three supporting numbers along the foot of the card */}
       <dl className="grid grid-cols-3 border-t border-[#eef0f4]">
         {[
-          ['Renovation cost', short(COST)],
-          ['Return on renovation', `${ROI}%`],
-          ['Typical timeline', '3–4 months'],
+          ['Strategic investment', short(COST)],
+          ['Estimated return on investment', `${ROI}%`],
+          ['Estimated project timeline', '3–4 months'],
         ].map(([k, v], i) => (
           <div key={k} className={cn('flex flex-col gap-0.5 px-5 py-4 @min-[480px]/donut:px-7', i > 0 && 'border-l border-[#eef0f4]')}>
-            <dt className="text-[13px] text-[#8f94a1]">{k}</dt>
-            <dd className="text-[18px] font-semibold tabular-nums text-[#1b2a52]">{v}</dd>
+            <dt className="text-[13px] leading-[18px] text-[#8f94a1]">{k}</dt>
+            <dd className="mt-auto pt-1 text-[18px] font-semibold tabular-nums text-[#1b2a52]">{v}</dd>
           </div>
         ))}
       </dl>
@@ -168,7 +168,7 @@ function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; 
     >
       <div className="flex items-center justify-between gap-4">
         <span className={cn('flex items-center gap-2 text-[14px]', strong ? 'font-semibold text-[#1b2a52]' : 'text-[#5b5f6e]')}>
-          {dot && <span className="size-2 rounded-full" style={{ background: SLICES[dot].color }} />}
+          {dot && <span className="size-2 shrink-0 rounded-full" style={{ background: SLICES[dot].color }} />}
           {label}
         </span>
         <span className={cn('shrink-0 text-[16px] tabular-nums', strong ? 'font-semibold' : 'font-medium', teal && 'text-[var(--green)]')}>{value}</span>
@@ -221,11 +221,11 @@ export function HomeFinances() {
         {summary}
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
         <div className="flex flex-col rounded-2xl bg-[#f6f8fc] p-3 @min-[480px]:p-4">
-          <span className="px-3 pb-1 pt-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Breakdown if you sell</span>
+          <span className="px-3 pb-1 pt-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
           <Row label="Potential home value" value={fmt(ARV)} strong />
           <Row
             dot="mortgage"
-            label={<label htmlFor="mortgage">Mortgage</label>}
+            label={<label htmlFor="mortgage">Mortgage payoff</label>}
             value={
               <span className="flex items-center gap-1 rounded-lg border border-[#d5dae3] bg-white px-2.5 py-1 focus-within:border-[var(--blue)] focus-within:ring-2 focus-within:ring-[var(--blue)]/15">
                 <span>−</span>
@@ -246,9 +246,9 @@ export function HomeFinances() {
               </span>
             }
           />
-          <Row label="Equity before costs" value={fmt(ARV - mortgage)}>
+          <Row label="Potential equity before costs" value={fmt(ARV - mortgage)}>
             <Sub label="Current equity" value={fmt(Math.max(0, AS_IS - mortgage))} />
-            <Sub label="Value increase" value={`+${fmt(ADDED)}`} teal />
+            <Sub label="Potential value increase" value={`+${fmt(ADDED)}`} teal />
           </Row>
           <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
             <Sub label="Renovation" value={`−${fmt(COST)}`} />
@@ -260,7 +260,7 @@ export function HomeFinances() {
               onClick={() => setOpen(true)}
               className="group flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
             >
-              See full breakdown <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <p className="text-[13px] leading-5 text-[#8f94a1]">
               Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.

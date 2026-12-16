@@ -525,7 +525,7 @@ export default function Report() {
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
-                <p className="text-[14px] leading-5 text-[#5b5f6e]">Your equity, and what you could take home if you sell after renovating.</p>
+                <p className="text-[14px] leading-5 text-[#5b5f6e]">Understand your home equity and what you could take home if you sell after making strategic improvements.</p>
               </div>
               <HomeFinances />
             </section>
