@@ -466,8 +466,8 @@ function Costs({ room }: { room: PlanRoom }) {
   return (
     <section id="room-costs" className="flex scroll-mt-8 flex-col gap-8">
       <SectionHead title="Cost breakdown" text="Estimated from local contractor pricing. Your final quote comes after a home visit." />
-      <div className="grid grid-cols-1 items-center gap-10 @min-[720px]:grid-cols-[260px_minmax(0,1fr)] @min-[720px]:gap-14">
-        <div className="relative mx-auto size-[240px] @min-[720px]:size-[260px]" onMouseLeave={() => setHl(null)}>
+      <div className="grid grid-cols-1 items-center gap-10 @min-[720px]:grid-cols-2 @min-[720px]:gap-14">
+        <div className="relative mx-auto aspect-square w-full max-w-[280px] @min-[720px]:max-w-[380px]" onMouseLeave={() => setHl(null)}>
           <svg viewBox="0 0 120 120" className="size-full -rotate-90">
             {lines.map((l, i) => (
               <circle
@@ -477,7 +477,7 @@ function Costs({ room }: { room: PlanRoom }) {
                 r={R}
                 fill="none"
                 stroke={SHADES[i]}
-                strokeWidth={hl === i ? 13 : 11}
+                strokeWidth={hl === i ? 12 : 10}
                 strokeDasharray={`${arcs[i].len} ${C}`}
                 strokeDashoffset={arcs[i].offset}
                 onMouseEnter={() => setHl(i)}
@@ -487,8 +487,8 @@ function Costs({ room }: { room: PlanRoom }) {
           </svg>
           {/* the total, or the line being pointed at */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-10 text-center">
-            <span className="text-[13px] leading-5 text-[#8f94a1]">{shown ? shown.item : `Total for your ${room.word}`}</span>
-            <span className="text-[28px] font-medium leading-9 tabular-nums text-[#1b2a52]">{money(shown ? shown.cost : room.cost)}</span>
+            <span className="text-[14px] leading-5 text-[#8f94a1]">{shown ? shown.item : `Total for your ${room.word}`}</span>
+            <span className="text-[30px] font-medium leading-10 tabular-nums text-[#1b2a52] @min-[720px]:text-[36px] @min-[720px]:leading-[44px]">{money(shown ? shown.cost : room.cost)}</span>
             {shown && <span className="text-[13px] tabular-nums text-[#8f94a1]">{Math.round((shown.cost / room.cost) * 100)}% of the total</span>}
           </div>
         </div>
