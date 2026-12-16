@@ -215,12 +215,13 @@ function Guidelines({ open }: { open: () => void }) {
   return (
     <div className="flex flex-col gap-5 pt-10">
       <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
-      <div className="flex flex-col gap-4">
+      {/* a soft card with a faint AI tint, so the summary sits on the page rather than floating */}
+      <div className="flex flex-col gap-4 rounded-3xl bg-[linear-gradient(135deg,#f8f8ff_0%,#f6f8fc_100%)] p-6 ring-1 ring-inset ring-[#e8e8f8] @min-[720px]:px-8 @min-[720px]:py-7">
         <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
           <Sparkles className="size-[18px] text-[#8d8cf2]" strokeWidth={2} /> Summary
         </span>
         {/* the summary reads as prose, set off by a quiet rule on the left */}
-        <div className="ml-2 flex max-w-[760px] flex-col gap-4 border-l-2 border-[#e4e3fb] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
+        <div className="ml-2 flex flex-col gap-4 border-l-2 border-[#dcdaf8] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
           <p>
             Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
             <span className={b}>28 ft</span> in height, kept <span className={b}>20 ft</span> from the front, <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.
