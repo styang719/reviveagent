@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, LandPlot, type LucideIcon, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, House, LandPlot, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -444,8 +444,18 @@ const TABS: [Tab, string][] = [
   ['land', 'Optimize your land'],
 ]
 
-const TAB_INFO: Record<Tab, { icon: LucideIcon; sub: string }> = {
-  home: { icon: PaintRoller, sub: `+$${(ADDED / 1e6).toFixed(2)}M potential value` },
+// a house with a small sparkle in the space beside its roof
+function HouseSparkle({ className, strokeWidth }: { className?: string; strokeWidth?: number }) {
+  return (
+    <span className={cn('relative inline-block', className)}>
+      <House className="size-full" strokeWidth={strokeWidth} />
+      <Sparkles className="absolute -right-[3px] -top-[3px] size-[55%]" strokeWidth={strokeWidth} />
+    </span>
+  )
+}
+
+const TAB_INFO: Record<Tab, { icon: (p: { className?: string; strokeWidth?: number }) => React.ReactNode; sub: string }> = {
+  home: { icon: HouseSparkle, sub: `+$${(ADDED / 1e6).toFixed(2)}M potential value` },
   land: { icon: LandPlot, sub: `${LAND.openFt.toLocaleString('en-US')} ft² open land` },
 }
 
@@ -465,15 +475,15 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
             className={cn(
               'flex min-w-0 items-center gap-3 rounded-2xl border py-2 pl-2 pr-5 text-left transition-[background-color,border-color,box-shadow]',
               full && 'max-lg:flex-1 max-lg:justify-center max-lg:px-3',
-              on ? 'border-[#d5dae3] bg-white shadow-[0_4px_14px_rgba(16,24,40,0.08)]' : 'border-transparent hover:bg-[#f6f8fc]',
+              on ? 'border-[#1b2a52] bg-[#1b2a52] shadow-[0_6px_16px_rgba(27,42,82,0.22)]' : 'border-transparent hover:bg-[#f6f8fc]',
             )}
           >
-            <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', full && 'max-lg:hidden', on ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
+            <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', full && 'max-lg:hidden', on ? 'bg-white/12 text-white' : 'bg-[#f3f5f9] text-[#5b5f6e]')}>
               <Icon className="size-[18px]" strokeWidth={1.75} />
             </span>
             <span className={cn('flex min-w-0 flex-col', full && 'max-lg:items-center')}>
-              <span className={cn('truncate text-[14px] font-semibold leading-5', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label}</span>
-              <span className="truncate text-[12px] leading-4 text-[#8f94a1]">{sub}</span>
+              <span className={cn('truncate text-[14px] font-semibold leading-5', on ? 'text-white' : 'text-[#5b5f6e]')}>{label}</span>
+              <span className={cn('truncate text-[12px] leading-4', on ? 'text-white/70' : 'text-[#8f94a1]')}>{sub}</span>
             </span>
           </button>
         )
