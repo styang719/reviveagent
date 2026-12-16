@@ -121,7 +121,7 @@ const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const,
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 function ScoreRow() {
   return (
-    <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:gap-x-16">
+    <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
       <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
         <ScoreRing size={176} />
       </div>
