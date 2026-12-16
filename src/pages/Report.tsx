@@ -12,6 +12,8 @@ import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
+import avatar from '@/assets/avatar-michelle.jpg'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
@@ -153,9 +155,34 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
+/** The agent behind the report: a face, a role and one way to reach her. */
+function AgentCard({ className }: { className?: string }) {
+  const [call, setCall] = useState(false)
+  return (
+    <div className={cn('flex items-center gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3', className)}>
+      <span className="relative shrink-0">
+        <img src={avatar} alt="" className="size-11 rounded-full bg-[#f0f0fb] object-cover object-top" />
+        <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
+        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+      </span>
+      <button
+        onClick={() => setCall(true)}
+        className="h-9 shrink-0 rounded-lg border border-[#d5dae5] px-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+      >
+        Book a call
+      </button>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+    </div>
+  )
+}
+
 function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]')}>
+    // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-160px)]')}>
       <div className="flex flex-col gap-3">
         {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
         <button
@@ -174,19 +201,28 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
           </div>
         </div>
       </div>
-      <div className="mt-3">
+      <div className="mt-1">
         <Values selected={selected} />
       </div>
       <div className="hidden flex-1 lg:block" />
-      {/* the section list sits below the fold at first, so it waits for the reader to scroll, then slides up into place */}
+      {/* on short screens the card steps aside once the section list opens, so the list fits */}
+      <AgentCard className={cn(scrolled && 'lg:[@media(max-height:819px)]:hidden')} />
+      {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
+      <div
+        className={cn(
+          '-mt-5 hidden transition-[grid-template-rows] duration-500 ease-out',
+          sections.length > 0 && 'lg:grid',
+          scrolled ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+        )}
+      >
       <nav
         inert={!scrolled}
         className={cn(
-          'hidden flex-col gap-1 border-t border-[var(--brand-primary-border-subtle)] pt-4 transition-[opacity,transform] duration-500 ease-out',
-          sections.length > 0 && 'lg:flex',
+          'flex min-h-0 flex-col gap-1 overflow-hidden transition-[opacity,transform] duration-500 ease-out',
           scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
+        <span className="mt-5 block border-t border-[var(--brand-primary-border-subtle)] pt-4" />
         {sections.map((s) => (
           <button
             key={s.id}
@@ -198,6 +234,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
           </button>
         ))}
       </nav>
+      </div>
     </aside>
   )
 }
