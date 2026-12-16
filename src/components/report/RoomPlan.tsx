@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronRight, ChevronsLeftRight, Images, Minus, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, ChevronsLeftRight, Images, Minus, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
@@ -67,11 +67,18 @@ function Header({ room, toCosts }: { room: PlanRoom; toCosts: () => void }) {
   const ready = room.cost === 0
   const [a, b] = room.appeal
   return (
-    <header className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">{HOME.address} · Improvement plan</span>
-        <h1 className="text-[34px] font-medium leading-[42px] tracking-[-0.015em] @min-[640px]:text-[40px] @min-[640px]:leading-[48px]">{room.name}</h1>
-        <p className="max-w-[680px] text-[17px] leading-[28px] text-[#5b5f6e]">{room.summary}</p>
+    <header className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-[28px] font-medium leading-9 tracking-[-0.01em]">{room.name}</h1>
+        {ready ? (
+          <span className="flex items-center gap-1.5 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-medium text-[#0b4f47]">
+            <span className="size-1.5 rounded-full bg-[var(--green)]" /> Market ready
+          </span>
+        ) : (
+          <span className="flex items-center gap-1.5 rounded-full bg-[#fdf1e3] px-3 py-1 text-[13px] font-medium text-[#8a4f0e]">
+            <span className="size-1.5 rounded-full bg-[#e08a2c]" /> Renovation recommended
+          </span>
+        )}
       </div>
 
       {/* one panel: where the room is today, where the work takes it, and what that means in numbers */}
@@ -148,62 +155,66 @@ function Header({ room, toCosts }: { room: PlanRoom; toCosts: () => void }) {
 function BeforeAfter({ room, hl }: { room: PlanRoom; hl: number | null }) {
   const after = room.cost > 0 ? room.neighborPhoto : undefined
   const ready = room.cost === 0
-  const [pos, setPos] = useState(86)
-  const [touched, setTouched] = useState(false)
+  const [pos, setPos] = useState(72)
+  const [drag, setDrag] = useState(false)
   const touchedRef = useRef(false)
+  // a small left-right nudge every few seconds, until the reader drags it
   useEffect(() => {
     if (!after) return
-    const steps: [number, number][] = [[700, 66], [1400, 86], [2000, 72], [2600, 86]]
-    const ts = steps.map(([t, v]) => window.setTimeout(() => !touchedRef.current && setPos(v), t))
+    const ts: number[] = []
+    const wiggle = () => {
+      ;[[0, 69], [450, 75], [900, 72]].forEach(([t, v]) => ts.push(window.setTimeout(() => !touchedRef.current && setPos(v), t)))
+    }
+    const first = window.setTimeout(wiggle, 900)
+    const loop = window.setInterval(() => !touchedRef.current && wiggle(), 4000)
     return () => {
+      window.clearTimeout(first)
+      window.clearInterval(loop)
       ts.forEach((t) => window.clearTimeout(t))
     }
   }, [after])
-  const glide = !touched && 'transition-[clip-path,left] duration-[600ms] ease-in-out'
+  // pointing at a finding slides the photo fully to today, so its marker is visible
+  const at = hl !== null ? 100 : pos
+  const glide = !drag && 'transition-[clip-path,left,opacity] duration-[450ms] ease-in-out'
   return (
     <div className="relative aspect-[4/3] select-none overflow-hidden rounded-3xl bg-[#f3f5f9]">
       {after && <img src={after} alt={`AI preview of your ${room.word} after the work`} className="absolute inset-0 size-full object-cover" />}
-      <div className={cn('absolute inset-0', glide)} style={after ? { clipPath: `inset(0 ${100 - pos}% 0 0)` } : undefined}>
+      <div className={cn('absolute inset-0', glide)} style={after ? { clipPath: `inset(0 ${100 - at}% 0 0)` } : undefined}>
         <img src={room.photo} alt={`Your ${room.word} today`} className="size-full object-cover" />
         {room.findings.map((f, i) => (
+          // a marker shows only for the item the reader points at in the list
           <span
             key={f.title}
             style={{ left: `${f.at[0]}%`, top: `${f.at[1]}%` }}
             className={cn(
-              'pointer-events-none absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[13px] font-semibold shadow-[0_4px_14px_rgba(16,24,40,0.28)] ring-4 transition-[transform,background-color,color] duration-200',
-              hl === i ? 'scale-110 bg-[#1b2a52] text-white ring-white/70' : 'bg-white text-[#1b2a52] ring-white/35',
+              'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 transition-[opacity,scale] duration-200',
+              hl === i ? 'scale-100 opacity-100' : 'scale-75 opacity-0',
             )}
           >
-            {ready ? <Check className="size-4" /> : i + 1}
+            <span className="absolute -inset-3 rounded-full bg-white/30 ring-2 ring-white/80" />
+            <span className="relative grid size-8 place-items-center rounded-full bg-[#1b2a52] text-[13px] font-semibold text-white shadow-[0_4px_14px_rgba(16,24,40,0.35)]">
+              {ready ? <Check className="size-4" /> : i + 1}
+            </span>
           </span>
         ))}
       </div>
       {after ? (
         <>
           {/* each label shows only over its own side of the handle */}
-          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}>
             <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-medium text-[#1b2a52] backdrop-blur-md">Today</span>
           </div>
-          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 0 0 ${pos}%)` }}>
+          <div className={cn('pointer-events-none absolute inset-0', glide)} style={{ clipPath: `inset(0 0 0 ${at}%)` }}>
             <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/85 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
               <Sparkles className="size-3.5" /> AI preview
             </span>
           </div>
           {/* the handle */}
-          <span className={cn('pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.3)]', glide)} style={{ left: `${pos}%` }}>
+          <span className={cn('pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.3)] transition-opacity', glide, hl !== null && 'opacity-0')} style={{ left: `${at}%` }}>
             <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              {!touched && <span className="absolute inset-0 animate-ping rounded-full bg-white/60" />}
               <span className="relative grid size-11 place-items-center rounded-full bg-white text-[#1b2a52] shadow-[0_6px_20px_rgba(16,24,40,0.3)]">
                 <ChevronsLeftRight className="size-5" />
               </span>
-            </span>
-            <span
-              className={cn(
-                'absolute left-1/2 top-[calc(50%+34px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1b2a52]/85 px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-opacity duration-300',
-                touched ? 'opacity-0' : 'opacity-100',
-              )}
-            >
-              Drag to compare
             </span>
           </span>
           <input
@@ -213,11 +224,11 @@ function BeforeAfter({ room, hl }: { room: PlanRoom; hl: number | null }) {
             value={pos}
             onPointerDown={() => {
               touchedRef.current = true
-              setTouched(true)
+              setDrag(true)
             }}
+            onPointerUp={() => setDrag(false)}
             onChange={(e) => {
               touchedRef.current = true
-              setTouched(true)
               setPos(+e.target.value)
             }}
             aria-label={`Compare your ${room.word} today with an AI preview after the work`}
@@ -247,6 +258,7 @@ function Opportunities({ room }: { room: PlanRoom }) {
               key={f.title}
               onMouseEnter={() => setHl(i)}
               onMouseLeave={() => setHl(null)}
+              onClick={() => setHl((h) => (h === i ? null : i))}
               className={cn('flex gap-4 border-b border-[#eef0f4] py-5 transition-opacity first:pt-0 last:border-0', hl !== null && hl !== i && 'opacity-45')}
             >
               <span
@@ -286,7 +298,7 @@ function Neighbors({ room }: { room: PlanRoom }) {
           return (
             <article key={c.address} className="flex flex-col overflow-hidden rounded-3xl ring-1 ring-[#e6e9f0]">
               <div className="relative aspect-[4/3] overflow-hidden bg-[#f3f5f9]">
-                <img src={n.photo ?? c.photo} alt={`The ${room.word} at ${c.address}`} className={cn('size-full object-cover', n.flip && '-scale-x-100')} />
+                <img src={n.photos?.[0] ?? c.photo} alt={`The ${room.word} at ${c.address}`} className={cn('size-full object-cover', n.flip && '-scale-x-100')} />
                 <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-medium text-[#1b2a52] backdrop-blur-md">{c.condition}</span>
               </div>
               <div className="flex flex-1 flex-col gap-5 p-5">
@@ -305,17 +317,15 @@ function Neighbors({ room }: { room: PlanRoom }) {
                     </li>
                   ))}
                 </ul>
-                {/* price per square foot, theirs next to yours */}
-                <div className="mt-auto flex flex-col gap-2 rounded-2xl bg-[#f6f8fc] p-4">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[13px] text-[#5b5f6e]">Sold per ft²</span>
-                    <span className="text-[20px] font-medium tabular-nums text-[#1b2a52]">{money(ft)}</span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-[13px] text-[#8f94a1]">Your home today</span>
-                    <span className="text-[14px] tabular-nums text-[#5b5f6e]">{money(HOME_PER_FT)}</span>
-                  </div>
-                  <span className="text-[13px] font-medium text-[var(--green)]">+{Math.round((ft / HOME_PER_FT - 1) * 100)}% more per ft²</span>
+                {/* price per square foot, next to yours */}
+                <div className="mt-auto flex items-baseline justify-between gap-3 border-t border-[#eef0f4] pt-4">
+                  <span className="text-[16px] font-medium tabular-nums text-[#1b2a52]">
+                    {money(ft)}
+                    <span className="text-[13px] font-normal text-[#8f94a1]">/ft²</span>
+                  </span>
+                  <span className="text-[13px] font-medium tabular-nums text-[var(--green)]">
+                    +{Math.round((ft / HOME_PER_FT - 1) * 100)}% vs. your {money(HOME_PER_FT)}
+                  </span>
                 </div>
                 <button
                   onClick={() => setOpen(i)}
@@ -369,19 +379,46 @@ function Versus({ room, c, n }: { room: PlanRoom; c: Neighbor; n: number }) {
   )
 }
 
+/** A room's photos, one at a time, with arrows and a count when there is more than one. */
+function Gallery({ photos, flip, alt }: { photos: string[]; flip?: boolean; alt: string }) {
+  const [i, setI] = useState(0)
+  const many = photos.length > 1
+  const go = (d: number) => setI((k) => (k + d + photos.length) % photos.length)
+  const arrow = 'absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#1b2a52] shadow-[0_4px_14px_rgba(16,24,40,0.2)] transition-opacity hover:bg-white sm:opacity-0 sm:group-hover:opacity-100'
+  return (
+    <div className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#f3f5f9]">
+      <img src={photos[i]} alt={`${alt}, photo ${i + 1} of ${photos.length}`} className={cn('size-full object-cover', flip && '-scale-x-100')} />
+      {many && (
+        <>
+          <button onClick={() => go(-1)} aria-label="Previous photo" className={cn(arrow, 'left-3')}>
+            <ChevronLeft className="size-5" />
+          </button>
+          <button onClick={() => go(1)} aria-label="Next photo" className={cn(arrow, 'right-3')}>
+            <ChevronRight className="size-5" />
+          </button>
+          <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium tabular-nums text-white backdrop-blur-md">
+            {i + 1} / {photos.length}
+          </span>
+        </>
+      )}
+    </div>
+  )
+}
+
 function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number; onClose: () => void }) {
   const [n, setN] = useState(start)
   const c = NEIGHBORS[n]
+  const step = (d: number) => setN((i) => (i + d + NEIGHBORS.length) % NEIGHBORS.length)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowRight') setN((i) => (i + 1) % NEIGHBORS.length)
-      if (e.key === 'ArrowLeft') setN((i) => (i + NEIGHBORS.length - 1) % NEIGHBORS.length)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [onClose])
-  const mine = room.nearby[n]
+  const theirs = room.nearby[n]
+  const next = NEIGHBORS[(n + 1) % NEIGHBORS.length]
+  const round = 'grid size-9 shrink-0 place-items-center rounded-full text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#f3f5f9]'
   return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-[#1b1f4f]/40 backdrop-blur-[2px] sm:items-center sm:p-6" onClick={onClose}>
       <div
@@ -391,31 +428,32 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
         onClick={(e) => e.stopPropagation()}
         className="rp-menu flex max-h-[94dvh] w-full max-w-[1080px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_-12px_rgba(27,31,79,0.35)] sm:rounded-3xl"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eef0f4] px-6 py-4">
-          <h2 className="text-[18px] font-medium leading-7 text-[#1b2a52]">Compare {room.word}s</h2>
-          <div className="flex items-center gap-3">
-            <div className="flex gap-1 rounded-full bg-[#f3f5f9] p-1" role="radiogroup" aria-label="Nearby home">
-              {NEIGHBORS.map((h, i) => (
-                <button
-                  key={h.address}
-                  role="radio"
-                  aria-checked={n === i}
-                  onClick={() => setN(i)}
-                  className={cn('rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors', n === i ? 'bg-[#1b2a52] text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-                >
-                  {h.address}
-                </button>
-              ))}
-            </div>
+        {/* which home, and the way to the others */}
+        <div className="flex items-center justify-between gap-4 border-b border-[#eef0f4] px-6 py-4">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[13px] text-[#8f94a1]">Your {room.word} compared with</span>
+            <h2 className="truncate text-[20px] font-medium leading-7 text-[#1b2a52]">{c.address}</h2>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button onClick={() => step(-1)} aria-label="Previous home" className={round}>
+              <ChevronLeft className="size-4" />
+            </button>
+            <span className="w-12 text-center text-[13px] font-medium tabular-nums text-[#5b5f6e]">
+              {n + 1} of {NEIGHBORS.length}
+            </span>
+            <button onClick={() => step(1)} aria-label="Next home" className={round}>
+              <ChevronRight className="size-4" />
+            </button>
+            <span className="mx-1 h-6 w-px bg-[#eef0f4]" />
             <button onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full text-[#5b5f6e] transition-colors hover:bg-[var(--line-soft)]">
               <X className="size-5" />
             </button>
           </div>
         </div>
-        <div className="flex flex-col gap-8 overflow-y-auto p-6">
+        <div key={c.address} className="flex animate-[roomIn_300ms_ease-out] flex-col gap-8 overflow-y-auto p-6">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <figure className="flex flex-col gap-3">
-              <img src={room.photo} alt={`Your ${room.word}`} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              <Gallery photos={[room.photo]} alt={`Your ${room.word}`} />
               <figcaption className="flex items-center justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="text-[16px] font-medium leading-6">Your {room.word}</span>
@@ -426,8 +464,8 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
                 </span>
               </figcaption>
             </figure>
-            <figure key={c.address} className="flex flex-col gap-3">
-              <img src={mine.photo ?? c.photo} alt={`The ${room.word} at ${c.address}`} className={cn('aspect-[4/3] w-full rounded-2xl object-cover', mine.flip && '-scale-x-100')} />
+            <figure className="flex flex-col gap-3">
+              <Gallery photos={theirs.photos ?? [c.photo ?? room.photo]} flip={theirs.flip} alt={`The ${room.word} at ${c.address}`} />
               <figcaption className="flex items-center justify-between gap-3">
                 <span className="flex flex-col">
                   <span className="text-[16px] font-medium leading-6">{c.address}</span>
@@ -442,6 +480,9 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
             </figure>
           </div>
           <Versus room={room} c={c} n={n} />
+          <button onClick={() => step(1)} className="group flex items-center gap-1.5 self-end text-[15px] font-medium text-[var(--blue)] hover:underline">
+            Next home: {next.address} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </button>
         </div>
       </div>
     </div>,
@@ -638,7 +679,7 @@ export function RoomPlan({ room: key, open, close }: { room: Room; open: (r: Roo
         </div>
       </aside>
       {/* right: scrolls */}
-      <div ref={pane} className="min-w-0 px-4 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:pl-12 lg:pr-10 lg:pt-[30px]">
+      <div ref={pane} className="min-w-0 px-4 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:pl-12 lg:pr-10 lg:pt-[104px]">
         <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 bg-white/95 px-4 py-3 backdrop-blur-md sm:-mx-10 sm:px-10 lg:hidden">
           <span className="self-start">
             <BackButton onClick={close} />

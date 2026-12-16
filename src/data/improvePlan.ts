@@ -36,8 +36,8 @@ export type PlanRoom = {
   /** this room next to the same room in updated homes nearby */
   versus: { feature: string; yours: string; theirs: string }[]
   /** the same room in each of the best-selling homes nearby (in the order of NEIGHBORS in RoomPlan): its
-   *  photo when we have one, and which of the `versus` features it has. `flip` mirrors a stand-in photo. */
-  nearby: { photo?: string; flip?: boolean; has: boolean[] }[]
+   *  photos when we have them, and which of the `versus` features it has. `flip` mirrors stand-in photos. */
+  nearby: { photos?: string[]; flip?: boolean; has: boolean[] }[]
 }
 
 const item = (name: string) => ITEMS.find((i) => i.name === name)!
@@ -82,9 +82,9 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Lighting', yours: 'Ceiling fan, one pendant', theirs: 'Recessed and pendants' },
     ],
     nearby: [
-      { photo: kitchenUpdated, has: [true, true, true, true] },
-      { photo: kitchenGalley, has: [true, true, true, false] },
-      { photo: kitchenUpdated, flip: true, has: [false, true, true, true] },
+      { photos: [kitchenUpdated, kitchenGalley], has: [true, true, true, true] },
+      { photos: [kitchenGalley, kitchenUpdated], has: [true, true, true, false] },
+      { photos: [kitchenUpdated, kitchenGalley], flip: true, has: [false, true, true, true] },
     ],
   },
   {
@@ -151,7 +151,7 @@ export const PLAN: PlanRoom[] = [
       { feature: 'Lighting', yours: 'Brass fixtures, fans', theirs: 'Modern and recessed' },
       { feature: 'Doors', yours: 'Mixed styles', theirs: 'Matching doors and handles' },
     ],
-    nearby: [{ photo: livingUpdated, has: [true, true, true, true] }, { has: [true, true, true, false] }, { has: [true, false, true, true] }],
+    nearby: [{ photos: [livingUpdated], has: [true, true, true, true] }, { has: [true, true, true, false] }, { has: [true, false, true, true] }],
   },
   {
     key: 'exterior',
