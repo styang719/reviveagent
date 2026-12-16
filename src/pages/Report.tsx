@@ -152,9 +152,13 @@ function Values({ selected }: { selected: Opp[] }) {
 
 function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:pb-1 lg:top-6 lg:h-[calc(100dvh-40px)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]">
       <div className="flex flex-col gap-3">
-        <button onClick={onPhotos} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
+        {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
+        <button
+          onClick={onPhotos}
+          className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:transition-[height] lg:duration-500 lg:ease-out', scrolled ? 'lg:h-[132px]' : 'lg:h-[198px]')}
+        >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
           <span className="absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{HOME.photoCount} photos</span>
         </button>

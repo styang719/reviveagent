@@ -1,7 +1,7 @@
-import { ArrowLeftRight, ArrowRight, Info } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { CompareDialog, type Room } from '@/components/report/CompareDialog'
+import { ArrowRight, Info } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
 import { ADDED } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -27,9 +27,6 @@ const NEED = {
   refresh: { label: 'Light refresh', cls: 'bg-white text-[#3e62b6]', dot: 'bg-[#3e62b6]' },
   reno: { label: 'Renovation', cls: 'bg-white text-[#a8641a]', dot: 'bg-[#d08a2e]' },
 } as const
-const RANK = { Excellent: 5, Great: 4, Good: 3, Fair: 2, Poor: 1 } as const
-// the updated homes in the best condition, best first: what each area is compared with
-const BEST = COMPS.filter((c) => c.kind === 'arv').sort((a, b) => RANK[b.condition] - RANK[a.condition] || a.distMi - b.distMi).slice(0, 3)
 const AREAS: { name: string; room: Room; photo: string; yours: number; best: number; note: string }[] = [
   { name: 'Kitchen', room: 'kitchen', photo: kitchen.src, yours: 2, best: 4, note: 'Original cabinets and laminate counters.' },
   { name: 'Bathrooms', room: 'bath', photo: bath.src, yours: 2, best: 4, note: 'Dated tile, fixtures and vanities.' },
@@ -182,7 +179,7 @@ function ScoreRow() {
 }
 
 export function ConditionAnalysis() {
-  const [open, setOpen] = useState<Room | null>(null)
+  const navigate = useNavigate()
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -198,7 +195,7 @@ export function ConditionAnalysis() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="text-[18px] font-medium leading-7">Condition by area</h3>
-            <p className="text-[14px] leading-5 text-[#5b5f6e]">Open an area to compare it with the best-condition homes that sold nearby.</p>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">Open an area to see where the opportunity lies and what it costs.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[480px]:grid-cols-2 @min-[860px]:grid-cols-4">
@@ -207,7 +204,7 @@ export function ConditionAnalysis() {
             return (
               <button
                 key={a.name}
-                onClick={() => setOpen(a.room)}
+                onClick={() => navigate(`/report/improve/${a.room}`)}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white text-left transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
               >
                 <div className="relative aspect-video overflow-hidden">
@@ -217,7 +214,7 @@ export function ConditionAnalysis() {
                     {NEED[need(gap)].label}
                   </span>
                   <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/90 px-3 py-1.5 text-[13px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-                    <ArrowLeftRight className="size-3.5" /> Compare
+                    View plan <ArrowRight className="size-3.5" />
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2.5 p-4">
@@ -248,15 +245,6 @@ export function ConditionAnalysis() {
       <div className="pt-10">
         <ValueStrip />
       </div>
-      {open && (
-        <CompareDialog
-          comps={BEST}
-          initialTab={open}
-          title={`Compare your ${AREAS.find((a) => a.room === open)!.name.toLowerCase()}`}
-          subtitle="Side by side with the best-condition homes that sold nearby."
-          onClose={() => setOpen(null)}
-        />
-      )}
     </div>
   )
 }

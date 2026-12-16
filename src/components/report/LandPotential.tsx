@@ -95,21 +95,21 @@ const BILLS_URL = 'https://leginfo.legislature.ca.gov/'
 /** A navy note over the section: new state housing bills that could widen what the lot allows. */
 export function BillsBanner() {
   return (
-    <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-4 text-white @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
+    <div className="relative mt-2 flex flex-col gap-4 overflow-hidden rounded-2xl bg-[#f3f5f9] px-5 py-4 text-[#1b2a52] @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:gap-5">
       <div className="relative flex flex-1 items-start gap-3.5 @min-[640px]:items-center">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-white">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52] shadow-[0_1px_3px_rgba(16,24,40,0.08)]">
           <Landmark className="size-[18px]" strokeWidth={1.75} />
         </span>
         <span className="flex flex-col gap-0.5">
           <span className="text-[15px] font-semibold leading-6">3 Senate bills may unlock opportunities for your property</span>
-          <span className="text-[13px] leading-5 text-white/70">See how housing legislation could expand what you can build.</span>
+          <span className="text-[13px] leading-5 text-[#5b5f6e]">See how housing legislation could expand what you can build.</span>
         </span>
       </div>
       <a
         href={BILLS_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
+        className="relative flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#b6bdca]"
       >
         See the bills <ArrowUpRight className="size-4" />
         <span className="sr-only">(opens in a new tab)</span>

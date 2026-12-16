@@ -25,7 +25,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, active, setActive }: { parts: { key: Part; value: number }[]; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: number }[]; more: number; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -57,7 +57,6 @@ function Donut({ parts, active, setActive }: { parts: { key: Part; value: number
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Potential proceeds after improvements</span>
           <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(ARV)}</span>
         </div>
-        <span className="mt-1 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47]">+{fmt(ADDED)} value increase</span>
       </div>
 
       <div className="grid flex-1 grid-cols-1 items-center gap-6 px-5 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8 @min-[480px]/donut:px-7">
@@ -91,6 +90,10 @@ function Donut({ parts, active, setActive }: { parts: { key: Part; value: number
             <span className="text-[15px] text-[#5b5f6e]">{SLICES[focus?.key ?? 'pocket'].label}</span>
             <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[focus?.key ?? 'pocket'].tone)}>{short((focus ?? parts[0]).value)}</span>
             <span className="text-[14px] tabular-nums text-[#8f94a1]">{pct((focus ?? parts[0]).value)}% of the sale</span>
+            {/* what improving adds to the take-home, next to selling as it is today */}
+            <span className={cn('mt-3 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47] transition-opacity', focus && focus.key !== 'pocket' && 'opacity-0')}>
+              +{short(more)} vs. selling as-is
+            </span>
           </div>
         </div>
 
@@ -177,6 +180,9 @@ export function HomeFinances() {
   const selling = ARV * SELLING
   const costs = COST + selling
   const pocket = Math.max(0, ARV - mortgage - costs)
+  // selling today without the work: the as-is value, less the mortgage and the cost of selling
+  const asIsPocket = Math.max(0, AS_IS - mortgage - AS_IS * SELLING)
+  const more = pocket - asIsPocket
 
   // the ring is centred on the sale price its slices split
   const summary = (
@@ -187,6 +193,7 @@ export function HomeFinances() {
           { key: 'costs', value: costs },
           { key: 'mortgage', value: mortgage },
         ]}
+        more={more}
         active={active}
         setActive={setActive}
       />
@@ -232,7 +239,10 @@ export function HomeFinances() {
             <Sub label="Renovation" value={`−${fmt(COST)}`} />
             <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(selling)}`} />
           </Row>
-          <Row dot="pocket" label="In your pocket" value={fmt(pocket)} strong teal />
+          <Row dot="pocket" label="In your pocket" value={fmt(pocket)} strong teal>
+            <Sub label="If you sell as-is" value={fmt(asIsPocket)} />
+            <Sub label="More in your pocket" value={`+${fmt(more)}`} teal />
+          </Row>
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
               onClick={() => setOpen(true)}
