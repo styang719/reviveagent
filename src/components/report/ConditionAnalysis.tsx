@@ -1,6 +1,6 @@
 import { ArrowRight, Info } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
 import { ADDED } from '@/data/renovation'
@@ -179,7 +179,7 @@ function ScoreRow() {
 }
 
 export function ConditionAnalysis() {
-  const navigate = useNavigate()
+  const [, setParams] = useSearchParams()
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -204,7 +204,12 @@ export function ConditionAnalysis() {
             return (
               <button
                 key={a.name}
-                onClick={() => navigate(`/report/improve/${a.room}`)}
+                onClick={() =>
+                  setParams((p) => {
+                    p.set('room', a.room)
+                    return p
+                  })
+                }
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white text-left transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
               >
                 <div className="relative aspect-video overflow-hidden">

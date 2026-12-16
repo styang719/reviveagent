@@ -21,6 +21,9 @@ import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { PLAN } from '@/data/improvePlan'
+import { RoomPlan } from '@/components/report/RoomPlan'
+import type { Room } from '@/components/report/CompareDialog'
 
 // Report v6 from Figma ("Report v6 — sticky summary"), as a working page: a pinned summary on the left
 // (photo, values, a static section index) and the report on the right. Picking opportunities updates the
@@ -150,9 +153,9 @@ function Values({ selected }: { selected: Opp[] }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean }) {
+function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, room, openRoom, closeRoom }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; room: Room | null; openRoom: (r: Room) => void; closeRoom: () => void }) {
   return (
-    <aside className="flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]">
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:h-[calc(100dvh-72px)] lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', room && 'max-lg:hidden')}>
       <div className="flex flex-col gap-3">
         {/* once the reader scrolls, the photo eases a little shorter to make room for the section list */}
         <button
@@ -180,11 +183,32 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
         inert={!scrolled}
         className={cn(
           'hidden flex-col gap-1 border-t border-[var(--brand-primary-border-subtle)] pt-4 transition-[opacity,transform] duration-500 ease-out',
-          sections.length > 0 && 'lg:flex',
+          (sections.length > 0 || room) && 'lg:flex',
           scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        {sections.map((s) => (
+        {/* in a room plan, the list becomes the rooms, with the way back on top */}
+        {room && (
+          <>
+            <button onClick={closeRoom} className="group mb-1 flex items-center gap-1.5 py-[3px] text-left text-[14px] leading-5 text-[#5b5f6e] transition-colors hover:text-[var(--ink)]">
+              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Back to your report
+            </button>
+            {PLAN.map((r) => (
+              <button
+                key={r.key}
+                onClick={() => openRoom(r.key)}
+                className={cn('flex items-center justify-between gap-3 py-[3px] text-left text-[14px] leading-5 transition-colors', room === r.key ? 'font-medium text-[var(--ink)]' : 'text-[#8f94a1] hover:text-[var(--ink)]')}
+              >
+                <span className="flex items-center gap-1.5">
+                  {room === r.key && <span>→</span>}
+                  {r.name}
+                </span>
+                <span className="tabular-nums">{r.cost ? `$${Math.round(r.cost / 1e3)}K` : '—'}</span>
+              </button>
+            ))}
+          </>
+        )}
+        {!room && sections.map((s) => (
           <button
             key={s.id}
             onClick={() => go(s.id)}
@@ -591,7 +615,9 @@ function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'land' ? 'land' : 'home'
-  const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab])
+  // a room's improvement plan, opened from a "Condition by area" card, takes over the right column
+  const room = (PLAN.some((r) => r.key === params.get('room')) ? params.get('room') : null) as Room | null
+  const sections = useMemo<readonly Section[]>(() => (room ? [] : variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab, room])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
@@ -647,6 +673,26 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
     if (id === 'overview') scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })
     else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+  const openRoom = (r: Room) =>
+    setParams(
+      (p) => {
+        p.set('room', r)
+        return p
+      },
+      { replace: !!room },
+    )
+  const closeRoom = () =>
+    setParams((p) => {
+      p.delete('room')
+      return p
+    })
+  // opening a room starts it at the top; leaving one returns to the condition section it came from
+  const lastRoom = useRef(room)
+  useEffect(() => {
+    if (room) scroller.current?.scrollTo({ top: 0 })
+    else if (lastRoom.current) setTimeout(() => document.getElementById('condition')?.scrollIntoView({ block: 'start' }), 60)
+    lastRoom.current = room
+  }, [room])
   const toggle = (k: OppKey) =>
     setPicked((s) => {
       const n = new Set(s)
@@ -664,9 +710,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled || !!room} room={room} openRoom={openRoom} closeRoom={closeRoom} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
-            {detail ? (
+            {room && !detail ? (
+              <RoomPlan room={room} open={openRoom} close={closeRoom} />
+            ) : detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
                   <ArrowLeft className="size-4" /> Back to your report

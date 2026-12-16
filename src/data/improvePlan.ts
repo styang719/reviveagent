@@ -1,5 +1,7 @@
 import { ITEMS } from '@/data/renovation'
 import type { Room } from '@/components/report/CompareDialog'
+import kitchenUpdated from '@/assets/cases/case-5.jpg'
+import livingUpdated from '@/assets/cases/case-6.jpg'
 
 // The improvement plan, room by room: where the opportunity lies and what the work costs. Sample results from
 // the AI photo analysis; each room's cost lines add up to its estimate in renovation.ts.
@@ -16,9 +18,16 @@ export type PlanRoom = {
   cost: number
   value: number
   summary: string
-  /** where the opportunity lies (or, for a room that is ready, what is already working) */
-  findings: { title: string; text: string }[]
+  /** how long the work typically takes */
+  weeks: string
+  /** where the opportunity lies (or, for a room that is ready, what is already working), each pinned to a
+   *  spot on the room's photo as x and y percentages of a 4:3 crop */
+  findings: { title: string; text: string; at: [number, number] }[]
   costs: { item: string; cost: number }[]
+  /** the same room in an updated home that sold nearby, when we have a photo of it */
+  neighborPhoto?: string
+  /** this room next to the same room in updated homes nearby */
+  versus: { feature: string; yours: string; theirs: string }[]
 }
 
 const item = (name: string) => ITEMS.find((i) => i.name === name)!
@@ -36,11 +45,13 @@ export const PLAN: PlanRoom[] = [
     photos: 6,
     ...base('Kitchen'),
     summary: 'Solid layout with original finishes. The kitchen is where buyers nearby see the biggest gap.',
+    weeks: '8–10 weeks',
+    neighborPhoto: kitchenUpdated,
     findings: [
-      { title: 'Original cabinets', text: 'Painted oak doors from the 1990s. Updated kitchens nearby have flat-panel, soft-close cabinets.' },
-      { title: 'Laminate counters', text: 'Stone counters and a full backsplash are standard in the homes that sold best.' },
-      { title: 'Older appliances', text: 'A matched stainless suite tells buyers the kitchen is move-in ready.' },
-      { title: 'Dim lighting', text: 'Recessed and pendant lights make the room feel larger and brighter.' },
+      { title: 'Original cabinets', text: 'Painted oak doors from the 1990s. Updated kitchens nearby have flat-panel, soft-close cabinets.', at: [62, 28] },
+      { title: 'Laminate counters', text: 'Stone counters and a full backsplash are standard in the homes that sold best.', at: [52, 60] },
+      { title: 'Older appliances', text: 'A matched stainless suite tells buyers the kitchen is move-in ready.', at: [74, 50] },
+      { title: 'Dim lighting', text: 'Recessed and pendant lights make the room feel larger and brighter.', at: [25, 13] },
     ],
     costs: [
       { item: 'Cabinets and hardware', cost: 58_000 },
@@ -51,6 +62,12 @@ export const PLAN: PlanRoom[] = [
       { item: 'Plumbing and sink', cost: 9_000 },
       { item: 'Design, permits and labor', cost: 34_000 },
     ],
+    versus: [
+      { feature: 'Cabinets', yours: 'Original painted oak', theirs: 'Flat-panel, soft-close' },
+      { feature: 'Counters', yours: 'Laminate', theirs: 'Quartz with full backsplash' },
+      { feature: 'Appliances', yours: 'Mixed, older', theirs: 'Matched stainless suite' },
+      { feature: 'Lighting', yours: 'Ceiling fan, one pendant', theirs: 'Recessed and pendants' },
+    ],
   },
   {
     key: 'bath',
@@ -59,11 +76,12 @@ export const PLAN: PlanRoom[] = [
     photos: 5,
     ...base('Bathrooms'),
     summary: 'Three baths with dated tile and fixtures. Updated baths are one of the first things buyers notice.',
+    weeks: '6–8 weeks',
     findings: [
-      { title: 'Dated tile', text: 'Small beige tile on floors and walls. Large-format tile reads as new and is easier to clean.' },
-      { title: 'Builder-grade vanities', text: 'Single-sink vanities with cultured marble tops. Homes that sold best have stone-topped double vanities.' },
-      { title: 'Tub and shower combos', text: 'A glass walk-in shower in the primary bath is what buyers here expect.' },
-      { title: 'Weak lighting and fans', text: 'New lighting and quiet ventilation make small rooms feel fresh.' },
+      { title: 'Dated tile', text: 'Small beige tile on floors and walls. Large-format tile reads as new and is easier to clean.', at: [82, 38] },
+      { title: 'Builder-grade vanities', text: 'Single-sink vanities with cultured marble tops. Homes that sold best have stone-topped double vanities.', at: [25, 68] },
+      { title: 'Tub and shower combos', text: 'A glass walk-in shower in the primary bath is what buyers here expect.', at: [68, 56] },
+      { title: 'Weak lighting and fans', text: 'New lighting and quiet ventilation make small rooms feel fresh.', at: [38, 10] },
     ],
     costs: [
       { item: 'Tile floors and showers', cost: 46_000 },
@@ -73,6 +91,12 @@ export const PLAN: PlanRoom[] = [
       { item: 'Lighting and ventilation', cost: 8_000 },
       { item: 'Design, permits and labor', cost: 28_000 },
     ],
+    versus: [
+      { feature: 'Tile', yours: 'Small beige tile', theirs: 'Large-format porcelain' },
+      { feature: 'Vanity', yours: 'Single sink, cultured marble', theirs: 'Double sink, stone top' },
+      { feature: 'Shower', yours: 'Tub and shower combo', theirs: 'Glass walk-in shower' },
+      { feature: 'Lighting', yours: 'Single overhead light', theirs: 'Sconces and a quiet fan' },
+    ],
   },
   {
     key: 'interior',
@@ -81,11 +105,13 @@ export const PLAN: PlanRoom[] = [
     photos: 9,
     ...base('Interiors'),
     summary: 'Good bones and sound hardwood. Paint, floors and lighting are a light lift with a strong return.',
+    weeks: '3–4 weeks',
+    neighborPhoto: livingUpdated,
     findings: [
-      { title: 'Worn paint', text: 'Scuffed walls in warm tones. A fresh, light neutral photographs best and appeals to most buyers.' },
-      { title: 'Tired hardwood', text: 'The floors are sound but worn. Refinishing brings them back for a fraction of new floors.' },
-      { title: 'Dated light fixtures', text: 'Brass fixtures and ceiling fans. Simple modern lighting lifts every room.' },
-      { title: 'Mismatched doors and hardware', text: 'Consistent doors and handles make the home feel finished.' },
+      { title: 'Worn paint', text: 'Scuffed walls in warm tones. A fresh, light neutral photographs best and appeals to most buyers.', at: [28, 25] },
+      { title: 'Tired hardwood', text: 'The floors are sound but worn. Refinishing brings them back for a fraction of new floors.', at: [30, 85] },
+      { title: 'Dated light fixtures', text: 'Brass fixtures and ceiling fans. Simple modern lighting lifts every room.', at: [53, 21] },
+      { title: 'Mismatched doors and hardware', text: 'Consistent doors and handles make the home feel finished.', at: [9, 47] },
     ],
     costs: [
       { item: 'Interior paint', cost: 22_000 },
@@ -94,6 +120,12 @@ export const PLAN: PlanRoom[] = [
       { item: 'Doors and hardware', cost: 7_000 },
       { item: 'Prep and labor', cost: 8_000 },
     ],
+    versus: [
+      { feature: 'Walls', yours: 'Warm tones, scuffed', theirs: 'Fresh light neutral' },
+      { feature: 'Floors', yours: 'Worn hardwood', theirs: 'Refinished hardwood' },
+      { feature: 'Lighting', yours: 'Brass fixtures, fans', theirs: 'Modern and recessed' },
+      { feature: 'Doors', yours: 'Mixed styles', theirs: 'Matching doors and handles' },
+    ],
   },
   {
     key: 'exterior',
@@ -101,12 +133,18 @@ export const PLAN: PlanRoom[] = [
     word: 'exteriors',
     photos: 4,
     ...base('Exteriors'),
-    summary: 'The outside already matches the homes that sold best nearby. No work needed here.',
+    summary: 'Roof, siding and landscaping are all in good shape. Spend your budget inside, where it adds the most.',
+    weeks: 'None',
     findings: [
-      { title: 'Roof and siding', text: 'Both are in good shape, with no visible wear or damage.' },
-      { title: 'Curb appeal', text: 'A welcoming entry and well-kept front yard.' },
-      { title: 'Driveway and paths', text: 'Clean and even, with no cracks that need repair.' },
+      { title: 'Roof and siding', text: 'Both are in good shape, with no visible wear or damage.', at: [62, 17] },
+      { title: 'Curb appeal', text: 'A welcoming entry and well-kept front yard.', at: [57, 67] },
+      { title: 'Driveway and paths', text: 'Clean and even, with no cracks that need repair.', at: [18, 81] },
     ],
     costs: [],
+    versus: [
+      { feature: 'Roof', yours: 'Good shape', theirs: 'Good shape' },
+      { feature: 'Siding and paint', yours: 'Good shape', theirs: 'Good shape' },
+      { feature: 'Front yard', yours: 'Well kept', theirs: 'Well kept' },
+    ],
   },
 ]

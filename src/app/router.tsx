@@ -15,7 +15,6 @@ import Property from '@/pages/Property'
 import ReportMap from '@/pages/ReportMap'
 import Report from '@/pages/Report'
 import ReportComps from '@/pages/ReportComps'
-import ReportImprove from '@/pages/ReportImprove'
 import { Placeholder } from '@/pages/Placeholder'
 import { AppLayout } from './AppLayout'
 import { MobileLayout } from '@/mobile/MobileLayout'
@@ -63,9 +62,6 @@ export const router = createRouter([
   { path: '/report-b/renovation', element: <Report key="b-renovation" variant="b" detail="renovation" />, errorElement: <RouteError /> },
   { path: '/report-b/land', element: <Report key="b-land" variant="b" detail="land" />, errorElement: <RouteError /> },
   { path: '/report/comps', element: <ReportComps />, errorElement: <RouteError /> },
-  // the improvement plan for one room, opened from a "Condition by area" card
-  { path: '/report/improve/:room', element: <ReportImprove />, errorElement: <RouteError /> },
-  { path: '/report/improve', element: <Navigate to="/report/improve/kitchen" replace /> },
   {
     element: <AppLayout />,
     errorElement: <RouteError />,
