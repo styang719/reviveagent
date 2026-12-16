@@ -41,11 +41,11 @@ function SectionHead({ title, text }: { title: string; text?: string }) {
 }
 
 /** Condition dots on the five-step scale, as on the report's value cards. */
-function Dots({ level, dark }: { level: number; dark?: boolean }) {
+function Dots({ level, dark, teal }: { level: number; dark?: boolean; teal?: boolean }) {
   return (
     <span className="flex gap-1.5" aria-label={`${level} of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={cn('size-2 rounded-full', i <= level ? (dark ? 'bg-[#5fd3c3]' : 'bg-[#1b2a52]') : dark ? 'bg-white/20' : 'bg-[#dfe3ec]')} />
+        <span key={i} className={cn('size-2 rounded-full', i <= level ? (dark ? 'bg-[#5fd3c3]' : teal ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : dark ? 'bg-white/20' : 'bg-[#dfe3ec]')} />
       ))}
     </span>
   )
@@ -347,7 +347,7 @@ function Neighbors({ room }: { room: PlanRoom }) {
 function Versus({ room, c, n }: { room: PlanRoom; c: Neighbor; n: number }) {
   const has = room.nearby[n].has
   // each row: the feature on top, then the two values in the same two columns as the photos above
-  const row = 'flex flex-col gap-1.5 border-t border-[#eef0f4] py-4'
+  const row = 'flex flex-col gap-0.5 border-t border-[#eef0f4] py-2.5'
   const label = 'text-[13px] text-[#8f94a1]'
   const cols = 'grid grid-cols-2 items-start gap-5'
   return (
@@ -475,8 +475,8 @@ function CompareModal({ room, start, onClose }: { room: PlanRoom; start: number;
                     Sold {c.price} on {c.sold} · {c.distMi} mi away
                   </span>
                 </span>
-                <span className="flex items-center gap-2 text-[13px] font-medium text-[#1b2a52]">
-                  {c.condition} <Dots level={RANK[c.condition]} />
+                <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--green)]">
+                  {c.condition} <Dots level={RANK[c.condition]} teal />
                 </span>
               </figcaption>
             </figure>
