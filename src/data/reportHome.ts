@@ -29,22 +29,22 @@ export const HOME: MapPhotosHome = {
 
 export const COMPS: MapComp[] = [
   { address: '23 Emerald Glen', kind: 'arv', price: '$5.71M', sold: 'Oct 4', beds: 4, baths: 3, sqft: '3,237', distMi: 0.4, bearing: 210, condition: 'Excellent', photo: comp1 },
-  { address: '902 Elm St', kind: 'asis', price: '$3.98M', sold: 'Aug 28', beds: 3, baths: 3, sqft: '3,050', distMi: 0.3, bearing: 40, condition: 'Good', photo: colonial },
-  { address: '118 Laurel Ave', kind: 'asis', price: '$3.41M', sold: 'Sep 12', beds: 4, baths: 2, sqft: '3,410', distMi: 0.6, bearing: 95, condition: 'Poor', photo: comp3 },
-  { address: '56 Hillcrest Ct', kind: 'arv', price: '$4.62M', sold: 'Sep 30', beds: 4, baths: 3, sqft: '3,480', distMi: 0.45, bearing: 330, condition: 'Good', photo: craftsman },
+  { address: '902 Elm St', kind: 'asis', price: '$3.98M', sold: 'Aug 28', beds: 3, baths: 3, sqft: '3,050', distMi: 0.3, bearing: 40, condition: 'Fair', photo: colonial },
+  { address: '118 Laurel Ave', kind: 'asis', price: '$3.41M', sold: 'Sep 12', beds: 4, baths: 2, sqft: '3,410', distMi: 0.6, bearing: 95, condition: 'Fair', photo: comp3 },
+  { address: '56 Hillcrest Ct', kind: 'arv', price: '$4.62M', sold: 'Sep 30', beds: 4, baths: 3, sqft: '3,480', distMi: 0.45, bearing: 330, condition: 'Great', photo: craftsman },
   { address: '310 Oakview Way', kind: 'asis', price: '$4.15M', sold: 'Jul 19', beds: 4, baths: 2.5, sqft: '3,120', distMi: 0.5, bearing: 150, condition: 'Fair', photo: ranch },
   { address: '775 Ridgecrest Rd', kind: 'arv', price: '$5.24M', sold: 'Nov 2', beds: 5, baths: 3.5, sqft: '3,890', distMi: 0.55, bearing: 265, condition: 'Excellent', photo: spanish },
   { address: '41 Alameda Ter', kind: 'asis', price: '$3.76M', sold: 'Aug 7', beds: 3, baths: 2, sqft: '2,940', distMi: 0.6, bearing: 15, condition: 'Fair', photo: comp3 },
-  { address: '1290 Summit Pl', kind: 'arv', price: '$4.88M', sold: 'Oct 21', beds: 4, baths: 3.5, sqft: '3,610', distMi: 0.35, bearing: 120, condition: 'Good', photo: comp1 },
+  { address: '1290 Summit Pl', kind: 'arv', price: '$4.88M', sold: 'Oct 21', beds: 4, baths: 3.5, sqft: '3,610', distMi: 0.35, bearing: 120, condition: 'Great', photo: comp1 },
 ]
 
 /** Larger homes that sold nearby: what the home could be with added floor area (sample sales). */
 export const BIG_COMPS: MapComp[] = [
   { address: '18 Brittan Heights', kind: 'arv', price: '$7.12M', sold: 'Oct 12', beds: 5, baths: 4.5, sqft: '5,240', distMi: 0.5, bearing: 70, condition: 'Excellent', photo: spanish },
   { address: '604 Club Dr', kind: 'arv', price: '$6.78M', sold: 'Sep 3', beds: 5, baths: 4, sqft: '5,060', distMi: 0.7, bearing: 300, condition: 'Excellent', photo: comp1 },
-  { address: '2215 Melendy Dr', kind: 'arv', price: '$6.45M', sold: 'Aug 22', beds: 5, baths: 4, sqft: '4,980', distMi: 0.8, bearing: 185, condition: 'Good', photo: craftsman },
+  { address: '2215 Melendy Dr', kind: 'arv', price: '$6.45M', sold: 'Aug 22', beds: 5, baths: 4, sqft: '4,980', distMi: 0.8, bearing: 185, condition: 'Great', photo: craftsman },
   { address: '97 Crestview Ct', kind: 'arv', price: '$7.36M', sold: 'Nov 6', beds: 6, baths: 5, sqft: '5,410', distMi: 0.3, bearing: 20, condition: 'Excellent', photo: colonial },
-  { address: '330 Wessex Way', kind: 'arv', price: '$6.92M', sold: 'Jul 30', beds: 5, baths: 4.5, sqft: '5,180', distMi: 0.65, bearing: 235, condition: 'Good', photo: ranch },
+  { address: '330 Wessex Way', kind: 'arv', price: '$6.92M', sold: 'Jul 30', beds: 5, baths: 4.5, sqft: '5,180', distMi: 0.65, bearing: 235, condition: 'Great', photo: ranch },
 ]
 
 /** The home's facts for the address block and the "All property details" dialog (sample record details). */

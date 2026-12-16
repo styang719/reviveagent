@@ -296,7 +296,7 @@ function CompCard({ c, on, toggle, hover, show, compare }: ItemProps) {
     >
       <div className="relative h-[156px] overflow-hidden">
         <img src={c.photo} alt={c.address} className={cn('size-full object-cover transition-[transform,filter] duration-500 group-hover:scale-[1.04]', !on && 'grayscale-[0.6]')} />
-        <span className={cn('absolute left-3 top-3 rounded-full px-2.5 py-[3px] text-[12px] font-medium shadow-sm', k.badge)}>{k.label}</span>
+        <span className={cn('absolute left-3 top-3 rounded-full px-2.5 py-[3px] text-[12px] font-medium shadow-sm', k.badge)}>{c.condition}</span>
         {on && <span className={cn('absolute inset-x-0 bottom-0 py-1.5 text-center text-[12px] font-medium text-white', k.strip)}>{k.strap}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -313,10 +313,9 @@ function CompCard({ c, on, toggle, hover, show, compare }: ItemProps) {
           <span className="text-[12px] text-[#5b5f6e]">{perFt(c)}</span>
         </div>
         <p className="text-[14px] leading-5">{c.address}</p>
-        <dl className="mt-1 grid grid-cols-3 gap-2">
+        <dl className="mt-1 grid grid-cols-2 gap-2">
           <Spec k="Beds / baths" v={`${c.beds} / ${c.baths}`} />
           <Spec k="Living area" v={`${c.sqft} ft²`} />
-          <Spec k="Condition" v={c.condition} />
         </dl>
       </div>
       <div className="flex items-center justify-between gap-2 border-t border-[#eef0f4] px-4 py-3">
@@ -341,7 +340,7 @@ function CompRow({ c, on, toggle, hover, show, compare }: ItemProps) {
     >
       <div className="relative h-[84px] w-[112px] shrink-0 overflow-hidden rounded-xl">
         <img src={c.photo} alt={c.address} className={cn('size-full object-cover', !on && 'grayscale-[0.6]')} />
-        <span className={cn('absolute left-1.5 top-1.5 rounded-full px-2 py-px text-[11px] font-medium shadow-sm', k.badge)}>{k.label}</span>
+        <span className={cn('absolute left-1.5 top-1.5 rounded-full px-2 py-px text-[11px] font-medium shadow-sm', k.badge)}>{c.condition}</span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-baseline gap-2">
@@ -350,7 +349,7 @@ function CompRow({ c, on, toggle, hover, show, compare }: ItemProps) {
         </div>
         <p className="truncate text-[14px] leading-5">{c.address}</p>
         <p className="truncate text-[12px] leading-[18px] text-[#5b5f6e]">
-          {c.beds} bd · {c.baths} ba · {c.sqft} ft² · {c.condition} · sold {c.sold} · {c.distMi} mi
+          {c.beds} bd · {c.baths} ba · {c.sqft} ft² · sold {c.sold} · {c.distMi} mi
         </p>
       </div>
       <div className="flex shrink-0 gap-2">

@@ -27,7 +27,7 @@ const NEED = {
   refresh: { label: 'Light refresh', cls: 'bg-white text-[#3e62b6]', dot: 'bg-[#3e62b6]' },
   reno: { label: 'Renovation', cls: 'bg-white text-[#a8641a]', dot: 'bg-[#d08a2e]' },
 } as const
-const RANK = { Excellent: 4, Good: 3, Fair: 2, Poor: 1 } as const
+const RANK = { Excellent: 5, Great: 4, Good: 3, Fair: 2, Poor: 1 } as const
 // the updated homes in the best condition, best first: what each area is compared with
 const BEST = COMPS.filter((c) => c.kind === 'arv').sort((a, b) => RANK[b.condition] - RANK[a.condition] || a.distMi - b.distMi).slice(0, 3)
 const AREAS: { name: string; room: Room; photo: string; yours: number; best: number; note: string }[] = [

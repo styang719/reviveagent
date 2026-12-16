@@ -29,7 +29,7 @@ export type MapComp = {
   sqft: string
   distMi: number
   bearing: number // degrees clockwise from north, to place it on the map
-  condition: 'Excellent' | 'Good' | 'Fair' | 'Poor'
+  condition: 'Excellent' | 'Great' | 'Good' | 'Fair' | 'Poor'
   kind?: 'asis' | 'arv' // as-is comps set today's value; ARV (after-repair value) comps set the potential value
   photo?: string
 }
@@ -224,7 +224,7 @@ function useReveal(maxMi: number) {
 }
 
 function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
-  const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
+  const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Great: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
   return (
     <div className="relative w-[248px] overflow-hidden rounded-[12px] bg-white shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
       {c.photo && <img src={c.photo} alt={c.address} className="h-[104px] w-full object-cover" />}
@@ -234,7 +234,6 @@ function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
       <div className="p-3 text-left">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-1.5">
-            {c.kind && <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', c.kind === 'arv' ? 'bg-[var(--green)] text-white' : 'bg-[#eef0f3] text-[#5b5f6e]')}>{c.kind === 'arv' ? 'ARV' : 'As-is'}</span>}
             <span className={cn('rounded-full px-2 py-0.5 text-[12px] font-medium', tone)}>{c.condition}</span>
           </span>
           <span className="text-[12px] text-[var(--muted)]">{c.distMi} mi away</span>
