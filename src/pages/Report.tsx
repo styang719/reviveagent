@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
 import { cn } from '@/lib/utils'
@@ -10,7 +10,6 @@ import { LandPotential } from '@/components/report/LandPotential'
 import { HomeFinances } from '@/components/report/HomeFinances'
 import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
-import { OpportunityCards } from '@/components/report/OpportunityCards'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
@@ -83,11 +82,16 @@ const SECTIONS = [
 ] as const
 type SectionId = (typeof SECTIONS)[number]['id']
 type Section = { id: SectionId; label: string }
-// version B folds home and land potential into one opportunities section
-const SECTIONS_B: Section[] = [
+// version B splits the report into two tabs: improving the home, and making the most of the land
+const SECTIONS_HOME: Section[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'condition', label: 'Opportunities' },
+  { id: 'condition', label: 'Home potential' },
   { id: 'equity', label: 'Home finances' },
+  { id: 'projects', label: 'Projects near you' },
+]
+const SECTIONS_LAND: Section[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'land', label: 'Land potential' },
   { id: 'projects', label: 'Projects near you' },
 ]
 
@@ -434,21 +438,67 @@ function Comps({ onMap }: { onMap: () => void }) {
 
 /* ---------- page ---------- */
 
-// a prototype-only switch, floating at the top, to flip between the two report directions on one link
-function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
+type Tab = 'home' | 'land'
+const TABS: [Tab, string][] = [
+  ['home', 'Improve your home'],
+  ['land', 'Optimize your land'],
+]
+
+function Pill({ on, onClick, label, children }: { on: boolean; onClick: () => void; label?: string; children: React.ReactNode }) {
+  return (
+    <button
+      role="radio"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      className={cn('h-8 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors sm:px-4', on ? 'bg-[#1b2a52] text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+    >
+      {children}
+    </button>
+  )
+}
+
+// the bar floating at the top: the prototype version switch, and in version B the two report tabs beside it
+function TopSwitch({ variant, tab, setTab }: { variant: 'a' | 'b'; tab: Tab; setTab: (t: Tab) => void }) {
   const navigate = useNavigate()
   return (
-    <div className="fixed left-1/2 top-3 z-[1500] flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden" role="radiogroup" aria-label="Prototype version">
-      {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
+    <div className="fixed left-1/2 top-3 z-[1500] flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#e3e7ef] bg-white/90 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.08)] backdrop-blur print:hidden">
+      <div className="flex items-center gap-1" role="radiogroup" aria-label="Prototype version">
+        {([['a', 'A', '/report'], ['b', 'B', '/report-b']] as const).map(([k, label, to]) => (
+          <Pill key={k} on={variant === k} label={`Version ${label}`} onClick={() => variant !== k && navigate(to)}>
+            <span className={cn(variant === 'b' ? 'hidden' : 'hidden sm:inline')}>Version </span>
+            {label}
+          </Pill>
+        ))}
+      </div>
+      {variant === 'b' && (
+        <>
+          <span aria-hidden className="mx-1 hidden h-5 w-px bg-[#e3e7ef] lg:block" />
+          <div className="hidden items-center gap-1 lg:flex" role="radiogroup" aria-label="Report">
+            {TABS.map(([k, label]) => (
+              <Pill key={k} on={tab === k} onClick={() => setTab(k)}>
+                {label}
+              </Pill>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+// on smaller screens the two tabs sit at the top of the report instead, full width
+function InlineTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <div className="sticky top-[60px] z-[900] grid grid-cols-2 gap-1 rounded-full border border-[#e3e7ef] bg-[#f3f5f9]/95 p-1 shadow-[0_4px_16px_rgba(16,24,40,0.06)] backdrop-blur lg:hidden" role="radiogroup" aria-label="Report">
+      {TABS.map(([k, label]) => (
         <button
           key={k}
           role="radio"
-          aria-checked={variant === k}
-          aria-label={`Version ${label}`}
-          onClick={() => variant !== k && navigate(to)}
-          className={cn('h-8 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors sm:px-4', variant === k ? 'bg-[#1b2a52] text-white' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+          aria-checked={tab === k}
+          onClick={() => setTab(k)}
+          className={cn('h-10 rounded-full text-[14px] font-medium transition-colors', tab === k ? 'bg-white text-[#1b2a52] shadow-[0_1px_3px_rgba(16,24,40,0.08)]' : 'text-[#5b5f6e]')}
         >
-          <span className="hidden sm:inline">Version </span>
           {label}
         </button>
       ))}
@@ -457,7 +507,9 @@ function VersionSwitch({ variant }: { variant: 'a' | 'b' }) {
 }
 
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
-  const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : SECTIONS_B) : SECTIONS), [variant, detail])
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = params.get('tab') === 'land' ? 'land' : 'home'
+  const sections = useMemo<readonly Section[]>(() => (variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
@@ -498,6 +550,13 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
     return () => el.removeEventListener('scroll', spy)
   }, [sections])
 
+  // switching tabs keeps the reader's place: past the map, they land at the top of the new tab's analysis
+  const setTab = (t: Tab) => {
+    if (t === tab) return
+    setParams(t === 'land' ? { tab: 'land' } : {}, { replace: true })
+    const el = scroller.current
+    if (el && el.scrollTop > 400) setTimeout(() => document.getElementById(t === 'land' ? 'land' : 'condition')?.scrollIntoView({ block: 'start' }), 60)
+  }
   const go = (id: SectionId) => {
     setActive(id)
     lock.current = window.setTimeout(() => (lock.current = null), 120)
@@ -535,14 +594,21 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
               </>
             ) : (
               <>
+            {variant === 'b' && <InlineTabs tab={tab} setTab={setTab} />}
             <section id="overview" className="flex scroll-mt-6 flex-col gap-4">
               <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
             {variant === 'b' ? (
-              <section id="condition" className="@container scroll-mt-6">
-                <OpportunityCards />
-              </section>
+              tab === 'land' ? (
+                <section id="land" className="@container scroll-mt-32 lg:scroll-mt-6">
+                  <LandPotential />
+                </section>
+              ) : (
+                <section id="condition" className="@container scroll-mt-32 lg:scroll-mt-6">
+                  <ConditionAnalysis />
+                </section>
+              )
             ) : (
               <>
                 <section id="condition" className="@container scroll-mt-6">
@@ -572,6 +638,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
                 <Comps onMap={openComps} />
               </section>
             )}
+            {!(variant === 'b' && tab === 'land') && (
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
@@ -579,6 +646,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
               </div>
               <HomeFinances />
             </section>
+            )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
               <ProjectsNearYou />
               <ReadyNote />
@@ -601,7 +669,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
       )}
       {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
       <ChatHelp />
-      <VersionSwitch variant={variant} />
+      <TopSwitch variant={variant} tab={tab} setTab={setTab} />
     </div>
   )
 }
