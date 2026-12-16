@@ -126,18 +126,19 @@ function Condition({ level, word, dark }: { level: number; word: string; dark?: 
   )
 }
 
-function Values({ selected }: { selected: Opp[] }) {
+/** On short screens, once the section list is open, the value cards and agent card tighten so everything fits. */
+function Values({ selected, tight }: { selected: Opp[]; tight?: boolean }) {
   const gain = selected.reduce((s, o) => s + o.value, 0)
   const arv = AS_IS + gain
   return (
-    <div className="flex shrink-0 flex-col gap-3">
-      <div className="relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white">
+    <div className={cn('flex shrink-0 flex-col gap-3', tight && 'lg:[@media(max-height:859px)]:gap-2')}>
+      <div className={cn('relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
         <span className="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#6f8fe0]/20 blur-2xl" />
         <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
         <span className="relative text-[13px] text-[#aebbdc]">After Renovation Value</span>
         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span key={arv} className="rp-pop text-[32px] font-medium leading-10 tabular-nums">
+          <span key={arv} className={cn('rp-pop text-[32px] font-medium leading-10 tabular-nums', tight && 'lg:[@media(max-height:859px)]:text-[26px] lg:[@media(max-height:859px)]:leading-8')}>
             {gain > 0 ? fmt(arv) : '—'}
           </span>
           {gain > 0 && <span className="rounded-full bg-[#5fd3c3]/15 px-2 py-0.5 text-[13px] font-medium text-[#7fe3d6]">+{short(gain)}</span>}
@@ -146,9 +147,9 @@ function Values({ selected }: { selected: Opp[] }) {
           {gain > 0 ? <Condition level={4} word="Great" dark /> : <span className="text-[13px] text-[#aebbdc]">Select an opportunity to see this value.</span>}
         </div>
       </div>
-      <div className="flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]">
+      <div className={cn('flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
         <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
-        <span className="text-[32px] font-medium leading-10 tabular-nums">{fmt(AS_IS)}</span>
+        <span className={cn('text-[32px] font-medium leading-10 tabular-nums', tight && 'lg:[@media(max-height:859px)]:text-[26px] lg:[@media(max-height:859px)]:leading-8')}>{fmt(AS_IS)}</span>
         <Condition level={2} word="Fair" />
       </div>
     </div>
@@ -156,13 +157,13 @@ function Values({ selected }: { selected: Opp[] }) {
 }
 
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
-function AgentCard({ className }: { className?: string }) {
+function AgentCard({ tight }: { tight?: boolean }) {
   const [call, setCall] = useState(false)
   return (
-    <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', className)}>
+    <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', tight && 'lg:[@media(max-height:859px)]:gap-2.5 lg:[@media(max-height:859px)]:p-3')}>
       <div className="flex items-center gap-3">
         <span className="relative shrink-0">
-          <img src={avatar} alt="" className="size-12 rounded-full bg-[#f0f0fb] object-cover object-top" />
+          <img src={avatar} alt="" className={cn('size-12 rounded-full bg-[#f0f0fb] object-cover object-top', tight && 'lg:[@media(max-height:859px)]:size-10')} />
           <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-white bg-[#22c55e]" />
         </span>
         <span className="flex min-w-0 flex-col">
@@ -172,7 +173,7 @@ function AgentCard({ className }: { className?: string }) {
       </div>
       <button
         onClick={() => setCall(true)}
-        className="h-10 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+        className={cn('h-10 rounded-xl border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]', tight && 'lg:[@media(max-height:859px)]:h-9')}
       >
         Discuss my home
       </button>
@@ -214,12 +215,11 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
           <DetailsButton />
         </div>
       </div>
-      <div className="mt-1">
-        <Values selected={selected} />
+      <div className={cn('mt-1', scrolled && 'lg:[@media(max-height:859px)]:mt-0')}>
+        <Values selected={selected} tight={scrolled} />
       </div>
       <div className="hidden flex-1 lg:block" />
-      {/* on short screens the card steps aside once the section list opens, so the list fits */}
-      <AgentCard className={cn(scrolled && 'lg:[@media(max-height:819px)]:hidden')} />
+      <AgentCard tight={scrolled} />
       {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
       <div
         className={cn(
@@ -235,12 +235,12 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled }: { s
           scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        <span className="mt-5 block border-t border-[var(--brand-primary-border-subtle)] pt-4" />
+        <span className="mt-5 block border-t border-[var(--brand-primary-border-subtle)] pt-4 lg:[@media(max-height:859px)]:mt-4 lg:[@media(max-height:859px)]:pt-3" />
         {sections.map((s) => (
           <button
             key={s.id}
             onClick={() => go(s.id)}
-            className={cn('flex items-center gap-1.5 py-[3px] text-left text-[14px] leading-5 transition-colors', active === s.id ? 'font-medium text-[var(--ink)]' : 'text-[#8f94a1] hover:text-[var(--ink)]')}
+            className={cn('flex items-center gap-1.5 py-[3px] text-left lg:[@media(max-height:859px)]:py-px text-[14px] leading-5 transition-colors', active === s.id ? 'font-medium text-[var(--ink)]' : 'text-[#8f94a1] hover:text-[var(--ink)]')}
           >
             {active === s.id && <span>→</span>}
             {s.label}
