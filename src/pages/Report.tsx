@@ -917,22 +917,26 @@ const LIST: Record<CTab, { title: string; sub: string; figure: string }> = {
  * The chosen one is tinted blue with a blue outline and its number in teal. */
 function ListOption({ c, on, pick }: TabProps) {
   const d = LIST[c.k]
+  // on screens under 900px tall, the number moves up beside the title to save height, and the chevron gives way
   return (
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group flex flex-col gap-1 rounded-2xl border px-5 py-3 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:py-2.5',
+        'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border px-5 py-3 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:899px)]:py-3',
         on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
-      <span className="flex items-center justify-between gap-3">
-        <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
-        <ChevronRight className={cn('size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
+      <span className={cn('col-start-1 row-start-1 whitespace-nowrap text-[16px] font-medium leading-6 lg:[@media(max-height:899px)]:text-[15px]', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
+      <ChevronRight className={cn('col-start-2 row-start-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 lg:[@media(max-height:899px)]:hidden', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
+      <span
+        className={cn(
+          'col-start-1 row-start-2 mt-1 whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:899px)]:col-start-2 lg:[@media(max-height:899px)]:row-span-2 lg:[@media(max-height:899px)]:row-start-1 lg:[@media(max-height:899px)]:mt-0 lg:[@media(max-height:899px)]:text-[20px] lg:[@media(max-height:899px)]:leading-7',
+          on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]',
+        )}
+      >
+        {d.figure}
       </span>
-      <span className="flex flex-col">
-        <span className={cn('whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[24px] lg:[@media(max-height:859px)]:leading-7', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
-        <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
-      </span>
+      <span className={cn('col-start-1 row-start-3 text-[14px] leading-5 lg:[@media(max-height:899px)]:row-start-2', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
     </button>
   )
 }
@@ -985,7 +989,22 @@ function AccentOption({ c, on, pick }: TabProps) {
 const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
 
 /** In the left panel: the options take the place of the summary cards, under a heading that says what they do. */
-function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
+/** An AI-made plan, set apart with the AI gradient: a thin gradient edge, a gradient icon and gradient words. */
+function PlanButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="group flex h-12 items-center gap-2 rounded-2xl border border-transparent px-4 text-left transition-shadow hover:shadow-[0_6px_18px_rgba(97,90,230,0.16)] lg:[@media(max-height:859px)]:h-11"
+      style={{ background: `linear-gradient(#fff, #fff) padding-box, ${AI_GRADIENT} border-box` }}
+    >
+      <AiIcon className="size-[18px] shrink-0" />
+      <AiText className="flex-1 whitespace-nowrap text-[14px] font-semibold leading-5">Explore your recommended plan</AiText>
+      <ArrowRight className="size-4 shrink-0 text-[#6d7ef0] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+    </button>
+  )
+}
+
+function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean; onPlan?: () => void }) {
   const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : ListOption
   return (
     <div className={cn('flex flex-col', LOOK === 7 ? 'gap-4 lg:[@media(max-height:859px)]:gap-3' : 'gap-3 lg:[@media(max-height:859px)]:gap-2.5')}>
@@ -998,6 +1017,7 @@ function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; ti
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
       </div>
+      {onPlan && <PlanButton onClick={onPlan} />}
     </div>
   )
 }
@@ -1169,7 +1189,14 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
+                  <LeftOptions
+                    tab={ctab}
+                    setTab={setCTab}
+                    tight={tight}
+                    onPlan={LOOK === 7 ? () => setParams((p) => (p.set('room', 'kitchen'), p)) : undefined}
+                  />
+                ) : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {look >= 7 && <OptionHead tab={ctab} />}

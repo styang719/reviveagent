@@ -47,7 +47,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, title, price, pill, note, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; note?: string; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -83,6 +83,7 @@ function Donut({ parts, title, price, pill, active, setActive }: { parts: { key:
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
           <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
         </div>
+        {note && <span className="pt-0.5 text-[14px] leading-5 text-[#5b5f6e]">{note}</span>}
       </div>
 
       <div className="grid flex-1 grid-cols-1 items-center gap-6 px-5 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8 @min-[480px]/donut:px-7">
@@ -218,6 +219,7 @@ export function HomeFinances() {
         key={plan}
         title={plan === 'asis' ? 'Sale price as it is' : 'Sale price after improvements'}
         price={f.sale}
+        note={PLANS.find((p) => p.k === plan)!.when}
         pill={plan === 'asis' ? undefined : `+${short(more)} vs. selling as it is`}
         parts={[
           ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
@@ -230,9 +232,9 @@ export function HomeFinances() {
     </div>
   )
 
-  // what matters most: each option shows what it could leave you with, so they compare at a glance
+  // what matters most: a quiet segmented switch; each option carries what it could leave you with
   const plans = (
-    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[720px]:grid-cols-3">
+    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-1 rounded-2xl bg-[#f3f5f9] p-1 @min-[720px]:grid-cols-3">
       {PLANS.map((p) => {
         const on = plan === p.k
         return (
@@ -240,22 +242,18 @@ export function HomeFinances() {
             key={p.k}
             role="tab"
             aria-selected={on}
+            title={p.text}
             onClick={() => {
               setPlan(p.k)
               setActive(null)
             }}
             className={cn(
-              'flex flex-col gap-1 rounded-2xl border px-5 py-4 text-left transition-colors duration-200',
-              on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+              'flex items-baseline justify-between gap-3 rounded-xl px-4 py-2.5 text-left transition-[background-color,box-shadow] duration-200',
+              on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_4px_12px_rgba(27,42,82,0.08)]' : 'hover:bg-white/60',
             )}
           >
-            <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{p.title}</span>
-            <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{p.text}</span>
-            <span className="mt-3 flex flex-col">
-              <span className={cn('text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>Could take home</span>
-              <span className={cn('text-[26px] font-medium leading-8 tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{fmt(all[p.k].pocket)}</span>
-              <span className={cn('mt-1 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{p.when}</span>
-            </span>
+            <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[#5b5f6e]')}>{p.title}</span>
+            <span className={cn('text-[15px] tabular-nums leading-6', on ? 'font-medium text-[var(--green)]' : 'text-[#8f94a1]')}>{short(all[p.k].pocket)}</span>
           </button>
         )
       })}
