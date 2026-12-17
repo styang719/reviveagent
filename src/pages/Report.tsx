@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, Columns2, House, HousePlus, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -221,7 +221,7 @@ function AgentCard({ tight }: { tight?: boolean }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; land?: boolean }) {
+function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6 lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
@@ -256,7 +256,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land 
       </div>
       <div className={cn('mt-1', scrolled && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
-        {land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
+        {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
       <AgentCard tight={scrolled} />
@@ -602,7 +602,7 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
 
 // the report's top bar scrolls away with the page: the logo, version B's two tabs in the middle (their own row
 // on smaller screens), and Share. Once the tabs have scrolled out of view, they float at the top of the screen.
-function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null> }) {
+function TopBar({ tabs, tab, setTab, scroller, head }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode }) {
   const bar = useRef<HTMLElement>(null)
   const [float, setFloat] = useState(false)
   useEffect(() => {
@@ -614,8 +614,8 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   }, [tabs, scroller])
   return (
     <>
-      <header ref={bar} className="bg-white print:hidden">
-        <div className={'mx-auto grid h-[76px] max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[104px] lg:grid-cols-[1fr_auto_1fr]'}>
+      <header ref={bar} className={cn('bg-white print:hidden', head && 'sticky top-0 z-[1000] border-b border-[#e6e9f0] bg-white/90 backdrop-blur-md')}>
+        <div className={cn('mx-auto grid h-[76px] max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[104px] lg:grid-cols-[1fr_auto_1fr]', head && 'lg:h-[84px]')}>
           <div className="flex items-center">
             <ReportLogo />
           </div>
@@ -623,6 +623,8 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
             <div className="hidden lg:block">
               <IconTabs tab={tab} setTab={setTab} />
             </div>
+          ) : head ? (
+            <div className="hidden self-stretch lg:block">{head(false)}</div>
           ) : (
             <span className="hidden lg:block" />
           )}
@@ -630,6 +632,7 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
             <ShareMenu />
           </div>
         </div>
+        {head && <div className="flex px-2 sm:px-8 lg:hidden">{head(true)}</div>}
         {tabs && (
           <div className="flex px-4 pb-4 sm:px-10 lg:hidden">
             <IconTabs tab={tab} setTab={setTab} full />
@@ -667,7 +670,7 @@ const CARD_TABS: CardTab[] = [
   { k: 'split', n: 3, icon: Columns2, art: lotAfter, title: 'Split your lot', figure: `+${short(SPLIT_EST.gain)}`, label: 'net gain', text: 'Two lots under SB 9, with the new one sold as land.', cost: short(SPLIT_EST.cost), time: SPLIT_EST.months },
 ]
 // each preview link is built with one of three card styles, to compare directions
-const LOOK = Number(import.meta.env.VITE_CARD_LOOK ?? 1) as 1 | 2 | 3
+const LOOK = Number(import.meta.env.VITE_CARD_LOOK ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 type TabProps = { c: CardTab; on: boolean; pick: () => void }
 const tabAttrs = (on: boolean, pick: () => void) => ({ role: 'tab', 'aria-selected': on, 'aria-controls': 'option-panel', onClick: pick }) as const
@@ -761,6 +764,146 @@ function ProposalTab({ c, on, pick }: TabProps) {
   )
 }
 
+
+/** 4. In the header: the options are the report's main navigation, in the top bar that stays pinned while scrolling. */
+function HeaderTabs({ tab, setTab, full }: { tab: CTab; setTab: (t: CTab) => void; full?: boolean }) {
+  return (
+    <div role="tablist" aria-label="Your options" className={cn('flex items-stretch', full ? 'w-full' : 'h-full gap-1')}>
+      {CARD_TABS.map((c) => {
+        const on = tab === c.k
+        const Icon = c.icon
+        return (
+          <button
+            key={c.k}
+            {...tabAttrs(on, () => setTab(c.k))}
+            className={cn('group relative flex items-center gap-3 px-5 text-left transition-colors', full ? 'h-14 flex-1 justify-center px-2' : 'h-full', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
+          >
+            <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-[#f3f5f9] text-[#5b5f6e] group-hover:bg-[#e9edf4] group-hover:text-[#1b2a52]', full && 'hidden')}>
+              <Icon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className={cn('truncate text-[15px] font-medium leading-5', full && 'text-[14px]')}>{c.title}</span>
+              {!full && (
+                <span className="text-[13px] leading-5 text-[#8f94a1]">
+                  <span className={cn('font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#5b5f6e]')}>{c.figure}</span> {c.label}
+                </span>
+              )}
+            </span>
+            <span className={cn('absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-[#1b2a52] transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 5. Folder tabs: the options are tabs attached to the framed panel that holds everything they change. */
+function FolderTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
+  return (
+    <div role="tablist" aria-label="Your options" className="absolute bottom-full left-0 right-0 flex translate-y-px items-end gap-1.5 px-3 @min-[720px]:right-auto @min-[720px]:px-6">
+      {CARD_TABS.map((c) => {
+        const on = tab === c.k
+        const Icon = c.icon
+        return (
+          <button
+            key={c.k}
+            {...tabAttrs(on, () => setTab(c.k))}
+            className={cn(
+              'group relative flex min-w-0 flex-1 items-center gap-3 rounded-t-[18px] border px-4 text-left transition-[background-color,height] duration-200 @min-[720px]:flex-none @min-[720px]:px-5',
+              on ? 'z-10 h-[76px] border-[#dfe3ec] border-b-white bg-white' : 'h-[68px] border-transparent bg-[#f1f3f8] hover:bg-[#e8ebf2]',
+            )}
+          >
+            <span className={cn('hidden size-9 shrink-0 items-center justify-center rounded-xl transition-colors @min-[520px]:flex', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#5b5f6e]')}>
+              <Icon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className={cn('truncate text-[15px] font-medium leading-5', on ? 'text-[#1b2a52]' : 'text-[#3d4256]')}>{c.title}</span>
+              <span className="hidden truncate text-[13px] leading-5 text-[#8f94a1] @min-[720px]:block">
+                <span className={cn('font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#5b5f6e]')}>{c.figure}</span> {c.label}
+              </span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 6. Pinned switcher: one segmented control whose white thumb slides to the chosen option; it stays pinned above the content. */
+function SwitchBand({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
+  const i = CARD_TABS.findIndex((c) => c.k === tab)
+  return (
+    <div className="sticky top-0 z-30 -mb-8 bg-white/90 pb-3 pt-3 backdrop-blur-md lg:-mb-16">
+      <div role="tablist" aria-label="Your options" className="relative grid grid-cols-3 rounded-[20px] bg-[#f1f3f8] p-1.5 ring-1 ring-inset ring-[#e6e9f0]">
+        <span
+          aria-hidden
+          className="absolute bottom-1.5 left-1.5 top-1.5 rounded-[15px] bg-white shadow-[0_1px_2px_rgba(27,42,82,0.08),0_8px_22px_rgba(27,42,82,0.12)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ width: 'calc((100% - 12px) / 3)', transform: `translateX(${i * 100}%)` }}
+        />
+        {CARD_TABS.map((c) => {
+          const on = tab === c.k
+          const Icon = c.icon
+          return (
+            <button key={c.k} {...tabAttrs(on, () => setTab(c.k))} className="relative z-10 flex min-w-0 items-center justify-center gap-3 rounded-[15px] px-3 py-3 text-left @min-[720px]:justify-start @min-[720px]:px-5">
+              <span className={cn('hidden size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 @min-[560px]:flex', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#5b5f6e]')}>
+                <Icon className="size-[18px]" strokeWidth={1.75} />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className={cn('truncate text-[15px] font-medium leading-5 transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{c.title}</span>
+                <span className="hidden truncate text-[13px] leading-5 text-[#8f94a1] @min-[720px]:block">
+                  <span className={cn('font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#5b5f6e]')}>{c.figure}</span> {c.label}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** 7. In the left panel: the options take the place of the summary cards, as buttons with a clear chosen state. */
+function LeftOptions({ tab, setTab, tight }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
+  const T = 'lg:[@media(max-height:859px)]:'
+  return (
+    <div className={cn('flex flex-col gap-2.5', tight && `${T}gap-2`)}>
+      <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[#8f94a1]">Your options</span>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col gap-2.5', tight && `${T}gap-2`)}>
+        {CARD_TABS.map((c) => {
+          const on = tab === c.k
+          const Icon = c.icon
+          return (
+            <button
+              key={c.k}
+              {...tabAttrs(on, () => setTab(c.k))}
+              className={cn(
+                'group relative flex items-center gap-3.5 overflow-hidden rounded-2xl px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200',
+                tight && `${T}py-2.5`,
+                on
+                  ? 'bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white shadow-[0_10px_26px_rgba(20,32,74,0.22)]'
+                  : 'bg-white text-[#1b2a52] shadow-[0_0_0_1px_#dfe3ec] hover:shadow-[0_0_0_1.5px_#1b2a52,0_8px_20px_rgba(27,42,82,0.10)]',
+              )}
+            >
+              <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors', tight && `${T}size-9`, on ? 'bg-white/12 text-white ring-1 ring-inset ring-white/15' : 'bg-[#f3f5f9] text-[#1b2a52] group-hover:bg-[#e9edf4]')}>
+                <Icon className="size-5" strokeWidth={1.75} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[16px] font-medium leading-6">{c.title}</span>
+                <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>
+                  <span className={cn('font-medium tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{c.figure}</span> {c.label}
+                </span>
+              </span>
+              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full transition-[background-color,transform]', on ? 'bg-[#5fd3c3] text-[#14204a]' : 'bg-[#f3f5f9] text-[#1b2a52] group-hover:translate-x-0.5 group-hover:bg-[#1b2a52] group-hover:text-white')}>
+                {on ? <Check className="size-4" strokeWidth={2.75} /> : <ChevronRight className="size-4" strokeWidth={2.25} />}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 /** Version C's tabs: the three ways to add value, as cards above the map. */
 function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
   const Tab = LOOK === 2 ? SegTab : LOOK === 3 ? ProposalTab : ArtTab
@@ -789,6 +932,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const tab: Tab = variant === 'c' ? (ctab === 'home' ? 'home' : 'land') : params.get('tab') === 'land' ? 'land' : 'home'
   // versions B and C split the report by what the reader chose; A shows it all on one page
   const tabbed = variant !== 'a'
+  const look = variant === 'c' && !detail ? LOOK : 0
   // a room's improvement plan, opened from a "Condition by area" card, takes over the right column
   const room = (PLAN.some((r) => r.key === params.get('room')) ? params.get('room') : null) as Room | null
   // the land plan (ADU or lot split), opened from a "What can you build" card, takes over the page the same way
@@ -846,6 +990,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const setCTab = (t: CTab) => {
     if (t === ctab) return
     setParams(t === 'home' ? {} : { tab: t }, { replace: true })
+    const el = scroller.current
+    if (el && el.scrollTop > 300) el.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const go = (id: SectionId) => {
     setActive(id)
@@ -907,13 +1053,15 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       ) : (
       <main
         ref={scroller}
-        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', variant === 'b' && !detail && '[&_[id]]:scroll-mt-24')}
+        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28')}
       >
-        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
+        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} />
-          <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look === 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
+          <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
+            {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
+            {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
@@ -926,7 +1074,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               <>
             <section id="overview" className={cn('@container flex scroll-mt-6 flex-col', variant === 'c' ? 'gap-6' : 'gap-4')}>
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
-              {variant === 'c' && <CardTabs tab={ctab} setTab={setCTab} />}
+              {look >= 1 && look <= 3 && <CardTabs tab={ctab} setTab={setCTab} />}
               {tabbed && tab === 'land' ? (
                 <LandMap key={ctab} />
               ) : (
