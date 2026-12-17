@@ -636,7 +636,7 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
 
 // the report's top bar scrolls away with the page: the logo, version B's two tabs in the middle (their own row
 // on smaller screens), and Share. Once the tabs have scrolled out of view, they float at the top of the screen.
-function TopBar({ tabs, tab, setTab, scroller, head }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode }) {
+function TopBar({ tabs, tab, setTab, scroller, head, extra }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode; extra?: React.ReactNode }) {
   const bar = useRef<HTMLElement>(null)
   const [float, setFloat] = useState(false)
   useEffect(() => {
@@ -662,7 +662,8 @@ function TopBar({ tabs, tab, setTab, scroller, head }: { tabs: boolean; tab: Tab
           ) : (
             <span className="hidden lg:block" />
           )}
-          <div className="flex justify-end">
+          <div className="flex items-center justify-end gap-3">
+            {extra && <span className="hidden lg:block">{extra}</span>}
             <ShareMenu />
           </div>
         </div>
@@ -993,42 +994,42 @@ const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
 const PLAN_LOOK = Number(import.meta.env.VITE_PLAN_LOOK ?? 1)
 
 /**
- * The recommended plan: what we suggest across the home and the land together. It sits with the opportunities
- * but a step below them. 1: a quiet text row. 2: a soft tinted panel. 3: a dashed card that reads as the two combined.
+ * The recommended plan: what we suggest across the home and the land together. Where it sits is picked at build time:
+ * 1: a quiet row under the opportunities. 4: a button in the header beside Share. 5: a button beside the right column's
+ * title. 6: a slim text link under the opportunities.
  */
-function PlanOption({ onClick }: { onClick: () => void }) {
-  const icon = (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full lg:[@media(max-height:859px)]:size-8" style={{ backgroundImage: AI_GRADIENT }}>
-      <Sparkles className="size-4 text-white" strokeWidth={1.75} />
-    </span>
+const PlanMark = ({ size = 'size-9' }: { size?: string }) => (
+  <span className={cn('grid shrink-0 place-items-center rounded-full', size)} style={{ backgroundImage: AI_GRADIENT }}>
+    <Sparkles className="size-[55%] text-white" strokeWidth={1.75} />
+  </span>
+)
+
+/** The plan as a button that matches Share: white, a grey edge, a small AI mark. */
+function PlanPill({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="group flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#d5dae3] bg-white pl-2 pr-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+    >
+      <PlanMark size="size-6" />
+      Your recommended plan
+    </button>
   )
-  if (PLAN_LOOK === 2)
+}
+
+function PlanOption({ onClick }: { onClick: () => void }) {
+  if (PLAN_LOOK === 6)
     return (
-      <button onClick={onClick} className="group flex items-center gap-3 rounded-2xl bg-[linear-gradient(120deg,#f4f2ff,#eef4ff)] px-4 py-3 text-left transition-[filter] hover:brightness-[0.98] lg:[@media(max-height:859px)]:py-2.5">
-        {icon}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-medium leading-5 text-[#1b2a52]">Your recommended plan</span>
-          <span className="text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Home and land, by Revive AI</span>
-        </span>
-        <ChevronRight className="size-5 shrink-0 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-      </button>
-    )
-  if (PLAN_LOOK === 3)
-    return (
-      <button onClick={onClick} className="group flex flex-col gap-1 rounded-2xl border border-dashed border-[#c3c9e8] px-5 py-3 text-left transition-colors hover:border-[#9aa6dc] hover:bg-[#fafaff] lg:[@media(max-height:859px)]:py-2.5">
-        <span className="flex items-center gap-1.5 text-[12px] font-medium uppercase leading-4 tracking-[0.06em] text-[#7b7fd8]">
-          <Sparkles className="size-3.5" strokeWidth={2} /> Recommended
-        </span>
-        <span className="flex items-center justify-between gap-3">
-          <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">Improve and build, in one plan</span>
-          <ChevronRight className="size-5 shrink-0 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-        </span>
+      <button onClick={onClick} className="group mt-1 flex items-center gap-2 self-start text-[14px] font-medium text-[#1b2a52]">
+        <PlanMark size="size-5" />
+        <span className="decoration-[#c3c9d6] underline-offset-4 group-hover:underline">See your recommended plan</span>
+        <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
       </button>
     )
   // 1: a quiet row with no box, a step below the cards
   return (
     <button onClick={onClick} className="group -mx-1 mt-4 flex items-center gap-3 rounded-xl px-1 py-1 text-left lg:[@media(max-height:859px)]:mt-2">
-      {icon}
+      <PlanMark />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[15px] font-medium leading-5 text-[#1b2a52] decoration-[#c3c9d6] underline-offset-4 group-hover:underline">See your recommended plan</span>
         <span className="text-[13px] leading-5 text-[#5b5f6e]">For your home and land, together</span>
@@ -1051,18 +1052,21 @@ function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => 
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
       </div>
-      {onPlan && <PlanOption onClick={onPlan} />}
+      {onPlan && (PLAN_LOOK <= 1 || PLAN_LOOK === 6) && <PlanOption onClick={onPlan} />}
     </div>
   )
 }
 
 /** The right column's title for the chosen option, matching its card on the left, so the change on the right reads as the card's doing. */
-function OptionHead({ tab }: { tab: CTab }) {
+function OptionHead({ tab, action }: { tab: CTab; action?: React.ReactNode }) {
   const d = SIDE[tab]
   return (
-    <div key={tab} className="rp-pop -mb-10 flex flex-col gap-1 [transform-origin:0_0] lg:-mb-16">
-      <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">{d.head}</h2>
-      <p className="text-[15px] leading-6 text-[#5b5f6e]">{d.sub}</p>
+    <div className="-mb-10 flex items-end justify-between gap-6 lg:-mb-16">
+      <div key={tab} className="rp-pop flex flex-col gap-1 [transform-origin:0_0]">
+        <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">{d.head}</h2>
+        <p className="text-[15px] leading-6 text-[#5b5f6e]">{d.sub}</p>
+      </div>
+      {action && <span className="hidden pb-0.5 lg:block">{action}</span>}
     </div>
   )
 }
@@ -1152,6 +1156,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     const el = scroller.current
     if (el && el.scrollTop > 400) setTimeout(() => document.getElementById(t === 'land' ? 'land' : 'condition')?.scrollIntoView({ block: 'start' }), 60)
   }
+  // the recommended plan opens the room-by-room plan, starting at the kitchen
+  const openPlan = () => setParams((p) => (p.set('room', 'kitchen'), p))
   const setCTab = (t: CTab) => {
     if (t === ctab) return
     setParams(t === 'home' ? {} : { tab: t }, { replace: true })
@@ -1220,7 +1226,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         ref={scroller}
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28')}
       >
-        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
+        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
@@ -1228,12 +1234,12 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                     tab={ctab}
                     setTab={setCTab}
                     tight={tight}
-                    onPlan={LOOK === 7 ? () => setParams((p) => (p.set('room', 'kitchen'), p)) : undefined}
+                    onPlan={LOOK === 7 ? openPlan : undefined}
                   />
                 ) : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
-            {look >= 7 && <OptionHead tab={ctab} />}
+            {look >= 7 && <OptionHead tab={ctab} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {detail ? (
               <>
