@@ -224,10 +224,12 @@ export function ValueStrip() {
               <ValueColumns />
             </div>
             <div className="flex flex-col">
+              {/* read top to bottom as the math: the value after, less the value today and the investment, is the gain */}
               <Line label="As-is value" value={fmt(AS_IS)} sub={<CompareLink onClick={() => setSources(true)} />} />
-              <Line label="Investment" value={fmt(COST)} sub="Pay-at-completion option available" />
-              <Line label="After Renovation Value" value={fmt(ARV)} valueNote={<span className="font-medium tabular-nums text-[var(--green)]">+{fmt(ADDED)}</span>} />
-              <Line label="Timeline" value={TIMELINE} sub="Cash-out upfront option available" />
+              <Line label="After improvement value" value={fmt(ARV)} />
+              <Line label="Estimated investment" value={`−${fmt(COST)}`} sub="Pay-at-completion option available" />
+              <Line label="Potential gain" value={`+${fmt(ADDED - COST)}`} teal />
+              <Line label="Estimated timeline" value={TIMELINE} sub="Cash-out upfront option available" />
               <div className="flex items-center justify-between gap-4 pt-4">
                 <span className="text-[14px] font-semibold text-[#1b2a52]">Return on investment</span>
                 <span className="shrink-0 text-[16px] font-semibold tabular-nums text-[#1b2a52]">{ROI}%</span>
