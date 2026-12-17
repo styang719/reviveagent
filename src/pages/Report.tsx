@@ -192,12 +192,26 @@ function Sizes({ tight }: { tight?: boolean }) {
 }
 
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
-function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
+function AgentCard({ tight, row, onPlan }: { tight?: boolean; row?: boolean; onPlan?: () => void }) {
   const [call, setCall] = useState(false)
   // row: one line, with the button beside the name, to save height
   if (row)
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3">
+      <div className="flex flex-col rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white">
+        {onPlan && (
+          // the plan Revive AI made for the home: a small gradient tile marks it as AI, the rest matches the panel
+          <button onClick={onPlan} className="group flex items-center gap-3 rounded-t-2xl border-b border-[#eef0f4] p-3 text-left transition-colors hover:bg-[#f8f9fc]">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full" style={{ backgroundImage: AI_GRADIENT }}>
+              <Sparkles className="size-[18px] text-white" strokeWidth={1.75} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Your recommended plan</span>
+              <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Prepared by Revive AI</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+          </button>
+        )}
+      <div className="flex items-center gap-3 p-3">
         <span className="relative shrink-0">
           <img src={avatar} alt="" className="size-10 rounded-full bg-[#f0f0fb] object-cover object-top" />
           <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#22c55e]" />
@@ -210,6 +224,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
           Discuss
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+      </div>
       </div>
     )
   return (
@@ -235,7 +250,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCount, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; photoCount?: number; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
+function LeftSummary({ selected, active, go, onPhotos, onPlan, photoCount = HOME.photoCount, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; onPlan?: () => void; photoCount?: number; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
@@ -293,7 +308,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
-      <AgentCard tight={scrolled} row={!!options} />
+      <AgentCard tight={scrolled} row={!!options} onPlan={onPlan} />
       {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
       <div
         className={cn(
@@ -989,22 +1004,7 @@ function AccentOption({ c, on, pick }: TabProps) {
 const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
 
 /** In the left panel: the options take the place of the summary cards, under a heading that says what they do. */
-/** An AI-made plan, set apart with the AI gradient: a thin gradient edge, a gradient icon and gradient words. */
-function PlanButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="group flex h-12 items-center gap-2 rounded-2xl border border-transparent px-4 text-left transition-shadow hover:shadow-[0_6px_18px_rgba(97,90,230,0.16)] lg:[@media(max-height:859px)]:h-11"
-      style={{ background: `linear-gradient(#fff, #fff) padding-box, ${AI_GRADIENT} border-box` }}
-    >
-      <AiIcon className="size-[18px] shrink-0" />
-      <AiText className="flex-1 whitespace-nowrap text-[14px] font-semibold leading-5">Explore your recommended plan</AiText>
-      <ArrowRight className="size-4 shrink-0 text-[#6d7ef0] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-    </button>
-  )
-}
-
-function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean; onPlan?: () => void }) {
+function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
   const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : ListOption
   return (
     <div className={cn('flex flex-col', LOOK === 7 ? 'gap-4 lg:[@media(max-height:859px)]:gap-3' : 'gap-3 lg:[@media(max-height:859px)]:gap-2.5')}>
@@ -1017,7 +1017,6 @@ function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => 
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
       </div>
-      {onPlan && <PlanButton onClick={onPlan} />}
     </div>
   )
 }
@@ -1189,12 +1188,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} onPlan={LOOK === 7 && look >= 7 ? () => setParams((p) => (p.set('room', 'kitchen'), p)) : undefined} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
                   <LeftOptions
                     tab={ctab}
                     setTab={setCTab}
                     tight={tight}
-                    onPlan={LOOK === 7 ? () => setParams((p) => (p.set('room', 'kitchen'), p)) : undefined}
                   />
                 ) : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>

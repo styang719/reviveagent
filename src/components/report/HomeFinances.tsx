@@ -15,9 +15,9 @@ const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at th
 
 type Plan = 'asis' | 'improve' | 'cash'
 const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
-  { k: 'asis', title: 'Sell quickly', text: 'Sell as it is today, with no work.', when: 'Sold in about 1–2 months' },
-  { k: 'improve', title: 'Get the most from my sale', text: 'Improve first, then sell at the higher value.', when: 'Sold in about 5–6 months' },
-  { k: 'cash', title: 'Get cash before I sell', text: 'Take part of your equity now, the rest when it sells.', when: `${short(UPFRONT)} before the work starts` },
+  { k: 'improve', title: 'Get the most from my sale', text: 'Improve first, then sell higher', when: 'Sold in about 5–6 months' },
+  { k: 'cash', title: 'Get cash before I sell', text: `${short(UPFRONT)} now, the rest at the sale`, when: `${short(UPFRONT)} before the work starts` },
+  { k: 'asis', title: 'Sell as is', text: 'Sell now, with no work', when: 'Sold in about 1–2 months' },
 ]
 
 /** The figures for one plan: the sale price, what comes off it, and what is left. */
@@ -217,10 +217,10 @@ export function HomeFinances() {
     <div className="flex @min-[880px]:col-span-2">
       <Donut
         key={plan}
-        title={plan === 'asis' ? 'Sale price as it is' : 'Sale price after improvements'}
+        title={plan === 'asis' ? 'Sale price as is' : 'Sale price after improvements'}
         price={f.sale}
         note={PLANS.find((p) => p.k === plan)!.when}
-        pill={plan === 'asis' ? undefined : `+${short(more)} vs. selling as it is`}
+        pill={plan === 'asis' ? undefined : `+${short(more)} vs. selling as is`}
         parts={[
           ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
           { key: 'costs', value: costs },
@@ -232,9 +232,9 @@ export function HomeFinances() {
     </div>
   )
 
-  // what matters most: a quiet segmented switch; each option carries what it could leave you with
+  // what matters most: three options on one soft panel; the chosen one rises as a white card
   const plans = (
-    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-1 rounded-2xl bg-[#f3f5f9] p-1 @min-[720px]:grid-cols-3">
+    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-1.5 rounded-[20px] bg-[#f3f5f9] p-1.5 @min-[720px]:grid-cols-3">
       {PLANS.map((p) => {
         const on = plan === p.k
         return (
@@ -242,18 +242,23 @@ export function HomeFinances() {
             key={p.k}
             role="tab"
             aria-selected={on}
-            title={p.text}
             onClick={() => {
               setPlan(p.k)
               setActive(null)
             }}
             className={cn(
-              'flex items-baseline justify-between gap-3 rounded-xl px-4 py-2.5 text-left transition-[background-color,box-shadow] duration-200',
-              on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_4px_12px_rgba(27,42,82,0.08)]' : 'hover:bg-white/60',
+              'flex flex-col gap-3 rounded-2xl px-5 py-4 text-left transition-[background-color,box-shadow] duration-200',
+              on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_6px_16px_rgba(27,42,82,0.08)]' : 'hover:bg-white/60',
             )}
           >
-            <span className={cn('text-[15px] leading-6', on ? 'font-medium text-[#1b2a52]' : 'text-[#5b5f6e]')}>{p.title}</span>
-            <span className={cn('text-[15px] tabular-nums leading-6', on ? 'font-medium text-[var(--green)]' : 'text-[#8f94a1]')}>{short(all[p.k].pocket)}</span>
+            <span className="flex flex-col gap-0.5">
+              <span className={cn('text-[15px] font-medium leading-6', on ? 'text-[#1b2a52]' : 'text-[#3d4256]')}>{p.title}</span>
+              <span className="text-[13px] leading-5 text-[#8f94a1]">{p.text}</span>
+            </span>
+            <span className="flex items-baseline justify-between gap-3 border-t border-[#e3e7ef] pt-3">
+              <span className="text-[13px] text-[#8f94a1]">Could take home</span>
+              <span className={cn('text-[18px] font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{short(all[p.k].pocket)}</span>
+            </span>
           </button>
         )
       })}
@@ -269,7 +274,7 @@ export function HomeFinances() {
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
         <div className="flex flex-col rounded-2xl bg-[#f6f8fc] p-3 @min-[480px]:p-4">
           <span className="px-3 pb-1 pt-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
-          <Row label={plan === 'asis' ? 'Home value as it is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
+          <Row label={plan === 'asis' ? 'Home value as is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
           <Row
             dot="mortgage"
             label={<label htmlFor="mortgage">Mortgage payoff</label>}
@@ -305,7 +310,7 @@ export function HomeFinances() {
                 <Sub label="At the sale" value={fmt(f.later)} />
               </>
             )}
-            {plan !== 'asis' && <Sub label="More than selling as it is" value={`+${fmt(more)}`} teal />}
+            {plan !== 'asis' && <Sub label="More than selling as is" value={`+${fmt(more)}`} teal />}
           </Row>
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
