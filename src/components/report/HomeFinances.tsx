@@ -47,7 +47,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, note, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; note?: string; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, title, price, pill, loss, note, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; note?: string; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -119,7 +119,7 @@ function Donut({ parts, title, price, pill, note, active, setActive }: { parts: 
             <span className="text-[14px] tabular-nums text-[#8f94a1]">{pct(lead.value)}% of the sale</span>
             {/* how this plan compares with selling as it is today */}
             {pill && (
-              <span className={cn('mt-3 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47] transition-opacity', focus && !(focus.key === 'pocket' || focus.key === 'upfront') && 'opacity-0')}>
+              <span className={cn('mt-3 rounded-full px-3 py-1 text-[13px] font-semibold tabular-nums transition-opacity', loss ? 'bg-[#fdecec] text-[#b42318]' : 'bg-[#dff1ed] text-[#0b4f47]', focus && !(focus.key === 'pocket' || focus.key === 'upfront') && 'opacity-0')}>
                 {pill}
               </span>
             )}
@@ -191,11 +191,11 @@ function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; 
   )
 }
 
-function Sub({ label, value, teal }: { label: string; value: string; teal?: boolean }) {
+function Sub({ label, value, teal, red }: { label: string; value: string; teal?: boolean; red?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-4 pl-4 text-[13px] leading-5">
       <span className="text-[#8f94a1]">{label}</span>
-      <span className={cn('tabular-nums text-[#5b5f6e]', teal && 'text-[var(--green)]')}>{value}</span>
+      <span className={cn('tabular-nums text-[#5b5f6e]', teal && 'text-[var(--green)]', red && 'text-[#b42318]')}>{value}</span>
     </div>
   )
 }
@@ -220,7 +220,8 @@ export function HomeFinances() {
         title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
         price={f.sale}
         note={PLANS.find((p) => p.k === plan)!.when}
-        pill={plan === 'asis' ? undefined : `+${short(more)} vs. selling as-is`}
+        pill={plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. maximized sale` : `+${short(more)} vs. selling as-is`}
+        loss={plan === 'asis'}
         parts={[
           ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
           { key: 'costs', value: costs },
@@ -311,6 +312,7 @@ export function HomeFinances() {
               </>
             )}
             {plan !== 'asis' && <Sub label="More than selling as-is" value={`+${fmt(more)}`} teal />}
+            {plan === 'asis' && <Sub label="Less than a maximized sale" value={`−${fmt(all.improve.pocket - f.pocket)}`} red />}
           </Row>
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
