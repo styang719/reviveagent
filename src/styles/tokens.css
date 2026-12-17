@@ -491,18 +491,10 @@
 .rp-ring { animation: rp-ring 1.4s 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 @keyframes rp-ring { from { stroke-dashoffset: var(--rp-c); } }
 @media (prefers-reduced-motion: reduce) { .rp-ring { animation: none; } }
-/* past 100%: a gradient ring sweeps round over the closed bar */
-@property --rp-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.rp-over {
-  --rp-a: 0deg;
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 calc(var(--rp-a) - 40deg), transparent var(--rp-a));
-  -webkit-mask-composite: source-in;
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 calc(var(--rp-a) - 40deg), transparent var(--rp-a));
-  mask-composite: intersect;
-  animation: rp-over 1.8s 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-@keyframes rp-over { from { --rp-a: 0deg; opacity: 0.4; } to { --rp-a: 400deg; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .rp-over { animation: none; --rp-a: 400deg; } }
+/* past 100%: once the light teal bar closes, a light-to-accent teal ring fades in over it */
+.rp-deepen { animation: rp-deepen 1.7s 1.7s cubic-bezier(0.45, 0, 0.55, 1) both; }
+@keyframes rp-deepen { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-deepen { animation: none; } }
 
 /* land potential map: quiet hover tips, the house label and the lot side lengths */
 .land-tip { border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #1b2a52; box-shadow: 0 6px 20px -6px rgba(27, 31, 79, 0.3); max-width: 240px; white-space: normal; }

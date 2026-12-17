@@ -1,5 +1,5 @@
 import { ArrowRight, Info } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -61,7 +61,7 @@ function useOverCount(value: number, go: boolean) {
     let raf = 0
     const tick = (t: number) => {
       const e = still ? 1e9 : t - t0
-      // the fill runs 0.3s to 1.7s, the sweep 1.6s to 3.4s (see .rp-ring and .rp-over)
+      // the fill runs 0.3s to 1.7s, the deepening 1.7s to 3.4s (see .rp-ring and .rp-deepen)
       setN(e < 1700 ? Math.round(100 * ease((e - 300) / 1400)) : Math.round(100 + (value - 100) * ease((e - 1700) / 1700)))
       if (e < 3400) raf = requestAnimationFrame(tick)
     }
@@ -71,8 +71,8 @@ function useOverCount(value: number, go: boolean) {
   return n
 }
 
-/** A teal ring with a percentage in the middle and a label under it. Past 100%, once the bar closes,
- * a teal gradient sweeps round over it and the number keeps climbing, to show the return beyond the full circle. */
+/** A teal ring with a percentage in the middle and a label under it. Past 100%, the bar fills in a light teal;
+ * once it closes, it slowly deepens to the accent teal while the number keeps climbing, to show the return beyond the full circle. */
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
@@ -98,6 +98,8 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
   }, [])
   const play = { animationPlayState: seen ? 'running' : 'paused' } as const
   const shown = useOverCount(value, seen)
+  const over = value > 100
+  const grad = useId()
   return (
     <div
       className={cn('group/ring relative flex w-fit flex-col items-center gap-4 rounded-2xl outline-none', details && 'cursor-default focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30')}
@@ -112,7 +114,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="#058071"
+            stroke={over ? '#5fcfc0' : '#058071'}
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
@@ -120,19 +122,19 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             className="rp-ring"
             style={{ ['--rp-c' as string]: c, ...play }}
           />
+          {over && (
+            <>
+              {/* light teal at the start of the bar, the accent teal at its end */}
+              <defs>
+                <linearGradient id={grad} x1="1" y1="0.5" x2="0" y2="0.5">
+                  <stop offset="0" stopColor="#5fcfc0" />
+                  <stop offset="1" stopColor="#058071" />
+                </linearGradient>
+              </defs>
+              <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${grad})`} strokeWidth={stroke} className="rp-deepen" style={play} />
+            </>
+          )}
         </svg>
-        {value > 100 && (
-          <span
-            aria-hidden
-            className="rp-over absolute rounded-full"
-            style={{
-              ...play,
-              inset: stroke / 2,
-              ['--rp-w' as string]: `${stroke}px`,
-              background: 'conic-gradient(from 0deg, #7aa7f0, #5cbfe0 25%, #3fcbb6 50%, #5cbfe0 75%, #7aa7f0)',
-            }}
-          />
-        )}
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2')}>
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown}</span>

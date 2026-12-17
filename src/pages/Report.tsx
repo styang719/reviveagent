@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -192,8 +192,26 @@ function Sizes({ tight }: { tight?: boolean }) {
 }
 
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
-function AgentCard({ tight }: { tight?: boolean }) {
+function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   const [call, setCall] = useState(false)
+  // row: one line, with the button beside the name, to save height
+  if (row)
+    return (
+      <div className="flex items-center gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3">
+        <span className="relative shrink-0">
+          <img src={avatar} alt="" className="size-10 rounded-full bg-[#f0f0fb] object-cover object-top" />
+          <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#22c55e]" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+        </span>
+        <button onClick={() => setCall(true)} className="h-9 shrink-0 rounded-xl border border-[#d5dae5] px-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]">
+          Discuss
+        </button>
+        {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+      </div>
+    )
   return (
     <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', tight && 'lg:[@media(max-height:859px)]:gap-2.5 lg:[@media(max-height:859px)]:p-3')}>
       <div className="flex items-center gap-3">
@@ -217,40 +235,17 @@ function AgentCard({ tight }: { tight?: boolean }) {
   )
 }
 
-/** A small text button that opens the file picker to add photos of the home. */
-function AddPhotosButton({ onAdd }: { onAdd?: (files: FileList) => void }) {
-  const input = useRef<HTMLInputElement>(null)
-  return (
-    <>
-      <button onClick={() => input.current?.click()} className="flex items-center gap-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
-        <ImagePlus className="size-4" strokeWidth={1.75} /> Add photos
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          if (e.target.files?.length) onAdd?.(e.target.files)
-          e.target.value = ''
-        }}
-      />
-    </>
-  )
-}
-
-function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount = HOME.photoCount, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; onAddPhotos?: (files: FileList) => void; photoCount?: number; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
+function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCount, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; photoCount?: number; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-3.5', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
         // with the options in the panel: the photo on top, then the address, the facts and the two links
-        <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:h-[136px] lg:[@media(max-height:859px)]:h-[100px]">
+        <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
@@ -261,11 +256,8 @@ function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount =
             <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
             <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
           </div>
-          <FactsLine />
-          <div className="flex items-center justify-between gap-3">
-            <DetailsButton />
-            <AddPhotosButton onAdd={onAddPhotos} />
-          </div>
+          <FactsLine compact />
+          <DetailsButton />
         </div>
       ) : (
         <div className={cn('grid grid-cols-1 gap-3', thumb && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
@@ -297,12 +289,12 @@ function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount =
           </div>
         </div>
       )}
-      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-3.5' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
+      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-3' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
-      <AgentCard tight={scrolled || !!options} />
+      <AgentCard tight={scrolled} row={!!options} />
       {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
       <div
         className={cn(
@@ -930,7 +922,7 @@ function ListOption({ c, on, pick }: TabProps) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group flex flex-col gap-1.5 rounded-2xl border px-5 py-3.5 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3',
+        'group flex flex-col gap-1 rounded-2xl border px-5 py-3 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:py-2.5',
         on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
@@ -938,8 +930,8 @@ function ListOption({ c, on, pick }: TabProps) {
         <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
         <ChevronRight className={cn('size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
       </span>
-      <span className="flex flex-wrap items-baseline gap-x-2.5">
-        <span className={cn('whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[26px]', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
+      <span className="flex flex-col">
+        <span className={cn('whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[24px] lg:[@media(max-height:859px)]:leading-7', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
         <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
       </span>
     </button>
@@ -1000,9 +992,9 @@ function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; ti
     <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
       <div className="flex flex-col">
         <h2 className={cn('font-medium text-[#1b2a52]', LOOK === 7 ? 'text-[17px] leading-6' : 'text-[20px] leading-8')}>{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
-        <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e]">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
+        <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
       </div>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2.5' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
         {(LOOK === 7 ? C7_TABS : CARD_TABS).map((c) => (
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
@@ -1064,13 +1056,6 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const [active, setActive] = useState<SectionId>('condition')
   const [scrolled, setScrolled] = useState(false)
   const [photos, setPhotos] = useState<false | number>(false)
-  // photos the owner adds in this visit; they join the gallery after the listing photos
-  const [added, setAdded] = useState<{ src: string; alt: string }[]>([])
-  const addPhotos = (files: FileList) => {
-    const next = Array.from(files).map((f) => ({ src: URL.createObjectURL(f), alt: f.name.replace(/\.[^.]+$/, '') }))
-    setAdded((a) => [...a, ...next])
-    setPhotos(HOME.photos.length + added.length)
-  }
   const navigate = useNavigate()
   const scroller = useRef<HTMLElement>(null)
   const openComps = () => navigate('/report/comps')
@@ -1184,8 +1169,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
-        <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[360px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} onAddPhotos={addPhotos} photoCount={HOME.photoCount + added.length} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
+        <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {look >= 7 && <OptionHead tab={ctab} />}
@@ -1278,7 +1263,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           }}
         />
       )}
-      {photos !== false && <Lightbox key={photos} photos={[...HOME.photos, ...added]} start={photos} onClose={() => setPhotos(false)} />}
+      {photos !== false && <Lightbox photos={HOME.photos} start={photos} onClose={() => setPhotos(false)} />}
       <ChatHelp />
     </div>
   )
