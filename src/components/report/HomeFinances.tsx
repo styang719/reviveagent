@@ -2,19 +2,41 @@ import { ArrowRight, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { BreakdownDialog } from '@/components/report/ValueBreakdown'
-import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
+import { ARV, AS_IS, COST } from '@/data/renovation'
 
-// What selling after the renovation could leave in the owner's pocket: the value after renovation, less the
-// mortgage, the renovation and the cost of selling. Sample estimates; the mortgage can be edited.
-
-const SELLING = 0.06 // agent fees, transfer tax and closing, as a share of the sale price
-const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
+// What the owner could take home, by what matters most to them: selling as it is, improving first to sell
+// higher, or improving with part of the equity paid out before the sale. Sample estimates; the mortgage can be edited.
 
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
+const SELLING = 0.06 // agent fees, transfer tax and closing, as a share of the sale price
+// sample terms for taking cash before the sale; placeholders until the real terms are set
+const UPFRONT = 300_000 // paid out before the work starts
+const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at the sale
 
-type Part = 'pocket' | 'costs' | 'mortgage'
+type Plan = 'asis' | 'improve' | 'cash'
+const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
+  { k: 'asis', title: 'Sell quickly', text: 'Sell as it is today, with no work.', when: 'Sold in about 1–2 months' },
+  { k: 'improve', title: 'Get the most from my sale', text: 'Improve first, then sell at the higher value.', when: 'Sold in about 5–6 months' },
+  { k: 'cash', title: 'Get cash before I sell', text: 'Take part of your equity now, the rest when it sells.', when: `${short(UPFRONT)} before the work starts` },
+]
+
+/** The figures for one plan: the sale price, what comes off it, and what is left. */
+function figures(plan: Plan, mortgage: number) {
+  const sale = plan === 'asis' ? AS_IS : ARV
+  const work = plan === 'asis' ? 0 : COST
+  const selling = sale * SELLING
+  const fee = plan === 'cash' ? UPFRONT * UPFRONT_FEE : 0
+  const pocket = Math.max(0, sale - mortgage - work - selling - fee)
+  const upfront = plan === 'cash' ? Math.min(UPFRONT, pocket) : 0
+  return { sale, work, selling, fee, pocket, upfront, later: pocket - upfront }
+}
+const fmt = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
+
+
+type Part = 'upfront' | 'pocket' | 'costs' | 'mortgage'
 
 const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
+  upfront: { label: 'Cash before the sale', color: '#7fd6ca', tone: 'text-[#0b6b5f]' },
   pocket: { label: 'In your pocket', color: 'var(--green)', tone: 'text-[var(--green)]' },
   costs: { label: 'Estimated costs', color: '#1b2a52', tone: 'text-[#1b2a52]' },
   mortgage: { label: 'Mortgage payoff', color: '#c9d0dc', tone: 'text-[#5b5f6e]' },
@@ -25,7 +47,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: number }[]; more: number; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, title, price, pill, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -45,7 +67,11 @@ function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: 
     const offset = (parts.slice(0, i).reduce((s, q) => s + q.value, 0) / total) * C
     return { ...p, offset, len: Math.max(0, (p.value / total) * C - GAP) }
   })
-  const focus = active ? parts.find((p) => p.key === active)! : null
+  const focus = active ? (parts.find((p) => p.key === active) ?? null) : null
+  const name = (p: { key: Part; label?: string }) => p.label ?? SLICES[p.key].label
+  // with cash before the sale, the middle still leads with the whole take-home, both payments together
+  const split = parts[0].key === 'upfront'
+  const lead = focus ?? (split ? { key: 'pocket' as const, value: parts[0].value + parts[1].value, label: 'In your pocket' } : parts[0])
   const pct = (v: number) => Math.round((v / total) * 100)
   const toggle = (k: Part) => setActive(active === k ? null : k)
 
@@ -54,8 +80,8 @@ function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: 
     <div ref={ref} className="@container/donut flex h-full w-full flex-col rounded-2xl border border-[#e3e7ef] bg-white">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5 @min-[480px]/donut:px-7 @min-[480px]/donut:pt-6">
         <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Potential proceeds after improvements</span>
-          <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(ARV)}</span>
+          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
+          <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
         </div>
       </div>
 
@@ -75,7 +101,7 @@ function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: 
                 strokeDashoffset={-a.offset}
                 tabIndex={0}
                 role="button"
-                aria-label={`${SLICES[a.key].label}: ${fmt(a.value)}, ${pct(a.value)}%`}
+                aria-label={`${name(a)}: ${fmt(a.value)}, ${pct(a.value)}%`}
                 onMouseEnter={() => setActive(a.key)}
                 onFocus={() => setActive(a.key)}
                 onBlur={() => setActive(null)}
@@ -87,13 +113,15 @@ function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: 
           </svg>
           {/* the middle answers the question people come for: what is left for them */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-[15px] text-[#5b5f6e]">{SLICES[focus?.key ?? 'pocket'].label}</span>
-            <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[focus?.key ?? 'pocket'].tone)}>{short((focus ?? parts[0]).value)}</span>
-            <span className="text-[14px] tabular-nums text-[#8f94a1]">{pct((focus ?? parts[0]).value)}% of the sale</span>
-            {/* what improving adds to the take-home, next to selling as it is today */}
-            <span className={cn('mt-3 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47] transition-opacity', focus && focus.key !== 'pocket' && 'opacity-0')}>
-              +{short(more)} vs. selling as-is
-            </span>
+            <span className="text-[15px] text-[#5b5f6e]">{name(lead)}</span>
+            <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[lead.key].tone)}>{short(lead.value)}</span>
+            <span className="text-[14px] tabular-nums text-[#8f94a1]">{pct(lead.value)}% of the sale</span>
+            {/* how this plan compares with selling as it is today */}
+            {pill && (
+              <span className={cn('mt-3 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47] transition-opacity', focus && !(focus.key === 'pocket' || focus.key === 'upfront') && 'opacity-0')}>
+                {pill}
+              </span>
+            )}
           </div>
         </div>
 
@@ -117,7 +145,7 @@ function Donut({ parts, more, active, setActive }: { parts: { key: Part; value: 
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="flex items-center gap-2 whitespace-nowrap text-[14px] text-[#5b5f6e]">
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
-                    {SLICES[p.key].label}
+                    {name(p)}
                   </span>
                   <span className="text-[20px] font-semibold tabular-nums text-[#1b2a52]">{short(p.value)}</span>
                 </span>
@@ -176,38 +204,74 @@ export function HomeFinances() {
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<Part | null>(null)
+  const [plan, setPlan] = useState<Plan>('improve')
 
-  const selling = ARV * SELLING
-  const costs = COST + selling
-  const pocket = Math.max(0, ARV - mortgage - costs)
-  // selling today without the work: the as-is value, less the mortgage and the cost of selling
-  const asIsPocket = Math.max(0, AS_IS - mortgage - AS_IS * SELLING)
-  const more = pocket - asIsPocket
+  const f = figures(plan, mortgage)
+  const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage)])) as Record<Plan, ReturnType<typeof figures>>
+  const more = f.pocket - all.asis.pocket
+  const costs = f.work + f.selling + f.fee
 
   // the ring is centred on the sale price its slices split
   const summary = (
     <div className="flex @min-[880px]:col-span-2">
       <Donut
+        key={plan}
+        title={plan === 'asis' ? 'Sale price as it is' : 'Sale price after improvements'}
+        price={f.sale}
+        pill={plan === 'asis' ? undefined : `+${short(more)} vs. selling as it is`}
         parts={[
-          { key: 'pocket', value: pocket },
+          ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
           { key: 'costs', value: costs },
           { key: 'mortgage', value: mortgage },
         ]}
-        more={more}
         active={active}
         setActive={setActive}
       />
     </div>
   )
 
+  // what matters most: each option shows what it could leave you with, so they compare at a glance
+  const plans = (
+    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[720px]:grid-cols-3">
+      {PLANS.map((p) => {
+        const on = plan === p.k
+        return (
+          <button
+            key={p.k}
+            role="tab"
+            aria-selected={on}
+            onClick={() => {
+              setPlan(p.k)
+              setActive(null)
+            }}
+            className={cn(
+              'flex flex-col gap-1 rounded-2xl border px-5 py-4 text-left transition-colors duration-200',
+              on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+            )}
+          >
+            <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{p.title}</span>
+            <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{p.text}</span>
+            <span className="mt-3 flex flex-col">
+              <span className={cn('text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>Could take home</span>
+              <span className={cn('text-[26px] font-medium leading-8 tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{fmt(all[p.k].pocket)}</span>
+              <span className={cn('mt-1 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{p.when}</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+
   return (
     <Active.Provider value={{ active, setActive }}>
-      <div className="mt-2 grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
+      <div className="mt-2 flex flex-col gap-4">
+      {plans}
+      <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
         {summary}
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
         <div className="flex flex-col rounded-2xl bg-[#f6f8fc] p-3 @min-[480px]:p-4">
           <span className="px-3 pb-1 pt-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
-          <Row label="Potential home value" value={fmt(ARV)} strong />
+          <Row label={plan === 'asis' ? 'Home value as it is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
           <Row
             dot="mortgage"
             label={<label htmlFor="mortgage">Mortgage payoff</label>}
@@ -231,17 +295,19 @@ export function HomeFinances() {
               </span>
             }
           />
-          <Row label="Potential equity before costs" value={fmt(ARV - mortgage)}>
-            <Sub label="Current equity" value={fmt(Math.max(0, AS_IS - mortgage))} />
-            <Sub label="Potential value increase" value={`+${fmt(ADDED)}`} teal />
-          </Row>
           <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
-            <Sub label="Renovation" value={`−${fmt(COST)}`} />
-            <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(selling)}`} />
+            {f.work > 0 && <Sub label="Improvements" value={`−${fmt(f.work)}`} />}
+            <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(f.selling)}`} />
+            {f.fee > 0 && <Sub label={`Cost of early cash (${UPFRONT_FEE * 100}%)`} value={`−${fmt(f.fee)}`} />}
           </Row>
-          <Row dot="pocket" label="In your pocket" value={fmt(pocket)} strong teal>
-            <Sub label="If you sell as-is" value={fmt(asIsPocket)} />
-            <Sub label="More in your pocket" value={`+${fmt(more)}`} teal />
+          <Row dot="pocket" label="In your pocket" value={fmt(f.pocket)} strong teal>
+            {plan === 'cash' && (
+              <>
+                <Sub label="Before the work starts" value={fmt(f.upfront)} teal />
+                <Sub label="At the sale" value={fmt(f.later)} />
+              </>
+            )}
+            {plan !== 'asis' && <Sub label="More than selling as it is" value={`+${fmt(more)}`} teal />}
           </Row>
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
@@ -251,10 +317,11 @@ export function HomeFinances() {
               View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <p className="text-[13px] leading-5 text-[#8f94a1]">
-              Estimated proceeds if sold after renovation, before income taxes and any financing or holding costs.
+              Estimated proceeds before income taxes and any holding costs. Terms for cash before the sale are samples.
             </p>
           </div>
         </div>
+      </div>
       </div>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}
     </Active.Provider>

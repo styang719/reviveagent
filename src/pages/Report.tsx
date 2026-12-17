@@ -1237,7 +1237,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
-                <p className="text-[14px] leading-5 text-[#5b5f6e]">Understand your home equity and what you could take home if you sell after making strategic improvements.</p>
+                <p className="text-[14px] leading-5 text-[#5b5f6e]">Compare what you could take home, depending on what matters most to you.</p>
               </div>
               <HomeFinances />
             </section>
