@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
-import { ADDED, ARV, AS_IS } from '@/data/renovation'
+import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { SCORE } from '@/data/scores'
 import { cn } from '@/lib/utils'
@@ -80,7 +80,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
-            strokeDashoffset={c * (1 - value / 100)}
+            strokeDashoffset={c * (1 - Math.min(value, 100) / 100)}
             className="rp-ring"
             style={{ ['--rp-c' as string]: c }}
           />
@@ -183,11 +183,36 @@ const TODAY = { title: 'Your home today', valueTitle: 'As-is value today', value
 const BEST_COND = { title: 'Sells best nearby', valueTitle: 'After renovation value', value: ARV, level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
 
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
+// what the updates return on what they cost: the gain in value beyond their cost, as a share of the cost
+const ROI = Math.round(((ADDED - COST) / COST) * 100)
+const ROI_DETAILS: RingDetails = {
+  title: `Return on investment · ${ROI}%`,
+  text: 'How much the updates could add to your home’s value beyond what they cost, as a share of the cost.',
+  rows: [
+    ['Cost of the updates', dollars(COST)],
+    ['Value they add', <span key="v" className="text-[var(--green)]">+{dollars(ADDED)}</span>],
+    ['Gain after costs', <span key="g" className="text-[var(--green)]">+{dollars(ADDED - COST)}</span>],
+  ],
+}
+
 function ScoreRow({ values }: { values?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
       <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
-        <ScoreRing size={176} details={SCORE_DETAILS} />
+        {values ? (
+          <ScoreRing
+            size={176}
+            value={ROI}
+            details={ROI_DETAILS}
+            label={
+              <>
+                <span className="font-semibold">Return</span> on investment
+              </>
+            }
+          />
+        ) : (
+          <ScoreRing size={176} details={SCORE_DETAILS} />
+        )}
       </div>
       <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
       <BigCondition {...TODAY} money={values} />
