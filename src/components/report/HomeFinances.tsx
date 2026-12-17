@@ -15,7 +15,7 @@ const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at th
 
 type Plan = 'asis' | 'improve' | 'cash'
 const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
-  { k: 'improve', title: 'Improve & sell for more', text: 'Increase your home’s value with improvements paid for at closing.', when: 'Sold in about 5–6 months' },
+  { k: 'improve', title: 'Improve & maximize sale value', text: 'Increase your home’s value with improvements paid for at closing.', when: 'Sold in about 5–6 months' },
   { k: 'cash', title: 'Cash upfront, sell for more', text: 'Access equity upfront, improve your home, and receive the remaining proceeds at sale.', when: `${short(UPFRONT)} before the work starts` },
   { k: 'asis', title: 'Sell as-is', text: 'Sell without making strategic improvements.', when: 'Sold in about 1–2 months' },
 ]
