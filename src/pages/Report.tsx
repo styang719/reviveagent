@@ -663,14 +663,14 @@ function TopBar({ tabs, tab, setTab, scroller, head }: { tabs: boolean; tab: Tab
 type CTab = 'home' | 'adu' | 'split'
 const ADU_EST = aduEstimate(ADU_SIZES[2], 'standard')
 const SPLIT_EST = splitEstimate(0.5, 'sell')
-type CardTab = { k: CTab; n: number; icon: typeof House; art: string; title: string; figure: string; label: string; text: string; cost: string; time: string }
+type CardTab = { k: CTab; n: number; icon: typeof House; art: string; title: string; figure: string; label: string; text: string; cost: string; time: string; value: number; valueLabel: string; extra: string }
 const CARD_TABS: CardTab[] = [
-  { k: 'home', n: 1, icon: PaintRoller, art: renoAfter, title: 'Renovate', figure: `+${short(ADDED)}`, label: 'added value', text: 'Update the kitchen, baths and interiors to match top sales nearby.', cost: short(COST), time: '3–4 months' },
-  { k: 'adu', n: 2, icon: HousePlus, art: aduAfter, title: 'Add an ADU', figure: `$${ADU_EST.rent.toLocaleString('en-US')}`, label: 'rent a month', text: 'A 2-bedroom backyard home, up to 1,200 ft² on your lot.', cost: short(ADU_EST.cost), time: ADU_EST.months },
-  { k: 'split', n: 3, icon: Columns2, art: lotAfter, title: 'Split your lot', figure: `+${short(SPLIT_EST.gain)}`, label: 'net gain', text: 'Two lots under SB 9, with the new one sold as land.', cost: short(SPLIT_EST.cost), time: SPLIT_EST.months },
+  { k: 'home', n: 1, icon: PaintRoller, art: renoAfter, title: 'Renovate', figure: `+${short(ADDED)}`, label: 'added value', text: 'Update the kitchen, baths and interiors to match top sales nearby.', cost: short(COST), time: '3–4 months', value: ADDED, valueLabel: 'added value', extra: `For about ${short(COST)} of work` },
+  { k: 'adu', n: 2, icon: HousePlus, art: aduAfter, title: 'Add an ADU', figure: `$${ADU_EST.rent.toLocaleString('en-US')}`, label: 'rent a month', text: 'A 2-bedroom backyard home, up to 1,200 ft² on your lot.', cost: short(ADU_EST.cost), time: ADU_EST.months, value: ADU_EST.value, valueLabel: 'added value', extra: `Plus $${ADU_EST.rent.toLocaleString('en-US')} a month in rent` },
+  { k: 'split', n: 3, icon: Columns2, art: lotAfter, title: 'Split your lot', figure: `+${short(SPLIT_EST.gain)}`, label: 'net gain', text: 'Two lots under SB 9, with the new one sold as land.', cost: short(SPLIT_EST.cost), time: SPLIT_EST.months, value: SPLIT_EST.gain, valueLabel: 'net gain', extra: `After about ${short(SPLIT_EST.cost)} in costs` },
 ]
 // each preview link is built with one of three card styles, to compare directions
-const LOOK = Number(import.meta.env.VITE_CARD_LOOK ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7
+const LOOK = Number(import.meta.env.VITE_CARD_LOOK ?? 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
 type TabProps = { c: CardTab; on: boolean; pick: () => void }
 const tabAttrs = (on: boolean, pick: () => void) => ({ role: 'tab', 'aria-selected': on, 'aria-controls': 'option-panel', onClick: pick }) as const
@@ -862,43 +862,103 @@ function SwitchBand({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
   )
 }
 
-/** 7. In the left panel: the options take the place of the summary cards, as buttons with a clear chosen state. */
-function LeftOptions({ tab, setTab, tight }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
-  const T = 'lg:[@media(max-height:859px)]:'
+const T_SHORT = 'lg:[@media(max-height:859px)]:'
+const MAX_VALUE = Math.max(...CARD_TABS.map((c) => c.value))
+
+/** 7. Value first: each option leads with the value it adds, in large type. The chosen one turns navy. */
+function ValueOption({ c, on, pick, tight }: TabProps & { tight?: boolean }) {
+  const Icon = c.icon
   return (
-    <div className={cn('flex flex-col gap-2.5', tight && `${T}gap-2`)}>
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group relative flex flex-col gap-2 overflow-hidden rounded-2xl border px-4 pb-4 pt-3.5 text-left transition-[background-color,border-color] duration-200',
+        tight && `${T_SHORT}gap-1 ${T_SHORT}pb-3 ${T_SHORT}pt-2.5`,
+        on ? 'border-transparent bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white' : 'border-[#dfe3ec] bg-white text-[#1b2a52] hover:border-[#1b2a52]',
+      )}
+    >
+      {on && <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />}
+      <span className="relative flex items-center gap-2.5">
+        <Icon className={cn('size-[18px] shrink-0', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')} strokeWidth={1.75} />
+        <span className="flex-1 text-[15px] font-medium">{c.title}</span>
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full transition-[background-color,transform]', on ? 'bg-[#5fd3c3] text-[#14204a]' : 'bg-[#f3f5f9] group-hover:translate-x-0.5 group-hover:bg-[#1b2a52] group-hover:text-white')}>
+          {on ? <Check className="size-3.5" strokeWidth={3} /> : <ChevronRight className="size-3.5" strokeWidth={2.5} />}
+        </span>
+      </span>
+      <span className="relative flex items-baseline gap-2">
+        <span className={cn('text-[30px] font-medium leading-9 tracking-[-0.01em] tabular-nums', tight && `${T_SHORT}text-[24px] ${T_SHORT}leading-8`, on ? 'text-[#7fe3d6]' : 'text-[var(--green)]')}>+{short(c.value)}</span>
+        <span className={cn('text-[14px]', on ? 'text-[#c9d3ec]' : 'text-[#5b5f6e]')}>{c.valueLabel}</span>
+      </span>
+      <span className={cn('relative text-[13px] leading-5', tight && `${T_SHORT}hidden`, on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>{c.extra}</span>
+    </button>
+  )
+}
+
+/** 8. Value meter: a bar under each option shows how its value compares with the others. */
+function MeterOption({ c, on, pick, tight }: TabProps & { tight?: boolean }) {
+  const Icon = c.icon
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group flex flex-col gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-[background-color,border-color] duration-200',
+        tight && `${T_SHORT}gap-2 ${T_SHORT}py-2.5`,
+        on ? 'border-[#1b2a52] bg-white' : 'border-transparent bg-[#f3f5f9] hover:border-[#cfd5e1] hover:bg-white',
+      )}
+    >
+      <span className="flex items-center gap-3">
+        <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#1b2a52]')}>
+          <Icon className="size-[18px]" strokeWidth={1.75} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[15px] font-medium leading-5 text-[#1b2a52]">{c.title}</span>
+          <span className="text-[13px] leading-5 text-[#8f94a1]">{c.valueLabel}</span>
+        </span>
+        <span className={cn('text-[24px] font-medium leading-8 tabular-nums', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>+{short(c.value)}</span>
+      </span>
+      <span className="h-2 overflow-hidden rounded-full bg-[#e3e7ef]">
+        <span className={cn('block h-full rounded-full transition-colors duration-300', on ? 'bg-[var(--green)]' : 'bg-[#9aa3b8] group-hover:bg-[#1b2a52]')} style={{ width: `${(c.value / MAX_VALUE) * 100}%` }} />
+      </span>
+    </button>
+  )
+}
+
+/** 9. Illustrated: each option shows its picture beside the value it adds. The chosen one turns navy. */
+function ArtOption({ c, on, pick, tight }: TabProps & { tight?: boolean }) {
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-4 pr-2 text-left transition-[background-color,border-color] duration-200',
+        tight && `${T_SHORT}py-2`,
+        on ? 'border-transparent bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white' : 'border-[#dfe3ec] bg-white text-[#1b2a52] hover:border-[#1b2a52]',
+      )}
+    >
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-1.5 text-[15px] font-medium">
+          {c.title}
+          {on ? <Check className="size-4 text-[#7fe3d6]" strokeWidth={2.75} /> : <ChevronRight className="size-4 text-[#8f94a1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" strokeWidth={2.25} />}
+        </span>
+        <span className={cn('mt-1 text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums', tight && `${T_SHORT}text-[22px] ${T_SHORT}leading-7`, on ? 'text-[#7fe3d6]' : 'text-[var(--green)]')}>+{short(c.value)}</span>
+        <span className={cn('text-[13px]', on ? 'text-[#c9d3ec]' : 'text-[#5b5f6e]')}>{c.valueLabel}</span>
+      </span>
+      <span className={cn('flex h-[84px] w-[112px] shrink-0 items-center justify-center rounded-xl transition-colors', tight && `${T_SHORT}h-[64px] ${T_SHORT}w-[88px]`, on ? 'bg-white/95' : 'bg-[#f3f5f9]')}>
+        <img src={c.art} alt="" className="max-h-full w-auto object-contain p-1.5" />
+      </span>
+    </button>
+  )
+}
+
+/** In the left panel: the options take the place of the summary cards, as buttons with a clear chosen state. */
+function LeftOptions({ tab, setTab, tight }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
+  const Option = LOOK === 8 ? MeterOption : LOOK === 9 ? ArtOption : ValueOption
+  return (
+    <div className={cn('flex flex-col gap-2.5', tight && `${T_SHORT}gap-2`)}>
       <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[#8f94a1]">Your options</span>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col gap-2.5', tight && `${T}gap-2`)}>
-        {CARD_TABS.map((c) => {
-          const on = tab === c.k
-          const Icon = c.icon
-          return (
-            <button
-              key={c.k}
-              {...tabAttrs(on, () => setTab(c.k))}
-              className={cn(
-                'group relative flex items-center gap-3.5 overflow-hidden rounded-2xl px-4 py-3.5 text-left transition-[background-color,box-shadow] duration-200',
-                tight && `${T}py-2.5`,
-                on
-                  ? 'bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white shadow-[0_10px_26px_rgba(20,32,74,0.22)]'
-                  : 'bg-white text-[#1b2a52] shadow-[0_0_0_1px_#dfe3ec] hover:shadow-[0_0_0_1.5px_#1b2a52,0_8px_20px_rgba(27,42,82,0.10)]',
-              )}
-            >
-              <span className={cn('flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors', tight && `${T}size-9`, on ? 'bg-white/12 text-white ring-1 ring-inset ring-white/15' : 'bg-[#f3f5f9] text-[#1b2a52] group-hover:bg-[#e9edf4]')}>
-                <Icon className="size-5" strokeWidth={1.75} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[16px] font-medium leading-6">{c.title}</span>
-                <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>
-                  <span className={cn('font-medium tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{c.figure}</span> {c.label}
-                </span>
-              </span>
-              <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full transition-[background-color,transform]', on ? 'bg-[#5fd3c3] text-[#14204a]' : 'bg-[#f3f5f9] text-[#1b2a52] group-hover:translate-x-0.5 group-hover:bg-[#1b2a52] group-hover:text-white')}>
-                {on ? <Check className="size-4" strokeWidth={2.75} /> : <ChevronRight className="size-4" strokeWidth={2.25} />}
-              </span>
-            </button>
-          )
-        })}
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col gap-2.5', tight && `${T_SHORT}gap-2`)}>
+        {CARD_TABS.map((c) => (
+          <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} tight={tight} />
+        ))}
       </div>
     </div>
   )
@@ -1058,7 +1118,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look === 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
@@ -1089,7 +1149,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                 </section>
               ) : (
                 <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <ConditionAnalysis />
+                  <ConditionAnalysis values={look >= 7} />
                 </section>
               )
             ) : (

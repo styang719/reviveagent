@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
-import { ADDED } from '@/data/renovation'
+import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { SCORE } from '@/data/scores'
 import { cn } from '@/lib/utils'
@@ -128,7 +128,25 @@ function RingCard({ id, details }: { id: string; details: RingDetails }) {
 }
 
 /** One condition: the grade set large and light with its price per ft² beside it, then its dots, a bold title, one grey line and a link. */
-function BigCondition({ title, level, tone, text, to, perFt }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string }) {
+function BigCondition({ title, level, tone, text, to, perFt, value, valueTitle, money }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string; value: number; valueTitle: string; money?: boolean }) {
+  // with money, the value leads in large type and the condition sits under it
+  if (money)
+    return (
+      <div className="flex min-w-0 flex-col">
+        <span className={cn('text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{dollars(value)}</span>
+        <span className="mt-2.5 flex items-center gap-2.5 text-[14px]">
+          <span className="text-[#5b5f6e]">Condition</span>
+          <span className="font-medium">{SCALE[level - 1]}</span>
+          <Dots level={level} tone={tone} size={7} />
+          <span className="text-[#8f94a1]">· {perFt}/ft²</span>
+        </span>
+        <span className="mt-4 text-[17px] font-semibold leading-6">{valueTitle}</span>
+        <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
+        <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
+          See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    )
   return (
     <div className="flex min-w-0 flex-col">
       <span className="flex items-baseline gap-3">
@@ -161,24 +179,25 @@ const SCORE_DETAILS: RingDetails = {
   ],
 }
 
-const TODAY = { title: 'Your home today', level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
-const BEST_COND = { title: 'Sells best nearby', level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
+const TODAY = { title: 'Your home today', valueTitle: 'As-is value today', value: AS_IS, level: 2, tone: 'navy' as const, perFt: HOME_PER_FT, text: `Based on your ${HOME.photoCount} home photos, your home is livable but dated, with worn finishes.`, to: '/report/comps?tab=asis' }
+const BEST_COND = { title: 'Sells best nearby', valueTitle: 'After renovation value', value: ARV, level: 4, tone: 'teal' as const, perFt: BEST_PER_FT, text: 'Top sales near you were updated and well kept, ready to move in.', to: '/report/comps?tab=arv' }
 
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
-function ScoreRow() {
+function ScoreRow({ values }: { values?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
       <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
         <ScoreRing size={176} details={SCORE_DETAILS} />
       </div>
       <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
-      <BigCondition {...TODAY} />
-      <BigCondition {...BEST_COND} />
+      <BigCondition {...TODAY} money={values} />
+      <BigCondition {...BEST_COND} money={values} />
     </div>
   )
 }
 
-export function ConditionAnalysis() {
+// values: lead with the home's value today and after renovation (when the left panel no longer shows them)
+export function ConditionAnalysis({ values }: { values?: boolean }) {
   const [, setParams] = useSearchParams()
   return (
     <div className="flex flex-col gap-4">
@@ -189,7 +208,7 @@ export function ConditionAnalysis() {
         </p>
       </div>
 
-      <ScoreRow />
+      <ScoreRow values={values} />
 
       <div className="flex flex-col gap-4 pt-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
