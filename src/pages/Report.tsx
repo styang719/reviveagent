@@ -658,57 +658,126 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
 /* ---------- version C: the three options as cards that work as tabs ---------- */
 
 type CTab = 'home' | 'adu' | 'split'
-const ADU_TOP = ADU_SIZES[ADU_SIZES.length - 1]
-const ADU_RENT = aduEstimate(ADU_SIZES[2], 'standard').rent
-const SPLIT_GAIN = splitEstimate(0.5, 'sell').gain
-const CARD_TABS: { k: CTab; icon: typeof House; title: string; figure: string; text: string }[] = [
-  { k: 'home', icon: PaintRoller, title: 'Renovate', figure: `+${short(ADDED)} in value`, text: `About ${short(COST)} of updates to the kitchen, baths and interiors` },
-  { k: 'adu', icon: HousePlus, title: 'Add an ADU', figure: `Up to ${ADU_TOP.ft.toLocaleString('en-US')} ft²`, text: `A backyard home that could rent for about $${ADU_RENT.toLocaleString('en-US')} a month` },
-  { k: 'split', icon: Columns2, title: 'Split your lot', figure: `About +${short(SPLIT_GAIN)}`, text: 'Two lots under SB 9, with the new one sold as land' },
+const ADU_EST = aduEstimate(ADU_SIZES[2], 'standard')
+const SPLIT_EST = splitEstimate(0.5, 'sell')
+type CardTab = { k: CTab; n: number; icon: typeof House; art: string; title: string; figure: string; label: string; text: string; cost: string; time: string }
+const CARD_TABS: CardTab[] = [
+  { k: 'home', n: 1, icon: PaintRoller, art: renoAfter, title: 'Renovate', figure: `+${short(ADDED)}`, label: 'added value', text: 'Update the kitchen, baths and interiors to match top sales nearby.', cost: short(COST), time: '3–4 months' },
+  { k: 'adu', n: 2, icon: HousePlus, art: aduAfter, title: 'Add an ADU', figure: `$${ADU_EST.rent.toLocaleString('en-US')}`, label: 'rent a month', text: 'A 2-bedroom backyard home, up to 1,200 ft² on your lot.', cost: short(ADU_EST.cost), time: ADU_EST.months },
+  { k: 'split', n: 3, icon: Columns2, art: lotAfter, title: 'Split your lot', figure: `+${short(SPLIT_EST.gain)}`, label: 'net gain', text: 'Two lots under SB 9, with the new one sold as land.', cost: short(SPLIT_EST.cost), time: SPLIT_EST.months },
 ]
+// each preview link is built with one of three card styles, to compare directions
+const LOOK = Number(import.meta.env.VITE_CARD_LOOK ?? 1) as 1 | 2 | 3
 
-/** Version C's tabs: the three ways to add value, as cards above the map. The chosen card is outlined in navy,
- * carries a filled check, and points down at the map and analysis it opened, so it reads as a tab. */
-function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
+type TabProps = { c: CardTab; on: boolean; pick: () => void }
+const tabAttrs = (on: boolean, pick: () => void) => ({ role: 'tab', 'aria-selected': on, 'aria-controls': 'option-panel', onClick: pick }) as const
+
+/** 1. Illustration: each option leads with its picture. The chosen one is outlined in navy and marked "Viewing". */
+function ArtTab({ c, on, pick }: TabProps) {
   return (
-    <div className="flex flex-col gap-3">
-      <span className="text-[15px] font-medium text-[#1b2a52]">Explore your options</span>
-      <div role="tablist" aria-label="Your options" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[640px]:gap-4">
-        {CARD_TABS.map(({ k, icon: Icon, title, figure, text }) => {
-          const on = tab === k
-          return (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={on}
-              aria-controls="option-panel"
-              onClick={() => setTab(k)}
-              className={cn(
-                'group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-3 rounded-2xl p-4 @min-[640px]:flex @min-[640px]:flex-col @min-[640px]:items-stretch text-left transition-[background-color,box-shadow] duration-200 @min-[640px]:p-5',
-                on
-                  ? 'bg-white shadow-[0_0_0_2px_#1b2a52,0_8px_24px_rgba(27,42,82,0.12)]'
-                  : 'bg-[#f6f8fc] shadow-[0_0_0_1px_#e3e7ef] hover:bg-white hover:shadow-[0_0_0_1px_#c9cfdc,0_6px_18px_rgba(27,42,82,0.08)]',
-              )}
-            >
-              <span className="contents @min-[640px]:flex @min-[640px]:items-center @min-[640px]:justify-between @min-[640px]:gap-3">
-                <span className={cn('col-start-1 row-start-1 flex size-10 items-center justify-center rounded-xl transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef]')}>
-                  <Icon className="size-5" strokeWidth={1.75} />
-                </span>
-                {/* a radio-style mark: empty until chosen */}
-                <span className={cn('col-start-3 row-start-1 flex size-6 items-center justify-center rounded-full transition-colors', on ? 'bg-[#1b2a52] text-white' : 'ring-[1.5px] ring-inset ring-[#c9cfdc] group-hover:ring-[#8f94a1]')}>
-                  {on && <Check className="size-3.5" strokeWidth={3} />}
-                </span>
-              </span>
-              <span className="col-start-2 row-start-1 flex flex-col gap-0.5">
-                <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">{title}</span>
-                <span className={cn('text-[15px] font-medium leading-6', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{figure}</span>
-              </span>
-              <span className="hidden text-[14px] leading-5 text-[#5b5f6e] @min-[640px]:block">{text}</span>
-              {/* the pointer that ties the chosen card to what sits below it */}
-              {on && <span aria-hidden className="absolute -bottom-[9px] left-1/2 hidden size-4 -translate-x-1/2 rotate-45 bg-white shadow-[2px_2px_0_0_#1b2a52] @min-[640px]:block" />}
-            </button>
-          )
-        })}
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group relative flex flex-col overflow-hidden rounded-[20px] bg-white text-left transition-[box-shadow,transform] duration-300',
+        on ? 'shadow-[0_0_0_2px_#1b2a52,0_14px_34px_rgba(27,42,82,0.14)]' : 'shadow-[0_0_0_1px_#e3e7ef] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_#cfd5e1,0_12px_28px_rgba(27,42,82,0.10)]',
+      )}
+    >
+      <span className={cn('relative flex h-[132px] items-center justify-center overflow-hidden transition-colors duration-300 @min-[640px]:h-[150px]', on ? 'bg-[linear-gradient(160deg,#eef2fb_0%,#e1e8f8_100%)]' : 'bg-[#f6f8fc]')}>
+        <img src={c.art} alt="" className={cn('h-[100%] w-auto max-w-none object-contain py-2 transition-[transform,opacity,filter] duration-500', on ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-80 saturate-[0.8] group-hover:scale-100 group-hover:opacity-100')} />
+        <span className={cn('absolute right-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-opacity', on ? 'bg-[#1b2a52] text-white opacity-100' : 'opacity-0')}>
+          <Check className="size-3.5" strokeWidth={2.5} /> Viewing
+        </span>
+      </span>
+      <span className="flex flex-col gap-1 px-5 pb-5 pt-4">
+        <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">{c.title}</span>
+        <span className="flex items-baseline gap-1.5">
+          <span className="text-[22px] font-medium leading-8 tabular-nums text-[#1b2a52]">{c.figure}</span>
+          <span className="text-[14px] text-[#5b5f6e]">{c.label}</span>
+        </span>
+        <span className="mt-1 hidden text-[14px] leading-5 text-[#5b5f6e] @min-[640px]:block">{c.text}</span>
+      </span>
+    </button>
+  )
+}
+
+/** 2. Segmented: the options share one soft band, like a large switch; the chosen one rises as a white card. */
+function SegTab({ c, on, pick }: TabProps) {
+  const Icon = c.icon
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'relative flex flex-col gap-4 rounded-[18px] px-5 py-5 text-left transition-[background-color,box-shadow] duration-300',
+        on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_10px_28px_rgba(27,42,82,0.12)]' : 'hover:bg-white/60',
+      )}
+    >
+      <span className="flex items-center gap-3">
+        <span className={cn('flex size-9 items-center justify-center rounded-full transition-colors duration-300', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#5b5f6e] ring-1 ring-inset ring-[#e3e7ef]')}>
+          <Icon className="size-[18px]" strokeWidth={1.75} />
+        </span>
+        <span className={cn('text-[16px] font-medium transition-colors', on ? 'text-[#1b2a52]' : 'text-[#3d4256]')}>{c.title}</span>
+      </span>
+      <span className="flex flex-col">
+        <span className={cn('text-[30px] font-medium leading-9 tracking-[-0.01em] tabular-nums transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{c.figure}</span>
+        <span className="text-[14px] leading-5 text-[#8f94a1]">{c.label}</span>
+      </span>
+      <span className="hidden text-[14px] leading-5 text-[#5b5f6e] @min-[640px]:block">{c.text}</span>
+    </button>
+  )
+}
+
+/** 3. Proposal: each option reads like a quote, with its number, headline figure, cost and timeline. The chosen one turns navy. */
+function ProposalTab({ c, on, pick }: TabProps) {
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'relative flex flex-col overflow-hidden rounded-[20px] p-5 text-left transition-[background-color,box-shadow,color] duration-300 @min-[640px]:p-6',
+        on ? 'bg-[linear-gradient(145deg,#14204a_0%,#1f3468_60%,#2c4a8c_100%)] text-white shadow-[0_16px_36px_rgba(20,32,74,0.28)]' : 'bg-white text-[#1b2a52] shadow-[0_0_0_1px_#e3e7ef] hover:shadow-[0_0_0_1px_#cfd5e1,0_10px_26px_rgba(27,42,82,0.08)]',
+      )}
+    >
+      {on && <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-[#5fd3c3]/15 blur-2xl" />}
+      <span className="relative flex items-center justify-between">
+        <span className={cn('text-[12px] font-medium uppercase tracking-[0.12em]', on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>Option {c.n}</span>
+        <span className={cn('flex size-6 items-center justify-center rounded-full transition-colors', on ? 'bg-[#5fd3c3] text-[#14204a]' : 'ring-[1.5px] ring-inset ring-[#d5dae5]')}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
+      </span>
+      <span className="relative mt-3 text-[18px] font-medium leading-7">{c.title}</span>
+      <span className="relative mt-1 flex items-baseline gap-1.5">
+        <span className={cn('text-[30px] font-medium leading-10 tracking-[-0.01em] tabular-nums', on ? 'text-white' : 'text-[#1b2a52]')}>{c.figure}</span>
+        <span className={cn('text-[14px]', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{c.label}</span>
+      </span>
+      <span className={cn('relative mt-5 grid grid-cols-2 gap-4 border-t pt-4', on ? 'border-white/15' : 'border-[#e3e7ef]')}>
+        {[
+          ['Cost', c.cost],
+          ['Timeline', c.time],
+        ].map(([k, v]) => (
+          <span key={k} className="flex flex-col">
+            <span className={cn('text-[13px]', on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>{k}</span>
+            <span className="text-[15px] font-medium tabular-nums">{v}</span>
+          </span>
+        ))}
+      </span>
+    </button>
+  )
+}
+
+/** Version C's tabs: the three ways to add value, as cards above the map. */
+function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
+  const Tab = LOOK === 2 ? SegTab : LOOK === 3 ? ProposalTab : ArtTab
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[22px] font-medium leading-8">Your options</h2>
+        <p className="text-[14px] leading-5 text-[#5b5f6e]">Three ways to add value to this home. Choose one to see its analysis.</p>
+      </div>
+      <div
+        role="tablist"
+        aria-label="Your options"
+        className={cn('grid grid-cols-1 @min-[640px]:grid-cols-3', LOOK === 2 ? 'gap-1 rounded-[22px] bg-[#f3f5f9] p-1.5' : 'gap-3 @min-[640px]:gap-4')}
+      >
+        {CARD_TABS.map((c) => (
+          <Tab key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
+        ))}
       </div>
     </div>
   )
@@ -855,7 +924,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               </>
             ) : (
               <>
-            <section id="overview" className="@container flex scroll-mt-6 flex-col gap-4">
+            <section id="overview" className={cn('@container flex scroll-mt-6 flex-col', variant === 'c' ? 'gap-6' : 'gap-4')}>
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
               {variant === 'c' && <CardTabs tab={ctab} setTab={setCTab} />}
               {tabbed && tab === 'land' ? (
