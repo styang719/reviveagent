@@ -228,13 +228,13 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-4', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
-      <div className={cn('grid grid-cols-1 gap-3', thumb && (options ? 'lg:grid-cols-[88px_minmax(0,1fr)] lg:items-center lg:gap-x-4' : 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4'))}>
+      <div className={cn('grid grid-cols-1 gap-3', thumb && (options ? 'lg:grid-cols-[132px_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-2.5' : 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4'))}>
         <button
           onClick={onPhotos}
           aria-label={`See all ${HOME.photoCount} photos`}
           className={cn(
             'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
-            thumb ? (options ? 'rounded-2xl lg:size-[88px] lg:rounded-xl' : 'rounded-2xl lg:size-[72px] lg:rounded-xl') : 'rounded-2xl lg:h-[150px]',
+            thumb ? (options ? 'rounded-2xl lg:row-span-2 lg:h-full lg:min-h-[124px] lg:w-full lg:rounded-2xl' : 'rounded-2xl lg:size-[72px] lg:rounded-xl') : 'rounded-2xl lg:h-[150px]',
           )}
         >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -251,7 +251,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
           <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
         </div>
-        <div className={cn('flex flex-col gap-2', thumb && 'lg:col-span-2')}>
+        <div className={cn('flex flex-col gap-2', thumb && !options && 'lg:col-span-2')}>
           <FactsLine />
           <DetailsButton />
         </div>
