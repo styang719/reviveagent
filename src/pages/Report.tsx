@@ -1027,7 +1027,7 @@ function PlanOption({ onClick }: { onClick: () => void }) {
     )
   // 1: a quiet row with no box, a step below the cards
   return (
-    <button onClick={onClick} className="group -mx-1 flex items-center gap-3 rounded-xl px-1 py-1 text-left">
+    <button onClick={onClick} className="group -mx-1 mt-4 flex items-center gap-3 rounded-xl px-1 py-1 text-left lg:[@media(max-height:859px)]:mt-2">
       {icon}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[15px] font-medium leading-5 text-[#1b2a52] decoration-[#c3c9d6] underline-offset-4 group-hover:underline">See your recommended plan</span>
