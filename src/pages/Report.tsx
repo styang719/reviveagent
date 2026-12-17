@@ -232,7 +232,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
           aria-label={`See all ${HOME.photoCount} photos`}
           className={cn(
             'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
-            scrolled ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : cn('rounded-2xl lg:h-[150px]', options && 'lg:[@media(max-height:859px)]:h-[100px]'),
+            scrolled ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : cn('rounded-2xl lg:h-[150px]', options && 'lg:[@media(max-height:859px)]:h-[88px]'),
           )}
         >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -862,8 +862,6 @@ function SwitchBand({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
   )
 }
 
-const T_SHORT = 'lg:[@media(max-height:859px)]:'
-const MAX_VALUE = Math.max(...CARD_TABS.map((c) => c.value))
 
 // the left panel's options: what each one is, the one number that sums it up, and the title its view opens with
 const SIDE: Record<CTab, { title: string; figure: string; label: string; head: string; sub: string }> = {
@@ -872,37 +870,90 @@ const SIDE: Record<CTab, { title: string; figure: string; label: string; head: s
   split: { title: 'Split your lot', figure: '2 lots', label: `of about ${(Math.round(LOT_FT / 2 / 25) * 25).toLocaleString('en-US')} ft²`, head: 'Split your lot', sub: 'How your lot could divide in two under SB 9, and what the new lot is worth.' },
 }
 
-/** 7. Value first: each option leads with its one number in large type. The chosen one turns navy and says it's showing on
- * the right; the others carry a "View" button, so they read as buttons that change the page. */
-function ValueOption({ c, on, pick }: TabProps & { tight?: boolean }) {
+/** 7. Radio cards: each option is a card with a radio mark. The chosen one gets a navy outline, a filled mark and its number in teal. */
+function RadioOption({ c, on, pick }: TabProps) {
   const d = SIDE[c.k]
   return (
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border px-4 py-3 text-left transition-[background-color,border-color] duration-200',
-        'lg:[@media(max-height:859px)]:py-2',
-        on ? 'border-transparent bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white' : 'border-[#dfe3ec] bg-white text-[#1b2a52] hover:border-[#1b2a52] hover:bg-[#f8f9fc]',
+        'group flex items-center gap-3.5 rounded-2xl border bg-white px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-2',
+        on ? 'border-[#1b2a52] shadow-[inset_0_0_0_1px_#1b2a52]' : 'border-[#dfe3ec] hover:border-[#8f94a1] hover:bg-[#f8f9fc]',
       )}
     >
-      {on && <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />}
-      <span className={cn('relative text-[14px] font-medium leading-5', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
-      <span className="relative flex items-center justify-between gap-3">
-        <span className="flex min-w-0 items-baseline gap-x-2">
-          <span className={cn('whitespace-nowrap text-[26px] font-medium leading-9 tracking-[-0.01em] tabular-nums', 'lg:[@media(max-height:859px)]:text-[23px] lg:[@media(max-height:859px)]:leading-8', on ? 'text-[#7fe3d6]' : 'text-[var(--green)]')}>{d.figure}</span>
-          {d.label && <span className={cn('truncate text-[13px]', on ? 'text-[#c9d3ec]' : 'text-[#5b5f6e]')}>{d.label}</span>}
-        </span>
-        <span
-          className={cn(
-            'flex shrink-0 items-center gap-1 rounded-full py-1 pl-2.5 pr-2 text-[13px] font-medium transition-colors',
-            on ? 'bg-white/12 text-white ring-1 ring-inset ring-white/20' : 'bg-[#eef1f6] text-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white',
-          )}
-        >
-          {on ? 'Viewing' : 'View'}
-          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={2.25} />
+      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors', on ? 'border-[#1b2a52]' : 'border-[#c9cfdc] group-hover:border-[#8f94a1]')}>
+        <span className={cn('size-2.5 rounded-full bg-[#1b2a52] transition-transform duration-200', on ? 'scale-100' : 'scale-0')} />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="text-[14px] font-medium leading-5 text-[#3d4256]">{d.title}</span>
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className={cn('whitespace-nowrap text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[22px] lg:[@media(max-height:859px)]:leading-7', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{d.figure}</span>
+          {d.label && <span className="truncate text-[13px] text-[#8f94a1]">{d.label}</span>}
         </span>
       </span>
     </button>
+  )
+}
+
+/** 8. Stacked switch: the options share one soft panel, like a switch on its side. The chosen row rises as a white card. */
+function StackOption({ c, on, pick }: TabProps) {
+  const d = SIDE[c.k]
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-[background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-2.5',
+        on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_6px_16px_rgba(27,42,82,0.10)]' : 'hover:bg-white/70',
+      )}
+    >
+      <span className="flex min-w-0 flex-col">
+        <span className={cn('text-[15px] font-medium leading-5 transition-colors', on ? 'text-[#1b2a52]' : 'text-[#3d4256]')}>{d.title}</span>
+        {d.label && <span className="mt-0.5 truncate text-[13px] leading-4 text-[#8f94a1]">{d.label}</span>}
+      </span>
+      <span className={cn('whitespace-nowrap text-[22px] font-medium leading-8 tracking-[-0.01em] tabular-nums transition-colors lg:[@media(max-height:859px)]:text-[20px]', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{d.figure}</span>
+    </button>
+  )
+}
+
+/** 9. Accent tiles: the number leads each tile. The chosen tile takes a soft teal tint and a teal bar down its edge. */
+function AccentOption({ c, on, pick }: TabProps) {
+  const d = SIDE[c.k]
+  return (
+    <button
+      {...tabAttrs(on, pick)}
+      className={cn(
+        'group relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-5 pr-4 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:py-2',
+        on ? 'border-[#a8dcd3] bg-[#eff8f6]' : 'border-[#e3e7ef] bg-white hover:border-[#c9cfdc] hover:bg-[#fafbfd]',
+      )}
+    >
+      <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1 bg-[var(--green)] transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn('whitespace-nowrap text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[22px] lg:[@media(max-height:859px)]:leading-7', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{d.figure}</span>
+        <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">
+          <span className="font-medium text-[#3d4256]">{d.title}</span>
+          {d.label && <span className="text-[#8f94a1]"> · {d.label}</span>}
+        </span>
+      </span>
+      <ChevronRight className={cn('size-5 shrink-0 transition-[transform,color,opacity]', on ? 'text-[var(--green)]' : 'text-[#c9cfdc] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]')} strokeWidth={2} />
+    </button>
+  )
+}
+
+/** In the left panel: the options take the place of the summary cards, under a heading that says what they do. */
+function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
+  const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : RadioOption
+  return (
+    <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
+      <div className="flex flex-col">
+        <h2 className="text-[18px] font-medium leading-7 text-[#1b2a52]">Explore your options</h2>
+        <p className="text-[13px] leading-5 text-[#5b5f6e]">Choose one to see it on the right.</p>
+      </div>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
+        {CARD_TABS.map((c) => (
+          <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -917,75 +968,6 @@ function OptionHead({ tab }: { tab: CTab }) {
   )
 }
 
-/** 8. Value meter: a bar under each option shows how its value compares with the others. */
-function MeterOption({ c, on, pick, tight }: TabProps & { tight?: boolean }) {
-  const Icon = c.icon
-  return (
-    <button
-      {...tabAttrs(on, pick)}
-      className={cn(
-        'group flex flex-col gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-[background-color,border-color] duration-200',
-        tight && `${T_SHORT}gap-2 ${T_SHORT}py-2.5`,
-        on ? 'border-[#1b2a52] bg-white' : 'border-transparent bg-[#f3f5f9] hover:border-[#cfd5e1] hover:bg-white',
-      )}
-    >
-      <span className="flex items-center gap-3">
-        <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#1b2a52]')}>
-          <Icon className="size-[18px]" strokeWidth={1.75} />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] font-medium leading-5 text-[#1b2a52]">{c.title}</span>
-          <span className="text-[13px] leading-5 text-[#8f94a1]">{c.valueLabel}</span>
-        </span>
-        <span className={cn('text-[24px] font-medium leading-8 tabular-nums', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>+{short(c.value)}</span>
-      </span>
-      <span className="h-2 overflow-hidden rounded-full bg-[#e3e7ef]">
-        <span className={cn('block h-full rounded-full transition-colors duration-300', on ? 'bg-[var(--green)]' : 'bg-[#9aa3b8] group-hover:bg-[#1b2a52]')} style={{ width: `${(c.value / MAX_VALUE) * 100}%` }} />
-      </span>
-    </button>
-  )
-}
-
-/** 9. Illustrated: each option shows its picture beside the value it adds. The chosen one turns navy. */
-function ArtOption({ c, on, pick, tight }: TabProps & { tight?: boolean }) {
-  return (
-    <button
-      {...tabAttrs(on, pick)}
-      className={cn(
-        'group relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-4 pr-2 text-left transition-[background-color,border-color] duration-200',
-        tight && `${T_SHORT}py-2`,
-        on ? 'border-transparent bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white' : 'border-[#dfe3ec] bg-white text-[#1b2a52] hover:border-[#1b2a52]',
-      )}
-    >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-1.5 text-[15px] font-medium">
-          {c.title}
-          {on ? <Check className="size-4 text-[#7fe3d6]" strokeWidth={2.75} /> : <ChevronRight className="size-4 text-[#8f94a1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" strokeWidth={2.25} />}
-        </span>
-        <span className={cn('mt-1 text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums', tight && `${T_SHORT}text-[22px] ${T_SHORT}leading-7`, on ? 'text-[#7fe3d6]' : 'text-[var(--green)]')}>+{short(c.value)}</span>
-        <span className={cn('text-[13px]', on ? 'text-[#c9d3ec]' : 'text-[#5b5f6e]')}>{c.valueLabel}</span>
-      </span>
-      <span className={cn('flex h-[84px] w-[112px] shrink-0 items-center justify-center rounded-xl transition-colors', tight && `${T_SHORT}h-[64px] ${T_SHORT}w-[88px]`, on ? 'bg-white/95' : 'bg-[#f3f5f9]')}>
-        <img src={c.art} alt="" className="max-h-full w-auto object-contain p-1.5" />
-      </span>
-    </button>
-  )
-}
-
-/** In the left panel: the options take the place of the summary cards, as buttons with a clear chosen state. */
-function LeftOptions({ tab, setTab, tight }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
-  const Option = LOOK === 8 ? MeterOption : LOOK === 9 ? ArtOption : ValueOption
-  return (
-    <div className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-      <span className="text-[13px] font-medium uppercase tracking-[0.1em] text-[#8f94a1]">Your options</span>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-        {CARD_TABS.map((c) => (
-          <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} tight={tight} />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /** Version C's tabs: the three ways to add value, as cards above the map. */
 function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
@@ -1144,7 +1126,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
-            {look === 7 && <OptionHead tab={ctab} />}
+            {look >= 7 && <OptionHead tab={ctab} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {detail ? (
               <>
