@@ -1,5 +1,5 @@
 import { ArrowRight, Info } from 'lucide-react'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -48,31 +48,7 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
   )
 }
 
-/** Counts a ring's number up in step with its fill: to 100 while the teal bar closes, then on to the full value
- * while the gradient sweeps round. Only rings past 100% count; the rest show their number at once. */
-function useOverCount(value: number, go: boolean) {
-  const over = value > 100
-  const [n, setN] = useState(over ? 0 : value)
-  useEffect(() => {
-    if (!over || !go) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3)
-    const t0 = performance.now()
-    let raf = 0
-    const tick = (t: number) => {
-      const e = still ? 1e9 : t - t0
-      // the fill runs 0.3s to 1.7s, the deepening 1.7s to 3.4s (see .rp-ring and .rp-deepen)
-      setN(e < 1700 ? Math.round(100 * ease((e - 300) / 1400)) : Math.round(100 + (value - 100) * ease((e - 1700) / 1700)))
-      if (e < 3400) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [over, value, go])
-  return n
-}
-
-/** A teal ring with a percentage in the middle and a label under it. Past 100%, the bar fills in a light teal;
- * once it closes, it slowly deepens to the accent teal while the number keeps climbing, to show the return beyond the full circle. */
+/** A teal ring with a percentage in the middle and a label under it. */
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
@@ -97,9 +73,6 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
     return () => io.disconnect()
   }, [])
   const play = { animationPlayState: seen ? 'running' : 'paused' } as const
-  const shown = useOverCount(value, seen)
-  const over = value > 100
-  const grad = useId()
   return (
     <div
       className={cn('group/ring relative flex w-fit flex-col items-center gap-4 rounded-2xl outline-none', details && 'cursor-default focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30')}
@@ -114,7 +87,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             cy={size / 2}
             r={r}
             fill="none"
-            stroke={over ? '#5fcfc0' : '#058071'}
+            stroke="#058071"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
@@ -122,22 +95,10 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             className="rp-ring"
             style={{ ['--rp-c' as string]: c, ...play }}
           />
-          {over && (
-            <>
-              {/* light teal at the start of the bar, the accent teal at its end */}
-              <defs>
-                <linearGradient id={grad} x1="1" y1="0.5" x2="0" y2="0.5">
-                  <stop offset="0" stopColor="#5fcfc0" />
-                  <stop offset="1" stopColor="#058071" />
-                </linearGradient>
-              </defs>
-              <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`url(#${grad})`} strokeWidth={stroke} className="rp-deepen" style={play} />
-            </>
-          )}
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2')}>
-            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown}</span>
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
             <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>%</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}

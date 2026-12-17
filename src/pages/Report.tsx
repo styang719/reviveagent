@@ -289,7 +289,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
           </div>
         </div>
       )}
-      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-3' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
+      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-2.5' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
@@ -989,7 +989,7 @@ const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
 function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
   const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : ListOption
   return (
-    <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
+    <div className={cn('flex flex-col', LOOK === 7 ? 'gap-4 lg:[@media(max-height:859px)]:gap-3' : 'gap-3 lg:[@media(max-height:859px)]:gap-2.5')}>
       <div className="flex flex-col">
         <h2 className={cn('font-medium text-[#1b2a52]', LOOK === 7 ? 'text-[17px] leading-6' : 'text-[20px] leading-8')}>{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
         {LOOK !== 7 && <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Choose one to see it on the right.</p>}
