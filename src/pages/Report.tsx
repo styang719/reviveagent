@@ -222,24 +222,26 @@ function AgentCard({ tight }: { tight?: boolean }) {
 }
 
 function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
+  const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-4', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
-      {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list */}
-      <div className={cn('grid grid-cols-1 gap-3', scrolled && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
+      {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
+          with the options in the panel, it starts that way */}
+      <div className={cn('grid grid-cols-1 gap-3', thumb && (options ? 'lg:grid-cols-[88px_minmax(0,1fr)] lg:items-center lg:gap-x-4' : 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4'))}>
         <button
           onClick={onPhotos}
           aria-label={`See all ${HOME.photoCount} photos`}
           className={cn(
             'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
-            scrolled ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : cn('rounded-2xl lg:h-[150px]', options && 'lg:h-[120px] lg:[@media(max-height:859px)]:h-[72px]'),
+            thumb ? (options ? 'rounded-2xl lg:size-[88px] lg:rounded-xl' : 'rounded-2xl lg:size-[72px] lg:rounded-xl') : 'rounded-2xl lg:h-[150px]',
           )}
         >
           <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
           <span
             className={cn(
               'absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-opacity',
-              scrolled && 'lg:opacity-0',
+              thumb && 'lg:opacity-0',
             )}
           >
             {HOME.photoCount} photos
@@ -249,7 +251,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
           <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
         </div>
-        <div className={cn('flex flex-col gap-2', scrolled && 'lg:col-span-2')}>
+        <div className={cn('flex flex-col gap-2', thumb && 'lg:col-span-2')}>
           <FactsLine />
           <DetailsButton />
         </div>
@@ -259,7 +261,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
-      <AgentCard tight={scrolled || !!options} />
+      <AgentCard tight={scrolled} />
       {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
       <div
         className={cn(
@@ -865,7 +867,7 @@ function SwitchBand({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
 
 // the left panel's options: what each one is, the one number that sums it up, and the title its view opens with
 const SIDE: Record<CTab, { title: string; figure: string; label: string; head: string; sub: string }> = {
-  home: { title: 'Strategic improvements', figure: `+${short(ADDED)}`, label: 'added value', head: 'Strategic improvements', sub: 'The updates that add the most value, and what your home is worth before and after.' },
+  home: { title: 'Strategic improvements', figure: `+${short(ADDED)}`, label: 'added value', head: 'Strategic improvements', sub: 'Discover how targeted improvements could increase your property’s value.' },
   adu: { title: 'Add an ADU', figure: `Up to ${ADU_SIZES[ADU_SIZES.length - 1].ft.toLocaleString('en-US')} ft²`, label: '', head: LOOK === 7 ? 'Build an ADU' : 'Add an ADU', sub: 'Where a backyard home fits on your lot, what it could cost and what it could earn.' },
   split: { title: 'Split your lot', figure: '2 lots', label: `of about ${(Math.round(LOT_FT / 2 / 25) * 25).toLocaleString('en-US')} ft²`, head: 'Split your lot', sub: 'How your lot could divide in two under SB 9, and what the new lot is worth.' },
 }
@@ -885,16 +887,16 @@ function ListOption({ c, on, pick }: TabProps) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group flex items-center gap-4 rounded-2xl border px-5 py-3.5 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-2.5',
-        on ? 'border-[#3d5fa8] bg-[#eef3fc] shadow-[inset_0_0_0_1px_#3d5fa8]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+        'group flex items-center gap-4 rounded-2xl border px-5 py-4 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-3',
+        on ? 'border-[#1b2a52] bg-[#1b2a52] shadow-[0_8px_20px_rgba(27,42,82,0.18)]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{d.title}</span>
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">{d.sub}</span>
+        <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
+        <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
       </span>
-      <span className={cn('whitespace-nowrap text-[20px] font-semibold leading-7 tabular-nums', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{d.figure}</span>
-      <ChevronRight className={cn('-ml-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-[#3d5fa8]' : 'text-[#5b5f6e]')} strokeWidth={2} />
+      <span className={cn('whitespace-nowrap text-[20px] font-semibold leading-7 tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
+      <ChevronRight className={cn('-ml-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
     </button>
   )
 }
@@ -949,10 +951,10 @@ function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; ti
   return (
     <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
       <div className="flex flex-col">
-        <h2 className="text-[20px] font-medium leading-8 text-[#1b2a52]">{LOOK === 7 ? 'Explore opportunities' : 'Explore your options'}</h2>
+        <h2 className="text-[20px] font-medium leading-8 text-[#1b2a52]">{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
       </div>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-2.5 lg:[@media(max-height:859px)]:gap-2' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2.5' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
         {CARD_TABS.map((c) => (
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
