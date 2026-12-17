@@ -256,7 +256,6 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
             <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
             <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
           </div>
-          <FactsLine compact />
           <DetailsButton />
         </div>
       ) : (
