@@ -239,7 +239,7 @@ export function ConditionAnalysis({ values }: { values?: boolean }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h3 className="text-[18px] font-medium leading-7">{values ? 'Where improvements can add value' : 'Condition by area'}</h3>
-            <p className="text-[14px] leading-5 text-[#5b5f6e]">Open an area to see where the opportunity lies and what it costs.</p>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">{values ? 'Explore your home’s condition by area and identify improvements that could help unlock its potential.' : 'Open an area to see where the opportunity lies and what it costs.'}</p>
           </div>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[480px]:grid-cols-2 @min-[860px]:grid-cols-4">
