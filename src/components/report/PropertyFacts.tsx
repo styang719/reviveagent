@@ -6,7 +6,7 @@ import { AS_IS } from '@/data/renovation'
 import { cn } from '@/lib/utils'
 
 /** The home's key facts on one line, each with a small icon. */
-export function FactsLine({ className }: { className?: string }) {
+export function FactsLine({ className, compact }: { className?: string; compact?: boolean }) {
   const f = HOME_FACTS
   const items = [
     { Icon: BedDouble, text: `${f.beds} bd` },
@@ -14,6 +14,18 @@ export function FactsLine({ className }: { className?: string }) {
     { Icon: HomeIcon, text: `${f.sqft} ft²` },
     { Icon: Trees, text: `${f.lot} ft² lot` },
   ]
+  // compact: text only, on one line, with dots between
+  if (compact)
+    return (
+      <p className={cn('whitespace-nowrap text-[13px] leading-5 text-[#3d4256]', className)}>
+        {items.map(({ text }, i) => (
+          <span key={text}>
+            {i > 0 && <span className="px-1.5 text-[#b4b9c6]">·</span>}
+            {text}
+          </span>
+        ))}
+      </p>
+    )
   return (
     <ul className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] leading-5 text-[var(--ink)]', className)}>
       {items.map(({ Icon, text }) => (

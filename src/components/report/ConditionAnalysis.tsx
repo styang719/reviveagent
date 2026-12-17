@@ -1,5 +1,5 @@
 import { ArrowRight, Info } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -48,7 +48,31 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
   )
 }
 
-/** A teal ring with a percentage in the middle and a label under it. */
+/** Counts a ring's number up in step with its fill: to 100 while the teal bar closes, then on to the full value
+ * while the gradient sweeps round. Only rings past 100% count; the rest show their number at once. */
+function useOverCount(value: number, go: boolean) {
+  const over = value > 100
+  const [n, setN] = useState(over ? 0 : value)
+  useEffect(() => {
+    if (!over || !go) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ease = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3)
+    const t0 = performance.now()
+    let raf = 0
+    const tick = (t: number) => {
+      const e = still ? 1e9 : t - t0
+      // the fill runs 0.3s to 1.7s, the sweep 1.7s to 3.1s (see .rp-ring and .rp-over)
+      setN(e < 1700 ? Math.round(100 * ease((e - 300) / 1400)) : Math.round(100 + (value - 100) * ease((e - 1700) / 1400)))
+      if (e < 3100) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [over, value, go])
+  return n
+}
+
+/** A teal ring with a percentage in the middle and a label under it. Past 100%, once the bar closes,
+ * a teal gradient sweeps round over it and the number keeps climbing, to show the return beyond the full circle. */
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
@@ -62,13 +86,25 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
     </>
   )
   const tipId = `ring-tip-${value}`
+  // the fill waits until the ring is well in view, so the reader sees it happen
+  const box = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.7 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  const play = { animationPlayState: seen ? 'running' : 'paused' } as const
+  const shown = useOverCount(value, seen)
   return (
     <div
       className={cn('group/ring relative flex w-fit flex-col items-center gap-4 rounded-2xl outline-none', details && 'cursor-default focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30')}
       tabIndex={details ? 0 : undefined}
       aria-describedby={details ? tipId : undefined}
     >
-      <div className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
+      <div ref={box} className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3ece7" strokeWidth={stroke} />
           <circle
@@ -82,12 +118,24 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
             strokeDasharray={c}
             strokeDashoffset={c * (1 - Math.min(value, 100) / 100)}
             className="rp-ring"
-            style={{ ['--rp-c' as string]: c }}
+            style={{ ['--rp-c' as string]: c, ...play }}
           />
         </svg>
+        {value > 100 && (
+          <span
+            aria-hidden
+            className="rp-over absolute rounded-full"
+            style={{
+              ...play,
+              inset: stroke / 2,
+              ['--rp-w' as string]: `${stroke}px`,
+              background: 'conic-gradient(from 0deg, #058071, #20a493 25%, #6fdccd 50%, #20a493 75%, #058071)',
+            }}
+          />
+        )}
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2')}>
-            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown}</span>
             <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>%</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}

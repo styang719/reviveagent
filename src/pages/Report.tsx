@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -221,42 +221,89 @@ function AgentCard({ tight }: { tight?: boolean }) {
   )
 }
 
-function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
+/** A small text button that opens the file picker to add photos of the home. */
+function AddPhotosButton({ onAdd }: { onAdd?: (files: FileList) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <button onClick={() => input.current?.click()} className="flex items-center gap-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
+        <ImagePlus className="size-4" strokeWidth={1.75} /> Add photos
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          if (e.target.files?.length) onAdd?.(e.target.files)
+          e.target.value = ''
+        }}
+      />
+    </>
+  )
+}
+
+function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount = HOME.photoCount, sections, scrolled, land, options }: { selected: Opp[]; active: SectionId; go: (id: SectionId) => void; onPhotos: () => void; onAddPhotos?: (files: FileList) => void; photoCount?: number; sections: readonly Section[]; scrolled: boolean; land?: boolean; options?: (tight: boolean) => React.ReactNode }) {
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
     <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-4', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
-      <div className={cn('grid grid-cols-1 gap-3', thumb && (options ? 'lg:grid-cols-[132px_minmax(0,1fr)] lg:gap-x-5 lg:gap-y-2.5' : 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4'))}>
-        <button
-          onClick={onPhotos}
-          aria-label={`See all ${HOME.photoCount} photos`}
-          className={cn(
-            'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
-            thumb ? (options ? 'rounded-2xl lg:row-span-2 lg:h-full lg:min-h-[124px] lg:w-full lg:rounded-2xl' : 'rounded-2xl lg:size-[72px] lg:rounded-xl') : 'rounded-2xl lg:h-[150px]',
-          )}
-        >
-          <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-          <span
+      {options ? (
+        // with the options in the panel: the photo beside the address, the facts on one line, then the two links
+        <div className="flex flex-col gap-3.5">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[120px_minmax(0,1fr)] lg:items-center lg:gap-x-4">
+            <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:h-[100px]">
+              <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-[#1b2a52b3] px-2 py-0.5 text-[12px] font-medium leading-5 text-white backdrop-blur-md">
+                <Images className="size-3.5" strokeWidth={2} />
+                {photoCount}
+              </span>
+            </button>
+            <div className="flex min-w-0 flex-col">
+              <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
+              <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
+              <FactsLine compact className="mt-2" />
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <DetailsButton />
+            <AddPhotosButton onAdd={onAddPhotos} />
+          </div>
+        </div>
+      ) : (
+        <div className={cn('grid grid-cols-1 gap-3', thumb && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
+          <button
+            onClick={onPhotos}
+            aria-label={`See all ${HOME.photoCount} photos`}
             className={cn(
-              'absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-opacity',
-              thumb && 'lg:opacity-0',
+              'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
+              thumb ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : 'rounded-2xl lg:h-[150px]',
             )}
           >
-            {HOME.photoCount} photos
-          </span>
-        </button>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
+            <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <span
+              className={cn(
+                'absolute bottom-3 right-3 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-opacity',
+                thumb && 'lg:opacity-0',
+              )}
+            >
+              {HOME.photoCount} photos
+            </span>
+          </button>
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
+          </div>
+          <div className={cn('flex flex-col gap-2', thumb && 'lg:col-span-2')}>
+            <FactsLine />
+            <DetailsButton />
+          </div>
         </div>
-        <div className={cn('flex flex-col gap-2', thumb && !options && 'lg:col-span-2')}>
-          <FactsLine />
-          <DetailsButton />
-        </div>
-      </div>
-      <div className={cn('mt-1', (scrolled || options) && 'lg:[@media(max-height:859px)]:mt-0')}>
+      )}
+      <div className={cn(options ? 'mt-4 lg:[@media(max-height:859px)]:mt-2' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
@@ -266,7 +313,7 @@ function LeftSummary({ selected, active, go, onPhotos, sections, scrolled, land,
       <div
         className={cn(
           '-mt-5 hidden transition-[grid-template-rows] duration-500 ease-out',
-          sections.length > 0 && 'lg:grid',
+          sections.length > 0 && !options && 'lg:grid',
           scrolled ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
       >
@@ -662,7 +709,7 @@ function TopBar({ tabs, tab, setTab, scroller, head }: { tabs: boolean; tab: Tab
 
 /* ---------- version C: the three options as cards that work as tabs ---------- */
 
-type CTab = 'home' | 'adu' | 'split'
+type CTab = 'home' | 'adu' | 'split' | 'land'
 const ADU_EST = aduEstimate(ADU_SIZES[2], 'standard')
 const SPLIT_EST = splitEstimate(0.5, 'sell')
 type CardTab = { k: CTab; n: number; icon: typeof House; art: string; title: string; figure: string; label: string; text: string; cost: string; time: string; value: number; valueLabel: string; extra: string }
@@ -869,6 +916,7 @@ function SwitchBand({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
 const SIDE: Record<CTab, { title: string; figure: string; label: string; head: string; sub: string }> = {
   home: { title: 'Strategic improvements', figure: `+${short(ADDED)}`, label: 'added value', head: 'Strategic improvements', sub: 'Discover how targeted improvements could increase your property’s value.' },
   adu: { title: 'Add an ADU', figure: `Up to ${ADU_SIZES[ADU_SIZES.length - 1].ft.toLocaleString('en-US')} ft²`, label: '', head: LOOK === 7 ? 'Build an ADU' : 'Add an ADU', sub: 'Where a backyard home fits on your lot, what it could cost and what it could earn.' },
+  land: { title: 'Build on your land', figure: `${ALLOWED.toLocaleString('en-US')} ft²`, label: 'buildable', head: 'Build on your land', sub: 'See what your lot allows, from a backyard ADU to splitting it in two.' },
   split: { title: 'Split your lot', figure: '2 lots', label: `of about ${(Math.round(LOT_FT / 2 / 25) * 25).toLocaleString('en-US')} ft²`, head: 'Split your lot', sub: 'How your lot could divide in two under SB 9, and what the new lot is worth.' },
 }
 
@@ -876,6 +924,7 @@ const SIDE: Record<CTab, { title: string; figure: string; label: string; head: s
 const LIST: Record<CTab, { title: string; sub: string; figure: string }> = {
   home: { title: 'Strategic improvements', sub: 'Potential added value', figure: `+${short(ADDED)}` },
   adu: { title: 'Build an ADU', sub: 'Potential ADU size', figure: `${ADU_SIZES[ADU_SIZES.length - 1].ft.toLocaleString('en-US')} ft²` },
+  land: { title: 'Build on your land', sub: 'Maximum buildable area', figure: `${ALLOWED.toLocaleString('en-US')} ft²` },
   split: { title: 'Split your lot', sub: `~${(Math.round(LOT_FT / 2 / 25) * 25).toLocaleString('en-US')} ft² each`, figure: '2 lots' },
 }
 
@@ -887,8 +936,8 @@ function ListOption({ c, on, pick }: TabProps) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group flex items-center gap-4 rounded-2xl border px-5 py-4 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-3',
-        on ? 'border-[#1b2a52] bg-[#1b2a52] shadow-[0_8px_20px_rgba(27,42,82,0.18)]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+        'group flex items-center gap-4 rounded-2xl border px-5 py-5 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-4',
+        on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -945,17 +994,20 @@ function AccentOption({ c, on, pick }: TabProps) {
   )
 }
 
+// C7 offers two options: improve the home, or build on the land (the ADU and the lot split together)
+const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
+
 /** In the left panel: the options take the place of the summary cards, under a heading that says what they do. */
 function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean }) {
   const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : ListOption
   return (
     <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
       <div className="flex flex-col">
-        <h2 className="text-[20px] font-medium leading-8 text-[#1b2a52]">{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
-        <p className="text-[14px] leading-5 text-[#5b5f6e]">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
+        <h2 className={cn('font-medium text-[#1b2a52]', LOOK === 7 ? 'text-[17px] leading-6' : 'text-[20px] leading-8')}>{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
+        <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e]">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
       </div>
       <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2.5' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
-        {CARD_TABS.map((c) => (
+        {(LOOK === 7 ? C7_TABS : CARD_TABS).map((c) => (
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
       </div>
@@ -999,7 +1051,8 @@ function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
 
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' | 'c'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
-  const ctab: CTab = params.get('tab') === 'adu' ? 'adu' : params.get('tab') === 'split' ? 'split' : 'home'
+  const ptab = params.get('tab')
+  const ctab: CTab = LOOK === 7 ? (ptab === 'land' || ptab === 'adu' || ptab === 'split' ? 'land' : 'home') : ptab === 'adu' ? 'adu' : ptab === 'split' ? 'split' : 'home'
   const tab: Tab = variant === 'c' ? (ctab === 'home' ? 'home' : 'land') : params.get('tab') === 'land' ? 'land' : 'home'
   // versions B and C split the report by what the reader chose; A shows it all on one page
   const tabbed = variant !== 'a'
@@ -1014,7 +1067,14 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const [planOpen, setPlanOpen] = useState(false)
   const [active, setActive] = useState<SectionId>('condition')
   const [scrolled, setScrolled] = useState(false)
-  const [photos, setPhotos] = useState(false)
+  const [photos, setPhotos] = useState<false | number>(false)
+  // photos the owner adds in this visit; they join the gallery after the listing photos
+  const [added, setAdded] = useState<{ src: string; alt: string }[]>([])
+  const addPhotos = (files: FileList) => {
+    const next = Array.from(files).map((f) => ({ src: URL.createObjectURL(f), alt: f.name.replace(/\.[^.]+$/, '') }))
+    setAdded((a) => [...a, ...next])
+    setPhotos(HOME.photos.length + added.length)
+  }
   const navigate = useNavigate()
   const scroller = useRef<HTMLElement>(null)
   const openComps = () => navigate('/report/comps')
@@ -1129,7 +1189,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[400px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} onAddPhotos={addPhotos} photoCount={HOME.photoCount + added.length} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {look >= 7 && <OptionHead tab={ctab} />}
@@ -1157,7 +1217,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {tabbed ? (
               tab === 'land' ? (
                 <section id="land" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <LandPotential map={false} focus={variant === 'c' && ctab !== 'home' ? ctab : undefined} />
+                  <LandPotential map={false} focus={variant === 'c' && (ctab === 'adu' || ctab === 'split') ? ctab : undefined} />
                 </section>
               ) : (
                 <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
@@ -1223,7 +1283,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           }}
         />
       )}
-      {photos && <Lightbox photos={HOME.photos} start={0} onClose={() => setPhotos(false)} />}
+      {photos !== false && <Lightbox key={photos} photos={[...HOME.photos, ...added]} start={photos} onClose={() => setPhotos(false)} />}
       <ChatHelp />
     </div>
   )
