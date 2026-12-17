@@ -61,9 +61,9 @@ function useOverCount(value: number, go: boolean) {
     let raf = 0
     const tick = (t: number) => {
       const e = still ? 1e9 : t - t0
-      // the fill runs 0.3s to 1.7s, the sweep 1.7s to 3.1s (see .rp-ring and .rp-over)
-      setN(e < 1700 ? Math.round(100 * ease((e - 300) / 1400)) : Math.round(100 + (value - 100) * ease((e - 1700) / 1400)))
-      if (e < 3100) raf = requestAnimationFrame(tick)
+      // the fill runs 0.3s to 1.7s, the sweep 1.6s to 3.4s (see .rp-ring and .rp-over)
+      setN(e < 1700 ? Math.round(100 * ease((e - 300) / 1400)) : Math.round(100 + (value - 100) * ease((e - 1700) / 1700)))
+      if (e < 3400) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
@@ -129,7 +129,7 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
               ...play,
               inset: stroke / 2,
               ['--rp-w' as string]: `${stroke}px`,
-              background: 'conic-gradient(from 0deg, #058071, #20a493 25%, #6fdccd 50%, #20a493 75%, #058071)',
+              background: 'conic-gradient(from 0deg, #7aa7f0, #5cbfe0 25%, #3fcbb6 50%, #5cbfe0 75%, #7aa7f0)',
             }}
           />
         )}

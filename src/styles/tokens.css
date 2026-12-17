@@ -495,14 +495,14 @@
 @property --rp-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .rp-over {
   --rp-a: 0deg;
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 var(--rp-a), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 calc(var(--rp-a) - 40deg), transparent var(--rp-a));
   -webkit-mask-composite: source-in;
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 var(--rp-a), transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--rp-w)), #000 calc(100% - var(--rp-w) + 0.5px)), conic-gradient(#000 calc(var(--rp-a) - 40deg), transparent var(--rp-a));
   mask-composite: intersect;
-  animation: rp-over 1.4s 1.7s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation: rp-over 1.8s 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-@keyframes rp-over { to { --rp-a: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .rp-over { animation: none; --rp-a: 360deg; } }
+@keyframes rp-over { from { --rp-a: 0deg; opacity: 0.4; } to { --rp-a: 400deg; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rp-over { animation: none; --rp-a: 400deg; } }
 
 /* land potential map: quiet hover tips, the house label and the lot side lengths */
 .land-tip { border: 0; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #1b2a52; box-shadow: 0 6px 20px -6px rgba(27, 31, 79, 0.3); max-width: 240px; white-space: normal; }

@@ -9,7 +9,6 @@ import { ConditionAnalysis } from '@/components/report/ConditionAnalysis'
 import { LandPotential } from '@/components/report/LandPotential'
 import { LandMap } from '@/components/report/LandMap'
 import { HomeFinances } from '@/components/report/HomeFinances'
-import { ProjectsNearYou } from '@/components/report/ProjectsNearYou'
 import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
@@ -88,7 +87,6 @@ const SECTIONS = [
   { id: 'condition', label: 'Home potential' },
   { id: 'land', label: 'Land potential' },
   { id: 'equity', label: 'Home finances' },
-  { id: 'projects', label: 'Projects near you' },
 ] as const
 // the land tab also lists the build guidelines and the build options, which sit inside the land section
 type SectionId = (typeof SECTIONS)[number]['id'] | 'guidelines' | 'build'
@@ -98,14 +96,12 @@ const SECTIONS_HOME: Section[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'condition', label: 'Home potential' },
   { id: 'equity', label: 'Home finances' },
-  { id: 'projects', label: 'Projects near you' },
 ]
 const SECTIONS_LAND: Section[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'land', label: 'Land potential' },
   { id: 'guidelines', label: 'Build guidelines' },
   { id: 'build', label: 'Customize your build' },
-  { id: 'projects', label: 'Projects near you' },
 ]
 
 const AI_GRADIENT = 'linear-gradient(170deg, #ba99f7 14%, #1369eb 85%)'
@@ -248,26 +244,24 @@ function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount =
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-4', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:[@media(max-height:859px)]:gap-3.5', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
-        // with the options in the panel: the photo beside the address, the facts on one line, then the two links
-        <div className="flex flex-col gap-3.5">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[120px_minmax(0,1fr)] lg:items-center lg:gap-x-4">
-            <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:h-[100px]">
-              <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-              <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-[#1b2a52b3] px-2 py-0.5 text-[12px] font-medium leading-5 text-white backdrop-blur-md">
-                <Images className="size-3.5" strokeWidth={2} />
-                {photoCount}
-              </span>
-            </button>
-            <div className="flex min-w-0 flex-col">
-              <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
-              <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
-              <FactsLine compact className="mt-2" />
-            </div>
+        // with the options in the panel: the photo on top, then the address, the facts and the two links
+        <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:aspect-auto lg:h-[136px] lg:[@media(max-height:859px)]:h-[100px]">
+            <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
+              <Images className="size-3.5" strokeWidth={2} />
+              {photoCount} photos
+            </span>
+          </button>
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
+            <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
           </div>
+          <FactsLine />
           <div className="flex items-center justify-between gap-3">
             <DetailsButton />
             <AddPhotosButton onAdd={onAddPhotos} />
@@ -303,12 +297,12 @@ function LeftSummary({ selected, active, go, onPhotos, onAddPhotos, photoCount =
           </div>
         </div>
       )}
-      <div className={cn(options ? 'mt-4 lg:[@media(max-height:859px)]:mt-2' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
+      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-3.5' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
       <div className="hidden flex-1 lg:block" />
-      <AgentCard tight={scrolled} />
+      <AgentCard tight={scrolled || !!options} />
       {/* the section list waits below the agent card until the reader scrolls, then opens and pushes the card up */}
       <div
         className={cn(
@@ -936,16 +930,18 @@ function ListOption({ c, on, pick }: TabProps) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group flex items-center gap-4 rounded-2xl border px-5 py-5 text-left transition-[border-color,background-color,box-shadow] duration-200 lg:[@media(max-height:859px)]:py-4',
+        'group flex flex-col gap-1.5 rounded-2xl border px-5 py-3.5 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3',
         on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex items-center justify-between gap-3">
         <span className={cn('text-[16px] font-medium leading-6', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
+        <ChevronRight className={cn('size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
+      </span>
+      <span className="flex flex-wrap items-baseline gap-x-2.5">
+        <span className={cn('whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:859px)]:text-[26px]', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
         <span className={cn('text-[14px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
       </span>
-      <span className={cn('whitespace-nowrap text-[20px] font-semibold leading-7 tabular-nums', on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]')}>{d.figure}</span>
-      <ChevronRight className={cn('-ml-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
     </button>
   )
 }
@@ -1188,7 +1184,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
-        <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[400px_minmax(0,1fr)] xl:gap-16')}>
+        <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[360px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} onAddPhotos={addPhotos} photoCount={HOME.photoCount + added.length} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => <LeftOptions tab={ctab} setTab={setCTab} tight={tight} /> : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
@@ -1263,7 +1259,6 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             </section>
             )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
-              <ProjectsNearYou only={tabbed ? tab : 'all'} />
               <ReadyNote steps={tabbed ? tab : undefined} />
             </section>
               </>
