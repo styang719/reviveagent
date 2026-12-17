@@ -61,6 +61,8 @@ export const router = createRouter([
   { path: '/report-b', element: <Report key="b" variant="b" />, errorElement: <RouteError /> },
   { path: '/report-b/renovation', element: <Report key="b-renovation" variant="b" detail="renovation" />, errorElement: <RouteError /> },
   { path: '/report-b/land', element: <Report key="b-land" variant="b" detail="land" />, errorElement: <RouteError /> },
+  // version C: the three options as cards above the map, working as tabs
+  { path: '/report-c', element: <Report key="c" variant="c" />, errorElement: <RouteError /> },
   { path: '/report/comps', element: <ReportComps />, errorElement: <RouteError /> },
   {
     element: <AppLayout />,

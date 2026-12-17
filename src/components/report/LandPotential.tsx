@@ -6,6 +6,7 @@ import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
 import LAND from '@/data/landLot.json'
 import { ALLOWED, OPEN } from '@/data/scores'
 import { HOME_FACTS } from '@/data/reportHome'
+import { cn } from '@/lib/utils'
 
 // Land potential: how much of the lot is open, the home as it stands, and the floor area the lot allows.
 // Sample figures from the lot size, zoning and the home's footprint.
@@ -95,7 +96,8 @@ function Size({ value, title, text, to }: { value: number; title: string; text: 
   )
 }
 
-export function LandPotential({ map = true }: { map?: boolean }) {
+// version C opens the land analysis from its ADU or lot split card, so only that option is offered to customize
+export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'adu' | 'split' }) {
   const [, setParams] = useSearchParams()
   return (
     <div className="flex flex-col gap-4">
@@ -146,14 +148,14 @@ export function LandPotential({ map = true }: { map?: boolean }) {
 
       <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
         <div className="flex flex-col gap-1">
-          <h3 className="text-[18px] font-medium leading-7">What can you build on this land</h3>
+          <h3 className="text-[18px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'What can you build on this land'}</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[880px]:grid-cols-3">
-          {OPTIONS.map((o) => (
+        <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
+          {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
             <Option key={o.title} o={o} />
           ))}
-          <div className="@min-[640px]:col-span-2 @min-[880px]:col-span-1">
+          <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
             <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} />
           </div>
         </div>

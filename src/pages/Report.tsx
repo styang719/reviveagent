@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, House, LandPlot, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Columns2, House, HousePlus, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -27,6 +27,8 @@ import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
+import { ADDED, COST } from '@/data/renovation'
+import { ADU_SIZES, aduEstimate, splitEstimate } from '@/data/lotPlan'
 import type { Room } from '@/components/report/CompareDialog'
 
 // Report v6 from Figma ("Report v6 — sticky summary"), as a working page: a pinned summary on the left
@@ -652,14 +654,77 @@ function TopBar({ tabs, tab, setTab, scroller }: { tabs: boolean; tab: Tab; setT
   )
 }
 
-export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b'; detail?: 'renovation' | 'land' }) {
+
+/* ---------- version C: the three options as cards that work as tabs ---------- */
+
+type CTab = 'home' | 'adu' | 'split'
+const ADU_TOP = ADU_SIZES[ADU_SIZES.length - 1]
+const ADU_RENT = aduEstimate(ADU_SIZES[2], 'standard').rent
+const SPLIT_GAIN = splitEstimate(0.5, 'sell').gain
+const CARD_TABS: { k: CTab; icon: typeof House; title: string; figure: string; text: string }[] = [
+  { k: 'home', icon: PaintRoller, title: 'Renovate', figure: `+${short(ADDED)} in value`, text: `About ${short(COST)} of updates to the kitchen, baths and interiors` },
+  { k: 'adu', icon: HousePlus, title: 'Add an ADU', figure: `Up to ${ADU_TOP.ft.toLocaleString('en-US')} ft²`, text: `A backyard home that could rent for about $${ADU_RENT.toLocaleString('en-US')} a month` },
+  { k: 'split', icon: Columns2, title: 'Split your lot', figure: `About +${short(SPLIT_GAIN)}`, text: 'Two lots under SB 9, with the new one sold as land' },
+]
+
+/** Version C's tabs: the three ways to add value, as cards above the map. The chosen card is outlined in navy,
+ * carries a filled check, and points down at the map and analysis it opened, so it reads as a tab. */
+function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <span className="text-[15px] font-medium text-[#1b2a52]">Explore your options</span>
+      <div role="tablist" aria-label="Your options" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[640px]:gap-4">
+        {CARD_TABS.map(({ k, icon: Icon, title, figure, text }) => {
+          const on = tab === k
+          return (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={on}
+              aria-controls="option-panel"
+              onClick={() => setTab(k)}
+              className={cn(
+                'group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-3 rounded-2xl p-4 @min-[640px]:flex @min-[640px]:flex-col @min-[640px]:items-stretch text-left transition-[background-color,box-shadow] duration-200 @min-[640px]:p-5',
+                on
+                  ? 'bg-white shadow-[0_0_0_2px_#1b2a52,0_8px_24px_rgba(27,42,82,0.12)]'
+                  : 'bg-[#f6f8fc] shadow-[0_0_0_1px_#e3e7ef] hover:bg-white hover:shadow-[0_0_0_1px_#c9cfdc,0_6px_18px_rgba(27,42,82,0.08)]',
+              )}
+            >
+              <span className="contents @min-[640px]:flex @min-[640px]:items-center @min-[640px]:justify-between @min-[640px]:gap-3">
+                <span className={cn('col-start-1 row-start-1 flex size-10 items-center justify-center rounded-xl transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef]')}>
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                {/* a radio-style mark: empty until chosen */}
+                <span className={cn('col-start-3 row-start-1 flex size-6 items-center justify-center rounded-full transition-colors', on ? 'bg-[#1b2a52] text-white' : 'ring-[1.5px] ring-inset ring-[#c9cfdc] group-hover:ring-[#8f94a1]')}>
+                  {on && <Check className="size-3.5" strokeWidth={3} />}
+                </span>
+              </span>
+              <span className="col-start-2 row-start-1 flex flex-col gap-0.5">
+                <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+                <span className={cn('text-[15px] font-medium leading-6', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{figure}</span>
+              </span>
+              <span className="hidden text-[14px] leading-5 text-[#5b5f6e] @min-[640px]:block">{text}</span>
+              {/* the pointer that ties the chosen card to what sits below it */}
+              {on && <span aria-hidden className="absolute -bottom-[9px] left-1/2 hidden size-4 -translate-x-1/2 rotate-45 bg-white shadow-[2px_2px_0_0_#1b2a52] @min-[640px]:block" />}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' | 'c'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'land' ? 'land' : 'home'
+  const ctab: CTab = params.get('tab') === 'adu' ? 'adu' : params.get('tab') === 'split' ? 'split' : 'home'
+  const tab: Tab = variant === 'c' ? (ctab === 'home' ? 'home' : 'land') : params.get('tab') === 'land' ? 'land' : 'home'
+  // versions B and C split the report by what the reader chose; A shows it all on one page
+  const tabbed = variant !== 'a'
   // a room's improvement plan, opened from a "Condition by area" card, takes over the right column
   const room = (PLAN.some((r) => r.key === params.get('room')) ? params.get('room') : null) as Room | null
   // the land plan (ADU or lot split), opened from a "What can you build" card, takes over the page the same way
   const lot = (['adu', 'split', 'rules'].includes(params.get('lot') ?? '') ? params.get('lot') : null) as LotKind | null
-  const sections = useMemo<readonly Section[]>(() => (room || lot ? [] : variant === 'b' ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [variant, detail, tab, room, lot])
+  const sections = useMemo<readonly Section[]>(() => (room || lot ? [] : tabbed ? (detail ? [] : tab === 'land' ? SECTIONS_LAND : SECTIONS_HOME) : SECTIONS), [tabbed, detail, tab, room, lot])
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
@@ -708,6 +773,10 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
     setParams(t === 'land' ? { tab: 'land' } : {}, { replace: true })
     const el = scroller.current
     if (el && el.scrollTop > 400) setTimeout(() => document.getElementById(t === 'land' ? 'land' : 'condition')?.scrollIntoView({ block: 'start' }), 60)
+  }
+  const setCTab = (t: CTab) => {
+    if (t === ctab) return
+    setParams(t === 'home' ? {} : { tab: t }, { replace: true })
   }
   const go = (id: SectionId) => {
     setActive(id)
@@ -774,7 +843,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className="mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12">
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={variant === 'b' && (tab === 'land' || detail === 'land')} />
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(true)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} />
           <div className="flex min-w-0 flex-col gap-16 lg:gap-24">
             {detail ? (
               <>
@@ -788,17 +857,18 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
               <>
             <section id="overview" className="@container flex scroll-mt-6 flex-col gap-4">
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
-              {variant === 'b' && tab === 'land' ? (
-                <LandMap />
+              {variant === 'c' && <CardTabs tab={ctab} setTab={setCTab} />}
+              {tabbed && tab === 'land' ? (
+                <LandMap key={ctab} />
               ) : (
                 <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               )}
               {SHOW_AI_SUMMARY && <AiSummary onAsk={() => setPlanOpen(false)} />}
             </section>
-            {variant === 'b' ? (
+            {tabbed ? (
               tab === 'land' ? (
                 <section id="land" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <LandPotential map={false} />
+                  <LandPotential map={false} focus={variant === 'c' && ctab !== 'home' ? ctab : undefined} />
                 </section>
               ) : (
                 <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
@@ -834,7 +904,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
                 <Comps onMap={openComps} />
               </section>
             )}
-            {!(variant === 'b' && tab === 'land') && (
+            {!(tabbed && tab === 'land') && (
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[22px] font-medium leading-8">Home finances</h2>
@@ -844,8 +914,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b';
             </section>
             )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
-              <ProjectsNearYou only={variant === 'b' ? tab : 'all'} />
-              <ReadyNote steps={variant === 'b' ? tab : undefined} />
+              <ProjectsNearYou only={tabbed ? tab : 'all'} />
+              <ReadyNote steps={tabbed ? tab : undefined} />
             </section>
               </>
             )}

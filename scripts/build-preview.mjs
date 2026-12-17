@@ -26,7 +26,7 @@ const out = process.env.PREVIEW_OUT || 'revive-prototype.html'
 const html = `<meta charset="utf-8">
 <title>${process.env.PREVIEW_TITLE || 'Revive Agent Prototype'}</title>
 ${process.env.PREVIEW_SEARCH ? `<meta name="claude:search" content="${process.env.PREVIEW_SEARCH}">` : ''}
-${start ? `<script>{const h=location.hash,s=${JSON.stringify(start)};if(!h||h==='#/')location.replace('#'+s);else if(s==='/report-b'&&/^#\\/report(\\/(renovation|land))?($|\\?)/.test(h))location.replace(h.replace('#/report','#/report-b'));else if(s==='/report'&&/^#\\/report-b/.test(h))location.replace(h.replace('#/report-b','#/report'))}</script>` : ''}
+${start ? `<script>{const h=location.hash,s=${JSON.stringify(start)},m=h.match(/^#(\\/report(?:-b|-c)?)(?=$|\\?|\\/(?:renovation|land)(?:$|\\?))/);if(!h||h==='#/')location.replace('#'+s);else if(m&&s.startsWith('/report')&&m[1]!==s)location.replace('#'+s+h.slice(m[0].length))}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
