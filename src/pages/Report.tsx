@@ -992,7 +992,7 @@ function LeftOptions({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void; ti
     <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2.5">
       <div className="flex flex-col">
         <h2 className={cn('font-medium text-[#1b2a52]', LOOK === 7 ? 'text-[17px] leading-6' : 'text-[20px] leading-8')}>{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
-        <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">{LOOK === 7 ? 'Select an opportunity to view its analysis.' : 'Choose one to see it on the right.'}</p>
+        {LOOK !== 7 && <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Choose one to see it on the right.</p>}
       </div>
       <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
         {(LOOK === 7 ? C7_TABS : CARD_TABS).map((c) => (
