@@ -52,19 +52,14 @@ export function DetailsButton() {
 }
 
 /** The address as a pill in the top bar; it opens the property details. */
-// It stays pinned at the top centre while the page scrolls; once scrolled it turns to frosted glass.
-export function AddressPill({ glass }: { glass?: boolean }) {
+export function AddressPill() {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <span className="block h-10" aria-hidden />
       <button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className={cn(
-          'group fixed left-1/2 top-8 z-[1000] flex h-10 -translate-x-1/2 items-center gap-2 rounded-full border pl-3.5 pr-4 text-[14px] text-[#1b2a52] transition-[background-color,border-color,box-shadow] duration-300',
-          glass ? 'border-white/60 bg-white/60 shadow-[0_8px_24px_rgba(16,24,40,0.10)] backdrop-blur-xl backdrop-saturate-150' : 'border-transparent bg-[#f3f5f9] hover:bg-[#e9edf4]',
-        )}
+        className="group flex h-10 items-center gap-2 rounded-full bg-[#f3f5f9] pl-3.5 pr-4 text-[14px] text-[#1b2a52] transition-colors hover:bg-[#e9edf4]"
       >
         <MapPin className="size-4 text-[#5b5f6e]" strokeWidth={1.75} aria-hidden />
         <span className="font-medium">{HOME.address}</span>

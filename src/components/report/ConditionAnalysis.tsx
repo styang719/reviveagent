@@ -213,14 +213,45 @@ const ROI_DETAILS: RingDetails = {
  * The return as a multiple, set large with no ring, the investment and what each dollar adds in a soft panel under it.
  * Hover or focus shows the figures behind it.
  */
+// counts up from ×1.00 to the return the first time the figure comes into view
+function useCountUp(to: number, ms = 1400) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [v, setV] = useState(to)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setV(1)
+    let raf = 0
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        const t0 = performance.now()
+        const tick = (t: number) => {
+          const p = Math.min(1, Math.max(0, (t - t0) / ms))
+          setV(1 + (to - 1) * (1 - Math.pow(1 - p, 3)))
+          if (p < 1) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      },
+      // it starts once the figure is well inside the screen, not as it peeks in at the bottom
+      { threshold: 1, rootMargin: '0px 0px -25% 0px' },
+    )
+    io.observe(el)
+    return () => (io.disconnect(), cancelAnimationFrame(raf))
+  }, [to, ms])
+  return [ref, v] as const
+}
+
 function RoiFigure() {
   const tipId = 'roi-tip'
+  const [num, roi] = useCountUp(ROI / 100)
   return (
     <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-end outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
       <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[88px] font-light leading-[88px] tracking-[-0.025em] tabular-nums text-[var(--green)]">
-          <span className="text-[56px]">×</span>
-          {(ROI / 100).toFixed(2)}
+        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
+          <span className="text-[50px]">×</span>
+          {roi.toFixed(2)}
         </span>
         <span className="flex items-center gap-1.5 text-[15px]">
           <span className="font-semibold">Return</span> on investment
