@@ -195,7 +195,7 @@ function Sub({ label, value, teal, red }: { label: string; value: string; teal?:
   return (
     <div className="flex items-center justify-between gap-4 pl-4 text-[13px] leading-5">
       <span className="text-[#8f94a1]">{label}</span>
-      <span className={cn('tabular-nums text-[#5b5f6e]', teal && 'text-[var(--green)]', red && 'text-[#b42318]')}>{value}</span>
+      <span className={cn('whitespace-nowrap tabular-nums text-[#5b5f6e]', teal && 'text-[var(--green)]', red && 'text-[#b42318]')}>{value}</span>
     </div>
   )
 }
@@ -233,32 +233,33 @@ export function HomeFinances() {
     </div>
   )
 
-  // what matters most: three options on one soft panel; the chosen one rises as a white card
+  // what matters most: three tabs along the top of one card. Each says what you'd keep, so the choice is a comparison;
+  // the chosen tab is white and opens straight into the figures below it, the others sit back on grey
   const plans = (
-    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 gap-1.5 rounded-[20px] bg-[#f3f5f9] p-1.5 @min-[720px]:grid-cols-3">
-      {PLANS.map((p) => {
+    <div role="tablist" aria-label="What matters most to you" className="grid grid-cols-1 @min-[560px]:grid-cols-3">
+      {PLANS.map((p, i) => {
         const on = plan === p.k
         return (
           <button
             key={p.k}
             role="tab"
             aria-selected={on}
+            aria-controls="plan-panel"
             onClick={() => {
               setPlan(p.k)
               setActive(null)
             }}
             className={cn(
-              'flex flex-col gap-3 rounded-2xl px-5 py-4 text-left transition-[background-color,box-shadow] duration-200',
-              on ? 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_6px_16px_rgba(27,42,82,0.08)]' : 'hover:bg-white/60',
+              'relative flex flex-col gap-1 px-5 py-4 text-left transition-colors duration-200 @min-[880px]:px-6',
+              i > 0 && '@min-[560px]:border-l @min-[560px]:border-[#e3e7ef]',
+              on ? 'bg-white' : 'border-b border-[#e3e7ef] bg-[#f6f8fc] hover:bg-[#eef1f6]',
             )}
           >
-            <span className="flex flex-1 flex-col gap-0.5">
-              <span className={cn('text-[15px] font-medium leading-6', on ? 'text-[#1b2a52]' : 'text-[#3d4256]')}>{p.title}</span>
-              <span className="text-[13px] leading-5 text-[#8f94a1]">{p.text}</span>
-            </span>
-            <span className="flex items-baseline justify-between gap-3 border-t border-[#e3e7ef] pt-3">
-              <span className="text-[13px] text-[#8f94a1]">Est. in your pocket</span>
-              <span className={cn('text-[18px] font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{short(all[p.k].pocket)}</span>
+            <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px] bg-[var(--green)] transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+            <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+            <span className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] text-[#8f94a1]">
+              <span className="whitespace-nowrap">Est. in your pocket</span>
+              <span className={cn('text-[16px] font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[p.k].pocket)}</span>
             </span>
           </button>
         )
@@ -268,8 +269,10 @@ export function HomeFinances() {
 
   return (
     <Active.Provider value={{ active, setActive }}>
-      <div className="mt-2 flex flex-col gap-4">
+      <div className="mt-2 overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white">
       {plans}
+      <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6">
+      <p className="text-[15px] leading-6 text-[#5b5f6e]">{PLANS.find((p) => p.k === plan)!.text}</p>
       <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
         {summary}
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
@@ -326,6 +329,7 @@ export function HomeFinances() {
             </p>
           </div>
         </div>
+      </div>
       </div>
       </div>
       {open && <BreakdownDialog onClose={() => setOpen(false)} />}

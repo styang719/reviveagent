@@ -932,7 +932,7 @@ function ListOption({ c, on, pick, soft }: TabProps & { soft?: boolean }) {
       {...tabAttrs(on, pick)}
       className={cn(
         'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border py-3 text-left transition-[border-color,background-color] duration-200',
-        soft ? 'px-4 lg:[@media(max-height:859px)]:py-2.5' : 'px-5',
+        soft ? 'px-5 py-4 lg:[@media(max-height:939px)]:px-4 lg:[@media(max-height:859px)]:py-2.5' : 'px-5',
         on ? 'border-[#1b2a52] bg-[#1b2a52]' : soft ? 'border-transparent bg-white shadow-[0_1px_2px_rgba(27,42,82,0.05)] hover:border-[#d5dae3]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
@@ -1058,18 +1058,19 @@ const Overline = ({ children, dark }: { children: React.ReactNode; dark?: boolea
 /** 1. Soft panel: the section sits in one tinted panel, so the options read as a single module; cards float on it. */
 function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-[22px] bg-[#f3f5f9] p-1.5 lg:[@media(max-height:859px)]:gap-1.5">
-      <div className="flex flex-col gap-1 px-3.5 pt-3 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:pt-2">
+    // roomy on taller screens; on screens under 860px tall it tightens so the panel still fits
+    <div className="flex flex-col gap-4 rounded-[26px] bg-[#f3f5f9] p-2 lg:[@media(max-height:859px)]:gap-1.5 lg:[@media(max-height:859px)]:rounded-[22px] lg:[@media(max-height:859px)]:p-1.5">
+      <div className="flex flex-col gap-1.5 px-3.5 pt-3.5 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:pt-2">
         <Overline>Your property’s potential</Overline>
-        <h2 className="text-[18px] font-medium leading-6 text-[#1b2a52]">Explore property opportunities</h2>
+        <h2 className="whitespace-nowrap text-[18px] font-medium leading-6 text-[#1b2a52]">Explore property opportunities</h2>
       </div>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-1.5">
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-1.5">
         {C7_TABS.map((c) => (
           <ListOption key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} soft />
         ))}
       </div>
       {onPlan && (
-        <div className="mx-3.5 border-t border-[#e3e7ef] pb-1.5 lg:[@media(max-height:859px)]:pb-0.5">
+        <div className="mx-3.5 border-t border-[#e3e7ef] pb-2 pt-1.5 lg:[@media(max-height:859px)]:pb-0.5 lg:[@media(max-height:859px)]:pt-0">
           <PlanOption onClick={onPlan} flush small />
         </div>
       )}
