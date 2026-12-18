@@ -53,19 +53,8 @@ function Dots({ level, dark, teal }: { level: number; dark?: boolean; teal?: boo
 
 /* ---------- the room: its condition, then the three figures, in one panel ---------- */
 
-function Stat({ label, children, sub }: { label: string; children: React.ReactNode; sub: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5 px-6 py-6 @min-[640px]:px-7">
-      <dt className="text-[13px] text-[#8f94a1]">{label}</dt>
-      <dd className="flex items-center gap-2 text-[28px] font-medium leading-9 tabular-nums">{children}</dd>
-      <dd className="text-[13px] leading-5 text-[#8f94a1]">{sub}</dd>
-    </div>
-  )
-}
-
 function Header({ room, toCosts }: { room: PlanRoom; toCosts: () => void }) {
   const ready = room.cost === 0
-  const [a, b] = room.appeal
   return (
     <header className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -81,67 +70,45 @@ function Header({ room, toCosts }: { room: PlanRoom; toCosts: () => void }) {
         )}
       </div>
 
-      {/* one panel: where the room is today, where the work takes it, and what that means in numbers */}
-      <div className="overflow-hidden rounded-3xl ring-1 ring-[#e6e9f0]">
-        <div className="relative grid grid-cols-1 @min-[640px]:grid-cols-2">
-          <div className="flex flex-col gap-2 bg-[#f3f5f9] px-6 pb-7 pt-6 @min-[640px]:px-7 @min-[640px]:pr-12">
-            <span className="text-[13px] text-[#5b5f6e]">Your {room.word} today</span>
-            <span className="flex items-center gap-3">
-              <span className="text-[30px] font-medium leading-9">{SCALE[room.from - 1]}</span>
-              <Dots level={room.from} />
-            </span>
-            <p className="text-[14px] leading-[22px] text-[#5b5f6e]">{room.today}</p>
-          </div>
-          <div className="relative flex flex-col gap-2 overflow-hidden bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-6 pb-7 pt-6 text-white @min-[640px]:pl-12 @min-[640px]:pr-7">
-            <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
-            <span className="relative text-[13px] text-[#aebbdc]">{ready ? 'Homes that sold best nearby' : 'After renovation'}</span>
-            <span className="relative flex items-center gap-3">
-              <span className="text-[30px] font-medium leading-9">{SCALE[room.to - 1]}</span>
-              <Dots level={room.to} dark />
-            </span>
-            <p className="relative text-[14px] leading-[22px] text-white/75">{room.best}</p>
-          </div>
-          {/* the step from one to the other */}
-          <span className="absolute left-1/2 top-1/2 z-10 hidden size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[#1b2a52] shadow-[0_6px_18px_rgba(16,24,40,0.18)] @min-[640px]:grid">
-            <ArrowRight className="size-4" />
+      {/* the condition, today and after the work, then the two figures that follow from it */}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span className="text-[14px] text-[#5b5f6e]">Condition</span>
+          <span className="flex items-center gap-2.5">
+            <span className="text-[13px] text-[#8f94a1]">Today</span>
+            <span className="text-[18px] font-medium leading-7">{SCALE[room.from - 1]}</span>
+            <Dots level={room.from} />
           </span>
+          {!ready && (
+            <>
+              <ArrowRight className="size-4 text-[#8f94a1]" />
+              <span className="flex items-center gap-2.5">
+                <span className="text-[13px] text-[#8f94a1]">After renovation</span>
+                <span className="text-[18px] font-medium leading-7 text-[var(--green)]">{SCALE[room.to - 1]}</span>
+                <Dots level={room.to} teal />
+              </span>
+            </>
+          )}
         </div>
-        <dl className="grid grid-cols-1 divide-y divide-[#eef0f4] bg-white @min-[720px]:grid-cols-3 @min-[720px]:divide-x @min-[720px]:divide-y-0">
-          <Stat
-            label="Renovation cost"
-            sub={
-              ready ? (
+        <dl className="grid grid-cols-1 gap-5 border-t border-[#e3e7ef] pt-5 @min-[520px]:grid-cols-2 @min-[520px]:gap-10 @min-[880px]:max-w-[720px]">
+          <div className="flex flex-col gap-1">
+            <dt className="text-[13px] text-[#8f94a1]">Renovation cost</dt>
+            <dd className="text-[28px] font-medium leading-9 tabular-nums text-[#1b2a52]">{money(room.cost)}</dd>
+            <dd className="text-[13px] leading-5 text-[#8f94a1]">
+              {ready ? (
                 'No work needed'
               ) : (
                 <button onClick={toCosts} className="group flex items-center gap-1 font-medium text-[var(--blue)] hover:underline">
                   See cost breakdown <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" />
                 </button>
-              )
-            }
-          >
-            <span className="text-[#1b2a52]">{money(room.cost)}</span>
-          </Stat>
-          <Stat label="Value impact" sub={ready ? 'Already counted in today’s value' : `${roi(room.cost, room.value)}% return on cost`}>
-            <span className={ready ? 'text-[#1b2a52]' : 'text-[var(--green)]'}>{ready ? '—' : `+${money(room.value)}`}</span>
-          </Stat>
-          <Stat
-            label="Buyer appeal score"
-            sub={
-              <span className="relative mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#eef0f4]">
-                <span className="absolute inset-y-0 left-0 rounded-full bg-[#5fd3c3]" style={{ width: `${b}%` }} />
-                <span className="absolute inset-y-0 left-0 rounded-full bg-[#1b2a52]" style={{ width: `${a}%` }} />
-              </span>
-            }
-          >
-            <span className="text-[#1b2a52]">{a}</span>
-            {b !== a && (
-              <>
-                <ArrowRight className="size-4 text-[#8f94a1]" />
-                <span className="text-[var(--green)]">{b}</span>
-              </>
-            )}
-            <span className="self-end pb-1 text-[13px] font-normal text-[#8f94a1]">/ 100</span>
-          </Stat>
+              )}
+            </dd>
+          </div>
+          <div className="flex flex-col gap-1">
+            <dt className="text-[13px] text-[#8f94a1]">Value impact</dt>
+            <dd className={cn('text-[28px] font-medium leading-9 tabular-nums', ready ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{ready ? '—' : `+${money(room.value)}`}</dd>
+            <dd className="text-[13px] leading-5 text-[#8f94a1]">{ready ? 'Already counted in today’s value' : `${roi(room.cost, room.value)}% return on cost`}</dd>
+          </div>
         </dl>
       </div>
     </header>
