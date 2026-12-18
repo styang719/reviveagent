@@ -216,7 +216,7 @@ const ROI_DETAILS: RingDetails = {
 function RoiFigure() {
   const tipId = 'roi-tip'
   return (
-    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
+    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-between outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
       <div className="flex flex-col items-center gap-1.5">
         <span className="text-[72px] font-light leading-[76px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
           <span className="text-[48px]">×</span>
@@ -239,7 +239,7 @@ function RoiFigure() {
 function ScoreRow({ values }: { values?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
-      <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
+      <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1 @min-[820px]:items-stretch">
         {values ? (
           <RoiFigure />
         ) : (

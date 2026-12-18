@@ -13,7 +13,7 @@ import { ReadyNote } from '@/components/report/ReadyNote'
 import { ChatHelp } from '@/components/report/ChatHelp'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import avatar from '@/assets/avatar-michelle.jpg'
-import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
+import { AddressPill, DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
 import mark from '@/assets/revive-mark.svg'
 import lotBefore from '@/assets/report/lot-before.webp'
 import lotAfter from '@/assets/report/lot-after.webp'
@@ -244,23 +244,24 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
-        // with the options in the panel: the photo on top, then the address and the details link;
-        // on screens under 790px tall the photo becomes a 16:9 thumbnail beside the address, so the panel still fits
-        <div className="grid grid-cols-1 gap-3 lg:[@media(max-height:859px)]:gap-2 lg:[@media(max-height:789px)]:grid-cols-[112px_minmax(0,1fr)] lg:[@media(max-height:789px)]:items-center lg:[@media(max-height:789px)]:gap-x-4 lg:[@media(max-height:789px)]:gap-y-1">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:789px)]:row-span-2 lg:[@media(max-height:789px)]:rounded-xl">
+        // with the options in the panel: just the photo; the address and details live in the top bar on desktop.
+        // on screens under 700px tall the photo is cropped wider, so the panel still fits
+        <div className="flex flex-col gap-3">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:699px)]:aspect-[5/2]">
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md lg:[@media(max-height:789px)]:hidden">
+            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
               {photoCount} photos
             </span>
           </button>
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-[22px] font-medium leading-8 lg:[@media(max-height:789px)]:text-[18px] lg:[@media(max-height:789px)]:leading-6">{HOME.address}</h1>
+          <h1 className="sr-only lg:not-sr-only lg:hidden">{HOME.address}</h1>
+          <div className="flex min-w-0 flex-col gap-1 lg:hidden">
+            <p className="text-[22px] font-medium leading-8" aria-hidden>{HOME.address}</p>
             <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
+            <span className="mt-1">
+              <DetailsButton />
+            </span>
           </div>
-          <span className="lg:[@media(max-height:789px)]:col-start-2">
-            <DetailsButton />
-          </span>
         </div>
       ) : (
         <div className={cn('grid grid-cols-1 gap-3', thumb && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
@@ -640,7 +641,7 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
 
 // the report's top bar scrolls away with the page: the logo, version B's two tabs in the middle (their own row
 // on smaller screens), and Share. Once the tabs have scrolled out of view, they float at the top of the screen.
-function TopBar({ tabs, tab, setTab, scroller, head, extra }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode; extra?: React.ReactNode }) {
+function TopBar({ tabs, tab, setTab, scroller, head, extra, center }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode; extra?: React.ReactNode; center?: React.ReactNode }) {
   const bar = useRef<HTMLElement>(null)
   const [float, setFloat] = useState(false)
   useEffect(() => {
@@ -663,6 +664,8 @@ function TopBar({ tabs, tab, setTab, scroller, head, extra }: { tabs: boolean; t
             </div>
           ) : head ? (
             <div className="hidden self-stretch lg:block">{head(false)}</div>
+          ) : center ? (
+            <div className="hidden lg:block">{center}</div>
           ) : (
             <span className="hidden lg:block" />
           )}
@@ -1230,7 +1233,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         ref={scroller}
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28')}
       >
-        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} />
+        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
