@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -204,10 +204,11 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
-          <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Real Estate Expert</span>
         </span>
-        <button onClick={() => setCall(true)} className="h-9 shrink-0 rounded-xl border border-[#d5dae5] px-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]">
+        <button onClick={() => setCall(true)} className="flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
           Discuss
+          <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden />
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
@@ -221,7 +222,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-[16px] font-medium leading-6 text-[#1b2a52]">Michelle Phillips</span>
-          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">Your real estate expert</span>
+          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">Real Estate Expert</span>
         </span>
       </div>
       <button
