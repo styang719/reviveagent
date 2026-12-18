@@ -76,9 +76,9 @@ function Donut({ parts, title, price, pill, loss, note, active, setActive }: { p
   const toggle = (k: Part) => setActive(active === k ? null : k)
 
   return (
-    // one dashboard card: the headline figure, the ring with its legend, then three supporting numbers
-    <div ref={ref} className="@container/donut flex h-full w-full flex-col rounded-2xl border border-[#e3e7ef] bg-white">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-5 pt-5 @min-[480px]/donut:px-7 @min-[480px]/donut:pt-6">
+    // the headline figure, then the ring with its legend; no frame of its own, it sits straight in the plan card
+    <div ref={ref} className="@container/donut flex h-full w-full flex-col">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex flex-col gap-1">
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
           <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
@@ -86,7 +86,7 @@ function Donut({ parts, title, price, pill, loss, note, active, setActive }: { p
         {note && <span className="pt-0.5 text-[14px] leading-5 text-[#5b5f6e]">{note}</span>}
       </div>
 
-      <div className="grid flex-1 grid-cols-1 items-center gap-6 px-5 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8 @min-[480px]/donut:px-7">
+      <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8">
         <div className="relative mx-auto w-full max-w-[420px]">
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
             {arcs.map((a, i) => (
@@ -250,14 +250,18 @@ export function HomeFinances() {
               setActive(null)
             }}
             className={cn(
-              'relative flex flex-col gap-1 px-5 py-4 text-left transition-colors duration-200 @min-[880px]:px-6',
+              'flex flex-col gap-1 px-5 py-4 text-left transition-colors duration-200 @min-[880px]:px-6',
               i > 0 && '@min-[560px]:border-l @min-[560px]:border-[#e3e7ef]',
               on ? 'bg-white' : 'border-b border-[#e3e7ef] bg-[#f6f8fc] hover:bg-[#eef1f6]',
             )}
           >
-            <span aria-hidden className={cn('absolute inset-x-0 top-0 h-[3px] bg-[var(--green)] transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
-            <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
-            <span className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] text-[#8f94a1]">
+            <span className="flex items-start gap-2.5">
+              <span aria-hidden className={cn('mt-1 grid size-4 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#b9c1d0] bg-white')}>
+                <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+              </span>
+              <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+            </span>
+            <span className="flex flex-wrap items-baseline gap-x-1.5 pl-[26px] text-[13px] text-[#8f94a1]">
               <span className="whitespace-nowrap">Est. in your pocket</span>
               <span className={cn('text-[16px] font-medium tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[p.k].pocket)}</span>
             </span>

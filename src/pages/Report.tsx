@@ -1070,12 +1070,32 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
           <ListOption key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} soft />
         ))}
       </div>
-      {onPlan && (
-        <div className="border-t border-[#e3e7ef] pt-1 lg:[@media(max-height:859px)]:pt-0">
-          <PlanOption onClick={onPlan} flush />
-        </div>
-      )}
+      {onPlan && <PlanInvite onClick={onPlan} />}
     </div>
+  )
+}
+
+/** The recommended plan as its own kind of card: a pale wash of the AI colours with a thin gradient edge, so it draws
+ * the eye without reading as a third option beside the two white-and-navy cards above. */
+function PlanInvite({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="group relative mt-1 rounded-[20px] p-px text-left shadow-[0_6px_20px_rgba(91,84,230,0.10)] transition-shadow hover:shadow-[0_8px_26px_rgba(91,84,230,0.18)] lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:859px)]:mt-0"
+      style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}
+    >
+      <span
+        className="flex items-center gap-3 rounded-[19px] px-4 py-4 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:px-4 lg:[@media(max-height:859px)]:py-2.5"
+        style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}
+      >
+        <PlanMark size="size-9 lg:[@media(max-height:859px)]:size-8" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">See your recommended plan</span>
+          <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">For your home and land, together</span>
+        </span>
+        <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+      </span>
+    </button>
   )
 }
 
