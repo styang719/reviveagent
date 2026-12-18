@@ -52,7 +52,7 @@ function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal';
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
-export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, details }: { value?: number; label?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails }) {
+export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -105,9 +105,12 @@ export function ScoreRing({ value = SCORE, label, size = 132, inside, bare, deta
         </div>
       </div>
       {!inside && (
-        <span className="flex items-center gap-1.5 text-[15px]">
-          {text}
-          {details && <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />}
+        <span className="flex flex-col items-center gap-1">
+          <span className="flex items-center gap-1.5 text-[15px]">
+            {text}
+            {details && <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />}
+          </span>
+          {sub && <span className="text-[14px] leading-5 text-[#5b5f6e]">{sub}</span>}
         </span>
       )}
       {details && <RingCard id={tipId} details={details} />}
@@ -215,6 +218,11 @@ function ScoreRow({ values }: { values?: boolean }) {
             size={176}
             value={ROI}
             details={ROI_DETAILS}
+            sub={
+              <>
+                Est. investment <span className="font-medium tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
+              </>
+            }
             label={
               <>
                 <span className="font-semibold">Return</span> on investment
