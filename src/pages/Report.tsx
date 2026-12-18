@@ -239,24 +239,27 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:overflow-y-auto lg:[scrollbar-width:none]', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
-        // with the options in the panel: the photo on top, then the address, the facts and the two links
-        <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl">
+        // with the options in the panel: the photo on top, then the address and the details link;
+        // on screens under 790px tall the photo becomes a 16:9 thumbnail beside the address, so the panel still fits
+        <div className="grid grid-cols-1 gap-3 lg:[@media(max-height:859px)]:gap-2 lg:[@media(max-height:789px)]:grid-cols-[112px_minmax(0,1fr)] lg:[@media(max-height:789px)]:items-center lg:[@media(max-height:789px)]:gap-x-4 lg:[@media(max-height:789px)]:gap-y-1">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:789px)]:row-span-2 lg:[@media(max-height:789px)]:rounded-xl">
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
+            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md lg:[@media(max-height:789px)]:hidden">
               <Images className="size-3.5" strokeWidth={2} />
               {photoCount} photos
             </span>
           </button>
           <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
+            <h1 className="text-[22px] font-medium leading-8 lg:[@media(max-height:789px)]:text-[18px] lg:[@media(max-height:789px)]:leading-6">{HOME.address}</h1>
             <p className="text-[14px] leading-5 text-[#5b5f6e]">{HOME_FACTS.city}</p>
           </div>
-          <DetailsButton />
+          <span className="lg:[@media(max-height:789px)]:col-start-2">
+            <DetailsButton />
+          </span>
         </div>
       ) : (
         <div className={cn('grid grid-cols-1 gap-3', thumb && 'lg:grid-cols-[72px_minmax(0,1fr)] lg:items-center lg:gap-x-4')}>
