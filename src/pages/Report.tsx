@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
 import { CompTile } from '@/components/report/CompTile'
@@ -25,7 +25,8 @@ import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
-import { RecommendedPlan } from '@/components/report/RecommendedPlan'
+import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
+import { PlanMarks, START, planName, score, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
 import { ADU_SIZES, LOT_FT, aduEstimate, splitEstimate } from '@/data/lotPlan'
@@ -1002,6 +1003,8 @@ const C7_TABS: CardTab[] = [CARD_TABS[0], { ...CARD_TABS[1], k: 'land' }]
 /** In the left panel: the options take the place of the summary cards, under a heading that says what they do. */
 // which treatment the recommended plan gets under the opportunities (C7 only), picked at build time
 const PLAN_LOOK = Number(import.meta.env.VITE_PLAN_LOOK ?? 1)
+// a separate preview marks what's in the owner's plan across the report, and the plan card names the plan
+const PLAN_MARKS = import.meta.env.VITE_PLAN_MARKS === '1'
 
 /**
  * The recommended plan: what we suggest across the home and the land together. Where it sits is picked at build time:
@@ -1078,7 +1081,11 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
 
 /** The recommended plan as its own kind of card: a pale wash of the AI colours with a thin gradient edge, so it draws
  * the eye without reading as a third option beside the two white-and-navy cards above. */
+const PlanSummary = createContext<PlanState | null>(null)
+
 function PlanInvite({ onClick }: { onClick: () => void }) {
+  const plan = useContext(PlanSummary)
+  const sc = plan && score(plan.mix, plan.goal)
   return (
     <button
       onClick={onClick}
@@ -1100,8 +1107,20 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
         </svg>
         <Sparkles className="size-5 shrink-0" stroke="url(#plan-ai)" strokeWidth={1.75} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">Explore your recommended plan</span>
-          <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
+          {plan && sc ? (
+            <>
+              <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
+              <span className="truncate text-[14px] font-semibold leading-5 text-[#1b2a52]">{planName(plan.mix)}</span>
+              <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
+                <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">Explore your recommended plan</span>
+              <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
+            </>
+          )}
         </span>
         <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
       </span>
@@ -1265,6 +1284,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const [picked, setPicked] = useState<Set<OppKey>>(new Set(['lot', 'adu']))
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
+  const [planState, setPlanState] = useState<PlanState>(START)
   const [active, setActive] = useState<SectionId>('condition')
   const [scrolled, setScrolled] = useState(false)
   const [photos, setPhotos] = useState<false | number>(false)
@@ -1385,6 +1405,9 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     })
 
   return (
+    <PlanMarks.Provider value={PLAN_MARKS && look === 7 ? planState.mix : null}>
+    <PlanSummary.Provider value={PLAN_MARKS && look === 7 ? planState : null}>
+    {PLAN_MARKS && <AiDefs />}
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       {lot ? (
         <LotPlan kind={lot} open={openLot} close={closeLot} />
@@ -1397,7 +1420,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
         {planView ? (
-          <RecommendedPlan onBack={closePlan} toReport={planToReport} />
+          <RecommendedPlan state={planState} setState={setPlanState} onBack={closePlan} toReport={planToReport} />
         ) : (
         <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
@@ -1505,6 +1528,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       {photos !== false && <Lightbox photos={HOME.photos} start={photos} onClose={() => setPhotos(false)} />}
       <ChatHelp raised={planView} />
     </div>
+    </PlanSummary.Provider>
+    </PlanMarks.Provider>
   )
 }
 

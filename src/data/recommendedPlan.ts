@@ -1,3 +1,4 @@
+import { createContext } from 'react'
 import { ITEMS } from '@/data/renovation'
 import { ADU_SIZES, aduEstimate, splitEstimate } from '@/data/lotPlan'
 
@@ -75,3 +76,8 @@ export function planName(m: Mix) {
   if (land) return land.charAt(0).toUpperCase() + land.slice(1)
   return 'No projects yet'
 }
+
+export type PlanState = { goal: Goal; when: When; mix: Mix }
+export const START: PlanState = { goal: 'sell', when: 12, mix: recommend('sell', 12) }
+/** What's in the owner's plan, for the report to mark; null when the report shows no marks. */
+export const PlanMarks = createContext<Mix | null>(null)

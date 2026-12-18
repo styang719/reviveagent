@@ -1,5 +1,5 @@
 import { ArrowRight, Info } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -7,6 +7,8 @@ import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { SCORE } from '@/data/scores'
 import { cn } from '@/lib/utils'
+import { PlanMark } from '@/components/report/RecommendedPlan'
+import { PlanMarks } from '@/data/recommendedPlan'
 
 // Home condition analysis: a renovation score, the home's condition next to the condition that sells best
 // nearby, then the same comparison area by area. Sample results from the AI photo analysis.
@@ -287,6 +289,7 @@ function ScoreRow({ values }: { values?: boolean }) {
 // values: lead with the home's value today and after renovation (when the left panel no longer shows them)
 export function ConditionAnalysis({ values }: { values?: boolean }) {
   const [, setParams] = useSearchParams()
+  const marks = useContext(PlanMarks)
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -325,6 +328,7 @@ export function ConditionAnalysis({ values }: { values?: boolean }) {
                     <span className={cn('size-1.5 rounded-full', NEED[need(gap)].dot)} />
                     {NEED[need(gap)].label}
                   </span>
+                  {marks?.rooms.includes(a.name as 'Kitchen') && <PlanMark className="absolute right-3 top-3" />}
                   <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#1b2a52]/90 px-3 py-1.5 text-[13px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                     View plan <ArrowRight className="size-3.5" />
                   </span>

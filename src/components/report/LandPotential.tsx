@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, CalendarClock, Columns2, FileCheck2, HousePlus, PencilRuler, Sparkles } from 'lucide-react'
+import { useContext } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
@@ -7,6 +8,8 @@ import LAND from '@/data/landLot.json'
 import { ALLOWED, OPEN } from '@/data/scores'
 import { HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
+import { PlanMark } from '@/components/report/RecommendedPlan'
+import { PlanMarks } from '@/data/recommendedPlan'
 
 // Land potential: how much of the lot is open, the home as it stands, and the floor area the lot allows.
 // Sample figures from the lot size, zoning and the home's footprint.
@@ -46,6 +49,8 @@ const LAND_HELP: HelpItem[] = [
 function Option({ o }: { o: (typeof OPTIONS)[number] }) {
   const Icon = o.icon
   const [, setParams] = useSearchParams()
+  const marks = useContext(PlanMarks)
+  const inPlan = !!marks && (o.kind === 'adu' ? !!marks.adu : !!marks.split)
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-[#e3e7ef] p-5">
       <div className="flex items-center justify-between gap-4">
@@ -59,7 +64,10 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
           {o.status}
         </span>
       </div>
-      <LotPreview kind={o.kind} />
+      <div className="relative">
+        <LotPreview kind={o.kind} />
+        {inPlan && <PlanMark className="absolute left-3 top-3" />}
+      </div>
       <div className="flex items-center justify-between gap-4">
         <span className="text-[14px] text-[#5b5f6e]">{o.label}</span>
         <span className="text-[16px] font-medium">{o.size}</span>

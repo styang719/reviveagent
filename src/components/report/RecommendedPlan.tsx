@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { ADU_SIZES } from '@/data/lotPlan'
 import { HOME_FACTS } from '@/data/reportHome'
-import { GOALS, ROOMS, WHENS, adu, aduSpan, planName, recommend, roomsSpan, same, score, span, split, splitSpan, type AduKey, type Goal, type Mix, type Room, type Score, type When } from '@/data/recommendedPlan'
+import { GOALS, ROOMS, WHENS, adu, aduSpan, planName, recommend, roomsSpan, same, score, span, split, splitSpan, type AduKey, type Goal, type Mix, type PlanState, type Room, type Score, type When } from '@/data/recommendedPlan'
 import { cn } from '@/lib/utils'
 
 // The recommended plan: a page of its own, opened from the report. The report is the record of the home; this is
@@ -16,6 +16,8 @@ const signed = (n: number) => (n < 0 ? '−' : '+') + short(n)
 const times = (r: number) => r.toFixed(2)
 
 type Where = 'condition' | 'land'
+
+export { AiDefs, AiIcon }
 
 /** The gradient used for every "recommended" mark, so our picks read as one family with the report's plan card. */
 function AiDefs() {
@@ -36,6 +38,15 @@ function RecTag() {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#f3eeff_0%,#eaf1ff_100%)] px-2.5 py-0.5 text-[12px] font-medium leading-5 text-[#33307a]">
       <AiIcon className="size-3.5" /> Recommended
+    </span>
+  )
+}
+
+/** The report's mark for something in the owner's plan: a white pill with the AI sparkle. */
+export function PlanMark({ className }: { className?: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[12px] font-medium leading-4 text-[#33307a] shadow-sm ring-1 ring-inset ring-[#ddd3fb]', className)}>
+      <AiIcon className="size-3.5" /> In your plan
     </span>
   )
 }
@@ -397,17 +408,17 @@ function Summary({ mix, mine, ours, goal, when, custom, reset, id }: { mix: Mix;
 
 /* ---------- the page ---------- */
 
-export function RecommendedPlan({ onBack, toReport }: { onBack: () => void; toReport: (w: Where) => void }) {
-  const [goal, setGoal] = useState<Goal>('sell')
-  const [when, setWhen] = useState<When>(12)
+/** The plan's state lives with the report, so the report can mark what's in it and it survives going back and forth. */
+export function RecommendedPlan({ state, setState, onBack, toReport }: { state: PlanState; setState: (s: PlanState) => void; onBack: () => void; toReport: (w: Where) => void }) {
+  const { goal, when, mix } = state
   const rec = recommend(goal, when)
-  const [mix, setMix] = useState<Mix>(rec)
+  const setMix = (m: Mix) => setState({ ...state, mix: m })
   const custom = !same(mix, rec)
   const mine = score(mix, goal)
   const ours = score(rec, goal)
   // a new goal or timeline brings a new recommendation, and the plan starts again from it
-  const pickGoal = (g: Goal) => (setGoal(g), setMix(recommend(g, when)))
-  const pickWhen = (w: When) => (setWhen(w), setMix(recommend(goal, w)))
+  const pickGoal = (g: Goal) => setState({ goal: g, when, mix: recommend(g, when) })
+  const pickWhen = (w: When) => setState({ goal, when: w, mix: recommend(goal, w) })
 
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-6 sm:px-10 lg:pb-20 lg:pt-8">
