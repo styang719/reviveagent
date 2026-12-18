@@ -1064,7 +1064,6 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
       <div className="flex flex-col gap-1.5 lg:[@media(max-height:859px)]:gap-0.5">
         <Overline>Your property’s potential</Overline>
         <h2 className="whitespace-nowrap text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52] lg:[@media(max-height:859px)]:text-[18px] lg:[@media(max-height:859px)]:leading-6">Explore property opportunities</h2>
-        <p className="text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:939px)]:hidden">Two ways to add value, based on your home and lot.</p>
       </div>
       <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2">
         {C7_TABS.map((c) => (
