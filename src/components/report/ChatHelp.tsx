@@ -37,7 +37,8 @@ const ROTATE_MS = 5_000
 
 type Msg = { from: 'bot' | 'me'; text: string; cta?: boolean }
 
-export function ChatHelp() {
+/** `raised` lifts it above a bar fixed to the bottom of a phone screen (the plan page's summary bar). */
+export function ChatHelp({ raised }: { raised?: boolean } = {}) {
   const [shown, setShown] = useState(false)
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
@@ -94,7 +95,7 @@ export function ChatHelp() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[1500] flex flex-col items-end gap-3 sm:bottom-10 sm:right-10">
+    <div className={cn('fixed bottom-4 right-4 z-[1500] flex flex-col items-end gap-3 sm:bottom-10 sm:right-10', raised && 'max-lg:bottom-[92px] sm:max-lg:bottom-[92px]')}>
       {open && (
         <div
           role="dialog"

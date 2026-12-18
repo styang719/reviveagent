@@ -25,6 +25,7 @@ import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
+import { RecommendedPlan } from '@/components/report/RecommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
 import { ADU_SIZES, LOT_FT, aduEstimate, splitEstimate } from '@/data/lotPlan'
@@ -1310,8 +1311,22 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     const el = scroller.current
     if (el && el.scrollTop > 400) setTimeout(() => document.getElementById(t === 'land' ? 'land' : 'condition')?.scrollIntoView({ block: 'start' }), 60)
   }
-  // the recommended plan opens the room-by-room plan, starting at the kitchen
-  const openPlan = () => setParams((p) => (p.set('room', 'kitchen'), p))
+  // the recommended plan is a page of its own in the same frame: the report stays the record, the plan is what to do
+  const planView = LOOK === 7 && variant === 'c' && params.get('plan') === '1'
+  const openPlan = () => setParams((p) => (p.set('plan', '1'), p))
+  const closePlan = () =>
+    setParams((p) => {
+      p.delete('plan')
+      return p
+    })
+  // "See in your report" leaves the plan for the section that holds the evidence
+  const planToReport = (where: 'condition' | 'land') => {
+    setParams(where === 'land' ? { tab: 'land' } : {})
+    setTimeout(() => document.getElementById(where)?.scrollIntoView({ block: 'start' }), 80)
+  }
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 })
+  }, [planView])
   const setCTab = (t: CTab) => {
     if (t === ctab) return
     setParams(t === 'home' ? {} : { tab: t }, { replace: true })
@@ -1381,6 +1396,9 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28', look === 7 && '[&_[id]]:scroll-mt-32')}
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
+        {planView ? (
+          <RecommendedPlan onBack={closePlan} toReport={planToReport} />
+        ) : (
         <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
@@ -1471,6 +1489,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           </div>
         </div>
         </div>
+        )}
       </main>
       )}
       {planOpen && (
@@ -1484,7 +1503,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         />
       )}
       {photos !== false && <Lightbox photos={HOME.photos} start={photos} onClose={() => setPhotos(false)} />}
-      <ChatHelp />
+      <ChatHelp raised={planView} />
     </div>
   )
 }
