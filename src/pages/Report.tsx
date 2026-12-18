@@ -918,7 +918,7 @@ const SIDE: Record<CTab, { title: string; figure: string; label: string; head: s
 
 // version C7's wording for each opportunity: what it is, what its number measures, and the number
 const LIST: Record<CTab, { title: string; sub: string; figure: string }> = {
-  home: { title: 'Strategic improvements', sub: 'Potential added value', figure: `+${short(ADDED)}` },
+  home: { title: 'Strategic improvements', sub: 'Potential added value', figure: `+$${ADDED.toLocaleString('en-US')}` },
   adu: { title: 'Build an ADU', sub: 'Potential ADU size', figure: `${ADU_SIZES[ADU_SIZES.length - 1].ft.toLocaleString('en-US')} ft²` },
   land: { title: 'Build on your land', sub: 'Maximum buildable area', figure: `${ALLOWED.toLocaleString('en-US')} ft²` },
   split: { title: 'Split your lot', sub: `~${(Math.round(LOT_FT / 2 / 25) * 25).toLocaleString('en-US')} ft² each`, figure: '2 lots' },
@@ -942,13 +942,13 @@ function ListOption({ c, on, pick, soft }: TabProps & { soft?: boolean }) {
       <ChevronRight className={cn('col-start-2 row-start-1 size-5 shrink-0 transition-transform group-hover:translate-x-0.5 lg:[@media(max-height:939px)]:hidden', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={2} />
       <span
         className={cn(
-          'col-start-1 row-start-2 mt-1 whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:939px)]:col-start-2 lg:[@media(max-height:939px)]:row-span-2 lg:[@media(max-height:939px)]:row-start-1 lg:[@media(max-height:939px)]:mt-0 lg:[@media(max-height:939px)]:text-[20px] lg:[@media(max-height:939px)]:leading-7',
+          'col-start-1 row-start-2 mt-1 whitespace-nowrap text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums lg:[@media(max-height:939px)]:col-start-2 lg:[@media(max-height:939px)]:row-start-2 lg:[@media(max-height:939px)]:self-end lg:[@media(max-height:939px)]:mt-0 lg:[@media(max-height:939px)]:text-[18px] lg:[@media(max-height:939px)]:leading-7',
           on ? 'text-[#7fe3d6]' : 'text-[#1b2a52]',
         )}
       >
         {d.figure}
       </span>
-      <span className={cn('col-start-1 row-start-3 text-[14px] leading-5 lg:[@media(max-height:939px)]:row-start-2', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
+      <span className={cn('col-start-1 row-start-3 whitespace-nowrap text-[14px] leading-5 lg:[@media(max-height:939px)]:row-start-2', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{d.sub}</span>
     </button>
   )
 }
@@ -1093,7 +1093,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
       style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}
     >
       <span
-        className="flex items-center gap-2.5 rounded-[19px] px-4 py-4 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:px-4 lg:[@media(max-height:859px)]:py-2.5"
+        className="flex items-center rounded-[19px] py-4 pl-[18px] pr-3.5 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:py-2.5"
         style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}
       >
         {/* a plain sparkle drawn in the AI gradient, no disc behind it */}
@@ -1106,7 +1106,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
           </defs>
         </svg>
         <Sparkles className="size-5 shrink-0" stroke="url(#plan-ai)" strokeWidth={1.75} aria-hidden />
-        <span className="flex min-w-0 flex-1 flex-col">
+        <span className="ml-3.5 flex min-w-0 flex-1 flex-col">
           {plan && sc ? (
             <>
               <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
@@ -1117,12 +1117,12 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
             </>
           ) : (
             <>
-              <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">Explore your recommended plan</span>
+              <span className="whitespace-nowrap text-[14px] font-medium leading-5 tracking-[-0.005em] text-[#1b2a52]">Explore your recommended plan</span>
               <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
             </>
           )}
         </span>
-        <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        <ArrowRight className="ml-2 size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
       </span>
     </button>
   )
@@ -1413,15 +1413,14 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <LotPlan kind={lot} open={openLot} close={closeLot} />
       ) : room && !detail ? (
         <RoomPlan room={room} open={openRoom} close={closeRoom} />
+      ) : planView ? (
+        <RecommendedPlan state={planState} setState={setPlanState} onBack={closePlan} toReport={planToReport} />
       ) : (
       <main
         ref={scroller}
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28', look === 7 && '[&_[id]]:scroll-mt-32')}
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
-        {planView ? (
-          <RecommendedPlan state={planState} setState={setPlanState} onBack={closePlan} toReport={planToReport} />
-        ) : (
         <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
@@ -1512,7 +1511,6 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           </div>
         </div>
         </div>
-        )}
       </main>
       )}
       {planOpen && (

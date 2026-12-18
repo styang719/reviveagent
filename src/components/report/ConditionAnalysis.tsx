@@ -1,5 +1,5 @@
 import { ArrowRight, Info } from 'lucide-react'
-import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
@@ -36,14 +36,14 @@ const AREAS: { name: string; room: Room; photo: string; yours: number; best: num
   { name: 'Exteriors', room: 'exterior', photo: front.src, yours: 3, best: 3, note: 'Roof and siding are in good shape.' },
 ]
 
-function Dots({ level, tone, size = 8 }: { level: number; tone: 'navy' | 'teal'; size?: number }) {
+function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: number; tone: 'navy' | 'teal'; size?: number; off?: string }) {
   return (
     <span className="flex gap-1" aria-label={`${SCALE[level - 1]}, ${level} of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span
           key={i}
           style={{ width: size, height: size }}
-          className={cn('rounded-full', i <= level ? (tone === 'navy' ? 'bg-[#1b2a52]' : 'bg-[var(--green)]') : 'bg-[#e3e7ef]')}
+          className={cn('rounded-full', i <= level ? (tone === 'navy' ? 'bg-[#1b2a52]' : 'bg-[var(--green)]') : off)}
         />
       ))}
     </span>
@@ -143,6 +143,51 @@ function RingCard({ id, details }: { id: string; details: RingDetails }) {
   )
 }
 
+// what each step of the condition scale means, so the grade can be read on its own
+const SCALE_NOTES = ['Needs major repairs or replacement', 'Livable but dated, with worn finishes', 'Well kept, with some updates', 'Updated and move-in ready', 'Fully renovated or new, with high-end finishes']
+
+/** The condition as a soft pill (word, dots and an info mark); hover or focus shows the five-step scale with this grade marked. */
+function ConditionBadge({ level, tone, who }: { level: number; tone: 'navy' | 'teal'; who: string }) {
+  const id = useId()
+  return (
+    <span className="group/cond relative inline-flex">
+      <button type="button" aria-describedby={id} className={cn('flex items-center gap-2.5 rounded-full py-1.5 pl-3.5 pr-3 transition-colors', tone === 'navy' ? 'bg-[#f0f2f7] hover:bg-[#e8ecf3]' : 'bg-[#e4f3f0] hover:bg-[#d8eeea]')}>
+        <span className="text-[14px] text-[#5b5f6e]">Condition</span>
+        <span className={cn('text-[17px] font-semibold leading-6', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[#0b6b5f]')}>{SCALE[level - 1]}</span>
+        <Dots level={level} tone={tone} size={9} off="bg-white" />
+        <Info className="size-4 text-[#8f94a1] transition-colors group-hover/cond:text-[var(--blue)]" aria-hidden />
+      </button>
+      <div
+        id={id}
+        role="tooltip"
+        className="pointer-events-none invisible absolute left-0 top-full z-30 mt-2 w-[320px] translate-y-1 rounded-2xl border border-[#e3e7ef] bg-white p-5 text-left opacity-0 shadow-[0_12px_32px_rgba(16,24,40,0.12)] transition-[opacity,transform,visibility] duration-200 group-hover/cond:visible group-hover/cond:translate-y-0 group-hover/cond:opacity-100 group-focus-within/cond:visible group-focus-within/cond:translate-y-0 group-focus-within/cond:opacity-100"
+      >
+        <span className="block text-[15px] font-semibold leading-6 text-[#1b2a52]">Condition scale</span>
+        <p className="mt-1 text-[14px] leading-[21px] text-[#5b5f6e]">Rated from your photos and the homes that sold nearby.</p>
+        <ul className="mt-3 flex flex-col gap-0.5">
+          {[5, 4, 3, 2, 1].map((n) => {
+            const on = n === level
+            return (
+              <li key={n} className={cn('flex items-start gap-3 rounded-xl px-2.5 py-2', on && (tone === 'navy' ? 'bg-[#f0f2f7]' : 'bg-[#e4f3f0]'))}>
+                <span className="mt-1.5">
+                  <Dots level={n} tone={on ? tone : 'navy'} size={7} />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-[var(--ink)]">
+                    {SCALE[n - 1]}
+                    {on && <span className={cn('text-[12px] font-medium', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[#0b6b5f]')}>· {who}</span>}
+                  </span>
+                  <span className="text-[13px] leading-5 text-[#5b5f6e]">{SCALE_NOTES[n - 1]}</span>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </span>
+  )
+}
+
 /** One condition: the grade set large and light with its price per ft² beside it, then its dots, a bold title, one grey line and a link. */
 function BigCondition({ title, level, tone, text, to, perFt, value, valueTitle, money }: { title: string; level: number; tone: 'navy' | 'teal'; text: string; to: string; perFt: string; value: number; valueTitle: string; money?: boolean }) {
   // with money, the value leads in large type and the condition sits under it
@@ -150,11 +195,9 @@ function BigCondition({ title, level, tone, text, to, perFt, value, valueTitle, 
     return (
       <div className="flex min-w-0 flex-col">
         <span className={cn('text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{dollars(value)}</span>
-        <span className="mt-2.5 flex items-center gap-2.5 text-[14px]">
-          <span className="text-[#5b5f6e]">Condition</span>
-          <span className="font-medium">{SCALE[level - 1]}</span>
-          <Dots level={level} tone={tone} size={7} />
-          <span className="text-[#8f94a1]">· {perFt}/ft²</span>
+        <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <ConditionBadge level={level} tone={tone} who={tone === 'navy' ? 'Your home' : 'Sells best nearby'} />
+          <span className="text-[14px] tabular-nums text-[#8f94a1]">{perFt}/ft²</span>
         </span>
         <span className="mt-4 text-[17px] font-semibold leading-6">{valueTitle}</span>
         <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
