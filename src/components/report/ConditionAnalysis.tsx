@@ -54,7 +54,7 @@ function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: number; 
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
-export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails }) {
+export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -99,7 +99,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
           />
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
-          <span className={cn('flex items-start', inside && 'pl-2')}>
+          <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
             <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>%</span>
           </span>
@@ -294,7 +294,7 @@ function RoiFigure() {
   return (
     <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-end outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
       <div className="flex flex-col items-center gap-1.5">
-        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] bg-clip-text text-transparent">
+        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent">
           <span className="text-[50px]">×</span>
           {roi.toFixed(2)}
         </span>

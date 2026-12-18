@@ -148,11 +148,16 @@ export function LandMap() {
  * A still satellite view of the lot for the "what can you build" cards: the lot line and house, plus
  * either a backyard ADU or the lot split in two. No panning or zooming; it is a picture of their land.
  */
-export function LotPreview({ kind }: { kind: 'adu' | 'split' }) {
+export function LotPreview({ kind, satellite, className }: { kind: 'adu' | 'split'; satellite?: boolean; className?: string }) {
   const split = LAND.split as { front: GeoJSON.Geometry; back: GeoJSON.Geometry; line: GeoJSON.Geometry }
   const labels = LAND.splitLabels as { front: [number, number]; back: [number, number] }
+  const [pack, setPack] = useState<Pack | null>(null)
+  useEffect(() => {
+    if (satellite && PACK) fetch(`${PACK}map-pack.json`).then((r) => r.json()).then(setPack, () => {})
+  }, [satellite])
+  if (satellite) return <SatPreview kind={kind} pack={pack} className={className} split={split} labels={labels} />
   return (
-    <div className="pointer-events-none relative h-48 overflow-hidden rounded-xl bg-[#f3f5f9]" aria-hidden>
+    <div className={cn('pointer-events-none relative h-48 overflow-hidden rounded-xl bg-[#f3f5f9]', className)} aria-hidden>
       <MapContainer
         bounds={lotBounds}
         boundsOptions={{ padding: [18, 18] }}
@@ -181,6 +186,53 @@ export function LotPreview({ kind }: { kind: 'adu' | 'split' }) {
         <GeoJSON data={LAND.house as GeoJSON.Geometry} style={{ color: '#1b2a52', weight: 1, fillColor: '#1b2a52', fillOpacity: 0.9 }} />
         {kind === 'adu' && (
           <GeoJSON data={LAND.adu as GeoJSON.Geometry} style={{ color: '#058071', weight: 1.5, fillColor: '#058071', fillOpacity: 0.85 }}>
+            <Tooltip permanent direction="left" offset={[-10, 0]} className="land-chip">
+              ADU
+            </Tooltip>
+          </GeoJSON>
+        )}
+        {kind === 'split' &&
+          (['front', 'back'] as const).map((k, i) => (
+            <CircleMarker key={k} center={labels[k]} radius={0} pathOptions={{ opacity: 0, fillOpacity: 0 }}>
+              <Tooltip permanent direction="center" className="land-chip">
+                Lot {i + 1}
+              </Tooltip>
+            </CircleMarker>
+          ))}
+      </MapContainer>
+    </div>
+  )
+}
+
+/** The same still view over the satellite photo of the lot, for the plan page's project cards. */
+function SatPreview({ kind, pack, className, split, labels }: { kind: 'adu' | 'split'; pack: Pack | null; className?: string; split: { front: GeoJSON.Geometry; back: GeoJSON.Geometry; line: GeoJSON.Geometry }; labels: { front: [number, number]; back: [number, number] } }) {
+  return (
+    <div className={cn('pointer-events-none relative h-48 overflow-hidden bg-[#dfe3ea]', className)} aria-hidden>
+      <MapContainer
+        bounds={lotBounds}
+        boundsOptions={{ padding: [28, 28] }}
+        maxZoom={21}
+        zoomSnap={0.1}
+        dragging={false}
+        zoomControl={false}
+        scrollWheelZoom={false}
+        doubleClickZoom={false}
+        touchZoom={false}
+        boxZoom={false}
+        keyboard={false}
+        attributionControl={false}
+        className="h-full w-full bg-[#dfe3ea]"
+      >
+        {PACK ? pack && <PackLayers pack={pack} satellite /> : <TileLayer url={SATELLITE.url} maxNativeZoom={19} maxZoom={21} />}
+        {kind === 'split' && (
+          <>
+            <GeoJSON data={split.back} style={{ stroke: false, fillColor: '#3fe0c5', fillOpacity: 0.3 }} />
+            <GeoJSON data={split.line} style={{ color: '#ffffff', weight: 2.5, dashArray: '7 5' }} />
+          </>
+        )}
+        <GeoJSON data={lot} style={{ color: '#ffd24d', weight: 2.5, fill: false }} />
+        {kind === 'adu' && (
+          <GeoJSON data={LAND.adu as GeoJSON.Geometry} style={{ color: '#ffffff', weight: 1.5, fillColor: '#058071', fillOpacity: 0.9 }}>
             <Tooltip permanent direction="left" offset={[-10, 0]} className="land-chip">
               ADU
             </Tooltip>

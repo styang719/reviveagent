@@ -1,9 +1,8 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Clock, Columns2, HousePlus, MapPin, PaintRoller, Plus, RotateCcw, Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import aduAfter from '@/assets/report/adu-after.webp'
-import lotAfter from '@/assets/report/lot-after.webp'
-import renoAfter from '@/assets/report/reno-after.webp'
+import kitchen from '@/assets/report/kitchen.jpg'
+import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { ADU_SIZES } from '@/data/lotPlan'
 import { SCALE } from '@/data/renovation'
@@ -79,10 +78,10 @@ function useTween(to: number, ms = 450) {
 
 /* ---------- the three moves, and how the plan turns each on or off ---------- */
 
-const MOVES: { k: Move; title: string; icon: typeof PaintRoller; art: string; where: Where }[] = [
-  { k: 'reno', title: 'Renovate', icon: PaintRoller, art: renoAfter, where: 'condition' },
-  { k: 'adu', title: 'Build an ADU', icon: HousePlus, art: aduAfter, where: 'land' },
-  { k: 'split', title: 'Split the lot', icon: Columns2, art: lotAfter, where: 'land' },
+const MOVES: { k: Move; title: string; icon: typeof PaintRoller; art?: string; where: Where }[] = [
+  { k: 'reno', title: 'Renovate', icon: PaintRoller, art: kitchen, where: 'condition' },
+  { k: 'adu', title: 'Build an ADU', icon: HousePlus, where: 'land' },
+  { k: 'split', title: 'Split the lot', icon: Columns2, where: 'land' },
 ]
 
 const has = (m: Mix, k: Move) => (k === 'reno' ? m.rooms.length > 0 : k === 'adu' ? !!m.adu : !!m.split)
@@ -145,7 +144,9 @@ function ComboCard({ k, mix, rec, when, set }: { k: Move; mix: Mix; rec: Mix; wh
       )}
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f3f5f9]">
-        <img src={m.art} alt="" className={cn('size-full object-cover transition duration-500 group-hover:scale-[1.03]', !on && 'opacity-50 grayscale')} />
+        <div className={cn('size-full transition duration-500 group-hover:scale-[1.03]', !on && 'opacity-50 grayscale')}>
+          {m.art ? <img src={m.art} alt="" className="size-full object-cover" /> : <LotPreview kind={k === 'adu' ? 'adu' : 'split'} satellite className="!h-full" />}
+        </div>
         {has(rec, k) && <RecTag className="absolute left-3 top-3" />}
         <span className={cn('absolute right-3 top-3 grid size-8 place-items-center rounded-full shadow-[0_2px_8px_rgba(16,24,40,0.18)] transition-colors', on ? 'bg-[#1b2a52] text-white' : 'bg-white text-[#1b2a52]')}>
           {on ? <Check className="size-4" strokeWidth={2.75} /> : <Plus className="size-4" strokeWidth={2.5} />}
@@ -405,7 +406,7 @@ function Sheet({ state, mix, rec, mine, ours, custom, set, pickGoal, pickWhen }:
       {/* the return, as big as the report's, moving as the plan changes */}
       <div className="flex items-end justify-between gap-4 px-6 pb-2 pt-6">
         <div className="flex flex-col">
-          <span className="flex items-baseline font-medium tabular-nums leading-none text-[var(--green)]">
+          <span className="flex items-baseline font-medium tabular-nums leading-none bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text pb-1 text-transparent">
             <span className="text-[30px]">×</span>
             <span className="text-[52px] tracking-[-0.02em]">{times(roi)}</span>
           </span>

@@ -118,6 +118,7 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
       <div className="grid grid-cols-1 gap-10 pb-10 pt-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
         <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
           <ScoreRing
+            ai
             value={OPEN}
             size={176}
             details={OPEN_DETAILS}
