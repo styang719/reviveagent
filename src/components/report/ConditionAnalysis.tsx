@@ -83,13 +83,22 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
     >
       <div ref={box} className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3ece7" strokeWidth={stroke} />
+          {ai && (
+            <defs>
+              {/* the svg is turned a quarter, so this runs lavender at the top to blue at the bottom on screen */}
+              <linearGradient id={`ring-ai-${value}`} x1="1" y1="0" x2="0" y2="1">
+                <stop offset="14%" stopColor="#ba99f7" />
+                <stop offset="85%" stopColor="#1369eb" />
+              </linearGradient>
+            </defs>
+          )}
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ai ? '#ebe8fb' : '#d3ece7'} strokeWidth={stroke} />
           <circle
             cx={size / 2}
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="#058071"
+            stroke={ai ? `url(#ring-ai-${value})` : '#058071'}
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
