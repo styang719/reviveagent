@@ -932,8 +932,8 @@ function ListOption({ c, on, pick, soft }: TabProps & { soft?: boolean }) {
       {...tabAttrs(on, pick)}
       className={cn(
         'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border py-3 text-left transition-[border-color,background-color] duration-200',
-        soft ? 'px-5 py-4 lg:[@media(max-height:939px)]:px-4 lg:[@media(max-height:859px)]:py-2.5' : 'px-5',
-        on ? 'border-[#1b2a52] bg-[#1b2a52]' : soft ? 'border-transparent bg-white shadow-[0_1px_2px_rgba(27,42,82,0.05)] hover:border-[#d5dae3]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+        soft ? 'rounded-[20px] px-6 py-5 lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:939px)]:px-5 lg:[@media(max-height:939px)]:py-3' : 'px-5',
+        on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
       <span className={cn('col-start-1 row-start-1 whitespace-nowrap text-[16px] font-medium leading-6 lg:[@media(max-height:939px)]:text-[15px]', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
@@ -1055,23 +1055,25 @@ const Overline = ({ children, dark }: { children: React.ReactNode; dark?: boolea
   <span className={cn('text-[11px] font-semibold uppercase leading-4 tracking-[0.1em]', dark ? 'text-[#7fe3d6]' : 'text-[#8f94a1]')}>{children}</span>
 )
 
-/** 1. Soft panel: the section sits in one tinted panel, so the options read as a single module; cards float on it. */
+/** 1. Quiet overview: no box around the section. It earns its weight from type and space instead: a small overline,
+ * a larger title, roomy cards with a hairline edge, and the plan set apart under a rule. */
 function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
   return (
     // roomy on taller screens; on screens under 860px tall it tightens so the panel still fits
-    <div className="flex flex-col gap-4 rounded-[26px] bg-[#f3f5f9] p-2 lg:[@media(max-height:859px)]:gap-1.5 lg:[@media(max-height:859px)]:rounded-[22px] lg:[@media(max-height:859px)]:p-1.5">
-      <div className="flex flex-col gap-1.5 px-3.5 pt-3.5 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:pt-2">
+    <div className="mt-3 flex flex-col gap-5 lg:[@media(max-height:939px)]:mt-1 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-2.5">
+      <div className="flex flex-col gap-1.5 lg:[@media(max-height:859px)]:gap-0.5">
         <Overline>Your property’s potential</Overline>
-        <h2 className="whitespace-nowrap text-[18px] font-medium leading-6 text-[#1b2a52]">Explore property opportunities</h2>
+        <h2 className="whitespace-nowrap text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52] lg:[@media(max-height:859px)]:text-[18px] lg:[@media(max-height:859px)]:leading-6">Explore property opportunities</h2>
+        <p className="text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:939px)]:hidden">Two ways to add value, based on your home and lot.</p>
       </div>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-1.5">
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2">
         {C7_TABS.map((c) => (
           <ListOption key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} soft />
         ))}
       </div>
       {onPlan && (
-        <div className="mx-3.5 border-t border-[#e3e7ef] pb-2 pt-1.5 lg:[@media(max-height:859px)]:pb-0.5 lg:[@media(max-height:859px)]:pt-0">
-          <PlanOption onClick={onPlan} flush small />
+        <div className="border-t border-[#e3e7ef] pt-1 lg:[@media(max-height:859px)]:pt-0">
+          <PlanOption onClick={onPlan} flush />
         </div>
       )}
     </div>
