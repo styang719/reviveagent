@@ -213,7 +213,7 @@ export function HomeFinances() {
 
   // the ring is centred on the sale price its slices split
   const summary = (
-    <div className="flex">
+    <div className="flex @min-[880px]:pr-10">
       <Donut
         key={plan}
         title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
@@ -275,10 +275,12 @@ export function HomeFinances() {
       {plans}
       <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6 @min-[560px]:pl-[50px] @min-[880px]:pb-8 @min-[880px]:pl-[50px] @min-[880px]:pr-8">
       <p className="text-[15px] leading-6 text-[#5b5f6e]">{PLANS.find((p) => p.k === plan)!.text}</p>
-      <div className="grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_340px] @min-[880px]:gap-10">
+      {/* the breakdown's divider sits under the third tab's left edge, and its text lines up with that tab's title.
+          The card is the panel plus its 50px left and 32px right padding, so a third of it is (100% + 82px) / 3. */}
+      <div className="grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%+82px)/3-32px)] @min-[880px]:gap-0">
         {summary}
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
-        <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-6">
+        <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-[37px]">
           <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
           <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
           <Row
