@@ -293,7 +293,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
           </div>
         </div>
       )}
-      <div className={cn(options ? 'mt-2 border-t border-[#e3e7ef] pt-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:pt-2.5' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
+      <div className={cn(options ? 'mt-2 lg:[@media(max-height:859px)]:mt-0' : 'mt-1', scrolled && !options && 'lg:[@media(max-height:859px)]:mt-0')}>
         {/* the land tab compares sizes; everywhere else the cards show value */}
         {options ? options(scrolled) : land ? <Sizes tight={scrolled} /> : <Values selected={selected} tight={scrolled} />}
       </div>
@@ -924,15 +924,16 @@ const LIST: Record<CTab, { title: string; sub: string; figure: string }> = {
 
 /** 7. List cards: the opportunity and what its number measures on the left, the number on the right, and a chevron.
  * The chosen one is tinted blue with a blue outline and its number in teal. */
-function ListOption({ c, on, pick }: TabProps) {
+function ListOption({ c, on, pick, soft }: TabProps & { soft?: boolean }) {
   const d = LIST[c.k]
   // on screens under 940px tall, the number moves up beside the title to save height, and the chevron gives way
   return (
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border px-5 py-3 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:939px)]:py-3',
-        on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
+        'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border py-3 text-left transition-[border-color,background-color] duration-200',
+        soft ? 'px-4 lg:[@media(max-height:859px)]:py-2.5' : 'px-5',
+        on ? 'border-[#1b2a52] bg-[#1b2a52]' : soft ? 'border-transparent bg-white shadow-[0_1px_2px_rgba(27,42,82,0.05)] hover:border-[#d5dae3]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
       <span className={cn('col-start-1 row-start-1 whitespace-nowrap text-[16px] font-medium leading-6 lg:[@media(max-height:939px)]:text-[15px]', on ? 'text-white' : 'text-[#1b2a52]')}>{d.title}</span>
@@ -1025,7 +1026,7 @@ function PlanPill({ onClick }: { onClick: () => void }) {
   )
 }
 
-function PlanOption({ onClick }: { onClick: () => void }) {
+function PlanOption({ onClick, flush, small }: { onClick: () => void; flush?: boolean; small?: boolean }) {
   if (PLAN_LOOK === 6)
     return (
       <button onClick={onClick} className="group mt-1 flex items-center gap-2 self-start text-[14px] font-medium text-[#1b2a52]">
@@ -1036,18 +1037,132 @@ function PlanOption({ onClick }: { onClick: () => void }) {
     )
   // 1: a quiet row with no box, a step below the cards
   return (
-    <button onClick={onClick} className="group -mx-1 mt-4 flex items-center gap-3 rounded-xl px-1 py-1 text-left lg:[@media(max-height:859px)]:mt-2">
-      <PlanMark />
+    <button onClick={onClick} className={cn('group -mx-1 flex items-center gap-3 rounded-xl px-1 py-1 text-left', flush ? 'mt-2' : 'mt-4 lg:[@media(max-height:859px)]:mt-2')}>
+      <PlanMark size={small ? 'size-8' : 'size-9'} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[15px] font-medium leading-5 text-[#1b2a52] decoration-[#c3c9d6] underline-offset-4 group-hover:underline">See your recommended plan</span>
-        <span className="text-[13px] leading-5 text-[#5b5f6e]">For your home and land, together</span>
+        <span className={cn('whitespace-nowrap font-medium text-[#1b2a52] decoration-[#c3c9d6] underline-offset-4 group-hover:underline', small ? 'text-[14px] leading-5' : 'text-[15px] leading-5')}>See your recommended plan</span>
+        <span className={cn('whitespace-nowrap text-[#5b5f6e]', small ? 'text-[12px] leading-4' : 'text-[13px] leading-5')}>For your home and land, together</span>
       </span>
       <ArrowRight className="size-4 shrink-0 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
     </button>
   )
 }
 
+// how the opportunities section is framed in C7, picked at build time: 0 plain, 1 soft panel, 2 navy anchor, 3 editorial index
+const OPP_LOOK = Number(import.meta.env.VITE_OPP_LOOK ?? 0)
+
+const Overline = ({ children, dark }: { children: React.ReactNode; dark?: boolean }) => (
+  <span className={cn('text-[11px] font-semibold uppercase leading-4 tracking-[0.1em]', dark ? 'text-[#7fe3d6]' : 'text-[#8f94a1]')}>{children}</span>
+)
+
+/** 1. Soft panel: the section sits in one tinted panel, so the options read as a single module; cards float on it. */
+function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
+  return (
+    <div className="flex flex-col gap-2.5 rounded-[22px] bg-[#f3f5f9] p-1.5 lg:[@media(max-height:859px)]:gap-1.5">
+      <div className="flex flex-col gap-1 px-3.5 pt-3 lg:[@media(max-height:859px)]:gap-0.5 lg:[@media(max-height:859px)]:pt-2">
+        <Overline>Your property’s potential</Overline>
+        <h2 className="text-[18px] font-medium leading-6 text-[#1b2a52]">Explore property opportunities</h2>
+      </div>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-1.5">
+        {C7_TABS.map((c) => (
+          <ListOption key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} soft />
+        ))}
+      </div>
+      {onPlan && (
+        <div className="mx-3.5 border-t border-[#e3e7ef] pb-1.5 lg:[@media(max-height:859px)]:pb-0.5">
+          <PlanOption onClick={onPlan} flush small />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 2. Navy anchor: the section is one deep navy card with a faint teal glow, the anchor of the panel; options are rows inside it. */
+function NavyOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
+  return (
+    <div
+      className="flex flex-col gap-1.5 rounded-[22px] bg-[#1b2a52] p-1.5 text-white"
+      style={{ backgroundImage: 'radial-gradient(120% 70% at 100% 0%, rgba(127,227,214,0.16), transparent 60%)' }}
+    >
+      <div className="flex flex-col gap-1 px-3.5 pb-1.5 pt-3 lg:[@media(max-height:859px)]:pt-2">
+        <Overline dark>Your property’s potential</Overline>
+        <h2 className="text-[18px] font-medium leading-6 text-white">Explore property opportunities</h2>
+      </div>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col gap-1">
+        {C7_TABS.map((c) => {
+          const on = tab === c.k
+          const d = LIST[c.k]
+          return (
+            <button
+              key={c.k}
+              {...tabAttrs(on, () => setTab(c.k))}
+              className={cn(
+                'group flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:py-2',
+                on ? 'bg-white/[0.09] ring-1 ring-inset ring-white/15' : 'hover:bg-white/[0.05]',
+              )}
+            >
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn('whitespace-nowrap text-[15px] font-medium leading-5', on ? 'text-white' : 'text-white/80')}>{d.title}</span>
+                <span className="mt-0.5 text-[13px] leading-5 text-[#aebbdc]">{d.sub}</span>
+              </span>
+              <span className={cn('whitespace-nowrap text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums', on ? 'text-[#7fe3d6]' : 'text-white/85')}>{d.figure}</span>
+            </button>
+          )
+        })}
+      </div>
+      {onPlan && (
+        <button onClick={onPlan} className="group mx-3.5 mb-2 mt-0.5 flex items-center gap-3 border-t border-white/10 pt-2.5 text-left">
+          <PlanMark size="size-8" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="whitespace-nowrap text-[14px] font-medium leading-5 text-white decoration-white/40 underline-offset-4 group-hover:underline">See your recommended plan</span>
+            <span className="whitespace-nowrap text-[12px] leading-4 text-[#aebbdc]">For your home and land, together</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** 3. Editorial index: no boxes. A small overline and a larger title, then the options as numbered rows between hairlines,
+ * like the contents page of a report. The chosen row gets a navy bar and a teal number. */
+function IndexOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
+  return (
+    <div className="flex flex-col gap-3 lg:[@media(max-height:859px)]:gap-2">
+      <div className="flex flex-col gap-1">
+        <Overline>Your property’s potential</Overline>
+        <h2 className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">Explore property opportunities</h2>
+      </div>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className="flex flex-col divide-y divide-[#e3e7ef] border-y border-[#e3e7ef]">
+        {C7_TABS.map((c, i) => {
+          const on = tab === c.k
+          const d = LIST[c.k]
+          return (
+            <button
+              key={c.k}
+              {...tabAttrs(on, () => setTab(c.k))}
+              className="group relative grid grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-x-2 py-4 pl-4 text-left transition-colors lg:[@media(max-height:859px)]:py-3"
+            >
+              <span aria-hidden className={cn('absolute inset-y-3 left-0 w-[3px] rounded-full bg-[#1b2a52] transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+              <span className={cn('self-start pt-0.5 text-[12px] font-medium tabular-nums', on ? 'text-[#1b2a52]' : 'text-[#8f94a1]')}>0{i + 1}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className={cn('whitespace-nowrap text-[15px] leading-5 transition-colors', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#3d4256] group-hover:text-[#1b2a52]')}>{d.title}</span>
+                <span className="mt-0.5 text-[13px] leading-5 text-[#5b5f6e]">{d.sub}</span>
+              </span>
+              <span className={cn('whitespace-nowrap text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums transition-colors', on ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{d.figure}</span>
+            </button>
+          )
+        })}
+      </div>
+      {onPlan && <PlanOption onClick={onPlan} flush />}
+    </div>
+  )
+}
+
 function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean; onPlan?: () => void }) {
+  if (LOOK === 7 && OPP_LOOK === 1) return <PanelOptions tab={tab} setTab={setTab} onPlan={onPlan} />
+  if (LOOK === 7 && OPP_LOOK === 2) return <NavyOptions tab={tab} setTab={setTab} onPlan={onPlan} />
+  if (LOOK === 7 && OPP_LOOK === 3) return <IndexOptions tab={tab} setTab={setTab} onPlan={onPlan} />
   const Option = LOOK === 8 ? StackOption : LOOK === 9 ? AccentOption : ListOption
   return (
     <div className={cn('flex flex-col', LOOK === 7 ? 'gap-4 lg:[@media(max-height:859px)]:gap-3' : 'gap-3 lg:[@media(max-height:859px)]:gap-2.5')}>
