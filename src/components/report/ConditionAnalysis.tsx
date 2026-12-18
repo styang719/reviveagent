@@ -209,26 +209,44 @@ const ROI_DETAILS: RingDetails = {
   ],
 }
 
+/**
+ * The return as a multiple, set large with no ring, the investment and what each dollar adds in a soft panel under it.
+ * Hover or focus shows the figures behind it.
+ */
+function RoiFigure() {
+  const tipId = 'roi-tip'
+  return (
+    <div className="group/ring relative flex w-full max-w-[260px] flex-col gap-4 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
+      <div className="flex flex-col gap-1">
+        <span className="text-[56px] font-light leading-[60px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
+          <span className="text-[40px]">×</span>
+          {(ROI / 100).toFixed(2)}
+        </span>
+        <span className="flex items-center gap-1.5 text-[15px]">
+          <span className="font-semibold">Return</span> on investment
+          <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />
+        </span>
+      </div>
+      <div className="flex flex-col gap-2 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5">
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="text-[#5b5f6e]">Est. investment</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
+        </span>
+        <span className="border-t border-[#e3e7ef] pt-2 text-[#5b5f6e]">
+          Every $1 you spend could add about <span className="font-semibold tabular-nums text-[#1b2a52]">${(ADDED / COST).toFixed(2)}</span> in value.
+        </span>
+      </div>
+      <RingCard id={tipId} details={ROI_DETAILS} />
+    </div>
+  )
+}
+
 function ScoreRow({ values }: { values?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-10 py-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
       <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
         {values ? (
-          <ScoreRing
-            size={176}
-            value={ROI}
-            details={ROI_DETAILS}
-            sub={
-              <>
-                Est. investment <span className="font-medium tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
-              </>
-            }
-            label={
-              <>
-                <span className="font-semibold">Return</span> on investment
-              </>
-            }
-          />
+          <RoiFigure />
         ) : (
           <ScoreRing size={176} details={SCORE_DETAILS} />
         )}
