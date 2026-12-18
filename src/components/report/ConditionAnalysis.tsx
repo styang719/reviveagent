@@ -216,10 +216,10 @@ const ROI_DETAILS: RingDetails = {
 function RoiFigure() {
   const tipId = 'roi-tip'
   return (
-    <div className="group/ring relative flex w-full max-w-[260px] flex-col gap-4 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
-      <div className="flex flex-col gap-1">
-        <span className="text-[56px] font-light leading-[60px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
-          <span className="text-[40px]">×</span>
+    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
+      <div className="flex flex-col items-center gap-1.5">
+        <span className="text-[72px] font-light leading-[76px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
+          <span className="text-[48px]">×</span>
           {(ROI / 100).toFixed(2)}
         </span>
         <span className="flex items-center gap-1.5 text-[15px]">
@@ -227,14 +227,9 @@ function RoiFigure() {
           <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />
         </span>
       </div>
-      <div className="flex flex-col gap-2 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5">
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[#5b5f6e]">Est. investment</span>
-          <span className="font-medium tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
-        </span>
-        <span className="border-t border-[#e3e7ef] pt-2 text-[#5b5f6e]">
-          Every $1 you spend could add about <span className="font-semibold tabular-nums text-[#1b2a52]">${(ADDED / COST).toFixed(2)}</span> in value.
-        </span>
+      <div className="flex w-full items-baseline justify-center gap-2 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5">
+        <span className="text-[#5b5f6e]">Est. investment</span>
+        <span className="font-semibold tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
       </div>
       <RingCard id={tipId} details={ROI_DETAILS} />
     </div>
