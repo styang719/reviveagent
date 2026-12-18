@@ -1081,17 +1081,26 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group relative mt-1 rounded-[20px] p-px text-left shadow-[0_6px_20px_rgba(91,84,230,0.10)] transition-shadow hover:shadow-[0_8px_26px_rgba(91,84,230,0.18)] lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:859px)]:mt-0"
+      className="group relative mt-1 rounded-[20px] p-px text-left lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:859px)]:mt-0"
       style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}
     >
       <span
-        className="flex items-center gap-3 rounded-[19px] px-4 py-4 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:px-4 lg:[@media(max-height:859px)]:py-2.5"
+        className="flex items-center gap-2.5 rounded-[19px] px-4 py-4 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:px-4 lg:[@media(max-height:859px)]:py-2.5"
         style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}
       >
-        <PlanMark size="size-9 lg:[@media(max-height:859px)]:size-8" />
+        {/* a plain sparkle drawn in the AI gradient, no disc behind it */}
+        <svg width="0" height="0" className="absolute" aria-hidden>
+          <defs>
+            <linearGradient id="plan-ai" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="14%" stopColor="#ba99f7" />
+              <stop offset="85%" stopColor="#1369eb" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <Sparkles className="size-5 shrink-0" stroke="url(#plan-ai)" strokeWidth={1.75} aria-hidden />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">See your recommended plan</span>
-          <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">For your home and land, together</span>
+          <span className="whitespace-nowrap text-[14px] font-semibold leading-5 text-[#1b2a52]">Explore your recommended plan</span>
+          <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
         </span>
         <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
       </span>

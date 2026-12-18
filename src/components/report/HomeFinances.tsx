@@ -47,7 +47,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, loss, note, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; note?: string; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, title, price, pill, loss, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -83,7 +83,6 @@ function Donut({ parts, title, price, pill, loss, note, active, setActive }: { p
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
           <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
         </div>
-        {note && <span className="pt-0.5 text-[14px] leading-5 text-[#5b5f6e]">{note}</span>}
       </div>
 
       <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8">
@@ -177,7 +176,7 @@ function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; 
     <div
       onMouseEnter={dot && (() => setActive(dot))}
       onMouseLeave={dot && (() => setActive(null))}
-      className={cn('flex flex-col gap-2 rounded-xl px-3 py-3 transition-colors', dot && active === dot && 'bg-white shadow-[0_1px_3px_rgba(16,24,40,0.06)]')}
+      className={cn('flex flex-col gap-2 rounded-xl px-3 py-3 transition-colors', dot && active === dot && 'bg-[#f3f5f9]')}
     >
       <div className="flex items-center justify-between gap-4">
         <span className={cn('flex items-center gap-2 text-[14px]', strong ? 'font-semibold text-[#1b2a52]' : 'text-[#5b5f6e]')}>
@@ -214,12 +213,11 @@ export function HomeFinances() {
 
   // the ring is centred on the sale price its slices split
   const summary = (
-    <div className="flex @min-[880px]:col-span-2">
+    <div className="flex">
       <Donut
         key={plan}
         title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
         price={f.sale}
-        note={PLANS.find((p) => p.k === plan)!.when}
         pill={plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. maximized sale` : `+${short(more)} vs. selling as-is`}
         loss={plan === 'asis'}
         parts={[
@@ -275,13 +273,13 @@ export function HomeFinances() {
     <Active.Provider value={{ active, setActive }}>
       <div className="mt-2 overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white">
       {plans}
-      <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6">
+      <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6 @min-[560px]:pl-[50px] @min-[880px]:pb-8 @min-[880px]:pl-[50px] @min-[880px]:pr-8">
       <p className="text-[15px] leading-6 text-[#5b5f6e]">{PLANS.find((p) => p.k === plan)!.text}</p>
-      <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_340px] @min-[880px]:gap-10">
         {summary}
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
-        <div className="flex flex-col rounded-2xl bg-[#f6f8fc] p-3 @min-[480px]:p-4">
-          <span className="px-3 pb-1 pt-2 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
+        <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-6">
+          <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
           <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
           <Row
             dot="mortgage"
