@@ -216,10 +216,10 @@ const ROI_DETAILS: RingDetails = {
 function RoiFigure() {
   const tipId = 'roi-tip'
   return (
-    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-between outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
+    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-end outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
       <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[72px] font-light leading-[76px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
-          <span className="text-[48px]">×</span>
+        <span className="text-[88px] font-light leading-[88px] tracking-[-0.025em] tabular-nums text-[var(--green)]">
+          <span className="text-[56px]">×</span>
           {(ROI / 100).toFixed(2)}
         </span>
         <span className="flex items-center gap-1.5 text-[15px]">

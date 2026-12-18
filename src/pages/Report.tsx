@@ -240,7 +240,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', scrolled ? (options ? 'lg:top-[88px] lg:h-[calc(100dvh-104px)]' : 'lg:h-[calc(100dvh-72px)]') : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
@@ -641,7 +641,7 @@ function IconTabs({ tab, setTab, full }: { tab: Tab; setTab: (t: Tab) => void; f
 
 // the report's top bar scrolls away with the page: the logo, version B's two tabs in the middle (their own row
 // on smaller screens), and Share. Once the tabs have scrolled out of view, they float at the top of the screen.
-function TopBar({ tabs, tab, setTab, scroller, head, extra, center }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode; extra?: React.ReactNode; center?: React.ReactNode }) {
+function TopBar({ tabs, tab, setTab, scroller, head, extra, center, glass }: { tabs: boolean; tab: Tab; setTab: (t: Tab) => void; scroller: React.RefObject<HTMLElement | null>; head?: (full: boolean) => React.ReactNode; extra?: React.ReactNode; center?: React.ReactNode; glass?: boolean }) {
   const bar = useRef<HTMLElement>(null)
   const [float, setFloat] = useState(false)
   useEffect(() => {
@@ -653,8 +653,17 @@ function TopBar({ tabs, tab, setTab, scroller, head, extra, center }: { tabs: bo
   }, [tabs, scroller])
   return (
     <>
-      <header ref={bar} className={cn('bg-white print:hidden', head && 'sticky top-0 z-[1000] border-b border-[#e6e9f0] bg-white/90 backdrop-blur-md')}>
-        <div className={cn('mx-auto grid h-[76px] max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[104px] lg:grid-cols-[1fr_auto_1fr]', head && 'lg:h-[84px]')}>
+      {/* glass (defined): the bar stays at the top; once the reader scrolls it turns to frosted glass and slims down */}
+      <header
+        ref={bar}
+        className={cn(
+          'bg-white print:hidden',
+          head && 'sticky top-0 z-[1000] border-b border-[#e6e9f0] bg-white/90 backdrop-blur-md',
+          glass !== undefined && 'sticky top-0 z-[1000] border-b transition-[background-color,border-color] duration-300',
+          glass !== undefined && (glass ? 'border-[#e3e7ef]/80 bg-white/65 backdrop-blur-xl backdrop-saturate-150' : 'border-transparent'),
+        )}
+      >
+        <div className={cn('mx-auto grid h-[76px] max-w-[2060px] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-10 lg:h-[104px] lg:grid-cols-[1fr_auto_1fr]', head && 'lg:h-[84px]', glass !== undefined && 'transition-[height] duration-300', glass && 'h-16 lg:h-[72px]')}>
           <div className="flex items-center">
             <ReportLogo />
           </div>
@@ -1231,9 +1240,9 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       ) : (
       <main
         ref={scroller}
-        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28')}
+        className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28', look === 7 && '[&_[id]]:scroll-mt-24')}
       >
-        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} />
+        <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} glass={look === 7 ? scrolled : undefined} />
         <div className="px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2">
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (

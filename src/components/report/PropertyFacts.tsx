@@ -1,4 +1,4 @@
-import { Bath, BedDouble, ChevronDown, ChevronRight, Home as HomeIcon, MapPin, Trees, X } from 'lucide-react'
+import { Bath, BedDouble, ChevronRight, Home as HomeIcon, MapPin, Trees, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
@@ -59,16 +59,13 @@ export function AddressPill() {
       <button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="group flex h-10 items-center gap-2 rounded-full bg-[#f3f5f9] pl-3.5 pr-3 text-[14px] text-[#1b2a52] transition-colors hover:bg-[#e9edf4]"
+        className="group flex h-10 items-center gap-2 rounded-full bg-[#f3f5f9]/90 pl-3.5 pr-4 text-[14px] text-[#1b2a52] transition-colors hover:bg-[#e9edf4]"
       >
         <MapPin className="size-4 text-[#5b5f6e]" strokeWidth={1.75} aria-hidden />
         <span className="font-medium">{HOME.address}</span>
         <span className="text-[#5b5f6e]">{HOME_FACTS.city.split(',')[0]}</span>
         <span className="mx-0.5 h-4 w-px bg-[#d5dae3]" aria-hidden />
-        <span className="flex items-center gap-0.5 font-medium text-[var(--blue)]">
-          Property details
-          <ChevronDown className="size-4 transition-transform group-hover:translate-y-px" aria-hidden />
-        </span>
+        <span className="font-medium text-[var(--blue)] group-hover:underline">Property details</span>
       </button>
       {open && createPortal(<DetailsDialog onClose={() => setOpen(false)} />, document.body)}
     </>
