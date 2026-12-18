@@ -294,7 +294,7 @@ function RoiFigure() {
   return (
     <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-end outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
       <div className="flex flex-col items-center gap-1.5">
-        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
+        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] bg-clip-text text-transparent">
           <span className="text-[50px]">×</span>
           {roi.toFixed(2)}
         </span>

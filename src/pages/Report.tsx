@@ -249,7 +249,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
         // with the options in the panel: just the photo; the address and details live in the top bar on desktop.
         // on screens under 700px tall the photo is cropped wider, so the panel still fits
         <div className="flex flex-col gap-3">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:699px)]:aspect-[5/2]">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]">
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
