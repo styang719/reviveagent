@@ -242,7 +242,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', options ? 'lg:top-[108px] lg:h-[calc(100dvh-132px)]' : scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', options ? 'lg:top-[124px] lg:h-[calc(100dvh-148px)] lg:[@media(max-height:859px)]:top-[108px] lg:[@media(max-height:859px)]:h-[calc(100dvh-132px)]' : scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
@@ -1421,7 +1421,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         className={cn('min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible', ((variant === 'b' && !detail) || look === 6) && '[&_[id]]:scroll-mt-24', look === 4 && '[&_[id]]:scroll-mt-28', look === 7 && '[&_[id]]:scroll-mt-32')}
       >
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
-        <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-6')}>
+        <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-10 lg:[@media(max-height:859px)]:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
           <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
                   <LeftOptions
