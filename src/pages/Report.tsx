@@ -1222,12 +1222,12 @@ function NavRow({ on, pick, title, metric, icon: Icon, sub }: { on: boolean; pic
       onClick={pick}
       aria-current={on ? 'page' : undefined}
       className={cn(
-        'relative flex items-start gap-3 rounded-lg px-3 text-left transition-colors duration-200',
-        sub ? 'py-2 lg:[@media(max-height:939px)]:py-1.5 lg:[@media(max-height:699px)]:py-0.5' : 'py-2 lg:[@media(max-height:859px)]:py-1.5',
+        'relative flex items-center gap-3 rounded-xl px-3.5 text-left transition-colors duration-200',
+        sub ? 'py-2' : 'py-3 lg:[@media(max-height:859px)]:py-2.5 lg:[@media(max-height:699px)]:py-2',
         on ? 'bg-[#eef1f7] text-[#1b2a52]' : 'text-[#3d4357] hover:bg-[#f6f8fc] hover:text-[#1b2a52]',
       )}
     >
-      {Icon && <Icon className={cn('mt-[3px] size-[18px] shrink-0', on ? 'text-[#1b2a52]' : 'text-[#8f94a1]')} strokeWidth={1.75} />}
+      {Icon && <Icon className={cn('size-[18px] shrink-0', on ? 'text-[#1b2a52]' : 'text-[#8f94a1]')} strokeWidth={1.75} />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('truncate text-[15px] leading-6', on ? 'font-semibold' : 'font-medium')}>{title}</span>
         {metric && <span className="truncate text-[13px] leading-5 tabular-nums text-[#5b5f6e]">{metric}</span>}
@@ -1241,10 +1241,10 @@ const NAV_ICONS = { improve: PaintRoller, expand: Scaling, adu: HousePlus, split
 function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
-      <nav aria-label="Report pages" className="flex flex-col gap-0.5">
+      <nav aria-label="Report pages" className="flex flex-col gap-1">
         <NavRow on={page === 'overview'} pick={() => go('overview')} title="Property overview" icon={LayoutGrid} />
         {OPP_NAV.map((o) => (
-          <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} metric={o.metric} icon={NAV_ICONS[o.k]} sub />
+          <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} icon={NAV_ICONS[o.k]} />
         ))}
       </nav>
       <PlanInvite onClick={onPlan} />
