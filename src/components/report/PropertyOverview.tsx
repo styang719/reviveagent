@@ -228,11 +228,11 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
 /* ---------- the page ---------- */
 
 export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
+  // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
-    <div className="@container flex flex-col gap-10 pb-24">
-      <div className="flex flex-col gap-5">
+    <div className="@container flex flex-col gap-12 pb-24">
+      <div className="flex flex-col gap-4">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">Property overview</h2>
-        <CompsOverview />
         <Glance />
       </div>
 
@@ -246,6 +246,14 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
             <OppCard key={o.k} k={o.k} open={() => open(o.k)} />
           ))}
         </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Nearby sales</h2>
+          <p className="text-[15px] leading-6 text-[#5b5f6e]">The neighborhood evidence behind each opportunity. Choose which sales to show.</p>
+        </div>
+        <CompsOverview />
       </section>
     </div>
   )
