@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -19,56 +19,76 @@ const usd = (n: number) => `$${fmt(n)}`
 /* ---------- the comps map, with a toggle for which sales it shows ---------- */
 
 type CompSet = 'asis' | 'arv' | 'expand' | 'adu' | 'split'
-const SETS: { k: CompSet; label: string; list: MapComp[]; to: string; dot: string; sample?: boolean }[] = [
-  { k: 'asis', label: 'As-is comps', list: COMPS.filter((c) => c.kind !== 'arv'), to: '/report/comps?tab=asis', dot: 'bg-[#8f94a1]' },
-  { k: 'arv', label: 'ARV comps', list: COMPS.filter((c) => c.kind === 'arv'), to: '/report/comps?tab=arv', dot: 'bg-[var(--green)]' },
-  { k: 'expand', label: 'With an expansion', list: BIG_COMPS, to: '/report/comps?size=expanded', dot: 'bg-[var(--green)]' },
-  { k: 'adu', label: 'With an ADU', list: ADU_COMPS, to: '/report/comps', dot: 'bg-[#1b2a52]', sample: true },
-  { k: 'split', label: 'With a lot split', list: SPLIT_COMPS, to: '/report/comps', dot: 'bg-[#1b2a52]', sample: true },
+const tone = (list: MapComp[], t: MapComp['tone']) => list.map((c) => ({ ...c, kind: undefined, tone: t }))
+const SETS: { k: CompSet; label: string; list: MapComp[]; to: string; color: string; sample?: boolean }[] = [
+  { k: 'asis', label: 'As-is comps', list: COMPS.filter((c) => c.kind !== 'arv'), to: '/report/comps?tab=asis', color: '#8f94a1' },
+  { k: 'arv', label: 'ARV comps', list: COMPS.filter((c) => c.kind === 'arv'), to: '/report/comps?tab=arv', color: '#058071' },
+  { k: 'expand', label: 'With an expansion', list: tone(BIG_COMPS, 'expand'), to: '/report/comps?size=expanded', color: '#3e62b6' },
+  { k: 'adu', label: 'With an ADU', list: tone(ADU_COMPS, 'adu'), to: '/report/comps', color: '#7b5bd6', sample: true },
+  { k: 'split', label: 'With a lot split', list: tone(SPLIT_COMPS, 'split'), to: '/report/comps', color: '#b86e12', sample: true },
 ]
 
-function CompsOverview() {
-  const [set, setSet] = useState<CompSet>('asis')
-  const navigate = useNavigate()
-  const s = SETS.find((x) => x.k === set)!
+/** The map's key, inside the map: one row per kind of sale, each with its colour, its count and a checkbox to show or hide it. */
+function SalesKey({ on, flip }: { on: Set<CompSet>; flip: (k: CompSet) => void }) {
   return (
-    <div className="flex flex-col gap-3">
-      <CompsMap
-        key={set}
-        home={HOME}
-        comps={s.list}
-        onOpen={() => navigate(s.to)}
-        legend={
-          <>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-[var(--blue)]" /> This home
+    <div className="absolute bottom-3 left-3 z-[500] flex flex-col gap-0.5 rounded-2xl bg-white/95 p-2 shadow-[0_2px_12px_rgba(16,24,40,0.14)] backdrop-blur-sm">
+      <span className="flex items-center gap-2 px-2 pb-1 pt-0.5 text-[12px] leading-4 text-[#5b5f6e]">
+        <span className="size-2.5 rounded-full bg-[var(--blue)] ring-2 ring-white" /> This home
+      </span>
+      {SETS.map((x) => {
+        const checked = on.has(x.k)
+        return (
+          <button
+            key={x.k}
+            role="checkbox"
+            aria-checked={checked}
+            onClick={() => flip(x.k)}
+            className="flex items-center gap-2 rounded-lg px-2 py-1 text-left text-[13px] leading-5 transition-colors hover:bg-[#f3f5f9]"
+          >
+            <span
+              className={cn('grid size-4 shrink-0 place-items-center rounded-[4px] border-[1.5px] transition-colors', checked ? 'text-white' : 'border-[#c9cdd6] bg-white')}
+              style={checked ? { background: x.color, borderColor: x.color } : undefined}
+            >
+              {checked && <Check className="size-3" strokeWidth={3} />}
             </span>
-            <span className="flex items-center gap-1.5">
-              <span className={cn('size-2.5 rounded-full', s.dot)} /> {s.label} ({s.list.length}){s.sample && ' · illustrative'}
+            <span className={cn('whitespace-nowrap', checked ? 'text-[var(--ink)]' : 'text-[#8f94a1]')}>{x.label}</span>
+            <span className="ml-auto pl-2 text-[12px] tabular-nums text-[#8f94a1]">
+              {x.list.length}
+              {x.sample && '*'}
             </span>
-          </>
-        }
-        className="h-[360px]"
-      />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div role="radiogroup" aria-label="Which sales to show" className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-[#f3f5f9] p-1 [scrollbar-width:none]">
-          {SETS.map((x) => {
-            const on = x.k === set
-            return (
-              <button
-                key={x.k}
-                role="radio"
-                aria-checked={on}
-                onClick={() => setSet(x.k)}
-                className={cn('shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[14px] font-medium leading-5 transition-colors', on ? 'bg-white text-[#1b2a52] shadow-[0_1px_3px_rgba(16,24,40,0.12)]' : 'text-[#5b5f6e] hover:text-[#1b2a52]')}
-              >
-                {x.label}
-              </button>
-            )
-          })}
-        </div>
-        <p className="text-[12px] leading-[18px] text-[#8f94a1]">{s.sample ? 'Illustrative sales until local records are added.' : 'Sample sales from the last 6 months.'} Nearby sales don’t confirm what your lot allows.</p>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function CompsOverview() {
+  const [on, setOn] = useState<Set<CompSet>>(() => new Set<CompSet>(['asis', 'arv']))
+  const navigate = useNavigate()
+  const shown = SETS.filter((x) => on.has(x.k))
+  const comps = shown.flatMap((x) => x.list)
+  const flip = (k: CompSet) =>
+    setOn((s) => {
+      const n = new Set(s)
+      if (n.has(k)) n.delete(k)
+      else n.add(k)
+      return n
+    })
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="relative">
+        <CompsMap
+          key={shown.map((x) => x.k).join()}
+          home={HOME}
+          comps={comps}
+          onOpen={comps.length ? () => navigate(shown.length === 1 ? shown[0].to : '/report/comps') : undefined}
+          legend={null}
+          className="h-[380px]"
+        />
+        <SalesKey on={on} flip={flip} />
       </div>
+      <p className="text-[12px] leading-[18px] text-[#8f94a1]">* ADU and lot split sales are illustrative until local records are added. Nearby sales don’t confirm what your lot allows.</p>
     </div>
   )
 }

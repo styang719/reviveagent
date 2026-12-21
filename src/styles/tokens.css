@@ -469,6 +469,12 @@
 .mp-comp.asis .mp-dot { background: #8f94a1; }
 .mp-comp.arv .mp-tag { background: #058071; color: #fff; }
 .mp-comp.arv .mp-dot { background: #058071; }
+.mp-comp.expand .mp-tag { background: #3e62b6; color: #fff; }
+.mp-comp.expand .mp-dot { background: #3e62b6; }
+.mp-comp.adu .mp-tag { background: #7b5bd6; color: #fff; }
+.mp-comp.adu .mp-dot { background: #7b5bd6; }
+.mp-comp.split .mp-tag { background: #b86e12; color: #fff; }
+.mp-comp.split .mp-dot { background: #b86e12; }
 .mp-card { animation: mp-card-in 0.3s 0.35s ease-out both; }
 .rp-menu { animation: mp-card-in 0.16s ease-out both; }
 @keyframes mp-card-in { from { opacity: 0; margin-top: 8px; } }

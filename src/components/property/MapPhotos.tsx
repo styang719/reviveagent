@@ -31,6 +31,7 @@ export type MapComp = {
   bearing: number // degrees clockwise from north, to place it on the map
   condition: 'Excellent' | 'Great' | 'Good' | 'Fair' | 'Poor'
   kind?: 'asis' | 'arv' // as-is comps set today's value; ARV (after-repair value) comps set the potential value
+  tone?: 'expand' | 'adu' | 'split' // colours a sale by what was done to it, on the overview map
   photo?: string
 }
 
@@ -79,7 +80,7 @@ function compIcon(c: MapComp, on: boolean) {
   return L.divIcon({
     className: 'mp-wrap',
     // a price tag above a dot that sits on the sale's spot
-    html: `<span class="mp-comp${c.kind ? ' ' + c.kind : ''}${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
+    html: `<span class="mp-comp${c.kind ? ' ' + c.kind : ''}${c.tone ? ' ' + c.tone : ''}${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
     iconSize: undefined,
     iconAnchor: [0, 0],
   })
@@ -421,7 +422,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
       </div>)}
 
       {/* bottom left: legend */}
-      {simple && legend ? (
+      {simple && legend === null ? null : simple && legend ? (
         <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-64px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">{legend}</div>
       ) : simple ? (
         <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-76px)] flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap rounded-2xl bg-white/95 px-3.5 py-2 text-[12px] sm:rounded-full sm:text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
