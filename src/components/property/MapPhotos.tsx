@@ -1,6 +1,6 @@
 import L from 'leaflet'
 import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Maximize2, Minus, Plus, Scan, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
 import reviveMark from '@/assets/revive-mark.svg?raw'
@@ -294,9 +294,13 @@ type MapViewProps = {
   hl?: number | null
   /** open a comp's card from outside (bump `n` to reopen the same one) */
   focus?: { i: number; n: number } | null
+  /** replaces the as-is / ARV legend of the simple map */
+  legend?: ReactNode
+  /** false: the markers are not clickable (sample points with no sale card) */
+  cards?: boolean
 }
 
-function MapView({ home, comps, simple, onOpen, muted, hl, focus }: MapViewProps) {
+function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards = true }: MapViewProps) {
   const [satellite, setSatellite] = useState(false)
   const [lotLines, setLotLines] = useState(!simple)
   const [open, setOpen] = useState<number | null>(null)
@@ -333,7 +337,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus }: MapViewProps
   const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
   // clicking a comp opens its card above the dot; the card nudges the map just enough to fit (no zoom)
-  const pick = (i: number) => setOpen(open === i ? null : i)
+  const pick = (i: number) => cards && setOpen(open === i ? null : i)
   const done = reach >= maxMi
 
   return (
@@ -417,7 +421,9 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus }: MapViewProps
       </div>)}
 
       {/* bottom left: legend */}
-      {simple ? (
+      {simple && legend ? (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-64px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">{legend}</div>
+      ) : simple ? (
         <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-76px)] flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap rounded-2xl bg-white/95 px-3.5 py-2 text-[12px] sm:rounded-full sm:text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[#8f94a1]" /> As-is comps ({comps.filter((c, i) => c.kind !== 'arv' && !muted?.[i]).length})

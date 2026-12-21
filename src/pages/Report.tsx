@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, LayoutGrid, PaintRoller, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -26,6 +26,8 @@ import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
+import { PropertyOverview } from '@/components/report/PropertyOverview'
+import { OPP_NAV, type OvKey } from '@/data/overview'
 import { PlanMarks, START, planName, score, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
@@ -249,7 +251,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
         // with the options in the panel: just the photo; the address and details live in the top bar on desktop.
         // on screens under 700px tall the photo is cropped wider, so the panel still fits
         <div className="flex flex-col gap-3">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className="group relative aspect-video w-full overflow-hidden rounded-2xl lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl', OVERVIEW ? 'lg:[@media(max-height:939px)_and_(min-height:860px)]:aspect-[2/1] lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[7/2] lg:[@media(max-height:699px)]:aspect-[6/1]' : 'lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]')}>
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
@@ -1210,6 +1212,48 @@ function IndexOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
   )
 }
 
+// the overview build: the report opens on a property overview, and the four opportunities sit under it in the panel
+const OVERVIEW = import.meta.env.VITE_OVERVIEW === '1'
+
+/** One page in the panel: its name and, for an opportunity, the one number that sums it up. The open page fills navy. */
+function NavRow({ on, pick, title, metric, icon: Icon }: { on: boolean; pick: () => void; title: string; metric?: string; icon?: typeof House }) {
+  return (
+    <button
+      onClick={pick}
+      aria-current={on ? 'page' : undefined}
+      className={cn(
+        'group flex items-center gap-3 rounded-xl px-4 text-left transition-colors duration-200',
+        metric ? 'py-2 lg:[@media(max-height:939px)]:py-1.5 lg:[@media(max-height:699px)]:py-0.5' : 'py-3 lg:[@media(max-height:859px)]:py-1.5',
+        on ? 'bg-[#1b2a52] text-white' : 'text-[#1b2a52] hover:bg-[#f3f5f9]',
+      )}
+    >
+      {Icon && <Icon className={cn('size-[18px] shrink-0', on ? 'text-white' : 'text-[#5b5f6e]')} strokeWidth={1.75} />}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[15px] font-medium leading-6">{title}</span>
+        {metric && <span className={cn('truncate text-[13px] leading-5 tabular-nums', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{metric}</span>}
+      </span>
+      <ChevronRight className={cn('size-4 shrink-0 transition-transform group-hover:translate-x-0.5', on ? 'text-white/70' : 'text-[#b6bcc8]')} />
+    </button>
+  )
+}
+
+function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
+  return (
+    <div className="mt-1 flex flex-col gap-4 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-2.5 lg:[@media(max-height:699px)]:gap-1.5">
+      <nav aria-label="Report pages" className="flex flex-col gap-1 lg:[@media(max-height:859px)]:gap-0.5">
+        <NavRow on={page === 'overview'} pick={() => go('overview')} title="Property overview" icon={LayoutGrid} />
+        <span className="mb-1 mt-3 px-4 lg:[@media(max-height:859px)]:mb-0 lg:[@media(max-height:859px)]:mt-1">
+          <Overline>Property opportunities</Overline>
+        </span>
+        {OPP_NAV.map((o) => (
+          <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} metric={o.metric} />
+        ))}
+      </nav>
+      <PlanInvite onClick={onPlan} />
+    </div>
+  )
+}
+
 function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean; onPlan?: () => void }) {
   if (LOOK === 7 && OPP_LOOK === 1) return <PanelOptions tab={tab} setTab={setTab} onPlan={onPlan} />
   if (LOOK === 7 && OPP_LOOK === 2) return <NavyOptions tab={tab} setTab={setTab} onPlan={onPlan} />
@@ -1232,11 +1276,11 @@ function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => 
 }
 
 /** The right column's title for the chosen option, matching its card on the left, so the change on the right reads as the card's doing. */
-function OptionHead({ tab, action }: { tab: CTab; action?: React.ReactNode }) {
-  const d = SIDE[tab]
+function OptionHead({ tab, action, over }: { tab: CTab; action?: React.ReactNode; over?: { head: string; sub: string } }) {
+  const d = over ?? SIDE[tab]
   return (
     <div className="-mb-10 flex items-end justify-between gap-6 lg:-mb-16">
-      <div key={tab} className="rp-pop flex flex-col gap-1 [transform-origin:0_0]">
+      <div key={d.head} className="rp-pop flex flex-col gap-1 [transform-origin:0_0]">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">{d.head}</h2>
         <p className="text-[15px] leading-6 text-[#5b5f6e]">{d.sub}</p>
       </div>
@@ -1271,7 +1315,8 @@ function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
 export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' | 'c'; detail?: 'renovation' | 'land' }) {
   const [params, setParams] = useSearchParams()
   const ptab = params.get('tab')
-  const ctab: CTab = LOOK === 7 ? (ptab === 'land' || ptab === 'adu' || ptab === 'split' ? 'land' : 'home') : ptab === 'adu' ? 'adu' : ptab === 'split' ? 'split' : 'home'
+  const page: OvKey = OVERVIEW ? (ptab === 'improve' || ptab === 'expand' || ptab === 'adu' || ptab === 'split' ? ptab : ptab === 'land' ? 'expand' : 'overview') : 'overview'
+  const ctab: CTab = OVERVIEW ? (page === 'improve' ? 'home' : 'land') : LOOK === 7 ? (ptab === 'land' || ptab === 'adu' || ptab === 'split' ? 'land' : 'home') : ptab === 'adu' ? 'adu' : ptab === 'split' ? 'split' : 'home'
   const tab: Tab = variant === 'c' ? (ctab === 'home' ? 'home' : 'land') : params.get('tab') === 'land' ? 'land' : 'home'
   // versions B and C split the report by what the reader chose; A shows it all on one page
   const tabbed = variant !== 'a'
@@ -1341,7 +1386,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     })
   // "See in your report" leaves the plan for the section that holds the evidence
   const planToReport = (where: 'condition' | 'land') => {
-    setParams(where === 'land' ? { tab: 'land' } : {})
+    setParams(OVERVIEW ? { tab: where === 'land' ? 'expand' : 'improve' } : where === 'land' ? { tab: 'land' } : {})
     setTimeout(() => document.getElementById(where)?.scrollIntoView({ block: 'start' }), 80)
   }
   useEffect(() => {
@@ -1352,6 +1397,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     setParams(t === 'home' ? {} : { tab: t }, { replace: true })
     const el = scroller.current
     if (el && el.scrollTop > 300) el.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  // the overview build's pages: each opens at the top
+  const setPage = (k: OvKey) => {
+    if (k !== page) setParams(k === 'overview' ? {} : { tab: k })
+    scroller.current?.scrollTo({ top: 0 })
   }
   const go = (id: SectionId) => {
     setActive(id)
@@ -1423,7 +1473,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
         <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-10 lg:[@media(max-height:859px)]:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => (
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => OVERVIEW ? <OverviewNav page={page} go={setPage} onPlan={openPlan} /> : (
                   <LeftOptions
                     tab={ctab}
                     setTab={setCTab}
@@ -1433,9 +1483,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                 ) : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
-            {look >= 7 && <OptionHead tab={ctab} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
+            {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
-            {detail ? (
+            {look === 7 && OVERVIEW && page === 'overview' ? (
+              <PropertyOverview open={setPage} />
+            ) : detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
                   <ArrowLeft className="size-4" /> Back to your report
@@ -1458,7 +1510,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {tabbed ? (
               tab === 'land' ? (
                 <section id="land" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <LandPotential map={false} focus={variant === 'c' && (ctab === 'adu' || ctab === 'split') ? ctab : undefined} />
+                  <LandPotential map={false} focus={OVERVIEW ? (page === 'adu' || page === 'split' ? page : undefined) : variant === 'c' && (ctab === 'adu' || ctab === 'split') ? ctab : undefined} />
                 </section>
               ) : (
                 <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">

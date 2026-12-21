@@ -36,7 +36,7 @@ const AREAS: { name: string; room: Room; photo: string; yours: number; best: num
   { name: 'Exteriors', room: 'exterior', photo: front.src, yours: 3, best: 3, note: 'Roof and siding are in good shape.' },
 ]
 
-function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: number; tone: 'navy' | 'teal'; size?: number; off?: string }) {
+export function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: number; tone: 'navy' | 'teal'; size?: number; off?: string }) {
   return (
     <span className="flex gap-1" aria-label={`${SCALE[level - 1]}, ${level} of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
@@ -156,12 +156,12 @@ function RingCard({ id, details }: { id: string; details: RingDetails }) {
 const SCALE_NOTES = ['Needs major repairs or replacement', 'Livable but dated, with worn finishes', 'Well kept, with some updates', 'Updated and move-in ready', 'Fully renovated or new, with high-end finishes']
 
 /** The condition as a soft pill (word, dots and an info mark); hover or focus shows the five-step scale with this grade marked. */
-function ConditionBadge({ level, tone, who }: { level: number; tone: 'navy' | 'teal'; who: string }) {
+export function ConditionBadge({ level, tone, who, bare }: { level: number; tone: 'navy' | 'teal'; who: string; bare?: boolean }) {
   const id = useId()
   return (
     <span className="group/cond relative inline-flex">
       <button type="button" aria-describedby={id} className={cn('flex items-center gap-2.5 rounded-full py-1.5 pl-3.5 pr-3 transition-colors', tone === 'navy' ? 'bg-[#f0f2f7] hover:bg-[#e8ecf3]' : 'bg-[#e4f3f0] hover:bg-[#d8eeea]')}>
-        <span className="text-[14px] text-[#5b5f6e]">Condition</span>
+        {!bare && <span className="text-[14px] text-[#5b5f6e]">Condition</span>}
         <span className={cn('text-[17px] font-semibold leading-6', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[#0b6b5f]')}>{SCALE[level - 1]}</span>
         <Dots level={level} tone={tone} size={9} off="bg-white" />
         <Info className="size-4 text-[#8f94a1] transition-colors group-hover/cond:text-[var(--blue)]" aria-hidden />
