@@ -1,4 +1,11 @@
 import type { MapComp } from '@/components/property/MapPhotos'
+import craftsman from '@/assets/homes/01-craftsman-bungalow.jpg'
+import farmhouse from '@/assets/homes/05-modern-farmhouse.jpg'
+import cottage from '@/assets/homes/06-stucco-cottage.jpg'
+import splitLevel from '@/assets/homes/07-split-level.jpg'
+import twoStory from '@/assets/homes/08-craftsman-two-story.jpg'
+import modern from '@/assets/homes/09-california-modern.jpg'
+import mediterranean from '@/assets/homes/10-mediterranean.jpg'
 import { ADU_SIZES, LOT_FT } from '@/data/lotPlan'
 import { ADDED } from '@/data/renovation'
 import { ALLOWED } from '@/data/scores'
@@ -20,26 +27,16 @@ export const OPP_NAV: { k: OppKey; title: string; metric: string; head: string; 
   { k: 'split', title: 'Split & develop your lot', metric: '2 potential lots', head: 'Split & develop your lot', sub: 'How your lot could divide in two under SB 9, subject to feasibility.', cta: 'Explore land development' },
 ]
 
-/** Neighbourhood precedent for the map layers. Only the sales are the report's own sample data; the rest are
- * illustrative points, labelled as such wherever they show. */
-const pt = (address: string, tag: string, distMi: number, bearing: number): MapComp => ({ address, price: tag, sold: '', beds: 0, baths: 0, sqft: '', distMi, bearing, condition: 'Good' })
-export const EXPANSIONS: MapComp[] = [
-  pt('Expansion 1', '+640 ft²', 0.35, 60),
-  pt('Expansion 2', '+900 ft²', 0.6, 150),
-  pt('Expansion 3', '+520 ft²', 0.45, 250),
-  pt('Expansion 4', '+1,100 ft²', 0.8, 330),
-  pt('Expansion 5', '+760 ft²', 0.25, 200),
+/** Sales with an ADU or on a split lot, for the overview map's toggles. The report has no such records yet, so these
+ * are illustrative and labelled that way wherever they show. */
+export const ADU_COMPS: MapComp[] = [
+  { address: '41 Arbor Ln', price: '$4.62M', sold: 'Sep 18', beds: 4, baths: 3, sqft: '3,420', distMi: 0.3, bearing: 30, condition: 'Great', photo: farmhouse },
+  { address: '1207 Cedar St', price: '$4.38M', sold: 'Aug 2', beds: 4, baths: 3.5, sqft: '3,280', distMi: 0.5, bearing: 120, condition: 'Good', photo: cottage },
+  { address: '88 Vista Ct', price: '$4.95M', sold: 'Oct 21', beds: 5, baths: 4, sqft: '3,690', distMi: 0.4, bearing: 260, condition: 'Great', photo: modern },
+  { address: '512 Hillcrest Dr', price: '$4.21M', sold: 'Jul 9', beds: 3, baths: 3, sqft: '3,050', distMi: 0.6, bearing: 330, condition: 'Good', photo: splitLevel },
 ]
-export const ADUS: MapComp[] = [
-  pt('ADU 1', '750 ft²', 0.2, 30),
-  pt('ADU 2', '1,000 ft²', 0.4, 110),
-  pt('ADU 3', '600 ft²', 0.3, 190),
-  pt('ADU 4', '1,200 ft²', 0.45, 280),
-  pt('ADU 5', '850 ft²', 0.15, 320),
-  pt('ADU 6', '500 ft²', 0.5, 220),
-]
-export const SPLITS: MapComp[] = [
-  pt('Split 1', '2 lots', 0.55, 80),
-  pt('Split 2', '2 lots', 0.85, 200),
-  pt('Split 3', '2 lots', 0.7, 310),
+export const SPLIT_COMPS: MapComp[] = [
+  { address: '230 Oak Hill Rd', price: '$2.35M', sold: 'Jun 14', beds: 0, baths: 0, sqft: '5,100', distMi: 0.7, bearing: 70, condition: 'Good', photo: mediterranean },
+  { address: '76 Ridgeview Way', price: '$2.18M', sold: 'Sep 30', beds: 0, baths: 0, sqft: '4,900', distMi: 0.9, bearing: 200, condition: 'Good', photo: twoStory },
+  { address: '1530 Alameda Dr', price: '$2.52M', sold: 'Oct 8', beds: 0, baths: 0, sqft: '5,300', distMi: 0.6, bearing: 300, condition: 'Good', photo: craftsman },
 ]
