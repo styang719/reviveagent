@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, Compass, House, HousePlus, Images, LandPlot, LayoutGrid, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -1222,14 +1222,12 @@ function NavRow({ on, pick, title, metric, icon: Icon, sub }: { on: boolean; pic
       onClick={pick}
       aria-current={on ? 'page' : undefined}
       className={cn(
-        'relative flex items-center gap-3 rounded-lg px-3 text-left transition-colors duration-200',
-        sub ? 'py-1.5 lg:[@media(max-height:939px)]:py-1 lg:[@media(max-height:699px)]:py-0.5' : 'py-2 lg:[@media(max-height:859px)]:py-1.5',
+        'relative flex items-start gap-3 rounded-lg px-3 text-left transition-colors duration-200',
+        sub ? 'py-2 lg:[@media(max-height:939px)]:py-1.5 lg:[@media(max-height:699px)]:py-0.5' : 'py-2 lg:[@media(max-height:859px)]:py-1.5',
         on ? 'bg-[#eef1f7] text-[#1b2a52]' : 'text-[#3d4357] hover:bg-[#f6f8fc] hover:text-[#1b2a52]',
       )}
     >
-      {/* the open page's mark sits on the tree line */}
-      {sub && on && <span className="absolute -left-[13.5px] bottom-1.5 top-1.5 w-[2px] rounded-full bg-[#1b2a52]" />}
-      {Icon && <Icon className={cn('size-[18px] shrink-0', on ? 'text-[#1b2a52]' : 'text-[#8f94a1]')} strokeWidth={1.75} />}
+      {Icon && <Icon className={cn('mt-[3px] size-[18px] shrink-0', on ? 'text-[#1b2a52]' : 'text-[#8f94a1]')} strokeWidth={1.75} />}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('truncate text-[15px] leading-6', on ? 'font-semibold' : 'font-medium')}>{title}</span>
         {metric && <span className="truncate text-[13px] leading-5 tabular-nums text-[#5b5f6e]">{metric}</span>}
@@ -1238,21 +1236,16 @@ function NavRow({ on, pick, title, metric, icon: Icon, sub }: { on: boolean; pic
   )
 }
 
-/** The report's pages as one list: the overview, then the opportunities as its branches on a thin tree line. */
+/** The report's pages as one flat list: the overview, then the four opportunities, each with its icon. */
+const NAV_ICONS = { improve: PaintRoller, expand: Scaling, adu: HousePlus, split: Columns2 } as const
 function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
       <nav aria-label="Report pages" className="flex flex-col gap-0.5">
         <NavRow on={page === 'overview'} pick={() => go('overview')} title="Property overview" icon={LayoutGrid} />
-        <span className="flex items-center gap-3 px-3 pb-1 pt-2 text-[15px] font-medium leading-6 text-[#3d4357] lg:[@media(max-height:859px)]:pt-1 lg:[@media(max-height:859px)]:pb-0.5">
-          <Compass className="size-[18px] shrink-0 text-[#8f94a1]" strokeWidth={1.75} />
-          Property opportunities
-        </span>
-        <div className="ml-[20.5px] flex flex-col gap-0.5 border-l border-[#e3e7ef] pl-3">
-          {OPP_NAV.map((o) => (
-            <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} metric={o.metric} sub />
-          ))}
-        </div>
+        {OPP_NAV.map((o) => (
+          <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} metric={o.metric} icon={NAV_ICONS[o.k]} sub />
+        ))}
       </nav>
       <PlanInvite onClick={onPlan} />
     </div>
