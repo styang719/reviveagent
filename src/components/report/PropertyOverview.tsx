@@ -1,9 +1,10 @@
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Banknote, Check, Gauge, HardHat, LandPlot, PencilRuler, Ruler, Tag } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { ConditionBadge } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -95,54 +96,113 @@ function CompsOverview() {
 
 /* ---------- the property at a glance ---------- */
 
-/** One fact on the right of the value card: a plain label/value row on a hairline. The source sits behind a dotted underline. */
-function Fact({ label, source, children }: { label: string; source: string; children: React.ReactNode }) {
+/** The top stats in three looks, each on its own link:
+ *  1 open row: no card; the as-is value set larger as the anchor, the rest beside it between hairlines
+ *  2 soft tiles: four borderless tinted tiles, the as-is value filled navy
+ *  3 icon cards: four white cards with an icon chip, built like the tiles in the side panel */
+const STATS = Number(import.meta.env.VITE_STATS ?? 1)
+const GLANCE: { k: string; label: string; source: string; icon: typeof Tag }[] = [
+  { k: 'value', label: 'Estimated as-is value', source: 'Revive estimate from recent sales', icon: Tag },
+  { k: 'cond', label: 'Home condition', source: 'Rated from photos and nearby sales', icon: Gauge },
+  { k: 'lot', label: 'Lot size', source: 'County record', icon: LandPlot },
+  { k: 'floor', label: 'Est. maximum floor area', source: 'Zoning estimate, not confirmed', icon: Ruler },
+]
+function glanceValue(k: string) {
+  if (k === 'value') return usd(AS_IS)
+  if (k === 'cond') return <ConditionBadge level={2} tone="navy" who="Your home" bare />
+  if (k === 'lot') return `${HOME_FACTS.lot} ft²`
+  return `${fmt(ALLOWED)} ft²`
+}
+
+function Glance() {
+  if (STATS === 2)
+    return (
+      <div className="grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
+        {GLANCE.map((g) => {
+          const dark = g.k === 'value'
+          return (
+            <div key={g.k} className={cn('flex min-h-[136px] flex-col justify-between gap-4 rounded-2xl p-5', dark ? 'bg-[#1b2a52] text-white' : 'bg-[#f4f6f9]')}>
+              <span className={cn('text-[14px] leading-5', dark ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{g.label}</span>
+              <span className="flex flex-col gap-1">
+                <span className={cn('flex min-h-9 items-center text-[28px] font-medium leading-9 tracking-[-0.015em] tabular-nums', dark ? 'text-white' : 'text-[#1b2a52]')}>{glanceValue(g.k)}</span>
+                <span className={cn('text-[12px] leading-4', dark ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>{g.source}</span>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    )
+  if (STATS === 3)
+    return (
+      <div className="grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
+        {GLANCE.map((g) => {
+          const Icon = g.icon
+          return (
+            <div key={g.k} className="flex flex-col rounded-2xl border border-[#e3e7ef] bg-white p-5">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#eef1f7] text-[#1b2a52]">
+                <Icon className="size-[18px]" strokeWidth={1.75} />
+              </span>
+              <span className="mt-4 text-[14px] leading-5 text-[#5b5f6e]">{g.label}</span>
+              <span className="mt-1 flex min-h-9 items-center text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{glanceValue(g.k)}</span>
+              <span className="mt-1 text-[12px] leading-4 text-[#8f94a1]">{g.source}</span>
+            </div>
+          )
+        })}
+      </div>
+    )
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-[#eef0f4] py-3.5 first:border-t-0 first:pt-0 last:pb-0">
-      <dt className="text-[14px] leading-5 text-[#5b5f6e]">
-        <span title={source} className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
-          {label}
-        </span>
-      </dt>
-      <dd className="text-right text-[17px] font-medium leading-6 tabular-nums text-[#1b2a52]">{children}</dd>
+    // no card: hairlines above and below, the as-is value larger on the left, each source behind a dotted underline
+    <div className="grid grid-cols-2 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+      {GLANCE.map((g, i) => (
+        <div key={g.k} className={cn('flex min-w-0 flex-col justify-center gap-1.5 py-6', i > 0 && '@min-[760px]:border-l @min-[760px]:border-[#e3e7ef] @min-[760px]:pl-7', i % 2 === 1 && 'border-l border-[#e3e7ef] pl-5', i >= 2 && 'border-t border-[#e3e7ef] @min-[760px]:border-t-0', i === 2 && '@min-[760px]:pl-7')}>
+          <span className="text-[14px] leading-5 text-[#5b5f6e]">
+            <span title={g.source} className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
+              {g.label}
+            </span>
+          </span>
+          <span className={cn('flex items-center font-medium tabular-nums text-[#1b2a52]', i === 0 ? 'min-h-11 text-[36px] leading-[44px] tracking-[-0.02em]' : 'min-h-9 text-[22px] leading-8 tracking-[-0.01em]')}>{glanceValue(g.k)}</span>
+        </div>
+      ))}
     </div>
   )
 }
 
-function Glance() {
-  const today = (AS_IS / ARV) * 100
+/* ---------- how Revive helps, for whichever opportunity they choose ---------- */
+
+const HELP = [
+  { icon: PencilRuler, title: 'Design', text: 'Plans for updates, an addition, an ADU or a lot split, chosen for what sells nearby.' },
+  { icon: HardHat, title: 'Permits and build', text: 'Licensed contractors handle permits, approvals and the work.' },
+  { icon: Banknote, title: 'Flexible funding', text: 'Cash out upfront, or defer costs until the work is done or the home sells.' },
+]
+
+function ReviveHelp() {
+  const [call, setCall] = useState(false)
   return (
-    // one hero number, the Revive value, with today's value as the grey part of the same bar; the home's facts sit quietly beside it
-    <div className="grid grid-cols-1 gap-8 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[700px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] @min-[700px]:gap-0 @min-[700px]:p-7">
-      <div className="flex flex-col @min-[700px]:pr-8">
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">
-          <span title="Revive estimate of the home’s value after targeted improvements, based on higher-value sales nearby" className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
-            Revive value
-          </span>
-        </span>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[40px] font-medium leading-[48px] tracking-[-0.02em] tabular-nums text-[#1b2a52]">{usd(ARV)}</span>
-          <span className="rounded-full bg-[#e6f4f1] px-2.5 py-1 text-[13px] font-medium leading-4 tabular-nums text-[var(--green)]">+{usd(ADDED)} from improvements</span>
+    <section className="grid grid-cols-1 gap-8 rounded-[20px] bg-[#f3f5f9] p-6 @min-[860px]:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] @min-[860px]:gap-12 @min-[860px]:p-8">
+      <div className="flex flex-col items-start gap-5">
+        <div className="flex flex-col gap-1.5">
+          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">One team takes it from plan to finish</h2>
+          <p className="text-[15px] leading-6 text-[#5b5f6e]">Whichever opportunity you choose, Revive handles the work and the funding.</p>
         </div>
-        <div className="mt-6 flex h-2 overflow-hidden rounded-full bg-[#eef0f4]" aria-hidden>
-          <span className="h-full bg-[#b6bcc8]" style={{ width: `${today}%` }} />
-          <span className="ml-0.5 h-full flex-1 bg-[var(--green)]" />
-        </div>
-        <div className="mt-3 flex justify-between gap-4 text-[13px] leading-5">
-          <span className="flex flex-col">
-            <span className="text-[#5b5f6e]">As-is value today</span>
-            <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{usd(AS_IS)}</span>
-          </span>
-        </div>
+        <button onClick={() => setCall(true)} className="flex h-11 items-center gap-2 rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
+          Schedule a call
+        </button>
       </div>
-      <dl className="flex flex-col justify-center @min-[700px]:border-l @min-[700px]:border-[#eef0f4] @min-[700px]:pl-8">
-        <Fact label="Home condition" source="Rated from photos and nearby sales">
-          <ConditionBadge level={2} tone="navy" who="Your home" bare />
-        </Fact>
-        <Fact label="Lot size" source="County record">{HOME_FACTS.lot} ft²</Fact>
-        <Fact label="Est. maximum floor area" source="Zoning estimate, not confirmed">{fmt(ALLOWED)} ft²</Fact>
-      </dl>
-    </div>
+      <ul className="grid grid-cols-1 gap-6 @min-[640px]:grid-cols-3">
+        {HELP.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex flex-col gap-3">
+            <span className="grid size-10 place-items-center rounded-full bg-white text-[#1b2a52]">
+              <Icon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="flex flex-col gap-1">
+              <span className="text-[16px] font-semibold text-[#1b2a52]">{title}</span>
+              <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+    </section>
   )
 }
 
@@ -284,6 +344,8 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
         </div>
         <CompsOverview />
       </section>
+
+      <ReviveHelp />
     </div>
   )
 }
