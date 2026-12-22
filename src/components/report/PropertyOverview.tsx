@@ -231,7 +231,7 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
  *  1 list: one card, rows on hairlines; a thumbnail, the name and one fact, the number on the right, an arrow button
  *  2 banners: each row its own picture strip, darkened from the left; the name over it, the number and fact in a frosted box, a white button
  *  3 split cards: separate white cards, the picture bleeding off the left edge, the number leading the text, the way in on the right */
-const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 1)
+const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 7)
 
 function Fact({ k }: { k: OppKey }) {
   const d = CARDS[k].detail
@@ -346,6 +346,7 @@ function Viz({ k }: { k: OppKey }) {
 }
 
 function OppList({ open }: { open: (k: OppKey) => void }) {
+  if (OPP_ROW === 7) return <div className="flex flex-col gap-3">{OPP_NAV.map((o) => <OppCardRow key={o.k} k={o.k} open={() => open(o.k)} />)}</div>
   if (OPP_ROW >= 4) return <OppStack open={open} />
   const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
   if (OPP_ROW === 1)
@@ -361,6 +362,34 @@ function OppList({ open }: { open: (k: OppKey) => void }) {
       </div>
     )
   return <div className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1.5">{rows}</div>
+}
+
+/** 7: four equal cards stacked, each with a 4:3 photo, what it is, today vs after, and the number with the way in. */
+function OppCardRow({ k, open }: { k: OppKey; open: () => void }) {
+  const n = OPP_NAV.find((o) => o.k === k)!
+  const c = CARDS[k]
+  return (
+    <div className="group flex items-stretch gap-6 rounded-[20px] border border-[#e3e7ef] bg-white p-3 transition-[border-color,box-shadow] duration-300 hover:border-[#d5dae4] hover:shadow-[0_14px_34px_rgba(27,42,82,0.09)]">
+      <button onClick={open} aria-label={n.cta} className="relative aspect-[4/3] w-[176px] shrink-0 overflow-hidden rounded-[14px] @min-[860px]:w-[224px]">
+        <span className="absolute inset-0">{c.art}</span>
+        <span className="absolute bottom-2 left-2 z-[520] rounded-full bg-black/45 px-2.5 py-1 text-[12px] font-medium whitespace-nowrap text-white backdrop-blur">{c.chip}</span>
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-2">
+        <span className="text-[20px] font-medium leading-7 text-[#1b2a52]">{n.title}</span>
+        <span className="text-[14px] leading-5 text-[#5b5f6e]"><Fact k={k} /></span>
+        <span className="mt-4 block max-w-[360px]"><Viz k={k} /></span>
+      </div>
+      <div className="flex w-[236px] shrink-0 flex-col justify-between rounded-[14px] bg-[#f1f7f6] p-4 @min-[860px]:w-[264px]">
+        <span className="flex flex-col">
+          <span className="text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums text-[var(--green)]">{c.metric}</span>
+          <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+        </span>
+        <button onClick={open} className="group/cta flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
+          {n.cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+        </button>
+      </div>
+    </div>
+  )
 }
 
 /** 4–6: one opportunity open at a time with a big picture, the others stacked as slim bars; all four stay above the fold.
