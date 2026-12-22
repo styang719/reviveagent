@@ -6,8 +6,8 @@ import { ConditionBadge, Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
-import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
-import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
+import { ADU_COMPS, ADU_MAX, EXTRA, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
+import { ADDED, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { cn } from '@/lib/utils'
@@ -195,107 +195,68 @@ function ReviveHelp() {
 
 /* ---------- the four opportunities ---------- */
 
-function Row({ k, v, sample }: { k: string; v: React.ReactNode; sample?: boolean }) {
-  return (
-    <div className="flex flex-col gap-0.5 border-t border-[#eef0f4] py-2">
-      <dt className="text-[13px] leading-5 text-[#5b5f6e]">{k}</dt>
-      <dd className="flex flex-wrap items-center gap-x-2 text-[15px] font-medium leading-6 tabular-nums text-[var(--ink)]">
-        {v}
-        {sample && <span className="rounded-full bg-[#f0f2f7] px-1.5 py-px text-[11px] font-medium leading-4 text-[#5b5f6e]">Illustrative</span>}
-      </dd>
-    </div>
-  )
-}
-
-const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string; label: string; rows: React.ReactNode; note: string }> = {
+const ART = 'size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]'
+const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string; label: string; detail: { k: string; v: React.ReactNode; sample?: boolean } }> = {
   improve: {
-    art: <img src={HOME.photos[1].src} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />,
+    art: <img src={HOME.photos[1].src} alt="" className={ART} />,
     chip: 'Your kitchen today',
     metric: `+${usd(ADDED)}`,
     label: 'Potential added value',
-    rows: (
-      <>
-        <Row k="Condition vs. higher-value sales" v={<>Fair <ArrowRight className="size-3.5 text-[#8f94a1]" /> Great</>} />
-        <Row k="Value after improvements" v={usd(ARV)} />
-      </>
-    ),
-    note: `Estimated cost ${usd(COST)}, if space allows.`,
+    detail: { k: 'Condition vs. top sales', v: <>Fair <ArrowRight className="size-3.5 opacity-70" /> Great</> },
   },
   expand: {
-    art: <img src={BIG_COMPS[0].photo} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />,
+    art: <img src={BIG_COMPS[0].photo} alt="" className={ART} />,
     chip: 'Larger home sold nearby',
     metric: `${fmt(EXTRA)} ft²`,
     label: 'Est. additional floor area',
-    rows: (
-      <>
-        <Row k="Your living area" v={`${fmt(LIVING)} ft²`} />
-        <Row k="Similar homes nearby" v="4,800–5,200 ft²" sample />
-      </>
-    ),
-    note: 'Subject to zoning review and design.',
+    detail: { k: 'Similar homes nearby', v: '4,800–5,200 ft²', sample: true },
   },
   adu: {
     art: <LotPreview kind="adu" satellite className="!h-full" />,
     chip: 'A possible ADU spot',
     metric: `Up to ${fmt(ADU_MAX)} ft²`,
     label: 'Potential ADU size',
-    rows: (
-      <>
-        <Row k="Permitted ADUs nearby" v="6 within ½ mile" sample />
-        <Row k="Your lot" v={`${HOME_FACTS.lot} ft²`} />
-      </>
-    ),
-    note: 'Extra living space for family, or a rental.',
+    detail: { k: 'Permitted ADUs nearby', v: '6 within ½ mile', sample: true },
   },
   split: {
     art: <LotPreview kind="split" satellite className="!h-full" />,
     chip: 'A possible split line',
     metric: '2 lots',
-    label: 'Potential configuration',
-    rows: (
-      <>
-        <Row k="SB 9 lot splits nearby" v="3 within 1 mile" sample />
-        <Row k="Each new lot" v={`About ${fmt(PER_LOT)} ft²`} />
-      </>
-    ),
-    note: 'Subject to feasibility and a survey.',
+    label: `About ${fmt(PER_LOT)} ft² each`,
+    detail: { k: 'SB 9 lot splits nearby', v: '3 within 1 mile', sample: true },
   },
 }
 
-/** A picture, the name and one number at a glance; hovering or focusing the card turns it to the details behind the number. */
+/** A full picture with the name, a frosted box holding the one number and one fact behind it, and the way in below. */
 function OppCard({ k, open }: { k: OppKey; open: () => void }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
-  const cta = (
-    <span className="flex items-center gap-1.5 whitespace-nowrap text-[14px] font-medium text-[var(--blue)]">
-      {n.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-    </span>
-  )
   return (
     <button
       onClick={open}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] duration-200 hover:border-[#c9d0dc] hover:shadow-[0_10px_28px_rgba(27,42,82,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40"
+      className="group relative isolate flex h-[440px] min-w-0 flex-col justify-end overflow-hidden rounded-[22px] bg-[#1b2a52] text-left shadow-[0_1px_2px_rgba(27,42,82,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_36px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50 focus-visible:ring-offset-2"
     >
-      <span className="relative block aspect-[3/2] w-full overflow-hidden bg-[#f3f5f9]">
-        {c.art}
-        <span className="absolute bottom-3 left-3 z-[500] rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{c.chip}</span>
-      </span>
-      <span className="flex flex-1 flex-col px-5 pb-4 pt-4">
-        <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
-        <span className="mt-2 text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{c.metric}</span>
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.label}</span>
-        <span className="mt-auto pt-4">{cta}</span>
-      </span>
-      {/* the details, over the whole card while it is hovered or focused */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-[600] flex translate-y-2 flex-col bg-white px-5 pb-4 pt-4 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
-      >
-        <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
-        <span className="mt-1 text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{c.metric}</span>
-        <dl className="mt-2.5 flex flex-col">{c.rows}</dl>
-        <span className="border-t border-[#eef0f4] pt-2 text-[13px] leading-5 text-[#8f94a1]">{c.note}</span>
-        <span className="mt-auto pt-4">{cta}</span>
+      <span className="absolute inset-0 -z-10">{c.art}</span>
+      {/* darkens the lower half so the white text and the frosted box read on any picture */}
+      <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(180deg,rgba(12,17,33,0)_30%,rgba(12,17,33,0.55)_58%,rgba(12,17,33,0.88)_100%)]" />
+      <span className="absolute left-3.5 top-3.5 z-[510] rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{c.chip}</span>
+      <span className="relative z-[510] flex flex-col gap-3 p-4">
+        <span className="px-1 text-[20px] font-medium leading-7 text-white">{n.title}</span>
+        <span className="flex flex-col rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-inset ring-white/15 backdrop-blur-xl">
+          <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-white">{c.metric}</span>
+          <span className="text-[13px] leading-5 text-white/75">{c.label}</span>
+          <span className="mt-2.5 flex flex-col gap-0.5 border-t border-white/15 pt-2.5">
+            <span className="text-[12px] leading-4 text-white/70">{c.detail.k}</span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium leading-5 tabular-nums text-white">
+              <span className="inline-flex items-center gap-1">{c.detail.v}</span>
+              {c.detail.sample && <span className="rounded-full bg-white/15 px-1.5 py-px text-[11px] font-medium leading-4 text-white/85">Illustrative</span>}
+            </span>
+          </span>
+        </span>
+        <span className="flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 text-[14px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#f3f5f9]">
+          {n.cta}
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
       </span>
     </button>
   )
@@ -317,7 +278,7 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
           <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Explore property opportunities</h2>
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Discover what’s possible based on your property and neighborhood.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))] @min-[960px]:grid-cols-[repeat(4,minmax(0,1fr))]">
           {OPP_NAV.map((o) => (
             <OppCard key={o.k} k={o.k} open={() => open(o.k)} />
           ))}

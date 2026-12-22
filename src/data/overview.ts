@@ -24,7 +24,7 @@ export const OPP_NAV: { k: OppKey; title: string; metric: string; head: string; 
   { k: 'improve', title: 'Improve your home', metric: `+$${(ADDED / 1e6).toFixed(2)}M potential added value`, head: 'Improve your home', sub: 'How targeted improvements compare with the homes that sold for more nearby.', cta: 'Explore improvements' },
   { k: 'expand', title: 'Expand your home', metric: `${fmt(EXTRA)} ft² expansion potential`, head: 'Expand your home', sub: 'How much more floor area the zoning could allow, and what larger homes nearby sold for.', cta: 'Explore expansion' },
   { k: 'adu', title: 'Add an ADU', metric: `Up to ${fmt(ADU_MAX)} ft²`, head: 'Add an ADU', sub: 'Where a backyard home could fit on your lot, what it could cost and what it could earn.', cta: 'Explore ADU potential' },
-  { k: 'split', title: 'Split & develop your lot', metric: '2 potential lots', head: 'Split & develop your lot', sub: 'How your lot could divide in two under SB 9, subject to feasibility.', cta: 'Explore land development' },
+  { k: 'split', title: 'Split & develop your lot', metric: '2 potential lots', head: 'Split & develop your lot', sub: 'How your lot could divide in two under SB 9, subject to feasibility.', cta: 'Explore lot split' },
 ]
 
 /** Sales with an ADU or on a split lot, for the overview map's toggles. The report has no such records yet, so these
