@@ -95,24 +95,53 @@ function CompsOverview() {
 
 /* ---------- the property at a glance ---------- */
 
-function Stat({ label, value, note, est }: { label: string; value: React.ReactNode; note: string; est?: boolean }) {
+/** One fact on the right of the value card: a plain label/value row on a hairline. The source sits behind a dotted underline. */
+function Fact({ label, source, children }: { label: string; source: string; children: React.ReactNode }) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-0.5 px-5 py-3.5', est && 'bg-[#f8f9fc]')}>
-      <span className="text-[13px] leading-5 text-[#5b5f6e]">{label}</span>
-      <span className="flex min-h-8 items-center text-[22px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{value}</span>
-      <span className="text-[12px] leading-4 text-[#8f94a1]">{note}</span>
+    <div className="flex items-center justify-between gap-4 border-t border-[#eef0f4] py-3.5 first:border-t-0 first:pt-0 last:pb-0">
+      <dt className="text-[14px] leading-5 text-[#5b5f6e]">
+        <span title={source} className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
+          {label}
+        </span>
+      </dt>
+      <dd className="text-right text-[17px] font-medium leading-6 tabular-nums text-[#1b2a52]">{children}</dd>
     </div>
   )
 }
 
 function Glance() {
+  const today = (AS_IS / ARV) * 100
   return (
-    // the first three are the home as it stands; the last, shaded, is what the zoning could allow
-    <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[860px]:grid-cols-4 [&>*]:border-[#e3e7ef] [&>*:nth-child(n+3)]:border-t @min-[860px]:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(even)]:border-l @min-[860px]:[&>*:not(:first-child)]:border-l">
-      <Stat label="Estimated as-is value" value={usd(AS_IS)} note="Revive estimate from recent sales" />
-      <Stat label="Current home condition" value={<ConditionBadge level={2} tone="navy" who="Your home" bare />} note="Rated from photos and nearby sales" />
-      <Stat label="Lot size" value={`${HOME_FACTS.lot} ft²`} note="County record" />
-      <Stat label="Est. maximum floor area" value={`${fmt(ALLOWED)} ft²`} note="Zoning estimate, not confirmed" est />
+    // one hero number, the Revive value, with today's value as the grey part of the same bar; the home's facts sit quietly beside it
+    <div className="grid grid-cols-1 gap-8 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[700px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] @min-[700px]:gap-0 @min-[700px]:p-7">
+      <div className="flex flex-col @min-[700px]:pr-8">
+        <span className="text-[14px] leading-5 text-[#5b5f6e]">
+          <span title="Revive estimate of the home’s value after targeted improvements, based on higher-value sales nearby" className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
+            Revive value
+          </span>
+        </span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[40px] font-medium leading-[48px] tracking-[-0.02em] tabular-nums text-[#1b2a52]">{usd(ARV)}</span>
+          <span className="rounded-full bg-[#e6f4f1] px-2.5 py-1 text-[13px] font-medium leading-4 tabular-nums text-[var(--green)]">+{usd(ADDED)} from improvements</span>
+        </div>
+        <div className="mt-6 flex h-2 overflow-hidden rounded-full bg-[#eef0f4]" aria-hidden>
+          <span className="h-full bg-[#b6bcc8]" style={{ width: `${today}%` }} />
+          <span className="ml-0.5 h-full flex-1 bg-[var(--green)]" />
+        </div>
+        <div className="mt-3 flex justify-between gap-4 text-[13px] leading-5">
+          <span className="flex flex-col">
+            <span className="text-[#5b5f6e]">As-is value today</span>
+            <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{usd(AS_IS)}</span>
+          </span>
+        </div>
+      </div>
+      <dl className="flex flex-col justify-center @min-[700px]:border-l @min-[700px]:border-[#eef0f4] @min-[700px]:pl-8">
+        <Fact label="Home condition" source="Rated from photos and nearby sales">
+          <ConditionBadge level={2} tone="navy" who="Your home" bare />
+        </Fact>
+        <Fact label="Lot size" source="County record">{HOME_FACTS.lot} ft²</Fact>
+        <Fact label="Est. maximum floor area" source="Zoning estimate, not confirmed">{fmt(ALLOWED)} ft²</Fact>
+      </dl>
     </div>
   )
 }
