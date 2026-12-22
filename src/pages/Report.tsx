@@ -1253,10 +1253,10 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
 }
 
 /** Three looks for the page switcher, each on its own link (0 is the plain list above):
- *  1 tiles: the opportunities as four number tiles, like a property scorecard
+ *  1 tiles (the default): the opportunities as four number tiles, like a property scorecard
  *  2 tabs: the switcher leaves the panel and runs as tabs across the top of the content
  *  3 steps: the report as five numbered parts, with the parts already read ticked */
-const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 0)
+const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
 const SHORT: Record<OvOpp, { t: string; v: string }> = {
   improve: { t: 'Improve', v: OPP_NAV[0].metric.split(' ')[0] },
   expand: { t: 'Expand', v: `+${EXTRA.toLocaleString('en-US')} ft²` },
