@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler } from 'lucide-react'
+import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -6,8 +6,8 @@ import { ConditionBadge, Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
-import { ADU_COMPS, ADU_MAX, EXTRA, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
-import { ADDED, AS_IS } from '@/data/renovation'
+import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
+import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { cn } from '@/lib/utils'
@@ -291,26 +291,74 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
       </button>
     )
   return (
-    <button onClick={open} className="group flex w-full items-center gap-5 px-4 py-2.5 text-left lg:[@media(max-height:859px)]:py-2 transition-colors hover:bg-[#f8f9fc] focus-visible:bg-[#f8f9fc] focus-visible:outline-none">
-      <span className="relative h-[64px] w-[100px] shrink-0 overflow-hidden rounded-xl lg:[@media(max-height:859px)]:h-[52px] lg:[@media(max-height:859px)]:w-[80px]">{c.art}</span>
+    <button onClick={open} className="group relative flex w-full items-center gap-5 px-4 py-2.5 text-left transition-colors hover:bg-[#f7faf9] focus-visible:bg-[#f7faf9] focus-visible:outline-none lg:[@media(max-height:859px)]:py-2">
+      {/* a teal edge slides in on hover, so the row reads as a way in rather than a line item */}
+      <span className="absolute inset-y-2 left-0 w-[3px] scale-y-0 rounded-full bg-[var(--green)] transition-transform duration-300 group-hover:scale-y-100" />
+      <span className="relative h-[68px] w-[104px] shrink-0 overflow-hidden rounded-xl shadow-[0_1px_3px_rgba(27,42,82,0.12)]">
+        <span className="absolute inset-0">{c.art}</span>
+      </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
         <span className="truncate text-[13px] leading-5 text-[#5b5f6e]"><Fact k={k} /></span>
       </span>
-      <span className="hidden shrink-0 flex-col items-end @min-[640px]:flex">
-        <span className="text-[22px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{c.metric}</span>
+      <span className="hidden w-[210px] shrink-0 @min-[900px]:block">
+        <Viz k={k} />
+      </span>
+      <span className="hidden w-[168px] shrink-0 flex-col items-end @min-[640px]:flex">
+        <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[var(--green)]">{c.metric}</span>
         <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
       </span>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#d5dae4] text-[#1b2a52] transition-colors group-hover:border-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white">
-        <ArrowRight className="size-4" />
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eef1f7] text-[#1b2a52] transition-colors duration-200 group-hover:bg-[#1b2a52] group-hover:text-white">
+        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>
     </button>
   )
 }
 
+/** A small picture of each number: where the home is today in grey, what the opportunity adds in teal. */
+function Viz({ k }: { k: OppKey }) {
+  const bar = (today: number, add: number) => (
+    <span className="flex h-2 w-full overflow-hidden rounded-full bg-[#eef0f4]">
+      <span className="h-full bg-[#b6bcc8]" style={{ width: `${today}%` }} />
+      <span className="ml-0.5 h-full rounded-r-full bg-[var(--green)]" style={{ width: `${add}%` }} />
+    </span>
+  )
+  const ends = (a: string, b: string) => (
+    <span className="mt-1.5 flex justify-between text-[12px] leading-4 tabular-nums text-[#8f94a1]">
+      <span>{a}</span>
+      <span className="font-medium text-[#1b2a52]">{b}</span>
+    </span>
+  )
+  if (k === 'split')
+    return (
+      <span className="flex flex-col">
+        <span className="flex h-2 gap-0.5">
+          <span className="h-full flex-1 rounded-l-full bg-[#b6bcc8]" />
+          <span className="h-full flex-1 rounded-r-full bg-[var(--green)]" />
+        </span>
+        {ends('Lot 1 · your home', 'Lot 2 · new')}
+      </span>
+    )
+  if (k === 'improve') return <span className="flex flex-col">{bar((AS_IS / ARV) * 100, (ADDED / ARV) * 100)}{ends(`$${(AS_IS / 1e6).toFixed(2)}M today`, `$${(ARV / 1e6).toFixed(2)}M after`)}</span>
+  if (k === 'expand') return <span className="flex flex-col">{bar((LIVING / ALLOWED) * 100, (EXTRA / ALLOWED) * 100)}{ends(`${fmt(LIVING)} ft² today`, `${fmt(ALLOWED)} ft² allowed`)}</span>
+  const total = LIVING + ADU_MAX
+  return <span className="flex flex-col">{bar((LIVING / total) * 100, (ADU_MAX / total) * 100)}{ends(`${fmt(LIVING)} ft² home`, `+${fmt(ADU_MAX)} ft² ADU`)}</span>
+}
+
 function OppList({ open }: { open: (k: OppKey) => void }) {
   const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
-  if (OPP_ROW === 1) return <div className="flex flex-col divide-y divide-[#eef0f4] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white py-1">{rows}</div>
+  if (OPP_ROW === 1)
+    return (
+      <div className="overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(27,42,82,0.04)]">
+        <div className="flex items-center gap-2.5 border-b border-[#e6efed] bg-[linear-gradient(90deg,#eef7f5_0%,#f6faf9_60%,#ffffff_100%)] px-4 py-2.5 lg:[@media(max-height:859px)]:py-2">
+          <Sparkles className="size-4 shrink-0 text-[var(--green)]" strokeWidth={1.75} />
+          <span className="text-[14px] leading-5 text-[#1b2a52]">
+            <span className="font-semibold">{OPP_NAV.length} opportunities</span> found for this property, from your photos, the lot and nearby sales
+          </span>
+        </div>
+        <div className="flex flex-col divide-y divide-[#eef0f4]">{rows}</div>
+      </div>
+    )
   return <div className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1.5">{rows}</div>
 }
 
