@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PaintRoller, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -624,35 +624,89 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
   )
 }
 
-/** Under the cards: the four can be combined, and the recommended plan shows how. Drawn in the same AI wash and
- *  gradient edge as the plan invite in the sidebar, so the two read as one thing. */
-const STACK: [OppKey, LucideIcon][] = [['improve', PaintRoller], ['expand', Scaling], ['adu', HousePlus], ['split', Columns2]]
-function PlanBand({ onClick }: { onClick: () => void }) {
+/** Under the cards: the four can be combined, and the recommended plan shows how. Quieter than the four cards
+ *  (no filled button), so it reads as the next step rather than a fifth option. Three looks, each on its own link:
+ *  1 a white card with a hairline, a soft lilac tile holding the sparkle, an outlined button
+ *  2 no card: an open row between hairlines, the four names joined by plus signs, a text link
+ *  3 the whole row is the link: a pale grey card, the sparkle, a round arrow on the right */
+const PLAN_BAND = Number(import.meta.env.VITE_PLANBAND ?? 1)
+const TITLE = 'See how these opportunities work together'
+const SUB = 'Explore a recommended plan and customize it to your goals.'
+
+function Spark({ className }: { className?: string }) {
   return (
-    <div className="mt-1 rounded-[22px] p-px" style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}>
-      <div className="flex flex-col items-start gap-4 rounded-[21px] px-5 py-4 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-5" style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}>
-        {/* the four opportunities as overlapping marks, then a sparkle: they come together in one plan */}
-        <span className="flex shrink-0 items-center" aria-hidden>
-          {STACK.map(([k, Icon], i) => (
-            <span key={k} className={cn('grid size-10 place-items-center rounded-full bg-white text-[#1b2a52] ring-2 ring-[#f3f1ff]', i > 0 && '-ml-2.5')}>
-              <Icon className="size-[17px]" strokeWidth={1.75} />
-            </span>
-          ))}
-          <span className="-ml-2.5 grid size-10 place-items-center rounded-full ring-2 ring-[#f1f3ff]" style={{ backgroundImage: 'linear-gradient(135deg, #ba99f7, #1369eb)' }}>
-            <Sparkles className="size-[18px] text-white" strokeWidth={1.75} />
+    <>
+      <svg width="0" height="0" className="absolute" aria-hidden>
+        <defs>
+          <linearGradient id="band-ai" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="14%" stopColor="#ba99f7" />
+            <stop offset="85%" stopColor="#1369eb" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <Sparkles className={className} stroke="url(#band-ai)" strokeWidth={1.75} aria-hidden />
+    </>
+  )
+}
+
+function PlanBand({ onClick }: { onClick: () => void }) {
+  if (PLAN_BAND === 2)
+    return (
+      <div className="mt-2 flex flex-col gap-3 border-y border-[#e3e7ef] py-5 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-8">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="flex items-center gap-2">
+            <Spark className="size-4 shrink-0" />
+            <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">{TITLE}</span>
           </span>
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">See how these opportunities work together</span>
-          <span className="text-[14px] leading-[22px] text-[#5b5f6e]">Explore a recommended plan and customize it to your goals.</span>
-        </span>
-        <button onClick={onClick} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#1b2a52] px-5 text-[14px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
+          {/* the four names joined, quiet, then where they lead */}
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-6 text-[14px] leading-[22px] text-[#5b5f6e]">
+            {OPP_NAV.map((o, i) => (
+              <span key={o.k} className="flex items-center gap-2.5">
+                {i > 0 && <span className="text-[#b6bcc8]">+</span>}
+                <span>{SHORTNAME[o.k]}</span>
+              </span>
+            ))}
+            <ArrowRight className="size-3.5 text-[#b6bcc8]" />
+            <span className="font-medium text-[#1b2a52]">one plan, tailored to your goals</span>
+          </span>
+        </div>
+        <button onClick={onClick} className="group/cta flex shrink-0 items-center gap-1.5 self-start text-[15px] font-medium whitespace-nowrap text-[var(--blue)] hover:underline @min-[760px]:self-center">
           Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
         </button>
       </div>
+    )
+  if (PLAN_BAND === 3)
+    return (
+      <button onClick={onClick} className="group mt-1 flex w-full items-center gap-4 rounded-[20px] bg-[#f3f5f9] px-5 py-4 text-left transition-colors hover:bg-[#eceff5]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white">
+          <Spark className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">{TITLE}</span>
+          <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{SUB}</span>
+        </span>
+        <span className="hidden shrink-0 text-[14px] font-medium text-[#1b2a52] @min-[760px]:inline">Explore recommended plan</span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52] transition-transform group-hover:translate-x-0.5">
+          <ArrowRight className="size-4" />
+        </span>
+      </button>
+    )
+  return (
+    <div className="mt-1 flex flex-col items-start gap-4 rounded-[20px] border border-[#e3e7ef] bg-white px-5 py-4 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-5">
+      <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#f1effd]">
+        <Spark className="size-[22px]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">{TITLE}</span>
+        <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{SUB}</span>
+      </span>
+      <button onClick={onClick} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl border border-[#c9d0dc] bg-white px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52] transition-colors hover:border-[#1b2a52]">
+        Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+      </button>
     </div>
   )
 }
+const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand', adu: 'ADU', split: 'Lot split' }
 
 /* ---------- the page ---------- */
 
