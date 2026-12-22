@@ -109,7 +109,6 @@ function Figure({ label, value, children }: { label: string; value: React.ReactN
   )
 }
 
-const GROUP = 'text-[13px] font-semibold uppercase leading-4 tracking-[0.08em] text-[#8f94a1]'
 const NOTE = 'flex items-start gap-1.5 text-[12px] leading-4 text-[#8f94a1]'
 const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 text-[var(--blue)] hover:underline'
 
@@ -124,7 +123,6 @@ function Glance() {
   return (
     <div className="grid grid-cols-1 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-4 py-5">
-        <span className={GROUP}>Property value</span>
         <div className="grid grid-cols-2 gap-x-7 gap-y-5">
           <Figure label="Estimated as-is value" value={m(AS_IS)}>
             <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
@@ -149,7 +147,6 @@ function Glance() {
         </span>
       </div>
       <div className="flex flex-col gap-4 border-t border-[#e3e7ef] py-5 @min-[760px]:border-t-0 @min-[760px]:border-l @min-[760px]:pl-7">
-        <span className={GROUP}>Development capacity</span>
         <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
           {/* what's built today against what the lot allows */}
           <span className="my-1 flex h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#e3e7ef]">
