@@ -1,6 +1,6 @@
 import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
@@ -116,6 +116,7 @@ const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 te
  *  how much more the lot allows. No card: hairlines above and below, a hairline between the groups. */
 function Glance() {
   const navigate = useNavigate()
+  const [, setParams] = useSearchParams()
   const similar = COMPS.filter((c) => c.kind !== 'arv').length
   const top = COMPS.filter((c) => c.kind === 'arv').length
   const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`
@@ -148,13 +149,18 @@ function Glance() {
       </div>
       <div className="flex flex-col gap-4 border-t border-[#e3e7ef] py-5 @min-[760px]:border-t-0 @min-[760px]:border-l @min-[760px]:pl-7">
         <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
-          {/* what's built today against what the lot allows */}
-          <span className="my-1 flex h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#e3e7ef]">
-            <span className="h-full rounded-full bg-[#7d8db0]" style={{ width: `${(living / ALLOWED) * 100}%` }} />
+          {/* what's built today against what the lot allows, drawn small beside the figure like the condition dots */}
+          <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
+            <span>
+              <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> existing
+            </span>
+            <span className="flex h-1.5 w-[72px] overflow-hidden rounded-full bg-[#e3e7ef]" aria-hidden>
+              <span className="h-full rounded-full bg-[#1b2a52]" style={{ width: `${(living / ALLOWED) * 100}%` }} />
+            </span>
           </span>
-          <span className="text-[14px] leading-5 text-[#3d4357]">
-            <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> existing
-          </span>
+          <button onClick={() => setParams((p) => (p.set('lot', 'rules'), p))} className={LINK}>
+            View build guidelines <ChevronRight className="size-3.5 shrink-0" />
+          </button>
         </Figure>
         <span className={cn(NOTE, 'mt-auto')}>
           <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
