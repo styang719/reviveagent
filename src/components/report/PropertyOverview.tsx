@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
-import { OnlineRange, OnlineSourcesLink } from '@/components/report/ValueBreakdown'
+import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -131,11 +131,13 @@ function Glance() {
   return (
     // three boxes, each read top to bottom on the same rows: label, figure, a line of context, a link
     <div className="grid grid-cols-1 gap-3 @min-[760px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <div className={box}>
+      <div className={cn(box, '@container/box')}>
         <Figure label="Estimated as-is value" value={m(AS_IS)}>
           <span className={line}>
             <span>
-              Online <span className="font-medium tabular-nums text-[#1b2a52]"><OnlineRange /></span>
+              {/* "Based on" drops out when the box is narrow, so the line stays on one row and in step with the other boxes */}
+              <span className="hidden @min-[250px]/box:inline">Based on </span>
+              {HOME.photoCount} photos and nearby sales
             </span>
           </span>
           <span className="text-[14px] leading-5">
