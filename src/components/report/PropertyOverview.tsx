@@ -100,11 +100,11 @@ function CompsOverview() {
 /** One column of the open row: label, the figure, one line that gives it context, and where it comes from. */
 function Cell({ label, value, detail, source, big, className }: { label: string; value: React.ReactNode; detail: React.ReactNode; source: React.ReactNode; big?: boolean; className?: string }) {
   return (
-    <div className={cn('flex min-w-0 flex-col py-6', className)}>
+    <div className={cn('flex min-w-0 flex-col py-4 lg:[@media(max-height:859px)]:py-3', className)}>
       <span className="text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
-      <span className={cn('mt-1.5 flex items-center font-medium tabular-nums text-[#1b2a52]', big ? 'min-h-11 text-[36px] leading-[44px] tracking-[-0.02em]' : 'min-h-11 text-[24px] leading-8 tracking-[-0.01em]')}>{value}</span>
+      <span className={cn('mt-1.5 flex items-center font-medium tabular-nums text-[#1b2a52]', big ? 'min-h-10 text-[34px] leading-10 tracking-[-0.02em]' : 'min-h-10 text-[24px] leading-8 tracking-[-0.01em]')}>{value}</span>
       <span className="mt-1.5 text-[14px] leading-5 text-[#3d4357]">{detail}</span>
-      <span className="mt-auto flex items-start gap-1.5 pt-3 text-[12px] leading-4 text-[#8f94a1]">
+      <span className="mt-auto flex items-start gap-1.5 pt-2 text-[12px] leading-4 text-[#8f94a1] lg:[@media(max-height:859px)]:hidden">
         <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
         <span>{source}</span>
       </span>
@@ -227,82 +227,91 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
   },
 }
 
-/** A full picture with the name, a frosted box holding the one number and one fact behind it, and the way in below.
- *  It fills whatever cell the layout gives it; in a wide cell the box sets the number and the fact side by side. */
-function OppCard({ k, open, className }: { k: OppKey; open: () => void; className?: string }) {
+/** The four opportunities stacked, one row each, short enough that all four sit above the fold. Three looks, each on its own link:
+ *  1 list: one card, rows on hairlines; a thumbnail, the name and one fact, the number on the right, an arrow button
+ *  2 banners: each row its own picture strip, darkened from the left; the name over it, the number and fact in a frosted box, a white button
+ *  3 split cards: separate white cards, the picture bleeding off the left edge, the number leading the text, the way in on the right */
+const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 1)
+
+function Fact({ k }: { k: OppKey }) {
+  const d = CARDS[k].detail
+  return (
+    <>
+      {d.k}: <span className="inline-flex items-center gap-1 font-medium">{d.v}</span>
+      {d.sample && <span className="ml-1.5 rounded-full bg-current/10 px-1.5 py-px align-[1px] text-[11px] font-medium leading-4">Illustrative</span>}
+    </>
+  )
+}
+
+function OppRow({ k, open }: { k: OppKey; open: () => void }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
-  return (
-    <button
-      onClick={open}
-      className={cn(
-        '@container group relative isolate flex h-[400px] min-w-0 flex-col justify-end overflow-hidden rounded-[22px] bg-[#1b2a52] text-left shadow-[0_1px_2px_rgba(27,42,82,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_36px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50 focus-visible:ring-offset-2 @min-[560px]:h-full',
-        className,
-      )}
-    >
-      <span className="absolute inset-0 -z-10">{c.art}</span>
-      {/* darkens the lower half so the white text and the frosted box read on any picture */}
-      <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(180deg,rgba(12,17,33,0)_30%,rgba(12,17,33,0.55)_58%,rgba(12,17,33,0.88)_100%)]" />
-      <span className="absolute left-3.5 top-3.5 z-[510] rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{c.chip}</span>
-      <span className="relative z-[510] flex flex-col gap-3 p-4">
-        <span className="px-1 text-[20px] font-medium leading-7 text-white">{n.title}</span>
-        <span className="flex flex-col gap-2.5 rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-inset ring-white/15 backdrop-blur-xl @min-[460px]:flex-row @min-[460px]:items-end @min-[460px]:justify-between @min-[460px]:gap-6">
-          <span className="flex flex-col">
-            <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-white">{c.metric}</span>
-            <span className="text-[13px] leading-5 text-white/75">{c.label}</span>
-          </span>
-          <span className="flex flex-col gap-0.5 border-t border-white/15 pt-2.5 @min-[460px]:border-l @min-[460px]:border-t-0 @min-[460px]:pl-5 @min-[460px]:pt-0">
-            <span className="text-[12px] leading-4 text-white/70">{c.detail.k}</span>
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium leading-5 tabular-nums text-white">
-              <span className="inline-flex items-center gap-1">{c.detail.v}</span>
-              {c.detail.sample && <span className="rounded-full bg-white/15 px-1.5 py-px text-[11px] font-medium leading-4 text-white/85">Illustrative</span>}
-            </span>
-          </span>
+  if (OPP_ROW === 2)
+    return (
+      <button onClick={open} className="group relative isolate flex min-h-[84px] w-full items-center gap-5 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-2.5 lg:[@media(max-height:859px)]:min-h-[72px] text-left transition-shadow hover:shadow-[0_12px_28px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50">
+        <span className="absolute inset-0 -z-10 [&_img]:object-[center_60%]">{c.art}</span>
+        <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(90deg,rgba(12,17,33,0.9)_0%,rgba(12,17,33,0.62)_40%,rgba(12,17,33,0.18)_100%)]" />
+        <span className="relative z-[510] flex min-w-0 flex-1 flex-col">
+          <span className="text-[18px] font-medium leading-7 text-white">{n.title}</span>
+          <span className="truncate text-[13px] leading-5 text-white/70">{c.chip}</span>
         </span>
-        <span className="flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 text-[14px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#f3f5f9]">
-          {n.cta}
+        <span className="relative z-[510] hidden min-w-0 flex-col rounded-xl bg-white/12 px-4 py-2 ring-1 ring-inset ring-white/15 backdrop-blur-xl @min-[640px]:flex @min-[640px]:w-[370px]">
+          <span className="flex items-baseline gap-2 text-white">
+            <span className="text-[20px] font-medium leading-7 tabular-nums">{c.metric}</span>
+            <span className="truncate text-[12px] text-white/75">{c.label}</span>
+          </span>
+          <span className="truncate text-[12px] leading-4 text-white/80"><Fact k={k} /></span>
+        </span>
+        <span className="relative z-[510] flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-[14px] @min-[860px]:w-[206px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#f3f5f9]">
+          <span className="hidden @min-[860px]:inline">{n.cta}</span>
+          <span className="@min-[860px]:hidden">Explore</span>
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </span>
+      </button>
+    )
+  if (OPP_ROW === 3)
+    return (
+      <button onClick={open} className="group flex min-h-[84px] w-full items-stretch lg:[@media(max-height:859px)]:min-h-[72px] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] hover:border-[#c9d0dc] hover:shadow-[0_10px_24px_rgba(27,42,82,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+        <span className="relative w-[120px] shrink-0 overflow-hidden @min-[640px]:w-[200px]">
+          <span className="absolute inset-0">{c.art}</span>
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-6 px-5 py-2.5">
+          <span className="flex w-[180px] shrink-0 flex-col">
+            <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{c.metric}</span>
+            <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col border-l border-[#eef0f4] pl-6">
+            <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
+            <span className="truncate text-[13px] leading-5 text-[#5b5f6e]"><Fact k={k} /></span>
+          </span>
+          <span className="hidden shrink-0 items-center gap-1.5 text-[14px] font-medium text-[var(--blue)] @min-[760px]:flex">
+            {n.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </span>
+      </button>
+    )
+  return (
+    <button onClick={open} className="group flex w-full items-center gap-5 px-4 py-2.5 text-left lg:[@media(max-height:859px)]:py-2 transition-colors hover:bg-[#f8f9fc] focus-visible:bg-[#f8f9fc] focus-visible:outline-none">
+      <span className="relative h-[64px] w-[100px] shrink-0 overflow-hidden rounded-xl lg:[@media(max-height:859px)]:h-[52px] lg:[@media(max-height:859px)]:w-[80px]">{c.art}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[17px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
+        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]"><Fact k={k} /></span>
+      </span>
+      <span className="hidden shrink-0 flex-col items-end @min-[640px]:flex">
+        <span className="text-[22px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{c.metric}</span>
+        <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+      </span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#d5dae4] text-[#1b2a52] transition-colors group-hover:border-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white">
+        <ArrowRight className="size-4" />
       </span>
     </button>
   )
 }
 
-/** Three ways to lay out the four cards, each on its own link:
- *  1 bento: improving the home tall on the left, expanding wide on top right, the ADU and the split side by side under it
- *  2 staggered: two rows, the wide card swapping sides, so no two cards line up into a stiff grid
- *  3 compact pairs: two per row at a landscape height, the number and the fact side by side in the box */
-const OPP_GRID = Number(import.meta.env.VITE_OPPGRID ?? 1)
-
-function OppGrid({ open }: { open: (k: OppKey) => void }) {
-  const card = (k: OppKey, cls?: string) => <OppCard key={k} k={k} open={() => open(k)} className={cls} />
-  if (OPP_GRID === 2)
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 @min-[560px]:h-[340px] @min-[560px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          {card('improve')}
-          {card('expand')}
-        </div>
-        <div className="grid grid-cols-1 gap-4 @min-[560px]:h-[340px] @min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
-          {card('adu')}
-          {card('split')}
-        </div>
-      </div>
-    )
-  if (OPP_GRID === 3)
-    return (
-      <div className="grid grid-cols-1 gap-4 @min-[560px]:auto-rows-[320px] @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))]">
-        {OPP_NAV.map((o) => card(o.k))}
-      </div>
-    )
-  return (
-    <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))] @min-[560px]:grid-rows-[300px_340px_300px] @min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] @min-[900px]:grid-rows-[320px_320px]">
-      {card('improve', '@min-[560px]:col-span-2 @min-[900px]:col-span-1 @min-[900px]:row-span-2')}
-      {card('expand', '@min-[900px]:col-span-2')}
-      {card('adu')}
-      {card('split', '@min-[560px]:col-span-2 @min-[900px]:col-span-1')}
-    </div>
-  )
+function OppList({ open }: { open: (k: OppKey) => void }) {
+  const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
+  if (OPP_ROW === 1) return <div className="flex flex-col divide-y divide-[#eef0f4] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white py-1">{rows}</div>
+  return <div className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1.5">{rows}</div>
 }
 
 /* ---------- the page ---------- */
@@ -310,18 +319,18 @@ function OppGrid({ open }: { open: (k: OppKey) => void }) {
 export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
-    <div className="@container flex flex-col gap-12 pb-24">
-      <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-9 pb-24 lg:[@media(max-height:859px)]:gap-6">
+      <div className="flex flex-col gap-3">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">Property overview</h2>
         <Glance />
       </div>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Explore property opportunities</h2>
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Discover what’s possible based on your property and neighborhood.</p>
         </div>
-        <OppGrid open={open} />
+        <OppList open={open} />
       </section>
 
       <section className="flex flex-col gap-4">
