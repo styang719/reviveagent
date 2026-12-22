@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler, ChevronDown, Sparkles } from 'lucide-react'
+import { ArrowRight, Banknote, Bookmark, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -346,6 +346,7 @@ function Viz({ k }: { k: OppKey }) {
 }
 
 function OppList({ open }: { open: (k: OppKey) => void }) {
+  if (OPP_ROW >= 8) return <TravelLayout open={open} />
   if (OPP_ROW === 7) return <div className="flex flex-col gap-3">{OPP_NAV.map((o) => <OppCardRow key={o.k} k={o.k} open={() => open(o.k)} />)}</div>
   if (OPP_ROW >= 4) return <OppStack open={open} />
   const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
@@ -362,6 +363,93 @@ function OppList({ open }: { open: (k: OppKey) => void }) {
       </div>
     )
   return <div className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1.5">{rows}</div>
+}
+
+/** 8–9: travel-card style. A white card with an inset photo, the name, a plain line, two facts with icons,
+ *  a navy pill and a save button. Revive's help sits beside the cards.
+ *  8: two cards per row, photo on top.   9: one per row, photo on the left. */
+const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> = {
+  improve: { sub: 'Update finishes to match top sales', m: [[Tag, <><b className="font-semibold text-[#1b2a52]">+{usd(ADDED)}</b> value</>], [Gauge, <>Fair → <b className="font-semibold text-[#1b2a52]">Great</b></>]] },
+  expand: { sub: 'Add space, up to what zoning allows', m: [[Scaling, <><b className="font-semibold text-[#1b2a52]">+{fmt(EXTRA)} ft²</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(ALLOWED)} ft²</b> allowed</>]] },
+  adu: { sub: 'A separate home in the backyard', m: [[HousePlus, <>up to <b className="font-semibold text-[#1b2a52]">{fmt(ADU_MAX)} ft²</b></>], [LandPlot, <><b className="font-semibold text-[#1b2a52]">{HOME_FACTS.lot} ft²</b> lot</>]] },
+  split: { sub: 'Two lots under SB 9', m: [[Columns2, <><b className="font-semibold text-[#1b2a52]">2 lots</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(PER_LOT)} ft²</b> each</>]] },
+}
+
+function TravelCard({ k, open, wide }: { k: OppKey; open: () => void; wide?: boolean }) {
+  const n = OPP_NAV.find((o) => o.k === k)!
+  const c = CARDS[k]
+  const meta = META[k]
+  const [saved, setSaved] = useState(false)
+  return (
+    <div className={cn('group flex rounded-[28px] bg-white p-2.5 shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
+      <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
+        <span className="absolute inset-0">{c.art}</span>
+      </button>
+      <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : 'px-3 pb-2 pt-5')}>
+        <span className="text-[22px] font-semibold leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+        <span className="mt-1 text-[15px] leading-6 text-[#8f94a1]">{meta.sub}</span>
+        <span className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-6 text-[#5b5f6e]">
+          {meta.m.map(([Icon, t], i) => (
+            <span key={i} className="flex items-center gap-2 whitespace-nowrap">
+              <Icon className="size-4 shrink-0 text-[#8f94a1]" strokeWidth={1.75} />
+              <span>{t}</span>
+            </span>
+          ))}
+        </span>
+        <span className="mt-5 flex items-center gap-2.5">
+          <button onClick={open} className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] px-4 text-[15px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
+            {n.cta}
+          </button>
+          <button onClick={() => setSaved((v) => !v)} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save for later'} title={saved ? 'Saved' : 'Save for later'} className="grid size-12 shrink-0 place-items-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] transition-colors hover:border-[#c9d0dc]">
+            <Bookmark className={cn('size-[18px]', saved && 'fill-[#1b2a52]')} strokeWidth={1.75} />
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** Revive's help, beside the cards: what Revive does whichever opportunity is chosen. */
+function ReviveAside() {
+  const [call, setCall] = useState(false)
+  return (
+    <aside className="flex flex-col gap-6 self-start rounded-[28px] bg-[#f3f5f9] p-6 @min-[900px]:sticky @min-[900px]:top-28">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#8f94a1]">With Revive</span>
+        <h3 className="text-[20px] font-medium leading-7 text-[#1b2a52]">One team takes it from plan to finish</h3>
+        <p className="text-[14px] leading-[22px] text-[#5b5f6e]">Whichever opportunity you choose, Revive handles the work and the funding.</p>
+      </div>
+      <ul className="flex flex-col gap-5">
+        {HELP.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex gap-3.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+              <Icon className="size-[18px]" strokeWidth={1.75} />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[15px] font-semibold text-[#1b2a52]">{title}</span>
+              <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <button onClick={() => setCall(true)} className="flex h-12 items-center justify-center rounded-full bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+        Schedule a call
+      </button>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
+    </aside>
+  )
+}
+
+function TravelLayout({ open }: { open: (k: OppKey) => void }) {
+  const wide = OPP_ROW === 9
+  return (
+    <div className="grid grid-cols-1 gap-6 @min-[900px]:grid-cols-[minmax(0,1fr)_300px]">
+      <div className={cn('grid gap-5', wide ? 'grid-cols-1' : 'grid-cols-1 @min-[560px]:grid-cols-2')}>
+        {OPP_NAV.map((o) => <TravelCard key={o.k} k={o.k} wide={wide} open={() => open(o.k)} />)}
+      </div>
+      <ReviveAside />
+    </div>
+  )
 }
 
 /** 7: four equal cards stacked, each with a 4:3 photo, what it is, today vs after, and the number with the way in. */
@@ -537,7 +625,7 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
         <CompsOverview />
       </section>
 
-      <ReviveHelp />
+      {OPP_ROW < 8 && <ReviveHelp />}
     </div>
   )
 }
