@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PaintRoller, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -624,9 +624,39 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
   )
 }
 
+/** Under the cards: the four can be combined, and the recommended plan shows how. Drawn in the same AI wash and
+ *  gradient edge as the plan invite in the sidebar, so the two read as one thing. */
+const STACK: [OppKey, LucideIcon][] = [['improve', PaintRoller], ['expand', Scaling], ['adu', HousePlus], ['split', Columns2]]
+function PlanBand({ onClick }: { onClick: () => void }) {
+  return (
+    <div className="mt-1 rounded-[22px] p-px" style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}>
+      <div className="flex flex-col items-start gap-4 rounded-[21px] px-5 py-4 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-5" style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}>
+        {/* the four opportunities as overlapping marks, then a sparkle: they come together in one plan */}
+        <span className="flex shrink-0 items-center" aria-hidden>
+          {STACK.map(([k, Icon], i) => (
+            <span key={k} className={cn('grid size-10 place-items-center rounded-full bg-white text-[#1b2a52] ring-2 ring-[#f3f1ff]', i > 0 && '-ml-2.5')}>
+              <Icon className="size-[17px]" strokeWidth={1.75} />
+            </span>
+          ))}
+          <span className="-ml-2.5 grid size-10 place-items-center rounded-full ring-2 ring-[#f1f3ff]" style={{ backgroundImage: 'linear-gradient(135deg, #ba99f7, #1369eb)' }}>
+            <Sparkles className="size-[18px] text-white" strokeWidth={1.75} />
+          </span>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">See how these opportunities work together</span>
+          <span className="text-[14px] leading-[22px] text-[#5b5f6e]">Explore a recommended plan and customize it to your goals.</span>
+        </span>
+        <button onClick={onClick} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#1b2a52] px-5 text-[14px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
+          Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- the page ---------- */
 
-export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
+export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
     <div className="@container flex flex-col gap-14 pb-24 lg:[@media(max-height:859px)]:gap-10">
@@ -641,6 +671,7 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
         </div>
         <OppList open={open} />
+        {onPlan && <PlanBand onClick={onPlan} />}
       </section>
 
       <section className="flex flex-col gap-4">

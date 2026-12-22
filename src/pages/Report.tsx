@@ -1258,8 +1258,8 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
  *  3 steps: the report as five numbered parts, with the parts already read ticked */
 const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
 const SHORT: Record<OvOpp, { t: string; v: string }> = {
-  improve: { t: 'Improve', v: OPP_NAV[0].metric.split(' ')[0] },
-  expand: { t: 'Expand', v: `+${EXTRA.toLocaleString('en-US')} ft²` },
+  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0] },
+  expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²` },
   adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²` },
   split: { t: 'Split your lot', v: '2 lots' },
 }
@@ -1683,7 +1683,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {look === 7 && OVERVIEW && page === 'overview' ? (
-              <PropertyOverview open={setPage} />
+              <PropertyOverview open={setPage} onPlan={openPlan} />
             ) : detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowLeftRight, ChevronDown, LayoutGrid, List, MapPin, Plus, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { CompareDialog } from '@/components/report/CompareDialog'
 import { DetailsButton, FactsLine } from '@/components/report/PropertyFacts'
@@ -173,11 +173,13 @@ export default function ReportComps() {
 /* ---------- top: the home and its two values ---------- */
 
 function Subject() {
+  const navigate = useNavigate()
   return (
     <div className="flex items-start gap-4">
-      <Link to="/report" aria-label="Back to report" className="mt-1 grid size-10 shrink-0 place-items-center rounded-lg border border-[#b6b9c3] transition-colors hover:bg-[var(--line-soft)]">
+      {/* back to wherever the comps were opened from (any report version and page); straight to the report if opened directly */}
+      <button onClick={() => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/report'))} aria-label="Back to report" className="mt-1 grid size-10 shrink-0 place-items-center rounded-lg border border-[#b6b9c3] transition-colors hover:bg-[var(--line-soft)]">
         <ArrowLeft className="size-[18px]" />
-      </Link>
+      </button>
       <img src={HOME.photos[0].src} alt="" className="hidden h-[72px] w-[104px] shrink-0 rounded-xl object-cover sm:block" />
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="text-[22px] font-medium leading-8">{HOME.address}</h1>
