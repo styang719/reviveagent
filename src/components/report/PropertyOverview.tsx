@@ -396,7 +396,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
           ))}
         </span>
         <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-4' : 'mt-5')}>
-          <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
+          <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
             {four ? <>{n.cta} <ArrowRight className="size-4" /></> : n.cta}
           </button>
         </span>
