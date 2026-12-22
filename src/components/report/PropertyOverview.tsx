@@ -383,6 +383,11 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
     <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
+        {/* lot-based options read as likely eligible (zoning is estimated, not confirmed); updating the home needs no eligibility */}
+        <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
+          {k === 'improve' ? <Sparkles className="size-3.5 text-[var(--green)]" strokeWidth={2} /> : <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />}
+          {k === 'improve' ? 'Always possible' : 'Likely eligible'}
+        </span>
       </button>
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-4' : 'px-3 pb-2 pt-5')}>
         <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
