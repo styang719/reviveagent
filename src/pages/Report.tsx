@@ -27,7 +27,7 @@ import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
 import { PropertyOverview } from '@/components/report/PropertyOverview'
-import { OPP_NAV, type OvKey } from '@/data/overview'
+import { ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
 import { PlanMarks, START, planName, score, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
@@ -1252,6 +1252,174 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
   )
 }
 
+/** Three looks for the page switcher, each on its own link (0 is the plain list above):
+ *  1 tiles: the opportunities as four number tiles, like a property scorecard
+ *  2 tabs: the switcher leaves the panel and runs as tabs across the top of the content
+ *  3 steps: the report as five numbered parts, with the parts already read ticked */
+const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 0)
+const SHORT: Record<OvOpp, { t: string; v: string }> = {
+  improve: { t: 'Improve', v: OPP_NAV[0].metric.split(' ')[0] },
+  expand: { t: 'Expand', v: `+${EXTRA.toLocaleString('en-US')} ft²` },
+  adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²` },
+  split: { t: 'Split your lot', v: '2 lots' },
+}
+const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
+
+function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
+  const ov = page === 'overview'
+  return (
+    <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
+      <nav aria-label="Report pages" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
+        <button
+          onClick={() => go('overview')}
+          aria-current={ov ? 'page' : undefined}
+          className={cn(
+            'flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:py-2.5',
+            ov ? 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]',
+          )}
+        >
+          <LayoutGrid className="size-[18px] shrink-0 text-[#1b2a52]" strokeWidth={1.75} />
+          <span className={cn('flex-1 text-[15px] leading-6 text-[#1b2a52]', ov ? 'font-semibold' : 'font-medium')}>Property overview</span>
+        </button>
+        <div className="grid grid-cols-2 gap-2.5 lg:[@media(max-height:859px)]:gap-2">
+          {OPP_NAV.map((o) => {
+            const Icon = NAV_ICONS[o.k]
+            const on = page === o.k
+            return (
+              <button
+                key={o.k}
+                onClick={() => go(o.k)}
+                aria-current={on ? 'page' : undefined}
+                aria-label={`${o.title}: ${o.metric}`}
+                className={cn(
+                  'flex flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3',
+                  on ? 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]',
+                )}
+              >
+                <span className={cn('grid size-8 place-items-center rounded-lg transition-colors lg:[@media(max-height:859px)]:hidden', on ? 'bg-[#1b2a52] text-white' : 'bg-[#eef1f7] text-[#1b2a52]')}>
+                  <Icon className="size-4" strokeWidth={1.75} />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{SHORT[o.k].t}</span>
+                  <span className="truncate text-[18px] font-medium leading-7 tabular-nums text-[#1b2a52]">{SHORT[o.k].v}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+      <PlanInvite onClick={onPlan} />
+    </div>
+  )
+}
+
+/** Tabs across the top of the content: each page's short name with its one number under it. */
+function PageTabs({ page, go }: { page: OvKey; go: (k: OvKey) => void }) {
+  return (
+    <nav aria-label="Report pages" className="-mb-8 -mt-2 overflow-x-auto [scrollbar-width:none] lg:-mb-14 [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-w-max border-b border-[#e3e7ef]">
+        {PAGES.map((p) => {
+          const on = page === p.k
+          const Icon = p.k === 'overview' ? LayoutGrid : NAV_ICONS[p.k]
+          return (
+            <button
+              key={p.k}
+              onClick={() => go(p.k)}
+              aria-current={on ? 'page' : undefined}
+              className={cn(
+                'group relative flex flex-1 items-start gap-2.5 px-4 pb-3.5 pt-1 text-left transition-colors first:pl-0',
+                on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] hover:text-[#1b2a52]',
+              )}
+            >
+              <Icon className={cn('mt-[3px] size-[18px] shrink-0', on ? 'text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-[#5b5f6e]')} strokeWidth={1.75} />
+              <span className="flex flex-col">
+                <span className={cn('whitespace-nowrap text-[15px] leading-6', on ? 'font-semibold' : 'font-medium')}>{p.k === 'overview' ? 'Overview' : SHORT[p.k].t}</span>
+                <span className="whitespace-nowrap text-[13px] leading-5 tabular-nums text-[#8f94a1]">{p.k === 'overview' ? 'Your property' : SHORT[p.k].v}</span>
+              </span>
+              <span className={cn('absolute inset-x-0 -bottom-px h-[2px] rounded-full transition-colors group-first:left-0', on ? 'bg-[#1b2a52]' : 'bg-transparent group-hover:bg-[#d5dae4]')} />
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+/** The panel with no switcher in it: just the plan, so the photo, plan and agent breathe. */
+function TabsPanel({ onPlan }: { onPlan: () => void }) {
+  return (
+    <div className="mt-1 lg:[@media(max-height:859px)]:mt-0">
+      <PlanInvite onClick={onPlan} />
+    </div>
+  )
+}
+
+/** The report as five numbered parts on a thin line. The open part fills navy; parts already read get a tick. */
+function StepNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
+  const [seen, setSeen] = useState<Set<OvKey>>(() => new Set([page]))
+  if (!seen.has(page)) setSeen(new Set(seen).add(page))
+  const at = PAGES.findIndex((p) => p.k === page)
+  return (
+    <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
+      <nav aria-label="Report pages" className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1">
+        <div className="flex items-baseline justify-between px-1">
+          <Overline>Your report</Overline>
+          <span className="text-[13px] tabular-nums text-[#8f94a1]">
+            Part {at + 1} of {PAGES.length}
+          </span>
+        </div>
+        <ol className="relative flex flex-col">
+          <span aria-hidden className="absolute bottom-6 left-[19px] top-6 w-px bg-[#d5dae4]" />
+          {PAGES.map((p, i) => {
+            const on = page === p.k
+            const done = !on && seen.has(p.k)
+            return (
+              <li key={p.k} className="relative">
+                <button
+                  onClick={() => go(p.k)}
+                  aria-current={on ? 'page' : undefined}
+                  className="group flex w-full items-center gap-3.5 rounded-xl px-1 py-2.5 text-left lg:[@media(max-height:859px)]:py-1.5 lg:[@media(max-height:699px)]:py-1"
+                >
+                  <span
+                    className={cn(
+                      'grid size-8 shrink-0 place-items-center rounded-full border text-[13px] font-semibold tabular-nums transition-colors',
+                      on ? 'border-[#1b2a52] bg-[#1b2a52] text-white' : done ? 'border-[#bfe0db] bg-[#eaf5f3] text-[var(--green)]' : 'border-[#d5dae4] bg-white text-[#5b5f6e] group-hover:border-[#8f94a1]',
+                    )}
+                  >
+                    {done ? <Check className="size-4" strokeWidth={2.25} /> : i + 1}
+                  </span>
+                  <span className={cn('text-[15px] leading-6 transition-colors', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#3d4357] group-hover:text-[#1b2a52]')}>{p.title}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+      <PlanInvite onClick={onPlan} />
+    </div>
+  )
+}
+
+/** Steps only: the end of each part hands the reader to the next one. */
+function NextPart({ page, go }: { page: OvKey; go: (k: OvKey) => void }) {
+  const at = PAGES.findIndex((p) => p.k === page)
+  const next = PAGES[at + 1]
+  if (!next) return null
+  return (
+    <button
+      onClick={() => go(next.k)}
+      className="group -mt-12 mb-16 flex items-center gap-4 self-stretch rounded-2xl border border-[#e3e7ef] px-6 py-5 text-left transition-colors hover:border-[#c9cfdb] hover:bg-[#fafbfd] lg:-mt-32"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#d5dae4] text-[14px] font-semibold tabular-nums text-[#5b5f6e]">{at + 2}</span>
+      <span className="flex flex-1 flex-col">
+        <span className="text-[13px] leading-5 text-[#8f94a1]">Next part</span>
+        <span className="text-[18px] font-medium leading-7 text-[#1b2a52]">{next.title}</span>
+      </span>
+      <ArrowRight className="size-5 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" />
+    </button>
+  )
+}
+
 function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; tight?: boolean; onPlan?: () => void }) {
   if (LOOK === 7 && OPP_LOOK === 1) return <PanelOptions tab={tab} setTab={setTab} onPlan={onPlan} />
   if (LOOK === 7 && OPP_LOOK === 2) return <NavyOptions tab={tab} setTab={setTab} onPlan={onPlan} />
@@ -1471,7 +1639,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
         <TopBar tabs={variant === 'b' && !detail} tab={tab} setTab={setTab} scroller={scroller} head={look === 4 ? (full) => <HeaderTabs tab={ctab} setTab={setCTab} full={full} /> : undefined} extra={look === 7 && PLAN_LOOK === 4 ? <PlanPill onClick={openPlan} /> : undefined} center={look === 7 ? <AddressPill /> : undefined} pinned={look === 7} />
         <div className={cn('px-4 pb-6 pt-4 sm:px-10 lg:px-10 lg:pb-10 lg:pt-2', look === 7 && 'pt-6 lg:pt-10 lg:[@media(max-height:859px)]:pt-6')}>
         <div className={cn('mx-auto grid max-w-[1980px] grid-cols-1 gap-8 lg:grid-cols-[352px_minmax(0,1fr)] lg:gap-12', LOOK === 7 && variant === 'c' && 'lg:grid-cols-[320px_minmax(0,1fr)] xl:gap-16')}>
-          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => OVERVIEW ? <OverviewNav page={page} go={setPage} onPlan={openPlan} /> : (
+          <LeftSummary selected={selected} active={active} go={go} onPhotos={() => setPhotos(0)} sections={sections} scrolled={scrolled} land={(tabbed && tab === 'land') || detail === 'land'} options={look >= 7 ? (tight) => OVERVIEW ? (OVNAV === 1 ? <TileNav page={page} go={setPage} onPlan={openPlan} /> : OVNAV === 2 ? <TabsPanel onPlan={openPlan} /> : OVNAV === 3 ? <StepNav page={page} go={setPage} onPlan={openPlan} /> : <OverviewNav page={page} go={setPage} onPlan={openPlan} />) : (
                   <LeftOptions
                     tab={ctab}
                     setTab={setCTab}
@@ -1481,6 +1649,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                 ) : undefined} />
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
+            {OVERVIEW && OVNAV === 2 && <PageTabs page={page} go={setPage} />}
             {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {look === 7 && OVERVIEW && page === 'overview' ? (
@@ -1558,6 +1727,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             </section>
               </>
             )}
+            {OVERVIEW && OVNAV === 3 && <NextPart page={page} go={setPage} />}
           </div>
         </div>
         </div>
