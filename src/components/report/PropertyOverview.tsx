@@ -700,11 +700,13 @@ function PlanBand({ onClick }: { onClick: () => void }) {
         <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">{TITLE}</span>
         <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{SUB}</span>
       </span>
-      {/* the button wears the AI wash and gradient edge of the plan invite in the sidebar */}
-      <button onClick={onClick} className="group/cta shrink-0 rounded-xl p-px transition-shadow hover:shadow-[0_4px_14px_rgba(110,120,240,0.18)]" style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}>
-        <span className="flex h-[42px] items-center gap-2 rounded-[11px] px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52]" style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}>
-          Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
-        </span>
+      {/* the button wears the AI wash and gradient edge of the plan invite in the sidebar, drawn as one border so the corners stay clean */}
+      <button
+        onClick={onClick}
+        className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl border border-transparent px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52] transition-shadow hover:shadow-[0_4px_14px_rgba(110,120,240,0.18)]"
+        style={{ background: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%) padding-box, linear-gradient(135deg, #cdb8fb, #9fc0fa) border-box' }}
+      >
+        Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
       </button>
     </div>
   )
