@@ -1,8 +1,8 @@
-import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
-import { ConditionBadge, Dots } from '@/components/report/ConditionAnalysis'
+import { Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
@@ -98,58 +98,72 @@ function CompsOverview() {
 /* ---------- the property at a glance ---------- */
 
 /** One column of the open row: label, the figure, one line that gives it context, and where it comes from. */
-function Cell({ label, value, detail, source, big, className }: { label: string; value: React.ReactNode; detail: React.ReactNode; source: React.ReactNode; big?: boolean; className?: string }) {
+/** One figure: its label, the number, then a line of context and a way to check it. */
+function Figure({ label, value, children }: { label: string; value: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className={cn('flex min-w-0 flex-col py-4 lg:[@media(max-height:859px)]:py-3', className)}>
+    <div className="flex min-w-0 flex-col">
       <span className="text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
-      <span className={cn('mt-1.5 flex items-center font-medium tabular-nums text-[#1b2a52]', big ? 'min-h-10 text-[34px] leading-10 tracking-[-0.02em]' : 'min-h-10 text-[24px] leading-8 tracking-[-0.01em]')}>{value}</span>
-      <span className="mt-1.5 text-[14px] leading-5 text-[#3d4357]">{detail}</span>
-      <span className="mt-auto flex items-start gap-1.5 pt-2 text-[12px] leading-4 text-[#8f94a1] lg:[@media(max-height:859px)]:hidden">
-        <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
-        <span>{source}</span>
-      </span>
+      <span className="mt-1 text-[32px] font-medium leading-10 tracking-[-0.02em] tabular-nums text-[#1b2a52]">{value}</span>
+      <div className="mt-1.5 flex flex-col gap-1">{children}</div>
     </div>
   )
 }
 
+const GROUP = 'text-[13px] font-semibold uppercase leading-4 tracking-[0.08em] text-[#8f94a1]'
+const NOTE = 'flex items-start gap-1.5 text-[12px] leading-4 text-[#8f94a1]'
+const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 text-[var(--blue)] hover:underline'
+
+/** The property at a glance, in two groups: what it's worth (as-is, and in the condition that sells best nearby), and
+ *  how much more the lot allows. No card: hairlines above and below, a hairline between the groups. */
 function Glance() {
+  const navigate = useNavigate()
   const similar = COMPS.filter((c) => c.kind !== 'arv').length
-  const line = '@min-[760px]:border-l @min-[760px]:border-[#e3e7ef] @min-[760px]:pl-7'
+  const top = COMPS.filter((c) => c.kind === 'arv').length
+  const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`
+  const living = Number(String(HOME_FACTS.sqft).replace(/,/g, ''))
   return (
-    // no card: hairlines above and below; the as-is value larger on the left as the anchor.
-    // each figure carries one line of context (the condition that sells best, the floor area the lot allows) and its source
-    <div className="grid grid-cols-2 gap-x-5 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] @min-[760px]:gap-x-7">
-      <Cell
-        big
-        label="Estimated as-is value"
-        value={usd(AS_IS)}
-        detail={<OnlineSourcesLink />}
-        source={`Based on ${similar} nearby sales in similar condition`}
-        className="col-span-2 border-b border-[#e3e7ef] @min-[760px]:col-span-1 @min-[760px]:border-b-0"
-      />
-      <Cell
-        label="Home condition"
-        value={<ConditionBadge level={2} tone="navy" who="Your home" bare />}
-        detail={
-          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-            Best-selling nearby:
-            <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <span className="font-semibold text-[var(--green)]">Great</span>
-              <Dots level={4} tone="teal" size={7} />
+    <div className="grid grid-cols-1 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4 py-5">
+        <span className={GROUP}>Property value</span>
+        <div className="grid grid-cols-2 gap-x-7 gap-y-5">
+          <Figure label="Estimated as-is value" value={m(AS_IS)}>
+            <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
+              Fair condition <Dots level={2} tone="navy" size={8} />
             </span>
+            <span className="text-[14px] leading-5">
+              <OnlineSourcesLink />
+            </span>
+          </Figure>
+          <Figure label="Value in best-selling condition" value={m(ARV)}>
+            <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
+              Great condition <Dots level={4} tone="teal" size={8} />
+            </span>
+            <button onClick={() => navigate('/report/comps?tab=arv')} className={LINK}>
+              View comparable homes <ChevronRight className="size-3.5 shrink-0" />
+            </button>
+          </Figure>
+        </div>
+        <span className={NOTE}>
+          <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+          Based on {similar + top} comparable nearby homes of similar size, and your {HOME.photoCount} photos
+        </span>
+      </div>
+      <div className="flex flex-col gap-4 border-t border-[#e3e7ef] py-5 @min-[760px]:border-t-0 @min-[760px]:border-l @min-[760px]:pl-7">
+        <span className={GROUP}>Development capacity</span>
+        <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
+          {/* what's built today against what the lot allows */}
+          <span className="my-1 flex h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#e3e7ef]">
+            <span className="h-full rounded-full bg-[#7d8db0]" style={{ width: `${(living / ALLOWED) * 100}%` }} />
           </span>
-        }
-        source={`Rated from your ${HOME.photoCount} photos and nearby sales`}
-        className={line}
-      />
-      <Cell label="Home size" value={`${HOME_FACTS.sqft} ft²`} detail={`${HOME_FACTS.beds} beds · ${HOME_FACTS.baths} baths`} source="County record" className={cn(line, 'border-l border-[#e3e7ef] pl-5')} />
-      <Cell
-        label="Lot size"
-        value={`${HOME_FACTS.lot} ft²`}
-        detail={<>Allows up to <span className="font-medium tabular-nums text-[#1b2a52]">{fmt(ALLOWED)} ft²</span> of floor area</>}
-        source="County record · zoning estimate, not confirmed"
-        className={cn(line, 'col-span-2 border-t border-[#e3e7ef] @min-[760px]:col-span-1 @min-[760px]:border-t-0')}
-      />
+          <span className="text-[14px] leading-5 text-[#3d4357]">
+            <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> existing
+          </span>
+        </Figure>
+        <span className={cn(NOTE, 'mt-auto')}>
+          <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+          {HOME_FACTS.lot} ft² lot · zoning estimate
+        </span>
+      </div>
     </div>
   )
 }
