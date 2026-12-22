@@ -1269,7 +1269,7 @@ const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property 
  *  1 a wide tile built like the others: icon, label, one number
  *  2 one scorecard: the overview and the four opportunities as cells of a single card
  *  3 no overview tile: a heading over the tiles, and a back link to the overview from each opportunity */
-const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 1)
+const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 3)
 const TILE_ON = 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]'
 const TILE_OFF = 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]'
 
