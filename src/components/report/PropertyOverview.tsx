@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler, Sparkles } from 'lucide-react'
+import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler, ChevronDown, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -346,6 +346,7 @@ function Viz({ k }: { k: OppKey }) {
 }
 
 function OppList({ open }: { open: (k: OppKey) => void }) {
+  if (OPP_ROW >= 4) return <OppStack open={open} />
   const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
   if (OPP_ROW === 1)
     return (
@@ -362,12 +363,130 @@ function OppList({ open }: { open: (k: OppKey) => void }) {
   return <div className="flex flex-col gap-2 lg:[@media(max-height:859px)]:gap-1.5">{rows}</div>
 }
 
+/** 4–6: one opportunity open at a time with a big picture, the others stacked as slim bars; all four stay above the fold.
+ *  The picture is always drawn at its open size and the bar is a window onto it, so maps never resize. */
+function OppStack({ open }: { open: (k: OppKey) => void }) {
+  const [on, setOn] = useState<OppKey>('improve')
+  if (OPP_ROW === 5) return <OppPreview open={open} on={on} setOn={setOn} />
+  const light = OPP_ROW === 6
+  return (
+    <div className="flex flex-col gap-2">
+      {OPP_NAV.map(({ k, title, cta }) => {
+        const c = CARDS[k]
+        const isOn = k === on
+        if (light)
+          return (
+            <div key={k} className={cn('relative isolate overflow-hidden rounded-2xl border bg-white transition-[height,border-color,box-shadow] duration-500 ease-out', isOn ? 'h-[214px] border-[#d5dae4] shadow-[0_12px_32px_rgba(27,42,82,0.10)] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] border-[#e3e7ef] lg:[@media(max-height:859px)]:h-[50px] hover:border-[#c9d0dc]')}>
+              <span className="absolute inset-y-0 left-0 w-[46%] overflow-hidden">
+                <span className="absolute inset-x-0 top-1/2 h-[252px] -translate-y-1/2">{c.art}</span>
+              </span>
+              {!isOn && (
+                <button onClick={() => setOn(k)} className="absolute inset-0 z-[520] flex items-center gap-4 pl-[calc(46%+20px)] pr-5 text-left">
+                  <span className="flex-1 text-[16px] font-medium text-[#1b2a52]">{title}</span>
+                  <span className="text-[18px] font-medium tabular-nums text-[var(--green)]">{c.metric}</span>
+                  <ChevronDown className="size-4 text-[#8f94a1]" />
+                </button>
+              )}
+              <div className={cn('absolute inset-y-0 right-0 z-[520] flex w-[54%] flex-col justify-center gap-2.5 px-7 transition-opacity duration-300', isOn ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0')}>
+                <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-[#8f94a1]">{c.chip}</span>
+                <span className="text-[22px] font-medium leading-7 text-[#1b2a52]">{title}</span>
+                <span className="flex items-baseline gap-2.5">
+                  <span className="text-[30px] font-medium leading-9 tracking-[-0.01em] tabular-nums text-[var(--green)]">{c.metric}</span>
+                  <span className="text-[14px] text-[#5b5f6e]">{c.label}</span>
+                </span>
+                <span className="hidden max-w-[320px] @min-[860px]:block"><Viz k={k} /></span>
+                <button onClick={() => open(k)} className="group/cta mt-1 flex h-11 w-fit items-center gap-2 rounded-xl bg-[#1b2a52] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#25386b]">
+                  {cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+                </button>
+              </div>
+            </div>
+          )
+        return (
+          <div key={k} className={cn('relative isolate overflow-hidden rounded-2xl bg-[#1b2a52] transition-[height] duration-500 ease-out', isOn ? 'h-[214px] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] lg:[@media(max-height:859px)]:h-[50px]')}>
+            <span className="absolute inset-x-0 top-1/2 -z-10 h-[252px] -translate-y-1/2">{c.art}</span>
+            <span className={cn('pointer-events-none absolute inset-0 z-[500] transition-[background] duration-500', isOn ? 'bg-[linear-gradient(0deg,rgba(12,17,33,0.88)_0%,rgba(12,17,33,0.35)_55%,rgba(12,17,33,0.05)_100%)]' : 'bg-[linear-gradient(90deg,rgba(12,17,33,0.86)_0%,rgba(12,17,33,0.6)_60%,rgba(12,17,33,0.35)_100%)]')} />
+            {!isOn && (
+              <button onClick={() => setOn(k)} className="group absolute inset-0 z-[520] flex items-center gap-4 px-5 text-left">
+                <span className="flex-1 text-[16px] font-medium text-white">{title}</span>
+                <span className="text-[18px] font-medium tabular-nums text-white">{c.metric}</span>
+                <ChevronDown className="size-4 text-white/70 transition-transform group-hover:translate-y-0.5" />
+              </button>
+            )}
+            <div className={cn('absolute inset-0 z-[520] flex flex-col justify-between p-5 transition-opacity duration-300', isOn ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0')}>
+              <span className="w-fit rounded-full bg-black/35 px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur">{c.chip}</span>
+              <div className="flex items-end gap-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <span className="text-[22px] font-medium leading-7 text-white">{title}</span>
+                  <span className="flex w-fit max-w-full items-center gap-5 rounded-xl bg-white/12 px-4 py-2.5 ring-1 ring-inset ring-white/15 backdrop-blur-xl">
+                    <span className="flex flex-col">
+                      <span className="text-[24px] font-medium leading-8 tabular-nums text-white">{c.metric}</span>
+                      <span className="text-[12px] text-white/75">{c.label}</span>
+                    </span>
+                    <span className="hidden min-w-0 border-l border-white/20 pl-5 text-[13px] leading-5 text-white/85 @min-[700px]:block"><Fact k={k} /></span>
+                  </span>
+                </div>
+                <button onClick={() => open(k)} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
+                  {cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 5: the four stacked on the left as choices, the chosen one large on the right. */
+function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey; setOn: (k: OppKey) => void }) {
+  const n = OPP_NAV.find((o) => o.k === on)!
+  const c = CARDS[on]
+  return (
+    <div className="grid h-[392px] grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 lg:[@media(max-height:859px)]:h-[352px]">
+      <div className="grid grid-rows-4 gap-2">
+        {OPP_NAV.map(({ k, title }) => {
+          const isOn = k === on
+          return (
+            <button key={k} onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)} onClick={() => open(k)} className={cn('group flex items-center gap-3 rounded-2xl border px-4 text-left transition-colors', isOn ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc]')}>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn('text-[15px] leading-5', isOn ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{title}</span>
+                <span className={cn('text-[22px] font-medium leading-8 tabular-nums', isOn ? 'text-white' : 'text-[#1b2a52]')}>{CARDS[k].metric}</span>
+              </span>
+              <ArrowRight className={cn('size-4 shrink-0 transition-all', isOn ? 'translate-x-0 text-white opacity-100' : '-translate-x-1 text-[#8f94a1] opacity-0 group-hover:opacity-100')} />
+            </button>
+          )
+        })}
+      </div>
+      <div className="relative isolate overflow-hidden rounded-[22px] bg-[#1b2a52]">
+        {OPP_NAV.map(({ k }) => (
+          <span key={k} className={cn('absolute inset-0 transition-opacity duration-500', k === on ? 'z-[1] opacity-100' : 'opacity-0')}>{CARDS[k].art}</span>
+        ))}
+        <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(0deg,rgba(12,17,33,0.88)_0%,rgba(12,17,33,0.3)_50%,rgba(12,17,33,0)_100%)]" />
+        <span className="absolute left-4 top-4 z-[520] rounded-full bg-black/35 px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur">{c.chip}</span>
+        <div className="absolute inset-x-0 bottom-0 z-[520] flex flex-col gap-3 p-5">
+          <span className="text-[22px] font-medium leading-7 text-white">{n.title}</span>
+          <span className="flex flex-col gap-2 rounded-xl bg-white/12 px-4 py-3 ring-1 ring-inset ring-white/15 backdrop-blur-xl">
+            <span className="flex items-baseline gap-2.5">
+              <span className="text-[26px] font-medium leading-8 tabular-nums text-white">{c.metric}</span>
+              <span className="text-[13px] text-white/75">{c.label}</span>
+            </span>
+            <span className="border-t border-white/15 pt-2 text-[13px] leading-5 text-white/85"><Fact k={on} /></span>
+          </span>
+          <button onClick={() => open(on)} className="group/cta flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
+            {n.cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ---------- the page ---------- */
 
 export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
-    <div className="@container flex flex-col gap-9 pb-24 lg:[@media(max-height:859px)]:gap-6">
+    <div className="@container flex flex-col gap-14 pb-24 lg:[@media(max-height:859px)]:gap-10">
       <div className="flex flex-col gap-3">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">Property overview</h2>
         <Glance />
