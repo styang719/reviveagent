@@ -1,10 +1,11 @@
-import { ArrowRight, Banknote, Check, Gauge, HardHat, LandPlot, PencilRuler, Ruler, Tag } from 'lucide-react'
+import { ArrowRight, Banknote, Check, FileCheck, HardHat, PencilRuler } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
-import { ConditionBadge } from '@/components/report/ConditionAnalysis'
+import { ConditionBadge, Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
+import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -96,73 +97,59 @@ function CompsOverview() {
 
 /* ---------- the property at a glance ---------- */
 
-/** The top stats in three looks, each on its own link:
- *  1 open row: no card; the as-is value set larger as the anchor, the rest beside it between hairlines
- *  2 soft tiles: four borderless tinted tiles, the as-is value filled navy
- *  3 icon cards: four white cards with an icon chip, built like the tiles in the side panel */
-const STATS = Number(import.meta.env.VITE_STATS ?? 1)
-const GLANCE: { k: string; label: string; source: string; icon: typeof Tag }[] = [
-  { k: 'value', label: 'Estimated as-is value', source: 'Revive estimate from recent sales', icon: Tag },
-  { k: 'cond', label: 'Home condition', source: 'Rated from photos and nearby sales', icon: Gauge },
-  { k: 'lot', label: 'Lot size', source: 'County record', icon: LandPlot },
-  { k: 'floor', label: 'Est. maximum floor area', source: 'Zoning estimate, not confirmed', icon: Ruler },
-]
-function glanceValue(k: string) {
-  if (k === 'value') return usd(AS_IS)
-  if (k === 'cond') return <ConditionBadge level={2} tone="navy" who="Your home" bare />
-  if (k === 'lot') return `${HOME_FACTS.lot} ft²`
-  return `${fmt(ALLOWED)} ft²`
+/** One column of the open row: label, the figure, one line that gives it context, and where it comes from. */
+function Cell({ label, value, detail, source, big, className }: { label: string; value: React.ReactNode; detail: React.ReactNode; source: React.ReactNode; big?: boolean; className?: string }) {
+  return (
+    <div className={cn('flex min-w-0 flex-col py-6', className)}>
+      <span className="text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
+      <span className={cn('mt-1.5 flex items-center font-medium tabular-nums text-[#1b2a52]', big ? 'min-h-11 text-[36px] leading-[44px] tracking-[-0.02em]' : 'min-h-11 text-[24px] leading-8 tracking-[-0.01em]')}>{value}</span>
+      <span className="mt-1.5 text-[14px] leading-5 text-[#3d4357]">{detail}</span>
+      <span className="mt-auto flex items-start gap-1.5 pt-3 text-[12px] leading-4 text-[#8f94a1]">
+        <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span>{source}</span>
+      </span>
+    </div>
+  )
 }
 
 function Glance() {
-  if (STATS === 2)
-    return (
-      <div className="grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
-        {GLANCE.map((g) => {
-          const dark = g.k === 'value'
-          return (
-            <div key={g.k} className={cn('flex min-h-[136px] flex-col justify-between gap-4 rounded-2xl p-5', dark ? 'bg-[#1b2a52] text-white' : 'bg-[#f4f6f9]')}>
-              <span className={cn('text-[14px] leading-5', dark ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{g.label}</span>
-              <span className="flex flex-col gap-1">
-                <span className={cn('flex min-h-9 items-center text-[28px] font-medium leading-9 tracking-[-0.015em] tabular-nums', dark ? 'text-white' : 'text-[#1b2a52]')}>{glanceValue(g.k)}</span>
-                <span className={cn('text-[12px] leading-4', dark ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>{g.source}</span>
-              </span>
-            </div>
-          )
-        })}
-      </div>
-    )
-  if (STATS === 3)
-    return (
-      <div className="grid grid-cols-2 gap-3 @min-[760px]:grid-cols-4">
-        {GLANCE.map((g) => {
-          const Icon = g.icon
-          return (
-            <div key={g.k} className="flex flex-col rounded-2xl border border-[#e3e7ef] bg-white p-5">
-              <span className="grid size-9 place-items-center rounded-xl bg-[#eef1f7] text-[#1b2a52]">
-                <Icon className="size-[18px]" strokeWidth={1.75} />
-              </span>
-              <span className="mt-4 text-[14px] leading-5 text-[#5b5f6e]">{g.label}</span>
-              <span className="mt-1 flex min-h-9 items-center text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{glanceValue(g.k)}</span>
-              <span className="mt-1 text-[12px] leading-4 text-[#8f94a1]">{g.source}</span>
-            </div>
-          )
-        })}
-      </div>
-    )
+  const similar = COMPS.filter((c) => c.kind !== 'arv').length
+  const line = '@min-[760px]:border-l @min-[760px]:border-[#e3e7ef] @min-[760px]:pl-7'
   return (
-    // no card: hairlines above and below, the as-is value larger on the left, each source behind a dotted underline
-    <div className="grid grid-cols-2 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-      {GLANCE.map((g, i) => (
-        <div key={g.k} className={cn('flex min-w-0 flex-col justify-center gap-1.5 py-6', i > 0 && '@min-[760px]:border-l @min-[760px]:border-[#e3e7ef] @min-[760px]:pl-7', i % 2 === 1 && 'border-l border-[#e3e7ef] pl-5', i >= 2 && 'border-t border-[#e3e7ef] @min-[760px]:border-t-0', i === 2 && '@min-[760px]:pl-7')}>
-          <span className="text-[14px] leading-5 text-[#5b5f6e]">
-            <span title={g.source} className="cursor-help underline decoration-[#c9cfdb] decoration-dotted underline-offset-4">
-              {g.label}
+    // no card: hairlines above and below; the as-is value larger on the left as the anchor.
+    // each figure carries one line of context (the condition that sells best, the floor area the lot allows) and its source
+    <div className="grid grid-cols-2 gap-x-5 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] @min-[760px]:gap-x-7">
+      <Cell
+        big
+        label="Estimated as-is value"
+        value={usd(AS_IS)}
+        detail={<OnlineSourcesLink />}
+        source={`Based on ${similar} nearby sales in similar condition`}
+        className="col-span-2 border-b border-[#e3e7ef] @min-[760px]:col-span-1 @min-[760px]:border-b-0"
+      />
+      <Cell
+        label="Home condition"
+        value={<ConditionBadge level={2} tone="navy" who="Your home" bare />}
+        detail={
+          <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+            Best-selling nearby:
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+              <span className="font-semibold text-[var(--green)]">Great</span>
+              <Dots level={4} tone="teal" size={7} />
             </span>
           </span>
-          <span className={cn('flex items-center font-medium tabular-nums text-[#1b2a52]', i === 0 ? 'min-h-11 text-[36px] leading-[44px] tracking-[-0.02em]' : 'min-h-9 text-[22px] leading-8 tracking-[-0.01em]')}>{glanceValue(g.k)}</span>
-        </div>
-      ))}
+        }
+        source={`Rated from your ${HOME.photoCount} photos and nearby sales`}
+        className={line}
+      />
+      <Cell label="Home size" value={`${HOME_FACTS.sqft} ft²`} detail={`${HOME_FACTS.beds} beds · ${HOME_FACTS.baths} baths`} source="County record" className={cn(line, 'border-l border-[#e3e7ef] pl-5')} />
+      <Cell
+        label="Lot size"
+        value={`${HOME_FACTS.lot} ft²`}
+        detail={<>Allows up to <span className="font-medium tabular-nums text-[#1b2a52]">{fmt(ALLOWED)} ft²</span> of floor area</>}
+        source="County record · zoning estimate, not confirmed"
+        className={cn(line, 'col-span-2 border-t border-[#e3e7ef] @min-[760px]:col-span-1 @min-[760px]:border-t-0')}
+      />
     </div>
   )
 }

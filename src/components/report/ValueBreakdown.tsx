@@ -468,3 +468,16 @@ function SourcesDialog({ onClose }: { onClose: () => void }) {
     document.body,
   )
 }
+
+/** The overview's link to the online estimates: a plain blue link that opens the comparison. */
+export function OnlineSourcesLink() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-left font-medium text-[var(--blue)] hover:underline">
+        Compare {SOURCES.length} online estimates <ChevronRight className="size-3.5 shrink-0" />
+      </button>
+      {open && <SourcesDialog onClose={() => setOpen(false)} />}
+    </>
+  )
+}
