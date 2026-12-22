@@ -231,7 +231,7 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
  *  1 list: one card, rows on hairlines; a thumbnail, the name and one fact, the number on the right, an arrow button
  *  2 banners: each row its own picture strip, darkened from the left; the name over it, the number and fact in a frosted box, a white button
  *  3 split cards: separate white cards, the picture bleeding off the left edge, the number leading the text, the way in on the right */
-const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 7)
+const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 10)
 
 function Fact({ k }: { k: OppKey }) {
   const d = CARDS[k].detail
@@ -375,20 +375,20 @@ const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> 
   split: { sub: 'Two lots under SB 9', m: [[Columns2, <><b className="font-semibold text-[#1b2a52]">2 lots</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(PER_LOT)} ft²</b> each</>]] },
 }
 
-function TravelCard({ k, open, wide }: { k: OppKey; open: () => void; wide?: boolean }) {
+function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide?: boolean; four?: boolean }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
   const meta = META[k]
   const [saved, setSaved] = useState(false)
   return (
-    <div className={cn('group flex rounded-[28px] bg-white p-2.5 shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
+    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
       </button>
-      <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : 'px-3 pb-2 pt-5')}>
-        <span className="text-[22px] font-semibold leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
-        <span className="mt-1 text-[15px] leading-6 text-[#8f94a1]">{meta.sub}</span>
-        <span className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-6 text-[#5b5f6e]">
+      <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-4' : 'px-3 pb-2 pt-5')}>
+        <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
+        <span className={cn('mt-1 text-[#8f94a1]', four ? 'min-h-10 text-[14px] leading-5' : 'text-[15px] leading-6')}>{meta.sub}</span>
+        <span className={cn('flex text-[#5b5f6e]', four ? 'mt-3 flex-col gap-1.5 text-[14px] leading-5' : 'mt-4 flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-6')}>
           {meta.m.map(([Icon, t], i) => (
             <span key={i} className="flex items-center gap-2 whitespace-nowrap">
               <Icon className="size-4 shrink-0 text-[#8f94a1]" strokeWidth={1.75} />
@@ -396,11 +396,11 @@ function TravelCard({ k, open, wide }: { k: OppKey; open: () => void; wide?: boo
             </span>
           ))}
         </span>
-        <span className="mt-5 flex items-center gap-2.5">
-          <button onClick={open} className="flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] px-4 text-[15px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
-            {n.cta}
+        <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-4' : 'mt-5')}>
+          <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
+            {four ? <>Explore <ArrowRight className="size-4" /></> : n.cta}
           </button>
-          <button onClick={() => setSaved((v) => !v)} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save for later'} title={saved ? 'Saved' : 'Save for later'} className="grid size-12 shrink-0 place-items-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] transition-colors hover:border-[#c9d0dc]">
+          <button onClick={() => setSaved((v) => !v)} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save for later'} title={saved ? 'Saved' : 'Save for later'} className={cn('grid shrink-0 place-items-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] transition-colors hover:border-[#c9d0dc]', four ? 'size-11' : 'size-12')}>
             <Bookmark className={cn('size-[18px]', saved && 'fill-[#1b2a52]')} strokeWidth={1.75} />
           </button>
         </span>
@@ -441,6 +441,12 @@ function ReviveAside() {
 }
 
 function TravelLayout({ open }: { open: (k: OppKey) => void }) {
+  if (OPP_ROW === 10)
+    return (
+      <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-4">
+        {OPP_NAV.map((o) => <TravelCard key={o.k} k={o.k} four open={() => open(o.k)} />)}
+      </div>
+    )
   const wide = OPP_ROW === 9
   return (
     <div className="grid grid-cols-1 gap-6 @min-[900px]:grid-cols-[minmax(0,1fr)_300px]">
