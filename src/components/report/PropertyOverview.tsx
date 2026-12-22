@@ -375,6 +375,13 @@ const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> 
   split: { sub: 'Two lots under SB 9', m: [[Columns2, <><b className="font-semibold text-[#1b2a52]">2 lots</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(PER_LOT)} ft²</b> each</>]] },
 }
 
+const PAIR: Record<OppKey, [string, string][]> = {
+  improve: [[`+$${(ADDED / 1e6).toFixed(2)}M`, 'Added value'], ['Fair → Great', 'Condition']],
+  expand: [[`+${fmt(EXTRA)} ft²`, 'More space'], [`${fmt(ALLOWED)} ft²`, 'Allowed']],
+  adu: [[`${fmt(ADU_MAX)} ft²`, 'ADU, at most'], [`${HOME_FACTS.lot} ft²`, 'Your lot']],
+  split: [['2 lots', 'After the split'], [`${fmt(PER_LOT)} ft²`, 'Each lot']],
+}
+
 function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide?: boolean; four?: boolean }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
@@ -392,14 +399,26 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-4' : 'px-3 pb-2 pt-5')}>
         <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
         <span className={cn('mt-1 text-[#8f94a1]', four ? 'min-h-10 text-[14px] leading-5' : 'text-[15px] leading-6')}>{meta.sub}</span>
-        <span className={cn('flex text-[#5b5f6e]', four ? 'mt-3 flex-col gap-1.5 text-[14px] leading-5' : 'mt-4 flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-6')}>
-          {meta.m.map(([Icon, t], i) => (
-            <span key={i} className="flex items-center gap-2 whitespace-nowrap">
-              <Icon className="size-4 shrink-0 text-[#8f94a1]" strokeWidth={1.75} />
-              <span>{t}</span>
-            </span>
-          ))}
-        </span>
+        {four ? (
+          // two facts side by side: the number on top, what it means underneath
+          <span className="mt-3 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
+            {PAIR[k].map(([v, l]) => (
+              <span key={l} className="flex min-w-0 flex-col px-2.5">
+                <span className="truncate text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
+                <span className="truncate text-[12px] leading-4 text-[#8f94a1]">{l}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] leading-6 text-[#5b5f6e]">
+            {meta.m.map(([Icon, t], i) => (
+              <span key={i} className="flex items-center gap-2 whitespace-nowrap">
+                <Icon className="size-4 shrink-0 text-[#8f94a1]" strokeWidth={1.75} />
+                <span>{t}</span>
+              </span>
+            ))}
+          </span>
+        )}
         <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-4' : 'mt-5')}>
           <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
             {four ? <>{n.cta} <ArrowRight className="size-4" /></> : n.cta}
