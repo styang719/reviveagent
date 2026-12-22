@@ -470,12 +470,24 @@ function SourcesDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** The overview's link to the online estimates: a plain blue link that opens the comparison. */
-export function OnlineSourcesLink() {
+/** The low and high of the online estimates, as $M. */
+export function OnlineRange() {
+  const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`
+  const v = SOURCES.map((x) => x.value)
+  return (
+    <>
+      {m(Math.min(...v))} – {m(Math.max(...v))}
+    </>
+  )
+}
+
+/** short drops the word online, for narrow spots */
+export function OnlineSourcesLink({ short }: { short?: boolean } = {}) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-left font-medium text-[var(--blue)] hover:underline">
-        Compare {SOURCES.length} online estimates <ChevronRight className="size-3.5 shrink-0" />
+        Compare {SOURCES.length} {short ? '' : 'online '}estimates <ChevronRight className="size-3.5 shrink-0" />
       </button>
       {open && <SourcesDialog onClose={() => setOpen(false)} />}
     </>

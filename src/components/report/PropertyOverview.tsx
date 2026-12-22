@@ -1,11 +1,10 @@
-import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
+import { Fragment, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
-import { Dots } from '@/components/report/ConditionAnalysis'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
-import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
+import { OnlineRange, OnlineSourcesLink } from '@/components/report/ValueBreakdown'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
@@ -109,7 +108,6 @@ function Figure({ label, value, children }: { label: string; value: React.ReactN
   )
 }
 
-const NOTE = 'flex items-start gap-1.5 text-[12px] leading-4 text-[#8f94a1]'
 const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 text-[var(--blue)] hover:underline'
 
 /** The property at a glance, in two groups: what it's worth (as-is, and in the condition that sells best nearby), and
@@ -117,44 +115,62 @@ const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 te
 function Glance() {
   const navigate = useNavigate()
   const [, setParams] = useSearchParams()
-  const similar = COMPS.filter((c) => c.kind !== 'arv').length
-  const top = COMPS.filter((c) => c.kind === 'arv').length
   const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`
-  const living = Number(String(HOME_FACTS.sqft).replace(/,/g, ''))
+  const area = (v: string | number) => Number(String(v).replace(/,/g, ''))
+  const living = area(HOME_FACTS.sqft)
+  const best = COMPS.filter((c) => c.kind === 'arv')
+  const perFt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+  const homeFt = perFt(AS_IS / living)
+  const bestFt = perFt(best.reduce((t, c) => t + (parseFloat(c.price.replace(/[$M]/g, '')) * 1e6) / area(c.sqft), 0) / best.length)
+  const box = 'flex min-w-0 flex-col rounded-[20px] border border-[#e3e7ef] bg-white px-[18px] py-5'
+  const line = 'flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]'
+  const conds = [
+    { word: 'Fair', tone: 'navy', ft: homeFt, tab: 'asis' },
+    { word: 'Great', tone: 'teal', ft: bestFt, tab: 'arv' },
+  ] as const
   return (
-    <div className="grid grid-cols-1 border-y border-[#e3e7ef] @min-[760px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 py-5">
-        <div className="grid grid-cols-2 gap-x-7 gap-y-5">
-          <Figure label="Estimated as-is value" value={m(AS_IS)}>
-            <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
-              Fair condition <Dots level={2} tone="navy" size={8} />
+    // three boxes, each read top to bottom on the same rows: label, figure, a line of context, a link
+    <div className="grid grid-cols-1 gap-3 @min-[760px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className={box}>
+        <Figure label="Estimated as-is value" value={m(AS_IS)}>
+          <span className={line}>
+            <span>
+              Online <span className="font-medium tabular-nums text-[#1b2a52]"><OnlineRange /></span>
             </span>
-            <span className="text-[14px] leading-5">
-              <OnlineSourcesLink />
-            </span>
-          </Figure>
-          <Figure label="Value in best-selling condition" value={m(ARV)}>
-            <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
-              Great condition <Dots level={4} tone="teal" size={8} />
-            </span>
-            <button onClick={() => navigate('/report/comps?tab=arv')} className={LINK}>
-              View comparable homes <ChevronRight className="size-3.5 shrink-0" />
-            </button>
-          </Figure>
-        </div>
-        <span className={NOTE}>
-          <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
-          Based on {similar + top} comparable nearby homes of similar size, and your {HOME.photoCount} photos
-        </span>
+          </span>
+          <span className="text-[14px] leading-5">
+            <OnlineSourcesLink short />
+          </span>
+        </Figure>
       </div>
-      <div className="flex flex-col gap-4 border-t border-[#e3e7ef] py-5 @min-[760px]:border-t-0 @min-[760px]:border-l @min-[760px]:pl-7">
+      {/* condition: the home today against the condition that sells best nearby, each with its price per ft² and the sales behind it.
+          one grid, so each word, its price and its link sit in one column, and every row lines up with the boxes either side */}
+      <div className={box}>
+        <span className="text-[14px] leading-5 text-[#5b5f6e]">Your condition → best-selling</span>
+        <div className="mt-1 grid grid-flow-col grid-rows-[40px_auto_auto] gap-x-3">
+          {conds.map((c, i) => (
+            <Fragment key={c.word}>
+              {i === 1 && <ArrowRight className="row-span-1 size-4 self-center text-[#8f94a1]" aria-hidden />}
+              {i === 1 && <span className="row-span-2" />}
+              <span className={cn('text-[32px] font-medium leading-10 tracking-[-0.02em]', c.tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{c.word}</span>
+              <span className="mt-1.5 text-[14px] leading-5 text-[#3d4357]">
+                <span className="font-medium tabular-nums text-[#1b2a52]">{c.ft}</span> / ft²
+              </span>
+              <button onClick={() => navigate(`/report/comps?tab=${c.tab}`)} className={cn(LINK, 'mt-1')}>
+                View comps <ChevronRight className="size-3.5 shrink-0" />
+              </button>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+      <div className={box}>
         <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
           {/* what's built today against what the lot allows, drawn small beside the figure like the condition dots */}
-          <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
+          <span className={line}>
             <span>
               <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> existing
             </span>
-            <span className="flex h-1.5 w-[72px] overflow-hidden rounded-full bg-[#e3e7ef]" aria-hidden>
+            <span className="flex h-1.5 w-[64px] overflow-hidden rounded-full bg-[#e3e7ef]" aria-hidden>
               <span className="h-full rounded-full bg-[#1b2a52]" style={{ width: `${(living / ALLOWED) * 100}%` }} />
             </span>
           </span>
@@ -162,10 +178,6 @@ function Glance() {
             View build guidelines <ChevronRight className="size-3.5 shrink-0" />
           </button>
         </Figure>
-        <span className={cn(NOTE, 'mt-auto')}>
-          <FileCheck className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden />
-          {HOME_FACTS.lot} ft² lot · zoning estimate
-        </span>
       </div>
     </div>
   )

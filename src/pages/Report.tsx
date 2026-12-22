@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -251,13 +251,21 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
         // with the options in the panel: just the photo; the address and details live in the top bar on desktop.
         // on screens under 700px tall the photo is cropped wider, so the panel still fits
         <div className="flex flex-col gap-3">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className={cn('group relative aspect-video w-full overflow-hidden rounded-2xl', OVERVIEW ? 'lg:[@media(max-height:939px)_and_(min-height:860px)]:aspect-[2/1] lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[7/2] lg:[@media(max-height:699px)]:aspect-[6/1]' : 'lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]')}>
+          <div className="relative">
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className={cn('group relative block aspect-video w-full overflow-hidden rounded-2xl', OVERVIEW ? 'lg:[@media(max-height:939px)_and_(min-height:860px)]:aspect-[2/1] lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[7/2] lg:[@media(max-height:699px)]:aspect-[6/1]' : 'lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]')}>
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
               {photoCount} photos
             </span>
           </button>
+            {/* add photos sits opposite the photo count, outside the photo button so the two stay separate controls */}
+            <label className="absolute bottom-3 left-3 flex cursor-pointer items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-[#25262cb3]">
+              <ImagePlus className="size-3.5" strokeWidth={2} />
+              Add photos
+              <input type="file" accept="image/*" multiple className="sr-only" />
+            </label>
+          </div>
           <h1 className="sr-only lg:not-sr-only lg:hidden">{HOME.address}</h1>
           <div className="flex min-w-0 flex-col gap-1 lg:hidden">
             <p className="text-[22px] font-medium leading-8" aria-hidden>{HOME.address}</p>
