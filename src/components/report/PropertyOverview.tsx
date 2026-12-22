@@ -637,8 +637,8 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Explore property opportunities</h2>
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">Discover what’s possible based on your property and neighborhood.</p>
+          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
+          <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
         </div>
         <OppList open={open} />
       </section>
