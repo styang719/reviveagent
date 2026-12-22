@@ -227,14 +227,18 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
   },
 }
 
-/** A full picture with the name, a frosted box holding the one number and one fact behind it, and the way in below. */
-function OppCard({ k, open }: { k: OppKey; open: () => void }) {
+/** A full picture with the name, a frosted box holding the one number and one fact behind it, and the way in below.
+ *  It fills whatever cell the layout gives it; in a wide cell the box sets the number and the fact side by side. */
+function OppCard({ k, open, className }: { k: OppKey; open: () => void; className?: string }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
   return (
     <button
       onClick={open}
-      className="group relative isolate flex h-[440px] min-w-0 flex-col justify-end overflow-hidden rounded-[22px] bg-[#1b2a52] text-left shadow-[0_1px_2px_rgba(27,42,82,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_36px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50 focus-visible:ring-offset-2"
+      className={cn(
+        '@container group relative isolate flex h-[400px] min-w-0 flex-col justify-end overflow-hidden rounded-[22px] bg-[#1b2a52] text-left shadow-[0_1px_2px_rgba(27,42,82,0.06)] transition-shadow duration-300 hover:shadow-[0_16px_36px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50 focus-visible:ring-offset-2 @min-[560px]:h-full',
+        className,
+      )}
     >
       <span className="absolute inset-0 -z-10">{c.art}</span>
       {/* darkens the lower half so the white text and the frosted box read on any picture */}
@@ -242,10 +246,12 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
       <span className="absolute left-3.5 top-3.5 z-[510] rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">{c.chip}</span>
       <span className="relative z-[510] flex flex-col gap-3 p-4">
         <span className="px-1 text-[20px] font-medium leading-7 text-white">{n.title}</span>
-        <span className="flex flex-col rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-inset ring-white/15 backdrop-blur-xl">
-          <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-white">{c.metric}</span>
-          <span className="text-[13px] leading-5 text-white/75">{c.label}</span>
-          <span className="mt-2.5 flex flex-col gap-0.5 border-t border-white/15 pt-2.5">
+        <span className="flex flex-col gap-2.5 rounded-2xl bg-white/12 px-4 py-3 ring-1 ring-inset ring-white/15 backdrop-blur-xl @min-[460px]:flex-row @min-[460px]:items-end @min-[460px]:justify-between @min-[460px]:gap-6">
+          <span className="flex flex-col">
+            <span className="text-[24px] font-medium leading-8 tracking-[-0.01em] tabular-nums text-white">{c.metric}</span>
+            <span className="text-[13px] leading-5 text-white/75">{c.label}</span>
+          </span>
+          <span className="flex flex-col gap-0.5 border-t border-white/15 pt-2.5 @min-[460px]:border-l @min-[460px]:border-t-0 @min-[460px]:pl-5 @min-[460px]:pt-0">
             <span className="text-[12px] leading-4 text-white/70">{c.detail.k}</span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium leading-5 tabular-nums text-white">
               <span className="inline-flex items-center gap-1">{c.detail.v}</span>
@@ -259,6 +265,43 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
         </span>
       </span>
     </button>
+  )
+}
+
+/** Three ways to lay out the four cards, each on its own link:
+ *  1 bento: improving the home tall on the left, expanding wide on top right, the ADU and the split side by side under it
+ *  2 staggered: two rows, the wide card swapping sides, so no two cards line up into a stiff grid
+ *  3 compact pairs: two per row at a landscape height, the number and the fact side by side in the box */
+const OPP_GRID = Number(import.meta.env.VITE_OPPGRID ?? 1)
+
+function OppGrid({ open }: { open: (k: OppKey) => void }) {
+  const card = (k: OppKey, cls?: string) => <OppCard key={k} k={k} open={() => open(k)} className={cls} />
+  if (OPP_GRID === 2)
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 @min-[560px]:h-[340px] @min-[560px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          {card('improve')}
+          {card('expand')}
+        </div>
+        <div className="grid grid-cols-1 gap-4 @min-[560px]:h-[340px] @min-[560px]:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]">
+          {card('adu')}
+          {card('split')}
+        </div>
+      </div>
+    )
+  if (OPP_GRID === 3)
+    return (
+      <div className="grid grid-cols-1 gap-4 @min-[560px]:auto-rows-[320px] @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))]">
+        {OPP_NAV.map((o) => card(o.k))}
+      </div>
+    )
+  return (
+    <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))] @min-[560px]:grid-rows-[300px_340px_300px] @min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] @min-[900px]:grid-rows-[320px_320px]">
+      {card('improve', '@min-[560px]:col-span-2 @min-[900px]:col-span-1 @min-[900px]:row-span-2')}
+      {card('expand', '@min-[900px]:col-span-2')}
+      {card('adu')}
+      {card('split', '@min-[560px]:col-span-2 @min-[900px]:col-span-1')}
+    </div>
   )
 }
 
@@ -278,11 +321,7 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
           <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Explore property opportunities</h2>
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Discover what’s possible based on your property and neighborhood.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))]">
-          {OPP_NAV.map((o) => (
-            <OppCard key={o.k} k={o.k} open={() => open(o.k)} />
-          ))}
-        </div>
+        <OppGrid open={open} />
       </section>
 
       <section className="flex flex-col gap-4">
