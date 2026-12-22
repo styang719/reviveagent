@@ -1265,48 +1265,78 @@ const SHORT: Record<OvOpp, { t: string; v: string }> = {
 }
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
 
+/** How the overview sits with the tiles, each on its own link:
+ *  1 a wide tile built like the others: icon, label, one number
+ *  2 one scorecard: the overview and the four opportunities as cells of a single card
+ *  3 no overview tile: a heading over the tiles, and a back link to the overview from each opportunity */
+const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 1)
+const TILE_ON = 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]'
+const TILE_OFF = 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]'
+
+function TileBody({ k, on }: { k: OvKey; on: boolean }) {
+  const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
+  const t = k === 'overview' ? 'Property overview' : SHORT[k].t
+  const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
+  return (
+    <>
+      <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg transition-colors', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'bg-[#1b2a52] text-white' : 'bg-[#eef1f7] text-[#1b2a52]')}>
+        <Icon className="size-4" strokeWidth={1.75} />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{t}</span>
+        <span className="truncate text-[18px] font-medium leading-7 tabular-nums text-[#1b2a52]">{v}</span>
+      </span>
+    </>
+  )
+}
+
 function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
   const ov = page === 'overview'
+  const tile = (k: OvKey, cls: string, onCls: string, offCls: string) => (
+    <button
+      key={k}
+      onClick={() => go(k)}
+      aria-current={page === k ? 'page' : undefined}
+      aria-label={k === 'overview' ? 'Property overview' : `${OPP_NAV.find((o) => o.k === k)!.title}: ${OPP_NAV.find((o) => o.k === k)!.metric}`}
+      className={cn('text-left transition-colors duration-200', cls, page === k ? onCls : offCls)}
+    >
+      <TileBody k={k} on={page === k} />
+    </button>
+  )
+  const stack = 'flex flex-col items-start gap-3 p-3.5 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3'
+  const wide = 'flex items-center gap-3 px-3.5 py-3 lg:[@media(max-height:859px)]:py-2'
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
       <nav aria-label="Report pages" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-        <button
-          onClick={() => go('overview')}
-          aria-current={ov ? 'page' : undefined}
-          className={cn(
-            'flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:py-2.5',
-            ov ? 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]',
-          )}
-        >
-          <LayoutGrid className="size-[18px] shrink-0 text-[#1b2a52]" strokeWidth={1.75} />
-          <span className={cn('flex-1 text-[15px] leading-6 text-[#1b2a52]', ov ? 'font-semibold' : 'font-medium')}>Property overview</span>
-        </button>
-        <div className="grid grid-cols-2 gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-          {OPP_NAV.map((o) => {
-            const Icon = NAV_ICONS[o.k]
-            const on = page === o.k
-            return (
-              <button
-                key={o.k}
-                onClick={() => go(o.k)}
-                aria-current={on ? 'page' : undefined}
-                aria-label={`${o.title}: ${o.metric}`}
-                className={cn(
-                  'flex flex-col items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3',
-                  on ? 'border-[#1b2a52] bg-[#f5f7fb] shadow-[inset_0_0_0_1px_#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]',
-                )}
-              >
-                <span className={cn('grid size-8 place-items-center rounded-lg transition-colors lg:[@media(max-height:859px)]:hidden', on ? 'bg-[#1b2a52] text-white' : 'bg-[#eef1f7] text-[#1b2a52]')}>
-                  <Icon className="size-4" strokeWidth={1.75} />
+        {OVTOP === 2 ? (
+          // one card; the open cell tints and its icon fills navy
+          <div className="overflow-hidden rounded-2xl border border-[#e3e7ef]">
+            {tile('overview', cn(wide, 'w-full border-b border-[#e3e7ef]'), 'bg-[#f2f4f9]', 'hover:bg-[#fafbfd]')}
+            <div className="grid grid-cols-2">
+              {OPP_NAV.map((o, n) => tile(o.k, cn(stack, n % 2 === 0 && 'border-r border-[#e3e7ef]', n < 2 && 'border-b border-[#e3e7ef]'), 'bg-[#f2f4f9]', 'hover:bg-[#fafbfd]'))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {OVTOP === 3 ? (
+              ov ? (
+                <span className="px-1 pt-1 lg:[@media(max-height:859px)]:pt-0">
+                  <Overline>Your opportunities</Overline>
                 </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{SHORT[o.k].t}</span>
-                  <span className="truncate text-[18px] font-medium leading-7 tabular-nums text-[#1b2a52]">{SHORT[o.k].v}</span>
-                </span>
-              </button>
-            )
-          })}
-        </div>
+              ) : (
+                <button onClick={() => go('overview')} className="group flex items-center gap-1.5 self-start px-1 py-1 text-[14px] font-medium text-[#1b2a52] hover:underline lg:[@media(max-height:859px)]:py-0">
+                  <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
+                  Property overview
+                </button>
+              )
+            ) : (
+              tile('overview', cn(wide, 'rounded-2xl border'), TILE_ON, TILE_OFF)
+            )}
+            <div className="grid grid-cols-2 gap-2.5 lg:[@media(max-height:859px)]:gap-2">
+              {OPP_NAV.map((o) => tile(o.k, cn(stack, 'rounded-2xl border'), TILE_ON, TILE_OFF))}
+            </div>
+          </>
+        )}
       </nav>
       <PlanInvite onClick={onPlan} />
     </div>
