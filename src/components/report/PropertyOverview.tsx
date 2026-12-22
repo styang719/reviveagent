@@ -278,7 +278,7 @@ export function PropertyOverview({ open }: { open: (k: OppKey) => void }) {
           <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Explore property opportunities</h2>
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Discover what’s possible based on your property and neighborhood.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))] @min-[960px]:grid-cols-[repeat(4,minmax(0,1fr))]">
+        <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-[repeat(2,minmax(0,1fr))]">
           {OPP_NAV.map((o) => (
             <OppCard key={o.k} k={o.k} open={() => open(o.k)} />
           ))}
