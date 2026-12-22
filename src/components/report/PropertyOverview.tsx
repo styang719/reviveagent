@@ -396,12 +396,12 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
           {k === 'improve' ? 'High ROI' : 'Eligible'}
         </span>
       </button>
-      <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-4' : 'px-3 pb-2 pt-5')}>
+      <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-3.5' : 'px-3 pb-2 pt-5')}>
         <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
-        <span className={cn('mt-1 text-[#8f94a1]', four ? 'min-h-10 text-[14px] leading-5' : 'text-[15px] leading-6')}>{meta.sub}</span>
+        <span className={cn('text-[#8f94a1]', four ? 'mt-0.5 min-h-10 text-[14px] leading-5' : 'mt-1 text-[15px] leading-6')}>{meta.sub}</span>
         {four ? (
           // two facts side by side: the number on top, what it means underneath
-          <span className="mt-3 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
+          <span className="mt-2 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
             {PAIR[k].map(([v, l]) => (
               <span key={l} className="flex min-w-0 flex-col px-2.5">
                 <span className="truncate text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
@@ -419,7 +419,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
             ))}
           </span>
         )}
-        <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-4' : 'mt-5')}>
+        <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-3' : 'mt-5')}>
           <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
             {four ? <>{n.cta} <ArrowRight className="size-4" /></> : n.cta}
           </button>
