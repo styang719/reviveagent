@@ -630,8 +630,8 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
  *  2 no card: an open row between hairlines, the four names joined by plus signs, a text link
  *  3 the whole row is the link: a pale grey card, the sparkle, a round arrow on the right */
 const PLAN_BAND = Number(import.meta.env.VITE_PLANBAND ?? 1)
-const TITLE = 'See how these opportunities work together'
-const SUB = 'Explore a recommended plan and customize it to your goals.'
+const TITLE = 'Not sure which opportunities to pursue?'
+const SUB = 'Explore our recommended combination of opportunities and tailor it to your goals.'
 
 function Spark({ className }: { className?: string }) {
   return (
