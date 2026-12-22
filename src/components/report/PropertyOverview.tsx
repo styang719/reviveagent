@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Bookmark, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, Columns2, FileCheck, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -379,7 +379,6 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
   const meta = META[k]
-  const [saved, setSaved] = useState(false)
   return (
     <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
@@ -398,10 +397,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
         </span>
         <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-4' : 'mt-5')}>
           <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
-            {four ? <>Explore <ArrowRight className="size-4" /></> : n.cta}
-          </button>
-          <button onClick={() => setSaved((v) => !v)} aria-pressed={saved} aria-label={saved ? 'Saved' : 'Save for later'} title={saved ? 'Saved' : 'Save for later'} className={cn('grid shrink-0 place-items-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] transition-colors hover:border-[#c9d0dc]', four ? 'size-11' : 'size-12')}>
-            <Bookmark className={cn('size-[18px]', saved && 'fill-[#1b2a52]')} strokeWidth={1.75} />
+            {four ? <>{n.cta} <ArrowRight className="size-4" /></> : n.cta}
           </button>
         </span>
       </div>
