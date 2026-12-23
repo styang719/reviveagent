@@ -1292,15 +1292,15 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
         <ArrowUpRight
-          className="absolute top-3 right-2.5 size-4 text-[#8f94a1] transition-colors duration-200 group-hover:text-white"
+          className="absolute top-3 right-2.5 size-4 text-[#1b2a52] transition-colors duration-200 group-hover:text-white"
           strokeWidth={2}
         />
       )}
       <span className="flex w-full min-w-0 flex-col">
-        <span className={cn('truncate pr-5 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
-        <span className={cn('truncate text-[18px] font-medium leading-7 tabular-nums', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
+        <span className={cn('truncate pr-5 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
+        <span className={cn('truncate text-[18px] font-medium leading-7 tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
         {k !== 'overview' && (
-          <span className={cn('truncate text-[12px] leading-4', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
+          <span className={cn('truncate text-[12px] leading-4', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
         )}
       </span>
     </>
