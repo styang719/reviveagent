@@ -157,84 +157,75 @@ function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; sho
 /** Which filter layout the overview map gets, picked at build time: 1 a rail beside the map, 2 dropdown chips above it. */
 const SALES_FILTER = Number(import.meta.env.VITE_SALES_FILTER ?? 1)
 
-/** A chip that opens a small menu of filter rows; it reads its current choice, and closes on a click outside or Escape. */
-function FilterChip({ label, value, active, children }: { label: string; value: string; active: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const out = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false)
-    }
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', out)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', out)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [open])
+/** One visible on/off pill: navy outline and tick when on, quiet when off, with how many sales it covers. */
+function TogglePill({ on, label, count, swatch, onClick }: { on: boolean; label: string; count: string; swatch?: string; onClick: () => void }) {
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className={cn(
-          'flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] leading-5 transition-colors',
-          open ? 'border-[#1b2a52] bg-white' : active ? 'border-[#1b2a52]/25 bg-[#f4f6f9] hover:border-[#1b2a52]/40' : 'border-[#e3e7ef] bg-white hover:border-[#c9cdd6]',
-        )}
-      >
-        <span className="text-[#5b5f6e]">{label}</span>
-        <span className="font-medium text-[#1b2a52]">{value}</span>
-        <ChevronDown className={cn('size-4 text-[#5b5f6e] transition-transform', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="rp-menu absolute left-0 top-full z-[800] mt-2 flex w-[300px] flex-col rounded-2xl border border-[#e3e7ef] bg-white p-3 shadow-[0_12px_32px_rgba(16,24,40,0.14)]">{children}</div>
+    <button
+      role="checkbox"
+      aria-checked={on}
+      onClick={onClick}
+      className={cn(
+        'flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] leading-5 transition-colors',
+        on ? 'border-[#1b2a52] bg-[#1b2a52]/[0.04] font-medium text-[#1b2a52]' : 'border-[#e3e7ef] bg-white text-[#5b5f6e] hover:border-[#c9cdd6]',
       )}
+    >
+      {on ? <Check className="size-4" strokeWidth={2.5} /> : <span className="size-4 rounded-full border-[1.5px] border-[#c9cdd6]" aria-hidden />}
+      {swatch && <span className={cn('size-2.5 rounded-full', swatch)} aria-hidden />}
+      {label}
+      <span className={cn('tabular-nums', on ? 'text-[#5b5f6e]' : 'text-[#a3a8b5]')}>{count}</span>
+    </button>
+  )
+}
+
+/** Every filter in view as a pill, in two labelled groups; the colour key lives on the map itself. */
+function SalesChips({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
+  const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
+  const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
+  const head = 'shrink-0 text-[12px] @min-[700px]/sales:w-[92px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
+  const short: Record<CondGroup, string> = { similar: 'Similar', preferred: 'Preferred', other: 'Other' }
+  const group = 'flex flex-col gap-2 @min-[700px]/sales:flex-row @min-[700px]/sales:items-center'
+  return (
+    <div className="flex flex-col gap-4 @min-[700px]/sales:gap-2.5">
+      {/* a group's label sits beside its pills when there is room, above them when there is not */}
+      <div className={group}>
+        <span className={head}>Condition</span>
+        <div className="flex flex-wrap gap-2">
+          {COND_ROWS.map((x) => (
+            <TogglePill key={x.k} on={f.cond.has(x.k)} swatch={x.swatch} label={`${short[x.k]} ${x.k === 'similar' ? `(${MINE})` : x.k === 'preferred' ? '(Great+)' : ''}`.trim()} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
+          ))}
+        </div>
+      </div>
+      <div className={group}>
+        <span className={head}>Features</span>
+        <div className="flex flex-wrap gap-2">
+          {FEATURE_ROWS.map((x) => (
+            <TogglePill key={x.k} on={f.feat.has(x.k)} label={x.label} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
+          ))}
+        </div>
+        <span className="flex items-center gap-3 text-[13px] leading-5 @min-[700px]/sales:ml-auto">
+          {!isDefault(f) && (
+            <button onClick={reset} className="font-medium text-[var(--blue)] hover:underline">
+              Reset
+            </button>
+          )}
+          <span className="font-medium text-[#1b2a52]">
+            {shown} {shown === 1 ? 'sale' : 'sales'} shown
+          </span>
+        </span>
+      </div>
     </div>
   )
 }
 
-/** The chips row: two menus on the left; on the right the count and the colour key, since nothing on the map explains them. */
-function SalesChips({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
-  const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
-  const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
-  const condOn = COND_ROWS.filter((x) => f.cond.has(x.k))
-  const featOn = FEATURE_ROWS.filter((x) => f.feat.has(x.k))
-  const short: Record<CondGroup, string> = { similar: 'Similar', preferred: 'Preferred', other: 'Other' }
-  const condValue = condOn.length === 0 ? 'None' : condOn.length === 3 ? 'All' : condOn.map((x) => short[x.k]).join(', ')
-  const featValue = featOn.length === 0 ? 'Main home only' : featOn.length === 1 ? featOn[0].label.replace('With an ', '').replace('With a ', '') : `${featOn.length} selected`
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <FilterChip label="Condition" value={condValue} active={!(condOn.length === 2 && f.cond.has('similar') && f.cond.has('preferred'))}>
-          {COND_ROWS.map((x) => (
-            <FilterRow key={x.k} checked={f.cond.has(x.k)} label={x.label} hint={x.hint} swatch={x.swatch} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
-          ))}
-        </FilterChip>
-        <FilterChip label="Features" value={featValue} active={featOn.length > 0}>
-          {FEATURE_ROWS.map((x) => (
-            <FilterRow key={x.k} checked={f.feat.has(x.k)} label={x.label} hint={x.hint} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
-          ))}
-        </FilterChip>
-        {!isDefault(f) && (
-          <button onClick={reset} className="px-2 text-[13px] font-medium text-[var(--blue)] hover:underline">
-            Reset
-          </button>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] leading-5 text-[#5b5f6e]">
-        <span className="font-medium text-[#1b2a52]">
-          {shown} {shown === 1 ? 'sale' : 'sales'}
-        </span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
-        {COND_ROWS.map((x) => (
-          <span key={x.k} className="flex items-center gap-1.5"><span className={cn('size-2.5 rounded-full', x.swatch)} /> {short[x.k]}</span>
-        ))}
-      </div>
-    </div>
-  )
-}
+/** The key that sits on the map: what each marker colour means. */
+const SALES_LEGEND = (
+  <>
+    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
+    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#8f94a1]" /> Similar condition</span>
+    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#058071]" /> Preferred condition</span>
+    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-white ring-[1.5px] ring-inset ring-[#b6b9c3]" /> Other</span>
+  </>
+)
 
 function CompsOverview() {
   const [f, setF] = useState<Filters>(DEFAULT)
@@ -266,7 +257,7 @@ function CompsOverview() {
               home={HOME}
               comps={comps}
               onOpen={comps.length ? () => navigate('/report/comps') : undefined}
-              legend={null}
+              legend={SALES_FILTER === 2 ? SALES_LEGEND : null}
               className={SALES_FILTER === 2 ? 'h-[440px]' : 'h-[400px] @min-[760px]/sales:h-[440px]'}
             />
             {comps.length === 0 && (
