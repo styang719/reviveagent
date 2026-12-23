@@ -1268,7 +1268,7 @@ const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
 const SHORT: Record<OvOpp, { t: string; v: string; sub: string }> = {
   improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'More value in your home' },
   expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live' },
-  adu: { t: 'Add an ADU', v: `Up to ${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space for family or rent' },
+  adu: { t: 'Add an ADU', v: `Up to ${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent' },
   split: { t: 'Split your lot', v: '2 potential lots', sub: 'Room for another home' },
 }
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
