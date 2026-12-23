@@ -1266,10 +1266,10 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
  *  3 steps: the report as five numbered parts, with the parts already read ticked */
 const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
 const SHORT: Record<OvOpp, { t: string; v: string; sub: string }> = {
-  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'Value you could add' },
-  expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'Possible extra space' },
-  adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Largest size allowed' },
-  split: { t: 'Split your lot', v: '2 lots', sub: 'Possible under SB 9' },
+  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'More value in your home' },
+  expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live' },
+  adu: { t: 'Add an ADU', v: `Up to ${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space for family or rent' },
+  split: { t: 'Split your lot', v: '2 potential lots', sub: 'Room for another home' },
 }
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
 
@@ -1298,9 +1298,9 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       )}
       <span className="flex w-full min-w-0 flex-col">
         <span className={cn('truncate pr-5 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
-        <span className={cn('truncate text-[18px] font-medium leading-7 tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
+        <span className={cn('truncate text-[18px] font-medium leading-7 tracking-[-0.02em] tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
         {k !== 'overview' && (
-          <span className={cn('truncate text-[12px] leading-4', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
+          <span className={cn('text-[12px] leading-4 tracking-[-0.01em]', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
         )}
       </span>
     </>
@@ -1320,7 +1320,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
       <TileBody k={k} on={page === k} />
     </button>
   )
-  const stack = 'flex flex-col items-start gap-3 px-3 py-3.5 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3'
+  const stack = 'flex flex-col items-start gap-3 px-2.5 py-3.5 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3'
   const wide = 'flex items-center gap-3 px-3.5 py-3 lg:[@media(max-height:859px)]:py-2'
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
