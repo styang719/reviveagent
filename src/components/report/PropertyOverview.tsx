@@ -121,7 +121,7 @@ const BY_CONDITION = [
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
 /** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
-const GRAPH = 'h-[128px] w-[104px] shrink-0'
+const GRAPH = 'h-[148px] w-[112px] shrink-0'
 
 /** Bars for the five condition grades, their height from what homes in each grade sold for per ft² nearby (measured
  *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
@@ -137,7 +137,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
     <div className={cn(GRAPH, 'flex flex-col')}>
       <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
         {BY_CONDITION.map((b, i) => {
-          const h = Math.round(((b.ft - floor) / (top - floor)) * 82)
+          const h = Math.round(((b.ft - floor) / (top - floor)) * 85)
           return (
             <span
               key={b.word}
@@ -185,15 +185,123 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
   )
 }
 
+// the home's estimated value each year, and the years it sold (illustrative history ending at today's as-is value)
+const HISTORY = [
+  { year: 2016, value: 2_550_000 },
+  { year: 2017, value: 2_700_000 },
+  { year: 2018, value: 2_860_000, sold: true },
+  { year: 2019, value: 2_830_000 },
+  { year: 2020, value: 3_050_000 },
+  { year: 2021, value: 3_260_000 },
+  { year: 2022, value: 3_620_000, sold: true },
+  { year: 2023, value: 3_410_000 },
+  { year: 2024, value: 3_620_000 },
+  { year: 2025, value: 3_780_000 },
+  { year: 2026, value: AS_IS },
+] as const
+
+/** Ten years of the home's value as a line, the sales marked as dots and today at the end. Moving across it shows a
+ *  guide and the year's value (and whether it sold) in a tooltip; the arrow keys step through the years. */
+function ValueHistory() {
+  const [on, setOn] = useState<number | null>(null)
+  const W = 104
+  const H = 104
+  const pad = 7
+  const lo = Math.min(...HISTORY.map((h) => h.value)) * 0.94
+  const hi = Math.max(...HISTORY.map((h) => h.value)) * 1.02
+  const x = (i: number) => pad + (i / (HISTORY.length - 1)) * (W - pad * 2)
+  const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2)
+  const line = HISTORY.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(h.value).toFixed(1)}`).join(' ')
+  const last = HISTORY.length - 1
+  const pick = (clientX: number, el: Element) => {
+    const r = el.getBoundingClientRect()
+    const rel = ((clientX - r.left) / r.width) * W
+    setOn(Math.max(0, Math.min(last, Math.round((rel - pad) / ((W - pad * 2) / last)))))
+  }
+  const h = on === null ? null : HISTORY[on]
+  return (
+    <div className={cn(GRAPH, 'flex flex-col')}>
+      <div
+        className="relative flex-1 outline-none"
+        tabIndex={0}
+        role="img"
+        aria-label={`Value history: ${HISTORY.map((p) => `${p.year} ${m2(p.value)}${'sold' in p ? ' (sold)' : ''}`).join(', ')}`}
+        onMouseMove={(e) => pick(e.clientX, e.currentTarget)}
+        onMouseLeave={() => setOn(null)}
+        onFocus={() => setOn(last)}
+        onBlur={() => setOn(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') setOn((i) => Math.max(0, (i ?? last) - 1))
+          if (e.key === 'ArrowRight') setOn((i) => Math.min(last, (i ?? last) + 1))
+        }}
+      >
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3557b7" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#3557b7" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={`${line} L${x(last)},${H} L${x(0)},${H} Z`} fill="url(#value-fill)" />
+          <path d={line} fill="none" stroke="#3557b7" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          {on !== null && <line x1={x(on)} x2={x(on)} y1={0} y2={H} stroke="#c9cfdf" strokeWidth="1" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
+        </svg>
+        {/* dots drawn in HTML so they stay round however the chart is stretched */}
+        {HISTORY.map((p, i) =>
+          'sold' in p || i === last || i === on ? (
+            <span
+              key={p.year}
+              className={cn(
+                'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white',
+                i === on ? 'size-2.5' : 'size-2',
+                i === last ? 'bg-[#3557b7]' : 'sold' in p ? 'bg-[#1b2a52]' : 'bg-[#3557b7]',
+              )}
+              style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(p.value) / H) * 100}%` }}
+            />
+          ) : null,
+        )}
+        {HISTORY.map((p, i) =>
+          'sold' in p && i !== on ? (
+            <span
+              key={`sold-${p.year}`}
+              className="pointer-events-none absolute -translate-x-1/2 text-[10px] font-semibold leading-3 text-[#1b2a52]"
+              style={{ left: `${(x(i) / W) * 100}%`, bottom: `calc(${100 - (y(p.value) / H) * 100}% + 7px)` }}
+            >
+              Sold
+            </span>
+          ) : null,
+        )}
+        {h && on !== null && (
+          <span
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]"
+            style={{ left: `${Math.min(Math.max((x(on) / W) * 100, 18), 82)}%`, bottom: `calc(${100 - (y(h.value) / H) * 100}% + 10px)` }}
+          >
+            <span className="block text-[12px] leading-4 text-white/75">
+              {h.year}
+              {'sold' in h ? ' · Sold' : on === last ? ' · Today' : ''}
+            </span>
+            <span className="block text-[13px] font-semibold leading-4 tabular-nums">{m2(h.value)}</span>
+          </span>
+        )}
+      </div>
+      <span className="mt-1.5 flex justify-between text-[11px] leading-4 text-[#8f94a1]">
+        <span>{HISTORY[0].year}</span>
+        <span>Now</span>
+      </span>
+    </div>
+  )
+}
+const m2 = (n: number) => `$${(n / 1e6).toFixed(2)}M`
+
 /** A thin ring filled to the share of the allowed floor area already built, with the percent in the middle. */
 function Ring({ share }: { share: number }) {
-  const r = 48
+  const r = 53
   const len = 2 * Math.PI * r
   return (
     <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(share * 100)}% of the allowed floor area is built`}>
-      <svg viewBox="0 0 104 104" className="absolute top-1/2 left-0 size-[104px] -translate-y-1/2 -rotate-90">
-        <circle cx="52" cy="52" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
-        <circle cx="52" cy="52" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
+      <svg viewBox="0 0 112 112" className="absolute top-1/2 left-0 size-[112px] -translate-y-1/2 -rotate-90">
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
       </svg>
       <span className="flex flex-col items-center leading-none">
         <span className="text-[20px] font-semibold tabular-nums text-[#1b2a52]">{Math.round(share * 100)}%</span>
@@ -208,8 +316,8 @@ function Ring({ share }: { share: number }) {
  *  narrow for both side by side, the graph drops below. */
 function Stat({ label, value, line, link, graph }: { label: string; value: React.ReactNode; line: React.ReactNode; link: React.ReactNode; graph: React.ReactNode }) {
   return (
-    <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-4 py-4">
-      <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2.5">
+    <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-3.5 py-4">
+      <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2">
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
           <span className="mt-1 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
@@ -248,7 +356,7 @@ function Glance() {
             <OnlineSourcesLink short />
           </span>
         }
-        graph={<ConditionBars />}
+        graph={<ValueHistory />}
       />
       <Stat
         label="Your home condition"
