@@ -120,61 +120,80 @@ const BY_CONDITION = [
 ] as const
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
-/** Every graph in the boxes takes this square, so the three line up. */
-const GRAPH = 'size-[100px] shrink-0'
+/** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
+const GRAPH = 'h-[128px] w-[104px] shrink-0'
 
-/** Bars for the five condition grades, their height from what each sold for per ft² (measured from a floor, so the gaps
- *  read). One grade is highlighted for the box; hovering or focusing a bar names it and its price in a tooltip. */
-function ConditionBars({ active, tone, callout }: { active: number; tone: 'navy' | 'teal'; callout?: number }) {
+/** Bars for the five condition grades, their height from what homes in each grade sold for per ft² nearby (measured
+ *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
+ *  "Best seller" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
+ *  price in a tooltip. */
+function ConditionBars({ mark }: { mark?: 'best' }) {
   const [hover, setHover] = useState<number | null>(null)
   const floor = BY_CONDITION[0].ft * 0.75
   const top = Math.max(...BY_CONDITION.map((b) => b.ft))
+  const you = 1
+  const best = mark === 'best' ? 3 : -1
   return (
-    <div className={cn(GRAPH, 'relative flex items-end gap-1.5')} onMouseLeave={() => setHover(null)}>
-      {BY_CONDITION.map((b, i) => (
-        <span
-          key={b.word}
-          tabIndex={0}
-          role="img"
-          aria-label={`${b.word} condition: ${ftText(b.ft)}`}
-          onMouseEnter={() => setHover(i)}
-          onFocus={() => setHover(i)}
-          onBlur={() => setHover(null)}
-          className="relative flex h-full flex-1 items-end outline-none"
-        >
-          <span
-            className={cn(
-              'w-full rounded-[5px] transition-colors duration-200',
-              i === active ? (tone === 'teal' ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : i === callout ? (i === hover ? 'bg-[#a9dbd2]' : 'bg-[#cfe9e4]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
-            )}
-            style={{ height: `${Math.round(((b.ft - floor) / (top - floor)) * 100)}%` }}
-          />
-          {i === callout && i !== hover && (
-            <span className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#dff1ed] px-2 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap text-[#0b4f47]" style={{ bottom: `calc(${Math.round(((b.ft - floor) / (top - floor)) * 100)}% + 4px)` }}>
-              Best seller
+    <div className={cn(GRAPH, 'flex flex-col')}>
+      <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
+        {BY_CONDITION.map((b, i) => {
+          const h = Math.round(((b.ft - floor) / (top - floor)) * 82)
+          return (
+            <span
+              key={b.word}
+              tabIndex={0}
+              role="img"
+              aria-label={`${b.word} condition: ${ftText(b.ft)}${i === you ? ', your home' : ''}${i === best ? ', sells best nearby' : ''}`}
+              onMouseEnter={() => setHover(i)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+              className="relative flex h-full flex-1 items-end outline-none"
+            >
+              <span
+                className={cn(
+                  'w-full rounded-[5px] transition-colors duration-200',
+                  i === you ? 'bg-[#1b2a52]' : i === best ? (i === hover ? 'bg-[#0a6b5f]' : 'bg-[var(--green)]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+                )}
+                style={{ height: `${h}%` }}
+              />
+              {(i === you || i === best) && i !== hover && (
+                <span
+                  className={cn('pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#1b2a52]')}
+                  style={{ bottom: `calc(${h}% + 2px)` }}
+                >
+                  {i === best ? 'Best' : 'You'}
+                </span>
+              )}
+              {i === hover && (
+                <span
+                  className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]"
+                  style={{ bottom: `calc(${h}% + 6px)` }}
+                >
+                  <span className="block text-[12px] leading-4 text-white/75">
+                    {b.word}
+                    {i === you ? ' · your home' : i === best ? ' · sells best' : ''}
+                  </span>
+                  <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
+                </span>
+              )}
             </span>
-          )}
-          {i === hover && (
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]">
-              <span className="block text-[12px] leading-4 text-white/75">{b.word}</span>
-              <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
-            </span>
-          )}
-        </span>
-      ))}
+          )
+        })}
+      </div>
+      <span className="mt-1.5 text-center text-[11px] leading-4 whitespace-nowrap text-[#8f94a1]">$/ft² by condition</span>
     </div>
   )
 }
 
 /** A thin ring filled to the share of the allowed floor area already built, with the percent in the middle. */
 function Ring({ share }: { share: number }) {
-  const r = 46
+  const r = 48
   const len = 2 * Math.PI * r
   return (
     <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(share * 100)}% of the allowed floor area is built`}>
-      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
+      <svg viewBox="0 0 104 104" className="absolute top-1/2 left-0 size-[104px] -translate-y-1/2 -rotate-90">
+        <circle cx="52" cy="52" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
+        <circle cx="52" cy="52" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
       </svg>
       <span className="flex flex-col items-center leading-none">
         <span className="text-[20px] font-semibold tabular-nums text-[#1b2a52]">{Math.round(share * 100)}%</span>
@@ -184,25 +203,16 @@ function Ring({ share }: { share: number }) {
   )
 }
 
-/** One stat box: the label across the top, then the figure, a line of context and a link on the left, the graph on the
- *  right. Every box uses the same rows and the same graph square, so all three line up. Where the box is too narrow for
- *  both side by side, the graph drops below. */
-function Stat({ label, short, value, line, link, graph }: { label: string; short?: string; value: React.ReactNode; line: React.ReactNode; link: React.ReactNode; graph: React.ReactNode }) {
+/** One stat box: the label, figure, a line of context and a link on the left, the graph on the right, centred
+ *  vertically. Every box uses the same rows and the same graph space, so all three line up. Where the box is too
+ *  narrow for both side by side, the graph drops below. */
+function Stat({ label, value, line, link, graph }: { label: string; value: React.ReactNode; line: React.ReactNode; link: React.ReactNode; graph: React.ReactNode }) {
   return (
-    <div className="@container/box flex min-w-0 flex-col rounded-[20px] border border-[#e3e7ef] bg-white px-[18px] py-5">
-      <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">
-        {short ? (
-          <>
-            <span className="@min-[280px]/box:hidden">{short}</span>
-            <span className="hidden @min-[280px]/box:inline">{label}</span>
-          </>
-        ) : (
-          label
-        )}
-      </span>
-      <div className="mt-1 flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-start @min-[300px]/box:justify-between @min-[300px]/box:gap-3">
+    <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-4 py-4">
+      <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2.5">
         <div className="flex min-w-0 flex-col">
-          <span className="text-[32px] font-medium leading-10 tracking-[-0.02em] tabular-nums text-[#1b2a52]">{value}</span>
+          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
+          <span className="mt-1 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
           <div className="mt-1.5 flex flex-col gap-1">
             <span className="flex items-center gap-2 text-[14px] leading-5 whitespace-nowrap text-[#3d4357]">{line}</span>
             {link}
@@ -223,14 +233,22 @@ function Glance() {
     <div className="grid grid-cols-1 gap-3 @min-[760px]:grid-cols-3">
       <Stat
         label="Estimated as-is value"
-        value={m(AS_IS)}
-        line={<>Fair condition · {ftText(FAIR_FT)}</>}
+        value={
+          // price per ft² beside the value, on its baseline
+          <span className="flex items-baseline gap-2">
+            {m(AS_IS)}
+            <span className="text-[13px] font-normal leading-5 tracking-normal text-[#5b5f6e]">
+              <span className="font-medium text-[#1b2a52]">${Math.round(FAIR_FT).toLocaleString('en-US')}</span>/ft²
+            </span>
+          </span>
+        }
+        line={<span>{HOME.photoCount} photos and nearby sales</span>}
         link={
           <span className="text-[14px] leading-5">
             <OnlineSourcesLink short />
           </span>
         }
-        graph={<ConditionBars active={1} tone="navy" />}
+        graph={<ConditionBars />}
       />
       <Stat
         label="Your home condition"
@@ -239,17 +257,13 @@ function Glance() {
             Fair <Dots level={2} tone="navy" size={9} />
           </span>
         }
-        line={
-          <span>
-            Best seller: <span className="font-medium text-[var(--green)]">Great</span> · {ftText(GREAT_FT)}
-          </span>
-        }
+        line={<span>Livable, with dated finishes</span>}
         link={
           <button onClick={() => navigate('/report/comps?tab=arv')} className={cn(LINK, 'whitespace-nowrap')}>
             View best-selling comps <ChevronRight className="size-3.5 shrink-0" />
           </button>
         }
-        graph={<ConditionBars active={1} tone="navy" callout={3} />}
+        graph={<ConditionBars mark="best" />}
       />
       <Stat
         label="Estimated max. floor area"
