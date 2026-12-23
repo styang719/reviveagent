@@ -721,10 +721,10 @@ const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> 
 }
 
 const PAIR: Record<OppKey, [string, string][]> = {
-  improve: [[`+$${(ADDED / 1e6).toFixed(2)}M`, 'Added value'], ['Fair → Great', 'Condition']],
-  expand: [[`+${fmt(EXTRA)} ft²`, 'More space'], [`${fmt(ALLOWED)} ft²`, 'Allowed']],
-  adu: [[`${fmt(ADU_MAX)} ft²`, 'ADU, at most'], [`${HOME_FACTS.lot} ft²`, 'Your lot']],
-  split: [['2 lots', 'After the split'], [`${fmt(PER_LOT)} ft²`, 'Each lot']],
+  improve: [[`+$${(ADDED / 1e6).toFixed(2)}M`, 'Est. added value'], ['Fair → Great', 'Condition']],
+  expand: [[`+${fmt(EXTRA)} ft²`, 'Potential added space'], [`${fmt(ALLOWED)} ft²`, 'Est. max. floor area']],
+  adu: [[`${fmt(ADU_MAX)} ft²`, 'Est. max. ADU size'], [`${HOME_FACTS.lot} ft²`, 'Your lot size']],
+  split: [['2 lots', 'Potential configuration'], [`${fmt(PER_LOT)} ft²`, 'Per lot, if split equally']],
 }
 
 function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide?: boolean; four?: boolean }) {
@@ -753,7 +753,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
             {PAIR[k].map(([v, l]) => (
               <span key={l} className="flex min-w-0 flex-col px-2.5">
                 <span className="truncate text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
-                <span className="truncate text-[12px] leading-4 text-[#8f94a1]">{l}</span>
+                <span className="text-[12px] leading-4 text-[#8f94a1]">{l}</span>
               </span>
             ))}
           </span>
