@@ -1292,7 +1292,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
         <ArrowUpRight
-          className="absolute top-3 right-2.5 size-4 text-[#1b2a52] transition-colors duration-200 group-hover:text-white"
+          className="absolute top-4 right-2.5 size-4 text-[#1b2a52] lg:[@media(max-height:859px)]:top-3.5 transition-colors duration-200 group-hover:text-white"
           strokeWidth={2}
         />
       )}
