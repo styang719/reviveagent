@@ -8,6 +8,20 @@ const POINTS = [
   { title: 'Make the investment possible', text: 'Flexible funding and payment options, including the ability to defer costs.' },
 ]
 
+// the overview page's close: the same block, its own words and the whole path from advice to funding
+const OVERVIEW_NOTE = {
+  title: 'From property potential to a plan that works for you',
+  intro: 'Whether you’re planning to stay, sell, or generate rental income, Revive helps you evaluate your options and bring the right opportunities to life.',
+  cta: 'Talk to a property advisor',
+  note: 'No cost. No commitment.',
+  points: [
+    { title: 'Expert guidance', text: 'Evaluate opportunities based on your property, goals, and local market.' },
+    { title: 'Design & planning', text: 'Develop a clear plan with realistic costs, scope, and timelines.' },
+    { title: 'Project execution', text: 'Get support with permits, licensed contractors, and project management.' },
+    { title: 'Flexible funding', text: 'Explore payment and funding options suited to your project.' },
+  ],
+}
+
 type Step = { title: string; text: string }
 
 // version B: each tab closes with the road ahead for that kind of project, the team's part written into each step
@@ -63,7 +77,7 @@ function Timeline({ steps }: { steps: Step[] }) {
 
 /** A quiet close to the report: what the team does, and an open door to talk when the owner is ready. With `steps`, the
  *  close is specific to that tab, and the help is shown as part of a timeline of what happens next. */
-export function ReadyNote({ steps }: { steps?: 'home' | 'land' }) {
+export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overview?: boolean }) {
   const talk = () => window.dispatchEvent(new Event('revive:help'))
   const path = steps ? PATHS[steps] : null
   if (path) {
@@ -98,6 +112,15 @@ export function ReadyNote({ steps }: { steps?: 'home' | 'land' }) {
       </div>
     )
   }
+  const copy = overview
+    ? OVERVIEW_NOTE
+    : {
+        title: 'Explore your next steps',
+        intro: 'Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.',
+        cta: 'Let’s talk about your home',
+        note: 'No cost and no commitment.',
+        points: POINTS,
+      }
   return (
     <div className="relative isolate grid grid-cols-1 gap-8 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @min-[960px]:gap-14">
       {/* the Revive mark as a faint watermark, bleeding off the corner */}
@@ -110,26 +133,24 @@ export function ReadyNote({ steps }: { steps?: 'home' | 'land' }) {
       {/* the message and button, centred against the list beside it */}
       <div className="flex flex-col gap-7 @min-[960px]:justify-center">
         <div className="flex flex-col gap-4">
-          <h2 className="text-[24px] font-medium leading-8">Explore your next steps</h2>
-          <p className="text-[15px] leading-6 text-white/75">
-            Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.
-          </p>
+          <h2 className="text-[24px] font-medium leading-8">{copy.title}</h2>
+          <p className="text-[15px] leading-6 text-white/75">{copy.intro}</p>
         </div>
         <div className="flex flex-col gap-3">
           <button
             onClick={talk}
             className="group flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
           >
-            Let’s talk about your home <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </button>
-          <span className="text-[13px] text-white/55">No cost and no commitment.</span>
+          <span className="text-[13px] text-white/55">{copy.note}</span>
         </div>
       </div>
       <div className="flex flex-col gap-4 @min-[960px]:border-l @min-[960px]:border-white/15 @min-[960px]:pl-14">
         <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">How we can help</span>
         <ul className="flex flex-col">
-          {POINTS.map((p, i) => (
-            <li key={p.title} className={`flex flex-col gap-1 py-4 ${i ? 'border-t border-white/10' : 'pt-0'} ${i === POINTS.length - 1 ? 'pb-0' : ''}`}>
+          {copy.points.map((p, i) => (
+            <li key={p.title} className={`flex flex-col gap-1 py-4 ${i ? 'border-t border-white/10' : 'pt-0'} ${i === copy.points.length - 1 ? 'pb-0' : ''}`}>
               <span className="text-[16px] font-semibold leading-6">{p.title}</span>
               <span className="text-[14px] leading-[22px] text-white/70">{p.text}</span>
             </li>
