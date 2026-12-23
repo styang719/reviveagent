@@ -152,13 +152,13 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               <span
                 className={cn(
                   'w-full rounded-[5px] transition-colors duration-200',
-                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#06695d]' : 'bg-[#2fa494]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#046a5e]' : 'bg-[var(--green)]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
                 style={{ height: `${h}%` }}
               />
               {(i === you || i === best) && i !== hover && (
                 <span
-                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap', i === best ? 'text-[#1d8f80]' : 'text-[#0b4f47]')}
+                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]')}
                   style={{ bottom: `calc(${h}% + 2px)` }}
                 >
                   {i === best ? <>Sells<br />best</> : 'You'}
@@ -285,10 +285,7 @@ function ValueHistory() {
           </span>
         )}
       </div>
-      <span className="mt-1.5 flex justify-between text-[11px] leading-4 text-[#8f94a1]">
-        <span>{HISTORY[0].year}</span>
-        <span>Now</span>
-      </span>
+      <span className="mt-1.5 text-center text-[11px] leading-4 whitespace-nowrap text-[#8f94a1]">10-year value history</span>
     </div>
   )
 }
