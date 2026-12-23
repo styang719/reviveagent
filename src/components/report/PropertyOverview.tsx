@@ -715,7 +715,7 @@ function OppList({ open }: { open: (k: OppKey) => void }) {
  *  8: two cards per row, photo on top.   9: one per row, photo on the left. */
 const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> = {
   improve: { sub: 'Update finishes to match top sales', m: [[Tag, <><b className="font-semibold text-[#1b2a52]">+{usd(ADDED)}</b> value</>], [Gauge, <>Fair → <b className="font-semibold text-[#1b2a52]">Great</b></>]] },
-  expand: { sub: 'Add space, up to what zoning allows', m: [[Scaling, <><b className="font-semibold text-[#1b2a52]">+{fmt(EXTRA)} ft²</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(ALLOWED)} ft²</b> allowed</>]] },
+  expand: { sub: 'Create more space for everyday living', m: [[Scaling, <><b className="font-semibold text-[#1b2a52]">+{fmt(EXTRA)} ft²</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(ALLOWED)} ft²</b> allowed</>]] },
   adu: { sub: 'A separate home in the backyard', m: [[HousePlus, <>up to <b className="font-semibold text-[#1b2a52]">{fmt(ADU_MAX)} ft²</b></>], [LandPlot, <><b className="font-semibold text-[#1b2a52]">{HOME_FACTS.lot} ft²</b> lot</>]] },
   split: { sub: 'Two lots under SB 9', m: [[Columns2, <><b className="font-semibold text-[#1b2a52]">2 lots</b></>], [Ruler, <><b className="font-semibold text-[#1b2a52]">{fmt(PER_LOT)} ft²</b> each</>]] },
 }
