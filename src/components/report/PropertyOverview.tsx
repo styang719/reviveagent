@@ -125,7 +125,7 @@ const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
 
 /** Bars for the five condition grades, their height from what homes in each grade sold for per ft² nearby (measured
  *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
- *  "Top sale" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
+ *  "Sells best" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
  *  price in a tooltip. */
 function ConditionBars({ mark }: { mark?: 'best' }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -143,7 +143,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               key={b.word}
               tabIndex={0}
               role="img"
-              aria-label={`${b.word} condition: ${ftText(b.ft)}${i === you ? ', your home' : ''}${i === best ? ', the top sale nearby' : ''}`}
+              aria-label={`${b.word} condition: ${ftText(b.ft)}${i === you ? ', your home' : ''}${i === best ? ', sells best nearby' : ''}`}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
@@ -158,10 +158,10 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               />
               {(i === you || i === best) && i !== hover && (
                 <span
-                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[#1d8f80]' : 'text-[#0b4f47]')}
+                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap', i === best ? 'text-[#1d8f80]' : 'text-[#0b4f47]')}
                   style={{ bottom: `calc(${h}% + 2px)` }}
                 >
-                  {i === best ? 'Top sale' : 'You'}
+                  {i === best ? <>Sells<br />best</> : 'You'}
                 </span>
               )}
               {i === hover && (
@@ -171,7 +171,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 >
                   <span className="block text-[12px] leading-4 text-white/75">
                     {b.word}
-                    {i === you ? ' · your home' : i === best ? ' · top sale' : ''}
+                    {i === you ? ' · your home' : i === best ? ' · sells best' : ''}
                   </span>
                   <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
                 </span>
