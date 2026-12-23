@@ -94,35 +94,17 @@ const passesCond = (s: Sale, f: Filters) => s.land || f.cond.has(groupOf(s))
 const passesFeat = (s: Sale, f: Filters) => s.features.length === 0 || s.features.some((x) => f.feat.has(x))
 const visible = (f: Filters) => SALES.filter((s) => passesCond(s, f) && passesFeat(s, f))
 
-/** One filter: a navy checkbox, the label with a quiet line under it, and on the right how many sales it covers. */
-function FilterRow({ checked, label, hint, count, swatch, onClick }: { checked: boolean; label: string; hint: string; count: string; swatch?: string; onClick: () => void }) {
-  return (
-    <button role="checkbox" aria-checked={checked} onClick={onClick} className="group/row -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[#f4f6f9]">
-      <span className={cn('mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-colors', checked ? 'border-[#1b2a52] bg-[#1b2a52] text-white' : 'border-[#c9cdd6] bg-white group-hover/row:border-[#9aa1b0]')}>
-        {checked && <Check className="size-3" strokeWidth={3} />}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-[#1b2a52]">
-          {label}
-          {/* the condition rows carry the marker colour they show on the map, so the rail doubles as the legend */}
-          {swatch && <span className={cn('size-2.5 shrink-0 rounded-full', swatch)} aria-hidden />}
-        </span>
-        <span className="text-[12px] leading-4 text-[#8f94a1]">{hint}</span>
-      </span>
-      <span className="pt-0.5 text-[13px] leading-5 tabular-nums text-[#8f94a1]">{count}</span>
-    </button>
-  )
-}
-
 /** The filters, beside the map rather than on it: this home, then two groups, live counts, and a way back to the default. */
 function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
-  const head = 'text-[12px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
-  // what each box covers: a condition row counts its sales under the current features, a feature row its sales under the current conditions
+  const head = 'mb-3 text-[12px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
+  // what each pill covers: a condition pill counts its sales under the current features, a feature pill its sales under the current conditions
   const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
   const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
+  const label: Record<CondGroup, string> = { similar: `Similar (${MINE})`, preferred: 'Preferred (Great+)', other: 'Other' }
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-baseline justify-between gap-3">
+    // beside the map the column is exactly the map's height: count on its top edge, the last pill on its bottom edge
+    <div className="flex flex-col gap-6 @min-[760px]/sales:h-[440px] @min-[760px]/sales:gap-8">
+      <div className="flex h-6 items-center justify-between gap-3">
         <span className="text-[15px] font-semibold leading-6 text-[#1b2a52]">
           {shown} {shown === 1 ? 'sale' : 'sales'} shown
         </span>
@@ -132,23 +114,24 @@ function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; sho
           </button>
         )}
       </div>
-      <span className="-mt-3 flex items-center gap-2 text-[13px] leading-5 text-[#5b5f6e]">
-        <span className="size-2.5 rounded-full bg-[#1b2a52] ring-2 ring-[#dfe3ec]" /> This home, always shown
-      </span>
-      {/* the two groups sit side by side when the rail is above the map, stacked when it is beside it */}
-      <div className="grid gap-5 @min-[560px]/sales:grid-cols-2 @min-[560px]/sales:gap-8 @min-[760px]/sales:grid-cols-1 @min-[760px]/sales:gap-5">
-      <div className="flex flex-col">
-        <span className={cn(head, 'mb-1')}>Home condition</span>
-        {COND_ROWS.map((x) => (
-          <FilterRow key={x.k} checked={f.cond.has(x.k)} label={x.label} hint={x.hint} swatch={x.swatch} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
-        ))}
-      </div>
-      <div className="flex flex-col">
-        <span className={cn(head, 'mb-1')}>Property features</span>
-        {FEATURE_ROWS.map((x) => (
-          <FilterRow key={x.k} checked={f.feat.has(x.k)} label={x.label} hint={x.hint} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
-        ))}
-      </div>
+      {/* the two groups sit side by side when the column is above the map, stacked when it is beside it */}
+      <div className="grid gap-6 @min-[560px]/sales:grid-cols-2 @min-[760px]/sales:flex-1 @min-[760px]/sales:grid-cols-1 @min-[760px]/sales:content-between">
+        <div className="flex flex-col">
+          <span className={head}>Condition</span>
+          <div className="flex flex-col gap-2">
+            {COND_ROWS.map((x) => (
+              <TogglePill key={x.k} block on={f.cond.has(x.k)} swatch={x.swatch} label={label[x.k]} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col">
+          <span className={head}>Features</span>
+          <div className="flex flex-col gap-2">
+            {FEATURE_ROWS.map((x) => (
+              <TogglePill key={x.k} block on={f.feat.has(x.k)} label={x.label} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -158,7 +141,7 @@ function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; sho
 const SALES_FILTER = Number(import.meta.env.VITE_SALES_FILTER ?? 1)
 
 /** One visible on/off pill: navy outline and tick when on, quiet when off, with how many sales it covers. */
-function TogglePill({ on, label, count, swatch, onClick }: { on: boolean; label: string; count: string; swatch?: string; onClick: () => void }) {
+function TogglePill({ on, label, count, swatch, block, onClick }: { on: boolean; label: string; count: string; swatch?: string; block?: boolean; onClick: () => void }) {
   return (
     <button
       role="checkbox"
@@ -166,13 +149,14 @@ function TogglePill({ on, label, count, swatch, onClick }: { on: boolean; label:
       onClick={onClick}
       className={cn(
         'flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] leading-5 transition-colors',
+        block && 'w-full text-left @min-[760px]/sales:h-11',
         on ? 'border-[#1b2a52] bg-[#1b2a52]/[0.04] font-medium text-[#1b2a52]' : 'border-[#e3e7ef] bg-white text-[#5b5f6e] hover:border-[#c9cdd6]',
       )}
     >
       {on ? <Check className="size-4" strokeWidth={2.5} /> : <span className="size-4 rounded-full border-[1.5px] border-[#c9cdd6]" aria-hidden />}
       {swatch && <span className={cn('size-2.5 rounded-full', swatch)} aria-hidden />}
       {label}
-      <span className={cn('tabular-nums', on ? 'text-[#5b5f6e]' : 'text-[#a3a8b5]')}>{count}</span>
+      <span className={cn('tabular-nums', block && 'ml-auto', on ? 'text-[#5b5f6e]' : 'text-[#a3a8b5]')}>{count}</span>
     </button>
   )
 }
@@ -243,11 +227,11 @@ function CompsOverview() {
     <div className="flex flex-col gap-2">
       {/* the rail sits beside the map on wide screens and above it on narrow ones, so the map is never covered */}
       <div className="@container/sales">
-        <div className={cn('flex flex-col', SALES_FILTER === 2 ? 'gap-3' : 'gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-6')}>
+        <div className={cn('flex flex-col', SALES_FILTER === 2 ? 'gap-3' : 'gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-8')}>
           {SALES_FILTER === 2 ? (
             <SalesChips f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
           ) : (
-            <div className="shrink-0 @min-[760px]/sales:w-[264px] @min-[760px]/sales:pt-1">
+            <div className="shrink-0 @min-[760px]/sales:w-[236px]">
               <SalesFilters f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
             </div>
           )}
@@ -257,7 +241,7 @@ function CompsOverview() {
               home={HOME}
               comps={comps}
               onOpen={comps.length ? () => navigate('/report/comps') : undefined}
-              legend={SALES_FILTER === 2 ? SALES_LEGEND : null}
+              legend={SALES_LEGEND}
               className={SALES_FILTER === 2 ? 'h-[440px]' : 'h-[400px] @min-[760px]/sales:h-[440px]'}
             />
             {comps.length === 0 && (
