@@ -1287,7 +1287,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
   return (
     <>
-      <Icon className={cn('size-5 shrink-0', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')} strokeWidth={1.75} />
+      <Icon className={cn('size-5 shrink-0', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
         <ArrowUpRight
