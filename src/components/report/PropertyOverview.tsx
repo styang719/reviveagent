@@ -722,7 +722,7 @@ const META: Record<OppKey, { sub: string; m: [LucideIcon, React.ReactNode][] }> 
 
 const PAIR: Record<OppKey, [string, string][]> = {
   improve: [[`+$${(ADDED / 1e6).toFixed(2)}M`, 'Est. added value'], ['Fair → Great', 'Condition']],
-  expand: [[`+${fmt(EXTRA)} ft²`, 'Potential added space'], [`${fmt(ALLOWED)} ft²`, 'Est. max. floor area']],
+  expand: [[`+${fmt(EXTRA)} ft²`, 'Extra space'], [`${fmt(ALLOWED)} ft²`, 'Est. max. floor area']],
   adu: [[`${fmt(ADU_MAX)} ft²`, 'Est. max. ADU size'], [`${HOME_FACTS.lot} ft²`, 'Your lot size']],
   split: [['2 lots', 'Potential configuration'], [`${fmt(PER_LOT)} ft²`, 'Per lot, if split equally']],
 }
