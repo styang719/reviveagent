@@ -142,26 +142,34 @@ function ConditionChart() {
   const max = Math.max(...BY_CONDITION.map((b) => b.ft))
   const label = on === BEST ? 'Best-selling condition' : on === YOURS ? 'Your condition' : 'Condition'
   return (
-    // the same four rows as the boxes either side (label, price per ft², the condition in words and dots, a link),
-    // then the chart. Hovering or focusing a bar shows that condition in the rows above
-    <div className="@container/chart flex min-w-0 flex-col">
-      <span className="text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
-      <span className="mt-1 flex items-baseline gap-1.5 text-[32px] font-medium leading-10 tracking-[-0.02em] tabular-nums text-[#1b2a52]">
-        ${Math.round(c.ft).toLocaleString('en-US')}
-        <span className="text-[14px] font-normal leading-5 tracking-normal text-[#5b5f6e]">/ ft²</span>
-      </span>
-      <div className="mt-1.5 flex flex-col gap-1">
-        <span className="flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]">
-          {c.word} condition <Dots level={on + 1} tone={on === BEST ? 'teal' : 'navy'} size={8} />
+    // the numbers on the left in the same four rows as the other boxes (label, price per ft², the condition in words and
+    // dots, a link), the bars on the right. Hovering or focusing a bar shows that condition on the left.
+    // where the box is too narrow for both side by side, the bars drop below
+    <div className="flex min-w-0 flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-stretch @min-[300px]/box:justify-between @min-[300px]/box:gap-3">
+      <div className="flex min-w-0 shrink-0 flex-col @min-[300px]/box:w-[136px]">
+        <span className="text-[14px] leading-5 whitespace-nowrap text-[#5b5f6e]">{label}</span>
+        <span className="mt-1 flex items-baseline gap-1.5 text-[32px] font-medium leading-10 tracking-[-0.02em] tabular-nums text-[#1b2a52]">
+          ${Math.round(c.ft).toLocaleString('en-US')}
+          <span className="text-[14px] font-normal leading-5 tracking-normal text-[#5b5f6e]">/ ft²</span>
         </span>
-        <button onClick={() => navigate(`/report/comps?tab=${c.tab}`)} className={LINK}>
-          View comps <ChevronRight className="size-3.5 shrink-0" />
-        </button>
+        <div className="mt-1.5 flex flex-col gap-1">
+          <span className="flex items-center gap-2 text-[14px] leading-5 whitespace-nowrap text-[#3d4357]">
+            <span>
+              {c.word}
+              <span className="@min-[300px]/box:hidden"> condition</span>
+            </span>
+            <Dots level={on + 1} tone={on === BEST ? 'teal' : 'navy'} size={7} />
+          </span>
+          <button onClick={() => navigate(`/report/comps?tab=${c.tab}`)} className={LINK}>
+            View comps <ChevronRight className="size-3.5 shrink-0" />
+          </button>
+        </div>
       </div>
       {/* bars rise with price per ft². The one shown is filled (teal for the best seller, navy otherwise);
           the best seller keeps a light teal and the home's own condition a light navy and a "You" tag, so both always show */}
-      <div className="mt-4 grid grid-cols-5 gap-1.5" onMouseLeave={() => setOn(BEST)}>
-        {BY_CONDITION.map((b, i) => (
+      <div className="grid min-w-0 grid-cols-4 gap-1.5 @min-[300px]/box:max-w-[200px] @min-[300px]/box:flex-1" onMouseLeave={() => setOn(BEST)}>
+        {/* no bar for Poor: no homes in that condition sold nearby */}
+        {BY_CONDITION.map((b, i) => i > 0 && (
           <button
             key={b.word}
             onMouseEnter={() => setOn(i)}
@@ -169,27 +177,20 @@ function ConditionChart() {
             onBlur={() => setOn(BEST)}
             onClick={() => navigate(`/report/comps?tab=${b.tab}`)}
             aria-label={`${b.word}: $${Math.round(b.ft).toLocaleString('en-US')} per ft²`}
-            className="flex min-w-0 flex-col items-stretch"
+            className="flex min-w-0 flex-col items-stretch justify-end"
           >
-            <span className="flex h-[76px] flex-col items-center justify-end gap-1">
-              {i === YOURS && <span className="rounded-full bg-[#eef0f5] px-1.5 text-[11px] font-semibold leading-4 text-[#1b2a52]">You</span>}
+            <span className="flex flex-1 flex-col items-center justify-end gap-1">
+              {i === YOURS && <span className="rounded-full bg-[#eef0f5] px-1 text-[10px] font-semibold leading-4 text-[#1b2a52]">You</span>}
               <span
                 className={cn(
-                  'w-full rounded-[6px] transition-colors duration-200',
+                  'w-full rounded-[5px] transition-colors duration-200',
                   i === on ? (i === BEST ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : i === BEST ? 'bg-[#cfe9e4]' : i === YOURS ? 'bg-[#c9cfdf]' : 'bg-[#eef0f5]',
                 )}
-                style={{ height: `${Math.round((b.ft / max) * 56)}px` }}
+                style={{ height: `${Math.round((b.ft / max) * 60)}px` }}
               />
             </span>
-            <span className={cn('mt-1.5 truncate text-center text-[12px] leading-4', i === on ? 'font-semibold text-[#1b2a52]' : 'text-[#8f94a1]')}>
-              {b.word === 'Excellent' ? (
-                <>
-                  <span className="@min-[300px]/chart:hidden">Exc.</span>
-                  <span className="hidden @min-[300px]/chart:inline">Excellent</span>
-                </>
-              ) : (
-                b.word
-              )}
+            <span className={cn('mt-1 text-center text-[12px] leading-4 whitespace-nowrap', i === on ? 'font-semibold text-[#1b2a52]' : 'text-[#8f94a1]')}>
+              {b.word === 'Excellent' ? 'Exc.' : b.word}
             </span>
           </button>
         ))}
@@ -250,33 +251,36 @@ function Glance() {
           </span>
         </Figure>
       </div>
-      <div className={box}>
+      <div className={cn(box, '@container/box')}>
         <ConditionChart />
       </div>
-      <div className={box}>
-        <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
-          <span className={line}>On your {HOME_FACTS.lot} ft² lot</span>
-          <button onClick={() => setParams((p) => (p.set('lot', 'rules'), p))} className={LINK}>
-            View build guidelines <ChevronRight className="size-3.5 shrink-0" />
-          </button>
-        </Figure>
-        {/* what's built against what the lot allows: the legend on the left, the ring on the right, level with the condition bars */}
-        <div className="mt-4 flex h-[98px] items-center justify-between gap-3">
-          <ul className="flex min-w-0 flex-col gap-2 text-[14px] leading-5 text-[#3d4357]">
-            <li className="flex items-center gap-2">
-              <span className="size-2.5 shrink-0 rounded-full bg-[#1b2a52]" />
+      <div className={cn(box, '@container/box')}>
+        {/* the numbers on the left, the ring on the right; where the box is narrow the ring drops below with a legend */}
+        <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-3">
+          <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
+            <span className={line}>
               <span>
-                <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> built
+                <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> built today
               </span>
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="size-2.5 shrink-0 rounded-full bg-[#dfe3ec]" />
-              <span>
-                <span className="font-medium tabular-nums text-[#1b2a52]">{fmt(ALLOWED - living)} ft²</span> to add
-              </span>
-            </li>
-          </ul>
-          <Ring share={living / ALLOWED} />
+            </span>
+            <button onClick={() => setParams((p) => (p.set('lot', 'rules'), p))} className={LINK}>
+              View build guidelines <ChevronRight className="size-3.5 shrink-0" />
+            </button>
+          </Figure>
+          <div className="flex items-center justify-between gap-3">
+            <ul className="flex min-w-0 flex-col gap-2 text-[14px] leading-5 text-[#3d4357] @min-[300px]/box:hidden">
+              <li className="flex items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full bg-[#1b2a52]" /> Built
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="size-2.5 shrink-0 rounded-full bg-[#dfe3ec]" />
+                <span>
+                  <span className="font-medium tabular-nums text-[#1b2a52]">{fmt(ALLOWED - living)} ft²</span> to add
+                </span>
+              </li>
+            </ul>
+            <Ring share={living / ALLOWED} />
+          </div>
         </div>
       </div>
     </div>
