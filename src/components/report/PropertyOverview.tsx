@@ -154,6 +154,88 @@ function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; sho
   )
 }
 
+/** Which filter layout the overview map gets, picked at build time: 1 a rail beside the map, 2 dropdown chips above it. */
+const SALES_FILTER = Number(import.meta.env.VITE_SALES_FILTER ?? 1)
+
+/** A chip that opens a small menu of filter rows; it reads its current choice, and closes on a click outside or Escape. */
+function FilterChip({ label, value, active, children }: { label: string; value: string; active: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', out)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', out)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={cn(
+          'flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] leading-5 transition-colors',
+          open ? 'border-[#1b2a52] bg-white' : active ? 'border-[#1b2a52]/25 bg-[#f4f6f9] hover:border-[#1b2a52]/40' : 'border-[#e3e7ef] bg-white hover:border-[#c9cdd6]',
+        )}
+      >
+        <span className="text-[#5b5f6e]">{label}</span>
+        <span className="font-medium text-[#1b2a52]">{value}</span>
+        <ChevronDown className={cn('size-4 text-[#5b5f6e] transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <div className="rp-menu absolute left-0 top-full z-[800] mt-2 flex w-[300px] flex-col rounded-2xl border border-[#e3e7ef] bg-white p-3 shadow-[0_12px_32px_rgba(16,24,40,0.14)]">{children}</div>
+      )}
+    </div>
+  )
+}
+
+/** The chips row: two menus on the left; on the right the count and the colour key, since nothing on the map explains them. */
+function SalesChips({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
+  const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
+  const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
+  const condOn = COND_ROWS.filter((x) => f.cond.has(x.k))
+  const featOn = FEATURE_ROWS.filter((x) => f.feat.has(x.k))
+  const short: Record<CondGroup, string> = { similar: 'Similar', preferred: 'Preferred', other: 'Other' }
+  const condValue = condOn.length === 0 ? 'None' : condOn.length === 3 ? 'All' : condOn.map((x) => short[x.k]).join(', ')
+  const featValue = featOn.length === 0 ? 'Main home only' : featOn.length === 1 ? featOn[0].label.replace('With an ', '').replace('With a ', '') : `${featOn.length} selected`
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterChip label="Condition" value={condValue} active={!(condOn.length === 2 && f.cond.has('similar') && f.cond.has('preferred'))}>
+          {COND_ROWS.map((x) => (
+            <FilterRow key={x.k} checked={f.cond.has(x.k)} label={x.label} hint={x.hint} swatch={x.swatch} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
+          ))}
+        </FilterChip>
+        <FilterChip label="Features" value={featValue} active={featOn.length > 0}>
+          {FEATURE_ROWS.map((x) => (
+            <FilterRow key={x.k} checked={f.feat.has(x.k)} label={x.label} hint={x.hint} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
+          ))}
+        </FilterChip>
+        {!isDefault(f) && (
+          <button onClick={reset} className="px-2 text-[13px] font-medium text-[var(--blue)] hover:underline">
+            Reset
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] leading-5 text-[#5b5f6e]">
+        <span className="font-medium text-[#1b2a52]">
+          {shown} {shown === 1 ? 'sale' : 'sales'}
+        </span>
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
+        {COND_ROWS.map((x) => (
+          <span key={x.k} className="flex items-center gap-1.5"><span className={cn('size-2.5 rounded-full', x.swatch)} /> {short[x.k]}</span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function CompsOverview() {
   const [f, setF] = useState<Filters>(DEFAULT)
   const navigate = useNavigate()
@@ -170,10 +252,14 @@ function CompsOverview() {
     <div className="flex flex-col gap-2">
       {/* the rail sits beside the map on wide screens and above it on narrow ones, so the map is never covered */}
       <div className="@container/sales">
-        <div className="flex flex-col gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-6">
-          <div className="shrink-0 @min-[760px]/sales:w-[264px] @min-[760px]/sales:pt-1">
-            <SalesFilters f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
-          </div>
+        <div className={cn('flex flex-col', SALES_FILTER === 2 ? 'gap-3' : 'gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-6')}>
+          {SALES_FILTER === 2 ? (
+            <SalesChips f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
+          ) : (
+            <div className="shrink-0 @min-[760px]/sales:w-[264px] @min-[760px]/sales:pt-1">
+              <SalesFilters f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
+            </div>
+          )}
           <div className="relative min-w-0 flex-1">
             <CompsMap
               key={comps.map((c) => c.address).join()}
@@ -181,7 +267,7 @@ function CompsOverview() {
               comps={comps}
               onOpen={comps.length ? () => navigate('/report/comps') : undefined}
               legend={null}
-              className="h-[400px] @min-[760px]/sales:h-[440px]"
+              className={SALES_FILTER === 2 ? 'h-[440px]' : 'h-[400px] @min-[760px]/sales:h-[440px]'}
             />
             {comps.length === 0 && (
               <div className="pointer-events-none absolute inset-x-0 top-16 z-[450] flex justify-center px-4">
