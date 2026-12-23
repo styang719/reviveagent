@@ -31,8 +31,23 @@ export type MapComp = {
   bearing: number // degrees clockwise from north, to place it on the map
   condition: 'Excellent' | 'Great' | 'Good' | 'Fair' | 'Poor'
   kind?: 'asis' | 'arv' // as-is comps set today's value; ARV (after-repair value) comps set the potential value
-  tone?: 'expand' | 'adu' | 'split' // colours a sale by what was done to it, on the overview map
+  tone?: 'expand' | 'adu' | 'split' | 'other' // colours a sale on the overview map; 'other' is the neutral look for conditions outside the filters' two groups
   photo?: string
+  /** the overview map's preview: what the sale has beyond a main home, and how sure we are of it */
+  facts?: SaleFacts
+}
+
+export type SaleFacts = {
+  /** features beyond a main home, in words ("Larger home", "ADU", "Lot split") */
+  features: string[]
+  /** a land sale: no home on it, so no condition and no price per ft² */
+  land?: boolean
+  /** not a recorded sale: an illustrative example until local records are added */
+  sample?: boolean
+  /** whether price per ft² of the main home means anything (not when the price also buys an ADU) */
+  ppsf?: boolean
+  /** which estimate, if any, uses this sale */
+  usedIn?: string
 }
 
 const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'
@@ -224,7 +239,51 @@ function useReveal(maxMi: number) {
   return still ? maxMi : mi
 }
 
+/** The overview map's preview: condition and features first, then the sale, then where each fact comes from. */
+function SaleCard({ c, f, onClose }: { c: MapComp; f: SaleFacts; onClose: () => void }) {
+  const price = Number(c.price.replace(/[^0-9.]/g, '')) * (c.price.endsWith('M') ? 1e6 : 1)
+  const sqft = Number(c.sqft.replace(/,/g, ''))
+  const head = [f.land ? 'Land sale' : `${c.condition} condition`, ...f.features].join(' · ')
+  return (
+    <div className="relative w-[256px] overflow-hidden rounded-[12px] bg-white shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
+      {c.photo && <img src={c.photo} alt={c.address} className="h-[104px] w-full object-cover" />}
+      <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
+        <X className="size-4" />
+      </button>
+      <div className="flex flex-col p-3 text-left">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[13px] font-medium leading-5 text-[#1b2a52]">{head}</span>
+          <span className="shrink-0 text-[12px] text-[var(--muted)]">{c.distMi} mi</span>
+        </div>
+        <div className="mt-1.5 flex items-baseline justify-between gap-2">
+          <span className="text-[18px] font-semibold leading-6 text-[var(--ink)]">
+            {c.price} <span className="text-[12px] font-normal text-[var(--muted)]">sold price</span>
+          </span>
+          <span className="shrink-0 text-[12px] text-[var(--muted)]">{c.sold}</span>
+        </div>
+        <div className="mt-0.5 text-[14px] leading-5 text-[var(--ink)]">{c.address}</div>
+        <div className="mt-1 text-[13px] leading-5 text-[var(--muted)]">
+          {f.land ? (
+            <>{c.sqft} ft² lot · no home on it</>
+          ) : (
+            <>
+              {c.sqft} ft² main home
+              {f.ppsf && sqft > 0 && <> · ${Math.round(price / sqft).toLocaleString('en-US')}/ft²</>}
+            </>
+          )}
+        </div>
+        {/* where the facts come from: a recorded sale or an example, and that condition is our read of the photos */}
+        <div className="mt-2.5 border-t border-[#eef0f5] pt-2 text-[12px] leading-4 text-[#8f94a1]">
+          {f.sample ? 'Illustrative example, not a recorded sale' : `Recorded sale${f.usedIn ? ` · in your ${f.usedIn}` : ' · for context only'}`}
+          {!f.land && !f.sample && <span className="block">Condition is our read of the listing photos</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
+  if (c.facts) return <SaleCard c={c} f={c.facts} onClose={onClose} />
   const tone = { Excellent: 'bg-[var(--green-soft)] text-[var(--green)]', Great: 'bg-[var(--green-soft)] text-[var(--green)]', Good: 'bg-[var(--blue-soft)] text-[var(--blue)]', Fair: 'bg-[var(--amber-soft)] text-[var(--amber)]', Poor: 'bg-[var(--line-soft)] text-[var(--muted)]' }[c.condition]
   return (
     <div className="relative w-[248px] overflow-hidden rounded-[12px] bg-white shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
@@ -329,13 +388,13 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   const pts = useMemo(() => comps.map((c) => offset(home.lat, home.lng, c.distMi, c.bearing)), [comps, home.lat, home.lng])
   // mirror each comp through the home so the home sits in the middle and zooming keeps it in view
   const bounds = useMemo(
-    () => L.latLngBounds([[home.lat, home.lng], ...pts, ...pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number])]),
+    () => L.latLngBounds(pts.length ? [[home.lat, home.lng], ...pts, ...pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number])] : [offset(home.lat, home.lng, 0.6, 45), offset(home.lat, home.lng, 0.6, 225)]),
     [home.lat, home.lng, pts],
   )
   // room above for the price tags, which sit over each sale's dot
   const FIT = { paddingTopLeft: [32, 64] as L.PointTuple, paddingBottomRight: [32, 36] as L.PointTuple }
   const fit = () => map?.fitBounds(bounds, FIT)
-  const maxMi = useMemo(() => Math.max(...comps.map((c) => c.distMi)) * 1.12, [comps])
+  const maxMi = useMemo(() => Math.max(0.5, ...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
   // clicking a comp opens its card above the dot; the card nudges the map just enough to fit (no zoom)
   const pick = (i: number) => cards && setOpen(open === i ? null : i)
