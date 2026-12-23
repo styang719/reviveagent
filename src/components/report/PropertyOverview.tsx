@@ -113,10 +113,10 @@ const GREAT_FT = perFtOf(COMPS.filter((c) => c.kind === 'arv'))
 // jump from Good to Great, and little more for Excellent (illustrative where no sale sits in that grade)
 const BY_CONDITION = [
   { word: 'Poor', ft: FAIR_FT * 0.86, means: 'Needs major repairs' },
-  { word: 'Fair', ft: FAIR_FT, means: 'Livable, with dated finishes' },
-  { word: 'Good', ft: FAIR_FT * 1.09, means: 'Well kept, a few updates' },
-  { word: 'Great', ft: GREAT_FT, means: 'Updated and move-in ready' },
-  { word: 'Excellent', ft: GREAT_FT * 1.04, means: 'Like new, high-end finishes' },
+  { word: 'Fair', ft: FAIR_FT, means: 'Livable, dated finishes' },
+  { word: 'Good', ft: FAIR_FT * 1.09, means: 'Well kept, few updates' },
+  { word: 'Great', ft: GREAT_FT, means: 'Updated, move-in ready' },
+  { word: 'Excellent', ft: GREAT_FT * 1.04, means: 'Like new, top finishes' },
 ] as const
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
@@ -137,6 +137,10 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
   const top = Math.max(...BY_CONDITION.map((b) => b.ft))
   const you = 1
   const best = mark === 'best' ? 3 : -1
+  const heightOf = (b: (typeof BY_CONDITION)[number]) => Math.round(((b.ft - floor) / (top - floor)) * 85)
+  // where the tooltip's pointer sits: just above the hovered bar, and no higher than keeps the tooltip in the box
+  const tipAt = hover === null ? 0 : Math.min(heightOf(BY_CONDITION[hover]) + 4, 76)
+  const tip = hover === null ? null : BY_CONDITION[hover]
   return (
     <div className={cn(GRAPH, 'flex flex-col')}>
       <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
@@ -147,7 +151,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
           />
         )}
         {BY_CONDITION.map((b, i) => {
-          const h = Math.round(((b.ft - floor) / (top - floor)) * 85)
+          const h = heightOf(b)
           return (
             <span
               key={b.word}
@@ -178,26 +182,30 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 </span>
               )}
               {i === hover && (
+                // the pointer, just above the bar it names
                 <span
-                  // kept inside the box: opens to the right from the left bars, to the left from the right ones
-                  className={cn(
-                    'pointer-events-none absolute z-10 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-left whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]',
-                    i < 2 ? 'left-0' : i === 2 ? 'left-1/2 -translate-x-1/2' : 'right-0',
-                  )}
-                  // above its bar, but never higher than the top of the graph, so it stays inside the box
-                  style={{ bottom: `min(calc(${h}% + 6px), calc(100% - 62px))` }}
-                >
-                  <span className="block text-[12px] leading-4 text-white/75">
-                    {b.word}
-                    {i === you ? ' · your home' : i === best ? ' · sells best' : ''}
-                  </span>
-                  <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
-                  <span className="mt-0.5 block text-[12px] leading-4 text-white/75">{b.means}</span>
-                </span>
+                  className="pointer-events-none absolute left-1/2 z-10 size-2.5 -translate-x-1/2 translate-y-1/2 rotate-45 bg-[#0b4f47]"
+                  style={{ bottom: `${tipAt}%` }}
+                />
               )}
             </span>
           )
         })}
+        {tip && hover !== null && (
+          <span
+            // held to the chart's right edge (centred for the first bar), so it never runs past the box
+            className={cn(
+              'pointer-events-none absolute z-10 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]',
+              hover >= 1 ? 'right-0' : 'left-1/2 -translate-x-1/2',
+            )}
+            style={{ bottom: `calc(${tipAt}% + 5px)` }}
+          >
+            <span className="block text-[13px] font-semibold leading-4 tabular-nums">
+              {tip.word} · {ftText(tip.ft)}
+            </span>
+            <span className="block text-[12px] leading-4 text-white/75">{tip.means}</span>
+          </span>
+        )}
       </div>
       {BAR_LOOK === 1 && (
         <span className="mt-2 flex justify-center gap-3 text-[11px] font-medium leading-4 whitespace-nowrap text-[#3d4357]">
