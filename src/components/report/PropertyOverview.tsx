@@ -229,7 +229,7 @@ function Glance() {
       <Stat
         label="Estimated value in best-selling condition"
         short="Value in best-selling condition"
-        value={m(ARV)}
+        value={<span className="text-[var(--green)]">{m(ARV)}</span>}
         line={<>Great condition · {ftText(GREAT_FT)}</>}
         link={
           <button onClick={() => navigate('/report/comps?tab=arv')} className={LINK}>
