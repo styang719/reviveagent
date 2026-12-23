@@ -723,7 +723,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
         </span>}
       </button>
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-3.5' : 'px-3 pb-2 pt-5')}>
-        <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
+        <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'line-clamp-2 min-h-12 text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
         <span className={cn('text-[#8f94a1]', four ? 'mt-0.5 text-[14px] leading-5' : 'mt-1 text-[15px] leading-6')}>{meta.sub}</span>
         {four ? (
           // two facts side by side: the number on top, what it means underneath
