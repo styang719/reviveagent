@@ -915,6 +915,31 @@ export function LotPlan({ kind, open, close }: { kind: LotKind; open: (k: LotKin
   const head = HEAD[kind]
   const guide = () => open('rules')
 
+  // the guidelines are reference reading, so they get a page of their own: no side bar, one centred column, and the
+  // back button on the column's left edge so it lines up with the title and everything under it
+  if (kind === 'rules')
+    return (
+      <div ref={page} className="h-dvh overflow-y-auto bg-white font-sans text-[var(--ink)]">
+        <div className="mx-auto flex max-w-[1080px] flex-col gap-8 px-4 pb-24 sm:px-10">
+          <div className="sticky top-0 z-[600] -mx-4 flex h-[88px] items-center bg-white/95 px-4 backdrop-blur-md sm:-mx-10 sm:px-10 lg:h-[104px]">
+            <BackButton onClick={close} />
+          </div>
+          <div className="@container flex animate-[roomIn_400ms_ease-out] flex-col gap-8">
+            <header className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-[28px] font-medium leading-9 tracking-[-0.01em]">{head.title}</h1>
+                <span className="flex items-center gap-1.5 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-medium text-[#0b4f47]">
+                  <span className="size-1.5 rounded-full bg-[var(--green)]" /> {head.tag}
+                </span>
+              </div>
+              <p className="max-w-[680px] text-[15px] leading-6 text-[#5b5f6e]">{head.text}</p>
+            </header>
+            <Guidelines />
+          </div>
+        </div>
+      </div>
+    )
+
   return (
     <div ref={page} className="h-dvh overflow-y-auto bg-white font-sans text-[var(--ink)] lg:grid lg:grid-cols-[392px_minmax(0,1fr)] lg:overflow-hidden">
       <aside className="hidden lg:flex lg:h-dvh lg:flex-col lg:pl-10">
@@ -955,9 +980,7 @@ export function LotPlan({ kind, open, close }: { kind: LotKind; open: (k: LotKin
               </div>
               <p className="max-w-[680px] text-[15px] leading-6 text-[#5b5f6e]">{head.text}</p>
             </header>
-            {kind === 'rules' ? (
-              <Guidelines />
-            ) : (
+            {
               // the calculator: the steps on the left, the estimate they drive held beside them
               <div className="grid grid-cols-1 items-start gap-10 @min-[860px]:grid-cols-[minmax(0,1fr)_340px] @min-[860px]:gap-10">
                 <div className="flex min-w-0 flex-col gap-8">
@@ -969,7 +992,7 @@ export function LotPlan({ kind, open, close }: { kind: LotKind; open: (k: LotKin
                 </div>
                 <div className="@min-[860px]:sticky @min-[860px]:top-6">{kind === 'adu' ? <AduEstimate size={size} finish={finish} pos={pos} /> : <SplitEstimate share={share} use={use} />}</div>
               </div>
-            )}
+            }
           </div>
           <div className="lg:hidden">
             <Values />
