@@ -745,7 +745,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
         {/* title and line kept together, the facts 16px below whatever height they take */}
         <span className="flex flex-col">
           <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'line-clamp-2 text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
-          <span className={cn('text-[#8f94a1]', four ? 'mt-2 text-[14px] leading-5' : 'mt-1 text-[15px] leading-6')}>{meta.sub}</span>
+          <span className={cn('text-[#8f94a1]', four ? 'mt-1 text-[14px] leading-5' : 'mt-1 text-[15px] leading-6')}>{meta.sub}</span>
         </span>
         {four ? (
           // two facts side by side: the number on top, what it means underneath
