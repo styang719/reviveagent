@@ -157,16 +157,16 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 style={{ height: `${h}%` }}
               />
               {(i === you || i === best) && i !== hover && (
-                // a small white callout with a pointer down to its bar
+                // a small callout in its bar's colour, with a pointer down to the bar
                 <span
                   className={cn(
-                    'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 rounded-md bg-white px-1.5 py-[3px] text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap shadow-[0_1px_2px_rgba(27,42,82,0.08),0_4px_10px_rgba(27,42,82,0.12)] ring-1 ring-[#e3e7ef]',
-                    i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]',
+                    'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 rounded-md px-1.5 py-[3px] text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap text-white shadow-[0_4px_10px_rgba(11,79,71,0.18)]',
+                    i === best ? 'bg-[var(--green)]' : 'bg-[#0b4f47]',
                   )}
                   style={{ bottom: `calc(${h}% + 8px)` }}
                 >
                   {i === best ? <>Sells<br />best</> : 'You'}
-                  <span className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-white shadow-[1px_1px_0_#e3e7ef]" />
+                  <span className={cn('absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45', i === best ? 'bg-[var(--green)]' : 'bg-[#0b4f47]')} />
                 </span>
               )}
               {i === hover && (
