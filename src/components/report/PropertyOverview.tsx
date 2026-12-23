@@ -186,10 +186,10 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
             >
               <span
                 className={cn(
-                  'w-full rounded-[5px] transition-[height,background-color] duration-[700ms,200ms] ease-out',
+                  'w-full rounded-[5px] transition-[height,background-color] duration-[1300ms,200ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
                   i === you ? 'bg-[#1b2a52]' : i === best ? (i === hover ? 'bg-[#86cabe]' : 'bg-[#a6dad1]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
-                style={{ height: seen ? `${h}%` : '0%', transitionDelay: seen && hover === null ? `${i * 80}ms, 0ms` : '0ms' }}
+                style={{ height: seen ? `${h}%` : '0%', transitionDelay: seen && hover === null ? `${150 + i * 130}ms, 0ms` : '0ms' }}
               />
               {BAR_LOOK !== 1 && (i === you || i === best) && i !== hover && (
                 <span
@@ -308,7 +308,7 @@ function ValueHistory() {
       >
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="absolute inset-0 size-full overflow-visible transition-[clip-path] duration-[1200ms] ease-out"
+          className="absolute inset-0 size-full overflow-visible transition-[clip-path] delay-150 duration-[1900ms] ease-[cubic-bezier(0.45,0,0.2,1)]"
           style={{ clipPath: seen ? 'inset(-10px -10px -10px -10px)' : 'inset(-10px 100% -10px -10px)' }}
           preserveAspectRatio="none"
         >
@@ -368,7 +368,7 @@ function ValueHistory() {
               LINE_LOOK === 2 && 'size-2 border-2 border-[var(--green)] bg-white',
               LINE_LOOK === 3 && 'size-1.5 bg-[var(--green)] ring-[1.5px] ring-white',
             )}
-            style={{ left: pctX(last), top: pctY(end.value), opacity: seen ? 1 : 0, transition: 'opacity 300ms ease-out 1100ms' }}
+            style={{ left: pctX(last), top: pctY(end.value), opacity: seen ? 1 : 0, transition: 'opacity 500ms ease-out 1900ms' }}
           />
         )}
         {h && on !== null && (
@@ -407,7 +407,7 @@ function Ring({ share }: { share: number }) {
     <span ref={ref} className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(left * 100)}% of the allowed floor area is still available to add`}>
       <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
         <circle cx="56" cy="56" r={r} fill="none" stroke="#eef0f5" strokeWidth="6" />
-        <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${seen ? len * left : 0} ${len}`} style={{ transition: 'stroke-dasharray 1100ms ease-out' }} strokeDashoffset={-len * share} />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${seen ? len * left : 0} ${len}`} style={{ transition: 'stroke-dasharray 1900ms cubic-bezier(0.22,1,0.36,1) 150ms' }} strokeDashoffset={-len * share} />
       </svg>
       <span className="flex flex-col items-center leading-none">
         <span className="text-[20px] font-semibold tabular-nums text-[#0b4f47]">{Math.round(left * 100)}%</span>
@@ -742,8 +742,8 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
         </span>}
       </button>
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-3.5' : 'px-3 pb-2 pt-5')}>
-        {/* title and line kept together; across four cards they share a height (two lines each) so the facts below line up */}
-        <span className={cn('flex flex-col', four && 'min-h-[96px]')}>
+        {/* title and line kept together, the facts 16px below whatever height they take */}
+        <span className="flex flex-col">
           <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'line-clamp-2 text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
           <span className={cn('text-[#8f94a1]', four ? 'mt-2 text-[14px] leading-5' : 'mt-1 text-[15px] leading-6')}>{meta.sub}</span>
         </span>
