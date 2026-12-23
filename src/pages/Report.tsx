@@ -1298,7 +1298,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       )}
       <span className="flex w-full min-w-0 flex-col">
         <span className={cn('truncate pr-5 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
-        <span className={cn('truncate text-[18px] font-medium leading-7 tracking-[-0.02em] tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
+        <span className={cn('truncate text-[22px] font-medium leading-7 tracking-[-0.02em] tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
         {k !== 'overview' && (
           <span className={cn('text-[12px] leading-4 tracking-[-0.01em]', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
         )}
