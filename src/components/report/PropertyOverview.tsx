@@ -213,7 +213,7 @@ const HISTORY = [
 
 /** Which look the value chart takes: 1 a soft filled area, 2 a plain line over a light value scale, 3 a line with its
  *  start and today's value labelled. */
-const LINE_LOOK = Number(import.meta.env.VITE_LINE_LOOK ?? 1)
+const LINE_LOOK = Number(import.meta.env.VITE_LINE_LOOK ?? 2)
 
 /** A smooth path through the points that never overshoots them (monotone cubic), so the curve reads calm. */
 function monotone(pts: readonly (readonly [number, number])[]) {
