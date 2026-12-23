@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
+import { Dots } from '@/components/report/ConditionAnalysis'
 import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
@@ -120,11 +121,11 @@ const BY_CONDITION = [
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
 /** Every graph in the boxes takes this square, so the three line up. */
-const GRAPH = 'size-[108px] shrink-0'
+const GRAPH = 'size-[100px] shrink-0'
 
 /** Bars for the five condition grades, their height from what each sold for per ft² (measured from a floor, so the gaps
  *  read). One grade is highlighted for the box; hovering or focusing a bar names it and its price in a tooltip. */
-function ConditionBars({ active, tone }: { active: number; tone: 'navy' | 'teal' }) {
+function ConditionBars({ active, tone, callout }: { active: number; tone: 'navy' | 'teal'; callout?: number }) {
   const [hover, setHover] = useState<number | null>(null)
   const floor = BY_CONDITION[0].ft * 0.75
   const top = Math.max(...BY_CONDITION.map((b) => b.ft))
@@ -144,10 +145,15 @@ function ConditionBars({ active, tone }: { active: number; tone: 'navy' | 'teal'
           <span
             className={cn(
               'w-full rounded-[5px] transition-colors duration-200',
-              i === active ? (tone === 'teal' ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+              i === active ? (tone === 'teal' ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : i === callout ? (i === hover ? 'bg-[#a9dbd2]' : 'bg-[#cfe9e4]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
             )}
             style={{ height: `${Math.round(((b.ft - floor) / (top - floor)) * 100)}%` }}
           />
+          {i === callout && i !== hover && (
+            <span className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#dff1ed] px-2 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap text-[#0b4f47]" style={{ bottom: `calc(${Math.round(((b.ft - floor) / (top - floor)) * 100)}% + 4px)` }}>
+              Best seller
+            </span>
+          )}
           {i === hover && (
             <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]">
               <span className="block text-[12px] leading-4 text-white/75">{b.word}</span>
@@ -162,13 +168,13 @@ function ConditionBars({ active, tone }: { active: number; tone: 'navy' | 'teal'
 
 /** A thin ring filled to the share of the allowed floor area already built, with the percent in the middle. */
 function Ring({ share }: { share: number }) {
-  const r = 50
+  const r = 46
   const len = 2 * Math.PI * r
   return (
     <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(share * 100)}% of the allowed floor area is built`}>
-      <svg viewBox="0 0 108 108" className="absolute inset-0 -rotate-90">
-        <circle cx="54" cy="54" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
-        <circle cx="54" cy="54" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
+      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
       </svg>
       <span className="flex flex-col items-center leading-none">
         <span className="text-[20px] font-semibold tabular-nums text-[#1b2a52]">{Math.round(share * 100)}%</span>
@@ -227,16 +233,23 @@ function Glance() {
         graph={<ConditionBars active={1} tone="navy" />}
       />
       <Stat
-        label="Estimated value in best-selling condition"
-        short="Value in best-selling condition"
-        value={<span className="text-[var(--green)]">{m(ARV)}</span>}
-        line={<>Great condition · {ftText(GREAT_FT)}</>}
+        label="Your home condition"
+        value={
+          <span className="flex items-center gap-3">
+            Fair <Dots level={2} tone="navy" size={9} />
+          </span>
+        }
+        line={
+          <span>
+            Best seller: <span className="font-medium text-[var(--green)]">Great</span> · {ftText(GREAT_FT)}
+          </span>
+        }
         link={
           <button onClick={() => navigate('/report/comps?tab=arv')} className={LINK}>
             View comps <ChevronRight className="size-3.5 shrink-0" />
           </button>
         }
-        graph={<ConditionBars active={3} tone="teal" />}
+        graph={<ConditionBars active={1} tone="navy" callout={3} />}
       />
       <Stat
         label="Estimated max. floor area"
