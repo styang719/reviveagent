@@ -127,6 +127,10 @@ const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
  *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
  *  "Sells best" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
  *  price in a tooltip. */
+/** How the two marked bars are named: 1 a key under the bars, 2 plain words above them, 3 plain words plus a dashed
+ *  line at your home's level running across, so the gap up to the bar that sells best reads at a glance. */
+const BAR_LOOK = Number(import.meta.env.VITE_BAR_LOOK ?? 1)
+
 function ConditionBars({ mark }: { mark?: 'best' }) {
   const [hover, setHover] = useState<number | null>(null)
   const floor = BY_CONDITION[0].ft * 0.75
@@ -136,6 +140,12 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
   return (
     <div className={cn(GRAPH, 'flex flex-col')}>
       <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
+        {BAR_LOOK === 3 && (
+          <span
+            className="pointer-events-none absolute right-0 left-[20%] z-[1] border-t border-dashed border-[#0b4f47]/45"
+            style={{ bottom: `${Math.round(((BY_CONDITION[you].ft - floor) / (top - floor)) * 85)}%` }}
+          />
+        )}
         {BY_CONDITION.map((b, i) => {
           const h = Math.round(((b.ft - floor) / (top - floor)) * 85)
           return (
@@ -152,21 +162,19 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               <span
                 className={cn(
                   'w-full rounded-[5px] transition-colors duration-200',
-                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#046a5e]' : 'bg-[var(--green)]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#86cabe]' : 'bg-[#a6dad1]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
                 style={{ height: `${h}%` }}
               />
-              {(i === you || i === best) && i !== hover && (
-                // a small callout in its bar's colour, with a pointer down to the bar
+              {BAR_LOOK !== 1 && (i === you || i === best) && i !== hover && (
                 <span
                   className={cn(
-                    'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 rounded-md px-1.5 py-[3px] text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap text-white shadow-[0_4px_10px_rgba(11,79,71,0.18)]',
-                    i === best ? 'bg-[var(--green)]' : 'bg-[#0b4f47]',
+                    'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap',
+                    i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]',
                   )}
-                  style={{ bottom: `calc(${h}% + 8px)` }}
+                  style={{ bottom: `calc(${h}% + 4px)` }}
                 >
                   {i === best ? <>Sells<br />best</> : 'You'}
-                  <span className={cn('absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45', i === best ? 'bg-[var(--green)]' : 'bg-[#0b4f47]')} />
                 </span>
               )}
               {i === hover && (
@@ -191,7 +199,13 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
           )
         })}
       </div>
-      <span className="mt-1.5 text-center text-[11px] leading-4 whitespace-nowrap text-[#8f94a1]">$/ft² by condition</span>
+      {BAR_LOOK === 1 && (
+        <span className="mt-2 flex justify-center gap-3 text-[11px] font-medium leading-4 whitespace-nowrap text-[#3d4357]">
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#0b4f47]" />You</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#a6dad1]" />Sells best</span>
+        </span>
+      )}
+      <span className={cn('text-center text-[11px] leading-4 whitespace-nowrap text-[#8f94a1]', BAR_LOOK === 1 ? 'mt-0.5' : 'mt-1.5')}>$/ft² by condition</span>
     </div>
   )
 }
