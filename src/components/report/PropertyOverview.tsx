@@ -143,7 +143,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
       <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
         {BAR_LOOK === 3 && (
           <span
-            className="pointer-events-none absolute right-0 left-[20%] z-[1] border-t border-dashed border-[#0b4f47]/45"
+            className="pointer-events-none absolute right-0 left-[20%] z-[1] border-t border-dashed border-[#1b2a52]/45"
             style={{ bottom: `${Math.round(((BY_CONDITION[you].ft - floor) / (top - floor)) * 85)}%` }}
           />
         )}
@@ -163,7 +163,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               <span
                 className={cn(
                   'w-full rounded-[5px] transition-colors duration-200',
-                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#86cabe]' : 'bg-[#a6dad1]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+                  i === you ? 'bg-[#1b2a52]' : i === best ? (i === hover ? 'bg-[#86cabe]' : 'bg-[#a6dad1]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
                 style={{ height: `${h}%` }}
               />
@@ -171,7 +171,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 <span
                   className={cn(
                     'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap',
-                    i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]',
+                    i === best ? 'text-[var(--green)]' : 'text-[#1b2a52]',
                   )}
                   style={{ bottom: `calc(${h}% + 4px)` }}
                 >
@@ -197,7 +197,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
       </div>
       {BAR_LOOK === 1 && (
         <span className="mt-2 flex justify-center gap-3 text-[11px] font-medium leading-4 whitespace-nowrap text-[#3d4357]">
-          <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#0b4f47]" />You</span>
+          <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#1b2a52]" />You</span>
           <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#a6dad1]" />Sells best</span>
         </span>
       )}
