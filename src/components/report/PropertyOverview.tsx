@@ -245,8 +245,8 @@ function Glance() {
           </span>
         }
         link={
-          <button onClick={() => navigate('/report/comps?tab=arv')} className={LINK}>
-            View comps <ChevronRight className="size-3.5 shrink-0" />
+          <button onClick={() => navigate('/report/comps?tab=arv')} className={cn(LINK, 'whitespace-nowrap')}>
+            View best-selling comps <ChevronRight className="size-3.5 shrink-0" />
           </button>
         }
         graph={<ConditionBars active={1} tone="navy" callout={3} />}
