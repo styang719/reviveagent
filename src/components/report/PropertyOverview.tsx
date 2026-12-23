@@ -264,8 +264,8 @@ function ValueHistory() {
             <span
               key={p.year}
               className={cn(
-                'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white',
-                i === on ? 'size-2.5' : 'size-2',
+                'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-[1.5px] ring-white',
+                i === on ? 'size-2' : 'size-1.5',
                 i === last ? 'bg-[#3557b7]' : 'sold' in p ? 'bg-[#1b2a52]' : 'bg-[#3557b7]',
               )}
               style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(p.value) / H) * 100}%` }}
