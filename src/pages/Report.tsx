@@ -1127,7 +1127,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
             </>
           ) : (
             <>
-              <span className="whitespace-nowrap text-[14px] font-medium leading-5 tracking-[-0.005em] text-[#1b2a52]">Explore your recommended plan</span>
+              <span className="whitespace-nowrap text-[14px] font-medium leading-5 tracking-[-0.005em] text-[#1b2a52]">Explore recommended strategy</span>
               <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
             </>
           )}
