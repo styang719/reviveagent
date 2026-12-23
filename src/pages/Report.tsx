@@ -1266,7 +1266,7 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
  *  3 steps: the report as five numbered parts, with the parts already read ticked */
 const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
 const SHORT: Record<OvOpp, { t: string; v: string; sub: string }> = {
-  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'More value in your home' },
+  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'Potential added value' },
   expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live' },
   adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent' },
   split: { t: 'Split your lot', v: '2 Lots', sub: 'Room for another home' },
