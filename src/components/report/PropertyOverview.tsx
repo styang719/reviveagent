@@ -978,8 +978,8 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
  *  2 no card: an open row between hairlines, the four names joined by plus signs, a text link
  *  3 the whole row is the link: a pale grey card, the sparkle, a round arrow on the right */
 const PLAN_BAND = Number(import.meta.env.VITE_PLANBAND ?? 1)
-const TITLE = 'Not sure which opportunities to pursue?'
-const SUB = 'Explore our recommended combination of opportunities and tailor it to your goals.'
+const TITLE = 'Find the right strategy for your goals'
+const SUB = 'Explore recommended plans to maximize property value, generate rental income, or improve your home for living.'
 
 function Spark({ className }: { className?: string }) {
   return (
@@ -1039,22 +1039,16 @@ function PlanBand({ onClick }: { onClick: () => void }) {
         </span>
       </button>
     )
+  // a plain white card: the question, one line on what the plans do, and a soft button at the bottom right
   return (
-    <div className="mt-1 flex flex-col items-start gap-4 rounded-[20px] border border-[#e3e7ef] bg-white px-5 py-4 @min-[760px]:flex-row @min-[760px]:items-center @min-[760px]:gap-5">
-      <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#f1effd]">
-        <Spark className="size-[22px]" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[17px] font-semibold leading-6 text-[#1b2a52]">{TITLE}</span>
-        <span className="text-[14px] leading-[22px] text-[#5b5f6e]">{SUB}</span>
-      </span>
-      {/* the button wears the AI wash and gradient edge of the plan invite in the sidebar, drawn as one border so the corners stay clean */}
+    <div className="mt-1 flex flex-col gap-1.5 rounded-[20px] border border-[#e3e7ef] bg-white px-6 pt-5 pb-5">
+      <span className="text-[19px] font-semibold leading-7 tracking-[-0.01em] text-[#1b2a52]">{TITLE}</span>
+      <span className="text-[15px] leading-6 text-[#5b5f6e]">{SUB}</span>
       <button
         onClick={onClick}
-        className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-xl border border-transparent px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52] transition-shadow hover:shadow-[0_4px_14px_rgba(110,120,240,0.18)]"
-        style={{ background: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%) padding-box, linear-gradient(135deg, #cdb8fb, #9fc0fa) border-box' }}
+        className="group/cta mt-2.5 flex h-12 shrink-0 items-center gap-2 self-end rounded-xl bg-[#eef1f8] px-5 text-[15px] font-medium whitespace-nowrap text-[#1b2a52] transition-colors hover:bg-[#e3e8f3]"
       >
-        Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+        Explore recommended plans <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
       </button>
     </div>
   )
