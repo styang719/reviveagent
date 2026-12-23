@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, SlidersHorizontal, X, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -73,19 +73,20 @@ function asMapComp(s: Sale): MapComp {
   }
 }
 
-const COND_ROWS: { k: CondGroup; label: string; hint: string; color: string }[] = [
-  { k: 'similar', label: 'Similar condition', hint: MINE, color: '#8f94a1' },
-  { k: 'preferred', label: 'Preferred condition', hint: 'Great+', color: '#058071' },
-  { k: 'other', label: 'Other conditions', hint: '', color: '#b6b9c3' },
+const COND_ROWS: { k: CondGroup; label: string; hint: string; swatch: string }[] = [
+  { k: 'similar', label: 'Similar condition', hint: `${MINE}, like your home`, swatch: 'bg-[#8f94a1]' },
+  { k: 'preferred', label: 'Preferred condition', hint: 'Great or Excellent', swatch: 'bg-[#058071]' },
+  { k: 'other', label: 'Other conditions', hint: 'Good, Poor, or land', swatch: 'bg-white ring-[1.5px] ring-inset ring-[#b6b9c3]' },
 ]
-const FEATURE_ROWS: { k: Feature; label: string; sample?: boolean }[] = [
-  { k: 'larger', label: 'Larger homes' },
-  { k: 'adu', label: 'With an ADU', sample: true },
-  { k: 'split', label: 'With a lot split', sample: true },
+const FEATURE_ROWS: { k: Feature; label: string; hint: string; sample?: boolean }[] = [
+  { k: 'larger', label: 'Larger homes', hint: 'Main home over 4,500 ft²' },
+  { k: 'adu', label: 'With an ADU', hint: 'Illustrative examples', sample: true },
+  { k: 'split', label: 'With a lot split', hint: 'Illustrative examples', sample: true },
 ]
 
 type Filters = { cond: Set<CondGroup>; feat: Set<Feature> }
 const DEFAULT: Filters = { cond: new Set<CondGroup>(['similar', 'preferred']), feat: new Set<Feature>() }
+const isDefault = (f: Filters) => f.feat.size === 0 && f.cond.size === 2 && f.cond.has('similar') && f.cond.has('preferred')
 
 /** A sale shows when its condition group is on (land has no condition, so it skips that test) and it is either a
  *  plain main home like this one or has a feature that is switched on. Each sale is one marker however many match. */
@@ -93,61 +94,68 @@ const passesCond = (s: Sale, f: Filters) => s.land || f.cond.has(groupOf(s))
 const passesFeat = (s: Sale, f: Filters) => s.features.length === 0 || s.features.some((x) => f.feat.has(x))
 const visible = (f: Filters) => SALES.filter((s) => passesCond(s, f) && passesFeat(s, f))
 
-function Box({ checked, color }: { checked: boolean; color: string }) {
+/** One filter: a navy checkbox, the label with a quiet line under it, and on the right how many sales it covers. */
+function FilterRow({ checked, label, hint, count, swatch, onClick }: { checked: boolean; label: string; hint: string; count: string; swatch?: string; onClick: () => void }) {
   return (
-    <span
-      className={cn('grid size-4 shrink-0 place-items-center rounded-[4px] border-[1.5px] transition-colors', checked ? 'text-white' : 'border-[#c9cdd6] bg-white')}
-      style={checked ? { background: color, borderColor: color } : undefined}
-    >
-      {checked && <Check className="size-3" strokeWidth={3} />}
-    </span>
+    <button role="checkbox" aria-checked={checked} onClick={onClick} className="group/row -mx-2 flex items-start gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[#f4f6f9]">
+      <span className={cn('mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-colors', checked ? 'border-[#1b2a52] bg-[#1b2a52] text-white' : 'border-[#c9cdd6] bg-white group-hover/row:border-[#9aa1b0]')}>
+        {checked && <Check className="size-3" strokeWidth={3} />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-[#1b2a52]">
+          {label}
+          {/* the condition rows carry the marker colour they show on the map, so the rail doubles as the legend */}
+          {swatch && <span className={cn('size-2.5 shrink-0 rounded-full', swatch)} aria-hidden />}
+        </span>
+        <span className="text-[12px] leading-4 text-[#8f94a1]">{hint}</span>
+      </span>
+      <span className="pt-0.5 text-[13px] leading-5 tabular-nums text-[#8f94a1]">{count}</span>
+    </button>
   )
 }
 
-/** The map's filter panel, inside the map: this home, then two groups of checkboxes with live counts. */
-function SalesKey({ f, flipCond, flipFeat, onClose }: { f: Filters; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; onClose?: () => void }) {
-  const row = 'flex items-center gap-2 rounded-lg px-2 py-[3px] text-left text-[13px] leading-5 transition-colors hover:bg-[#f3f5f9]'
-  const head = 'px-2 pb-0.5 pt-2 text-[11px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
-  // what each box would show: a condition row counts its sales under the current features, a feature row its sales under the current conditions
+/** The filters, beside the map rather than on it: this home, then two groups, live counts, and a way back to the default. */
+function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
+  const head = 'text-[12px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
+  // what each box covers: a condition row counts its sales under the current features, a feature row its sales under the current conditions
   const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
   const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
   return (
-    <div className="flex w-[252px] flex-col rounded-2xl bg-white/95 p-2 shadow-[0_2px_12px_rgba(16,24,40,0.14)] backdrop-blur-sm">
-      <span className="flex items-center gap-2 px-2 pb-0.5 pt-0.5 text-[12px] leading-4 text-[#5b5f6e]">
-        <span className="size-2.5 rounded-full bg-[#1b2a52] ring-2 ring-white" /> This home
-        {onClose && (
-          <button onClick={onClose} aria-label="Close filters" className="ml-auto grid size-6 place-items-center rounded-full text-[#5b5f6e] hover:bg-[#f3f5f9]">
-            <X className="size-3.5" />
+    <div className="flex flex-col gap-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[15px] font-semibold leading-6 text-[#1b2a52]">
+          {shown} {shown === 1 ? 'sale' : 'sales'} shown
+        </span>
+        {!isDefault(f) && (
+          <button onClick={reset} className="text-[13px] font-medium text-[var(--blue)] hover:underline">
+            Reset
           </button>
         )}
+      </div>
+      <span className="-mt-3 flex items-center gap-2 text-[13px] leading-5 text-[#5b5f6e]">
+        <span className="size-2.5 rounded-full bg-[#1b2a52] ring-2 ring-[#dfe3ec]" /> This home, always shown
       </span>
-      <span className={head}>Home condition</span>
-      {COND_ROWS.map((x) => (
-        <button key={x.k} role="checkbox" aria-checked={f.cond.has(x.k)} onClick={() => flipCond(x.k)} className={row}>
-          <Box checked={f.cond.has(x.k)} color={x.color} />
-          <span className={cn('whitespace-nowrap', f.cond.has(x.k) ? 'text-[var(--ink)]' : 'text-[#8f94a1]')}>{x.label}</span>
-          {x.hint && <span className="whitespace-nowrap text-[12px] text-[#8f94a1]">{x.hint}</span>}
-          <span className="ml-auto pl-2 text-[12px] tabular-nums text-[#8f94a1]">{condCount(x.k)}</span>
-        </button>
-      ))}
-      <span className={head}>Property features</span>
-      {FEATURE_ROWS.map((x) => (
-        <button key={x.k} role="checkbox" aria-checked={f.feat.has(x.k)} onClick={() => flipFeat(x.k)} className={row}>
-          <Box checked={f.feat.has(x.k)} color="#1b2a52" />
-          <span className={cn('whitespace-nowrap', f.feat.has(x.k) ? 'text-[var(--ink)]' : 'text-[#8f94a1]')}>{x.label}</span>
-          <span className="ml-auto pl-2 text-[12px] tabular-nums text-[#8f94a1]">
-            {featCount(x.k)}
-            {x.sample && '*'}
-          </span>
-        </button>
-      ))}
+      {/* the two groups sit side by side when the rail is above the map, stacked when it is beside it */}
+      <div className="grid gap-5 @min-[560px]/sales:grid-cols-2 @min-[560px]/sales:gap-8 @min-[760px]/sales:grid-cols-1 @min-[760px]/sales:gap-5">
+      <div className="flex flex-col">
+        <span className={cn(head, 'mb-1')}>Home condition</span>
+        {COND_ROWS.map((x) => (
+          <FilterRow key={x.k} checked={f.cond.has(x.k)} label={x.label} hint={x.hint} swatch={x.swatch} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
+        ))}
+      </div>
+      <div className="flex flex-col">
+        <span className={cn(head, 'mb-1')}>Property features</span>
+        {FEATURE_ROWS.map((x) => (
+          <FilterRow key={x.k} checked={f.feat.has(x.k)} label={x.label} hint={x.hint} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
+        ))}
+      </div>
+      </div>
     </div>
   )
 }
 
 function CompsOverview() {
   const [f, setF] = useState<Filters>(DEFAULT)
-  const [panel, setPanel] = useState(false) // phones: the panel opens from a button so it doesn't cover the map
   const navigate = useNavigate()
   const comps = visible(f).map(asMapComp)
   const toggle = <T,>(set: Set<T>, k: T) => {
@@ -158,44 +166,39 @@ function CompsOverview() {
   }
   const flipCond = (k: CondGroup) => setF((x) => ({ ...x, cond: toggle(x.cond, k) }))
   const flipFeat = (k: Feature) => setF((x) => ({ ...x, feat: toggle(x.feat, k) }))
-  const on = f.cond.size + f.feat.size
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative">
-        <CompsMap
-          key={comps.map((c) => c.address).join()}
-          home={HOME}
-          comps={comps}
-          onOpen={comps.length ? () => navigate('/report/comps') : undefined}
-          legend={null}
-          className="h-[400px]"
-        />
-        {/* the panel: always open from tablet up; on a phone behind a Filters button */}
-        <div className={cn('absolute bottom-3 left-3 z-[500]', panel ? 'block' : 'hidden sm:block')}>
-          <SalesKey f={f} flipCond={flipCond} flipFeat={flipFeat} onClose={panel ? () => setPanel(false) : undefined} />
-        </div>
-        {!panel && (
-          <button
-            onClick={() => setPanel(true)}
-            className="absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#1b2a52] shadow-[0_2px_12px_rgba(16,24,40,0.14)] sm:hidden"
-          >
-            <SlidersHorizontal className="size-4" /> Filters ({on})
-          </button>
-        )}
-        {comps.length === 0 && (
-          <div className="pointer-events-none absolute inset-x-0 top-16 z-[450] flex justify-center px-4">
-            <div className="pointer-events-auto flex max-w-[280px] flex-col items-center gap-1 rounded-2xl bg-white/95 px-5 py-4 text-center shadow-[0_2px_12px_rgba(16,24,40,0.14)]">
-              <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">No sales match these filters</span>
-              <span className="text-[13px] leading-5 text-[#5b5f6e]">Turn on a condition or a feature to see nearby sales.</span>
-              <button onClick={() => setF(DEFAULT)} className="mt-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
-                Reset filters
-              </button>
-            </div>
+      {/* the rail sits beside the map on wide screens and above it on narrow ones, so the map is never covered */}
+      <div className="@container/sales">
+        <div className="flex flex-col gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-6">
+          <div className="shrink-0 @min-[760px]/sales:w-[264px] @min-[760px]/sales:pt-1">
+            <SalesFilters f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
           </div>
-        )}
+          <div className="relative min-w-0 flex-1">
+            <CompsMap
+              key={comps.map((c) => c.address).join()}
+              home={HOME}
+              comps={comps}
+              onOpen={comps.length ? () => navigate('/report/comps') : undefined}
+              legend={null}
+              className="h-[400px] @min-[760px]/sales:h-[440px]"
+            />
+            {comps.length === 0 && (
+              <div className="pointer-events-none absolute inset-x-0 top-16 z-[450] flex justify-center px-4">
+                <div className="pointer-events-auto flex max-w-[280px] flex-col items-center gap-1 rounded-2xl bg-white/95 px-5 py-4 text-center shadow-[0_2px_12px_rgba(16,24,40,0.14)]">
+                  <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">No sales match these filters</span>
+                  <span className="text-[13px] leading-5 text-[#5b5f6e]">Turn on a condition or a feature to see nearby sales.</span>
+                  <button onClick={() => setF(DEFAULT)} className="mt-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
+                    Reset filters
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
       <p className="text-[12px] leading-[18px] text-[#8f94a1]">
-        Grey is a condition like your home’s ({MINE}), teal the condition that sells best nearby. Not every sale here is used in an estimate; each preview says if it is.
+        Not every sale here is used in an estimate; each sale’s preview says if it is.
         <br />* ADU and lot split sales are illustrative examples until local records are added. Nearby sales don’t confirm what your lot allows.
       </p>
     </div>
