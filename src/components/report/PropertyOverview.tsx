@@ -152,13 +152,13 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               <span
                 className={cn(
                   'w-full rounded-[5px] transition-colors duration-200',
-                  i === you ? 'bg-[#1b2a52]' : i === best ? (i === hover ? 'bg-[#0a6b5f]' : 'bg-[var(--green)]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
+                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#06695d]' : 'bg-[#2fa494]') : i === hover ? 'bg-[#bfe3dc]' : 'bg-[#e3f2ef]',
                 )}
                 style={{ height: `${h}%` }}
               />
               {(i === you || i === best) && i !== hover && (
                 <span
-                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#1b2a52]')}
+                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[#1d8f80]' : 'text-[#0b4f47]')}
                   style={{ bottom: `calc(${h}% + 2px)` }}
                 >
                   {i === best ? 'Top sale' : 'You'}
@@ -166,7 +166,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               )}
               {i === hover && (
                 <span
-                  className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]"
+                  className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]"
                   style={{ bottom: `calc(${h}% + 6px)` }}
                 >
                   <span className="block text-[12px] leading-4 text-white/75">
@@ -250,13 +250,13 @@ function ValueHistory() {
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3557b7" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#3557b7" stopOpacity="0" />
+              <stop offset="0%" stopColor="#058071" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#058071" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={`${line} L${x(last)},${H} L${x(0)},${H} Z`} fill="url(#value-fill)" />
-          <path d={line} fill="none" stroke="#3557b7" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          {on !== null && <line x1={x(on)} x2={x(on)} y1={0} y2={H} stroke="#c9cfdf" strokeWidth="1" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
+          <path d={line} fill="none" stroke="#058071" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          {on !== null && <line x1={x(on)} x2={x(on)} y1={0} y2={H} stroke="#a9d6ce" strokeWidth="1" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
         </svg>
         {/* dots drawn in HTML so they stay round however the chart is stretched */}
         {HISTORY.map((p, i) =>
@@ -266,7 +266,7 @@ function ValueHistory() {
               className={cn(
                 'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-[1.5px] ring-white',
                 i === on ? 'size-2' : 'size-1.5',
-                i === last ? 'bg-[#3557b7]' : 'sold' in p ? 'bg-[#1b2a52]' : 'bg-[#3557b7]',
+                i === last ? 'bg-[#058071]' : 'sold' in p ? 'bg-[#0b4f47]' : 'bg-[#058071]',
               )}
               style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(p.value) / H) * 100}%` }}
             />
@@ -274,7 +274,7 @@ function ValueHistory() {
         )}
         {h && on !== null && (
           <span
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-[#1b2a52] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(27,42,82,0.22)]"
+            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]"
             style={{ left: `${Math.min(Math.max((x(on) / W) * 100, 18), 82)}%`, bottom: `calc(${100 - (y(h.value) / H) * 100}% + 10px)` }}
           >
             <span className="block text-[12px] leading-4 text-white/75">
@@ -294,19 +294,21 @@ function ValueHistory() {
 }
 const m2 = (n: number) => `$${(n / 1e6).toFixed(2)}M`
 
-/** A thin ring filled to the share of the allowed floor area already built, with the percent in the middle. */
+/** A thin ring: the built share in light grey, and the floor area still to add, the rest of the circle, in teal with
+ *  its percent in the middle. */
 function Ring({ share }: { share: number }) {
   const r = 53
   const len = 2 * Math.PI * r
+  const left = 1 - share
   return (
-    <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(share * 100)}% of the allowed floor area is built`}>
+    <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(left * 100)}% of the allowed floor area is still available to add`}>
       <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
-        <circle cx="56" cy="56" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
-        <circle cx="56" cy="56" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#e3f2ef" strokeWidth="6" />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * left} ${len}`} strokeDashoffset={-len * share} />
       </svg>
       <span className="flex flex-col items-center leading-none">
-        <span className="text-[20px] font-semibold tabular-nums text-[#1b2a52]">{Math.round(share * 100)}%</span>
-        <span className="mt-1 text-[12px] text-[#8f94a1]">built</span>
+        <span className="text-[20px] font-semibold tabular-nums text-[#0b4f47]">{Math.round(left * 100)}%</span>
+        <span className="mt-1 text-[12px] text-[#8f94a1]">remaining</span>
       </span>
     </span>
   )
