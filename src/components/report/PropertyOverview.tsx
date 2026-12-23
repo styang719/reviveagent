@@ -444,7 +444,7 @@ function Glance() {
         value={`${fmt(ALLOWED)} ft²`}
         line={
           <span>
-            <span className="font-medium tabular-nums text-[#1b2a52]">{HOME_FACTS.sqft} ft²</span> built today
+            <span className="font-medium tabular-nums text-[#1b2a52]">{fmt(ALLOWED - area(HOME_FACTS.sqft))} ft²</span> of additional capacity
           </span>
         }
         link={
