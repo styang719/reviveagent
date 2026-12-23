@@ -1,5 +1,5 @@
 import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { LotPreview } from '@/components/report/LandMap'
@@ -112,27 +112,97 @@ const LINK = 'flex w-fit items-center gap-1 text-[14px] font-medium leading-5 te
 
 /** The property at a glance, in two groups: what it's worth (as-is, and in the condition that sells best nearby), and
  *  how much more the lot allows. No card: hairlines above and below, a hairline between the groups. */
-function Glance() {
+/* ---------- price per ft² by condition, for the middle stat ---------- */
+
+const area = (v: string | number) => Number(String(v).replace(/,/g, ''))
+const perFtOf = (list: readonly { price: string; sqft: string }[]) => list.reduce((t, c) => t + (parseFloat(c.price.replace(/[$M]/g, '')) * 1e6) / area(c.sqft), 0) / list.length
+const FAIR_FT = AS_IS / area(HOME_FACTS.sqft)
+const GREAT_FT = perFtOf(COMPS.filter((c) => c.kind === 'arv'))
+const TOP_FT = perFtOf(COMPS.filter((c) => c.condition === 'Excellent'))
+// Fair is the home's own as-is value per ft², Great the average of the updated homes that sold nearby (as on the comps page),
+// Excellent the average of the excellent ones; Poor and Good have no sales nearby, so they are placed between (illustrative)
+const BY_CONDITION = [
+  { word: 'Poor', ft: FAIR_FT * 0.85, tab: 'asis' },
+  { word: 'Fair', ft: FAIR_FT, tab: 'asis' },
+  { word: 'Good', ft: (FAIR_FT + GREAT_FT) / 2, tab: 'arv' },
+  { word: 'Great', ft: GREAT_FT, tab: 'arv' },
+  { word: 'Excellent', ft: Math.max(TOP_FT, GREAT_FT * 1.05), tab: 'arv' },
+] as const
+const YOURS = 1
+const BEST = 3
+
+/** The middle stat: the condition that sells best nearby and its price per ft², read off a small bar chart of every
+ *  condition. Hovering (or focusing) a bar shows that condition instead; the home's own condition is marked on the chart.
+ *  The text column keeps the same four rows as the boxes either side. */
+function ConditionChart() {
   const navigate = useNavigate()
+  const [on, setOn] = useState<number>(BEST)
+  const c = BY_CONDITION[on]
+  const max = Math.max(...BY_CONDITION.map((b) => b.ft))
+  const label = on === BEST ? 'Best-selling condition' : on === YOURS ? 'Your condition' : 'Condition'
+  return (
+    // the label spans the box; under it, the figure, price and link on the left, the bars on the right
+    <div className="flex min-w-0 flex-col">
+      <span className="text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
+      <div className="mt-1 flex items-end gap-2.5">
+        <div className="flex w-[150px] shrink-0 flex-col">
+          <span className={cn('text-[32px] font-medium leading-10 tracking-[-0.02em]', on === BEST ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{c.word}</span>
+          <div className="mt-1.5 flex flex-col gap-1">
+            <span className="text-[14px] leading-5 text-[#3d4357]">
+              <span className="font-medium tabular-nums text-[#1b2a52]">${Math.round(c.ft).toLocaleString('en-US')}</span> / ft²
+            </span>
+            <button onClick={() => navigate(`/report/comps?tab=${c.tab}`)} className={LINK}>
+              View comps <ChevronRight className="size-3.5 shrink-0" />
+            </button>
+          </div>
+        </div>
+        {/* bars rise with price per ft²; the one shown is filled, teal for the best seller and navy for the rest */}
+        <div className="flex h-[90px] items-end gap-1" onMouseLeave={() => setOn(BEST)}>
+          {BY_CONDITION.map((b, i) => (
+            <button
+              key={b.word}
+              onMouseEnter={() => setOn(i)}
+              onFocus={() => setOn(i)}
+              onBlur={() => setOn(BEST)}
+              onClick={() => navigate(`/report/comps?tab=${b.tab}`)}
+              aria-label={`${b.word}: $${Math.round(b.ft).toLocaleString('en-US')} per ft²`}
+              className="flex h-full w-[18px] flex-col items-center justify-end gap-1"
+            >
+              {i === YOURS && <span className="rounded-full bg-[#eef0f5] px-1 text-[10px] font-semibold leading-4 text-[#1b2a52]">You</span>}
+              <span
+                className={cn('w-full rounded-[5px] transition-colors duration-200', i === on ? (i === BEST ? 'bg-[var(--green)]' : 'bg-[#1b2a52]') : i === BEST ? 'bg-[#cfe9e4]' : 'bg-[#e9ecf2]')}
+                style={{ height: `${Math.round((b.ft / max) * 68)}px` }}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Glance() {
   const [, setParams] = useSearchParams()
   const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`
-  const area = (v: string | number) => Number(String(v).replace(/,/g, ''))
   const living = area(HOME_FACTS.sqft)
-  const best = COMPS.filter((c) => c.kind === 'arv')
-  const perFt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
-  const homeFt = perFt(AS_IS / living)
-  const bestFt = perFt(best.reduce((t, c) => t + (parseFloat(c.price.replace(/[$M]/g, '')) * 1e6) / area(c.sqft), 0) / best.length)
   const box = 'flex min-w-0 flex-col rounded-[20px] border border-[#e3e7ef] bg-white px-[18px] py-5'
   const line = 'flex items-center gap-2 text-[14px] leading-5 text-[#3d4357]'
-  const conds = [
-    { word: 'Fair', tone: 'navy', ft: homeFt, tab: 'asis' },
-    { word: 'Great', tone: 'teal', ft: bestFt, tab: 'arv' },
-  ] as const
   return (
     // three boxes, each read top to bottom on the same rows: label, figure, a line of context, a link
     <div className="grid grid-cols-1 gap-3 @min-[760px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <div className={cn(box, '@container/box')}>
-        <Figure label="Estimated as-is value" value={m(AS_IS)}>
+        <Figure
+          label="Estimated as-is value"
+          value={
+            // price per ft² sits beside the value, on its baseline, so the rows below stay in step with the other boxes
+            <span className="flex items-baseline gap-2 whitespace-nowrap">
+              {m(AS_IS)}
+              <span className="text-[14px] font-normal leading-5 tracking-normal text-[#5b5f6e]">
+                <span className="font-medium text-[#1b2a52]">${Math.round(FAIR_FT).toLocaleString('en-US')}</span> / ft²
+              </span>
+            </span>
+          }
+        >
           <span className={line}>
             <span>
               {/* "Based on" drops out when the box is narrow, so the line stays on one row and in step with the other boxes */}
@@ -145,25 +215,8 @@ function Glance() {
           </span>
         </Figure>
       </div>
-      {/* condition: the home today against the condition that sells best nearby, each with its price per ft² and the sales behind it.
-          one grid, so each word, its price and its link sit in one column, and every row lines up with the boxes either side */}
       <div className={box}>
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">Your condition → best-selling</span>
-        <div className="mt-1 grid grid-flow-col grid-rows-[40px_auto_auto] gap-x-3">
-          {conds.map((c, i) => (
-            <Fragment key={c.word}>
-              {i === 1 && <ArrowRight className="row-span-1 size-4 self-center text-[#8f94a1]" aria-hidden />}
-              {i === 1 && <span className="row-span-2" />}
-              <span className={cn('text-[32px] font-medium leading-10 tracking-[-0.02em]', c.tone === 'teal' ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{c.word}</span>
-              <span className="mt-1.5 text-[14px] leading-5 text-[#3d4357]">
-                <span className="font-medium tabular-nums text-[#1b2a52]">{c.ft}</span> / ft²
-              </span>
-              <button onClick={() => navigate(`/report/comps?tab=${c.tab}`)} className={cn(LINK, 'mt-1')}>
-                View comps <ChevronRight className="size-3.5 shrink-0" />
-              </button>
-            </Fragment>
-          ))}
-        </div>
+        <ConditionChart />
       </div>
       <div className={box}>
         <Figure label="Estimated max. floor area" value={`${fmt(ALLOWED)} ft²`}>
