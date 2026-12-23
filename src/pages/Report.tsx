@@ -1279,7 +1279,7 @@ const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property 
  *  3 no overview tile: a heading over the tiles, and a back link to the overview from each opportunity */
 const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 3)
 const TILE_ON = 'border-[#1b2a52] bg-[#1b2a52]'
-const TILE_OFF = 'border-transparent bg-[#f4f6f9] hover:bg-[#ebeef4]'
+const TILE_OFF = 'border-transparent bg-[#f4f6f9] hover:-translate-y-0.5 hover:bg-white hover:border-[#e3e7ef] hover:shadow-[0_8px_20px_rgba(27,42,82,0.10)]'
 
 function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
@@ -1287,9 +1287,14 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
   return (
     <>
-      <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg transition-colors', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'bg-white/15 text-white' : 'bg-white text-[#1b2a52]')}>
-        <Icon className="size-4" strokeWidth={1.75} />
-      </span>
+      <Icon className={cn('size-5 shrink-0', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'text-white' : 'text-[#1b2a52]')} strokeWidth={1.75} />
+      {/* an arrow in the corner says the tile opens a page; it nudges on hover */}
+      {!on && (
+        <ArrowUpRight
+          className="absolute top-3 right-3 size-4 text-[#8f94a1] transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1b2a52]"
+          strokeWidth={2}
+        />
+      )}
       <span className="flex min-w-0 flex-col">
         <span className={cn('truncate text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{t}</span>
         <span className={cn('truncate text-[18px] font-medium leading-7 tabular-nums', on ? 'text-white' : 'text-[#1b2a52]')}>{v}</span>
@@ -1306,7 +1311,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
       onClick={() => go(k)}
       aria-current={page === k ? 'page' : undefined}
       aria-label={k === 'overview' ? 'Property overview' : `${OPP_NAV.find((o) => o.k === k)!.title}: ${OPP_NAV.find((o) => o.k === k)!.metric}`}
-      className={cn('text-left transition-colors duration-200', cls, page === k ? onCls : offCls)}
+      className={cn('group relative text-left transition-[background-color,border-color,box-shadow,transform] duration-200', cls, page === k ? onCls : offCls)}
     >
       <TileBody k={k} on={page === k} />
     </button>
