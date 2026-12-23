@@ -979,7 +979,7 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
  *  3 the whole row is the link: a pale grey card, the sparkle, a round arrow on the right */
 const PLAN_BAND = Number(import.meta.env.VITE_PLANBAND ?? 1)
 const TITLE = 'Find the right strategy for your goals'
-const SUB = 'Explore recommended plans to maximize property value, generate rental income, or improve your home for living.'
+const SUB = 'Explore and customize recommended plans to maximize property value, generate rental income, or create a better space to live.'
 
 function Spark({ className }: { className?: string }) {
   return (
