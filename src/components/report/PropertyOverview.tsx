@@ -1,5 +1,5 @@
 import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
 import { LotPreview } from '@/components/report/LandMap'
@@ -127,19 +127,43 @@ const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
  *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
  *  "Sells best" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
  *  price in a tooltip. */
+/** True once the element has come into view (on landing, or when scrolled to), so a graph can draw itself in once. */
+function useSeen<T extends Element>() {
+  const ref = useRef<T>(null)
+  // with reduced motion asked for, the graphs simply start drawn
+  const [seen, setSeen] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.4 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen])
+  return [ref, seen] as const
+}
+
 /** How the two marked bars are named: 1 a key under the bars, 2 plain words above them, 3 plain words plus a dashed
  *  line at your home's level running across, so the gap up to the bar that sells best reads at a glance. */
 const BAR_LOOK = Number(import.meta.env.VITE_BAR_LOOK ?? 1)
 
 function ConditionBars({ mark }: { mark?: 'best' }) {
   const [hover, setHover] = useState<number | null>(null)
+  const [ref, seen] = useSeen<HTMLDivElement>()
   const floor = BY_CONDITION[0].ft * 0.75
   const top = Math.max(...BY_CONDITION.map((b) => b.ft))
   const you = 1
   const best = mark === 'best' ? 3 : -1
   const heightOf = (b: (typeof BY_CONDITION)[number]) => Math.round(((b.ft - floor) / (top - floor)) * 85)
   return (
-    <div className={cn(GRAPH, 'flex flex-col')}>
+    <div ref={ref} className={cn(GRAPH, 'flex flex-col')}>
       <div className="relative flex flex-1 items-end gap-1.5" onMouseLeave={() => setHover(null)}>
         {BAR_LOOK === 3 && (
           <span
@@ -162,10 +186,10 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
             >
               <span
                 className={cn(
-                  'w-full rounded-[5px] transition-colors duration-200',
+                  'w-full rounded-[5px] transition-[height,background-color] duration-[700ms,200ms] ease-out',
                   i === you ? 'bg-[#1b2a52]' : i === best ? (i === hover ? 'bg-[#86cabe]' : 'bg-[#a6dad1]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
-                style={{ height: `${h}%` }}
+                style={{ height: seen ? `${h}%` : '0%', transitionDelay: seen && hover === null ? `${i * 80}ms, 0ms` : '0ms' }}
               />
               {BAR_LOOK !== 1 && (i === you || i === best) && i !== hover && (
                 <span
@@ -244,6 +268,7 @@ function monotone(pts: readonly (readonly [number, number])[]) {
  *  its value (and whether it sold) in a tooltip; the arrow keys step through the years. */
 function ValueHistory() {
   const [on, setOn] = useState<number | null>(null)
+  const [ref, seen] = useSeen<HTMLDivElement>()
   const W = 104
   const H = 104
   const padX = 4
@@ -266,7 +291,7 @@ function ValueHistory() {
   const h = on === null ? null : HISTORY[on]
   const end = HISTORY[last]
   return (
-    <div className={cn(GRAPH, 'flex flex-col')}>
+    <div ref={ref} className={cn(GRAPH, 'flex flex-col')}>
       <div
         className="relative flex-1 outline-none"
         tabIndex={0}
@@ -281,7 +306,12 @@ function ValueHistory() {
           if (e.key === 'ArrowRight') setOn((i) => Math.min(last, (i ?? last) + 1))
         }}
       >
-        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="absolute inset-0 size-full overflow-visible transition-[clip-path] duration-[1200ms] ease-out"
+          style={{ clipPath: seen ? 'inset(-10px -10px -10px -10px)' : 'inset(-10px 100% -10px -10px)' }}
+          preserveAspectRatio="none"
+        >
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#058071" stopOpacity={LINE_LOOK === 1 ? 0.24 : 0.08} />
@@ -338,7 +368,7 @@ function ValueHistory() {
               LINE_LOOK === 2 && 'size-2 border-2 border-[var(--green)] bg-white',
               LINE_LOOK === 3 && 'size-1.5 bg-[var(--green)] ring-[1.5px] ring-white',
             )}
-            style={{ left: pctX(last), top: pctY(end.value) }}
+            style={{ left: pctX(last), top: pctY(end.value), opacity: seen ? 1 : 0, transition: 'opacity 300ms ease-out 1100ms' }}
           />
         )}
         {h && on !== null && (
@@ -372,11 +402,12 @@ function Ring({ share }: { share: number }) {
   const r = 53
   const len = 2 * Math.PI * r
   const left = 1 - share
+  const [ref, seen] = useSeen<HTMLSpanElement>()
   return (
-    <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(left * 100)}% of the allowed floor area is still available to add`}>
+    <span ref={ref} className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(left * 100)}% of the allowed floor area is still available to add`}>
       <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
         <circle cx="56" cy="56" r={r} fill="none" stroke="#eef0f5" strokeWidth="6" />
-        <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * left} ${len}`} strokeDashoffset={-len * share} />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${seen ? len * left : 0} ${len}`} style={{ transition: 'stroke-dasharray 1100ms ease-out' }} strokeDashoffset={-len * share} />
       </svg>
       <span className="flex flex-col items-center leading-none">
         <span className="text-[20px] font-semibold tabular-nums text-[#0b4f47]">{Math.round(left * 100)}%</span>

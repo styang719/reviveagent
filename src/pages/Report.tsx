@@ -1279,7 +1279,7 @@ const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property 
  *  3 no overview tile: a heading over the tiles, and a back link to the overview from each opportunity */
 const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 3)
 const TILE_ON = 'border-[#1b2a52] bg-[#1b2a52]'
-const TILE_OFF = 'border-[#e3e7ef] hover:border-[#c9cfdb] hover:bg-[#fafbfd]'
+const TILE_OFF = 'border-transparent bg-[#f4f6f9] hover:bg-[#ebeef4]'
 
 function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
@@ -1287,7 +1287,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
   return (
     <>
-      <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg transition-colors', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'bg-white/15 text-white' : 'bg-[#eef1f7] text-[#1b2a52]')}>
+      <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg transition-colors', k !== 'overview' && 'lg:[@media(max-height:859px)]:hidden', on ? 'bg-white/15 text-white' : 'bg-white text-[#1b2a52]')}>
         <Icon className="size-4" strokeWidth={1.75} />
       </span>
       <span className="flex min-w-0 flex-col">
