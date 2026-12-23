@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, TrendingUp, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -112,11 +112,11 @@ const GREAT_FT = perFtOf(COMPS.filter((c) => c.kind === 'arv'))
 // sold nearby (as on the comps page); the rest follow the pattern of the sales: a small step from Fair to Good, a big
 // jump from Good to Great, and little more for Excellent (illustrative where no sale sits in that grade)
 const BY_CONDITION = [
-  { word: 'Poor', ft: FAIR_FT * 0.86 },
-  { word: 'Fair', ft: FAIR_FT },
-  { word: 'Good', ft: FAIR_FT * 1.09 },
-  { word: 'Great', ft: GREAT_FT },
-  { word: 'Excellent', ft: GREAT_FT * 1.04 },
+  { word: 'Poor', ft: FAIR_FT * 0.86, means: 'Needs major repairs' },
+  { word: 'Fair', ft: FAIR_FT, means: 'Livable, with dated finishes' },
+  { word: 'Good', ft: FAIR_FT * 1.09, means: 'Well kept, a few updates' },
+  { word: 'Great', ft: GREAT_FT, means: 'Updated and move-in ready' },
+  { word: 'Excellent', ft: GREAT_FT * 1.04, means: 'Like new, high-end finishes' },
 ] as const
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
@@ -157,23 +157,34 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 style={{ height: `${h}%` }}
               />
               {(i === you || i === best) && i !== hover && (
+                // a small white callout with a pointer down to its bar
                 <span
-                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]')}
-                  style={{ bottom: `calc(${h}% + 2px)` }}
+                  className={cn(
+                    'pointer-events-none absolute left-1/2 z-[2] -translate-x-1/2 rounded-md bg-white px-1.5 py-[3px] text-center text-[11px] font-semibold leading-[13px] whitespace-nowrap shadow-[0_1px_2px_rgba(27,42,82,0.08),0_4px_10px_rgba(27,42,82,0.12)] ring-1 ring-[#e3e7ef]',
+                    i === best ? 'text-[var(--green)]' : 'text-[#0b4f47]',
+                  )}
+                  style={{ bottom: `calc(${h}% + 8px)` }}
                 >
                   {i === best ? <>Sells<br />best</> : 'You'}
+                  <span className="absolute top-full left-1/2 size-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-white shadow-[1px_1px_0_#e3e7ef]" />
                 </span>
               )}
               {i === hover && (
                 <span
-                  className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]"
-                  style={{ bottom: `calc(${h}% + 6px)` }}
+                  // kept inside the box: opens to the right from the left bars, to the left from the right ones
+                  className={cn(
+                    'pointer-events-none absolute z-10 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-left whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]',
+                    i < 2 ? 'left-0' : i === 2 ? 'left-1/2 -translate-x-1/2' : 'right-0',
+                  )}
+                  // above its bar, but never higher than the top of the graph, so it stays inside the box
+                  style={{ bottom: `min(calc(${h}% + 6px), calc(100% - 62px))` }}
                 >
                   <span className="block text-[12px] leading-4 text-white/75">
                     {b.word}
                     {i === you ? ' · your home' : i === best ? ' · sells best' : ''}
                   </span>
                   <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
+                  <span className="mt-0.5 block text-[12px] leading-4 text-white/75">{b.means}</span>
                 </span>
               )}
             </span>
@@ -200,37 +211,50 @@ const HISTORY = [
   { year: 2026, value: AS_IS },
 ] as const
 
-/** Ten years of the home's value as a line, the sales marked as dots and today at the end. Moving across it shows a
- *  guide and the year's value (and whether it sold) in a tooltip; the arrow keys step through the years. */
+/** Which look the value chart takes: 1 a soft filled area, 2 a plain line over a light value scale, 3 a line with its
+ *  start and today's value labelled. */
+const LINE_LOOK = Number(import.meta.env.VITE_LINE_LOOK ?? 1)
+
+/** A smooth path through the points that never overshoots them (monotone cubic), so the curve reads calm. */
+function monotone(pts: readonly (readonly [number, number])[]) {
+  const n = pts.length
+  const d = pts.slice(1).map(([x1, y1], i) => (y1 - pts[i][1]) / (x1 - pts[i][0]))
+  const m = pts.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2))
+  let path = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i]
+    const [x1, y1] = pts[i + 1]
+    const h = (x1 - x0) / 3
+    path += ` C${(x0 + h).toFixed(1)},${(y0 + m[i] * h).toFixed(1)} ${(x1 - h).toFixed(1)},${(y1 - m[i + 1] * h).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`
+  }
+  return path
+}
+
+/** Ten years of the home's value as a smooth line ending at today. Moving across it shows a guide, the year's dot and
+ *  its value (and whether it sold) in a tooltip; the arrow keys step through the years. */
 function ValueHistory() {
   const [on, setOn] = useState<number | null>(null)
   const W = 104
   const H = 104
-  const pad = 4
-  const lo = Math.min(...HISTORY.map((h) => h.value)) * 0.94
-  const hi = Math.max(...HISTORY.map((h) => h.value)) * 1.02
-  const x = (i: number) => pad + (i / (HISTORY.length - 1)) * (W - pad * 2)
-  const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2)
-  const pts = HISTORY.map((h, i) => [x(i), y(h.value)] as const)
-  // Catmull-Rom through the points, as cubic curves
-  const line = pts
-    .map(([px, py], i) => {
-      if (i === 0) return `M${px.toFixed(1)},${py.toFixed(1)}`
-      const [ax, ay] = pts[i - 2] ?? pts[i - 1]
-      const [bx, by] = pts[i - 1]
-      const [dx, dy] = pts[i + 1] ?? [px, py]
-      const c1 = [bx + (px - ax) / 6, by + (py - ay) / 6]
-      const c2 = [px - (dx - bx) / 6, py - (dy - by) / 6]
-      return `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${px.toFixed(1)},${py.toFixed(1)}`
-    })
-    .join(' ')
+  const padX = 4
+  const padTop = LINE_LOOK === 3 ? 20 : 8
+  const padRight = LINE_LOOK === 2 ? 24 : padX
+  const lo = LINE_LOOK === 2 ? 2_000_000 : Math.min(...HISTORY.map((h) => h.value)) * 0.92
+  const hi = LINE_LOOK === 2 ? 4_000_000 : Math.max(...HISTORY.map((h) => h.value))
   const last = HISTORY.length - 1
+  const x = (i: number) => padX + (i / last) * (W - padX - padRight)
+  const y = (v: number) => padTop + (1 - (v - lo) / (hi - lo)) * (H - padTop - 4)
+  const pts = HISTORY.map((h, i) => [x(i), y(h.value)] as const)
+  const line = monotone(pts)
   const pick = (clientX: number, el: Element) => {
     const r = el.getBoundingClientRect()
     const rel = ((clientX - r.left) / r.width) * W
-    setOn(Math.max(0, Math.min(last, Math.round((rel - pad) / ((W - pad * 2) / last)))))
+    setOn(Math.max(0, Math.min(last, Math.round((rel - padX) / ((W - padX - padRight) / last)))))
   }
+  const pctX = (i: number) => `${(x(i) / W) * 100}%`
+  const pctY = (v: number) => `${(y(v) / H) * 100}%`
   const h = on === null ? null : HISTORY[on]
+  const end = HISTORY[last]
   return (
     <div className={cn(GRAPH, 'flex flex-col')}>
       <div
@@ -250,39 +274,80 @@ function ValueHistory() {
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#058071" stopOpacity="0.12" />
+              <stop offset="0%" stopColor="#058071" stopOpacity={LINE_LOOK === 1 ? 0.24 : 0.08} />
               <stop offset="100%" stopColor="#058071" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path d={`${line} L${x(last)},${H} L${x(0)},${H} Z`} fill="url(#value-fill)" />
-          <path d={line} fill="none" stroke="#058071" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          {on !== null && <line x1={x(on)} x2={x(on)} y1={0} y2={H} stroke="#a9d6ce" strokeWidth="1" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
+          {LINE_LOOK === 1 &&
+            [0.25, 0.5, 0.75].map((f) => (
+              <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="#eef0f5" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+            ))}
+          {LINE_LOOK === 2 &&
+            [2_000_000, 3_000_000, 4_000_000].map((v) => (
+              <line key={v} x1={0} x2={W - padRight + 4} y1={y(v)} y2={y(v)} stroke="#eef0f5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            ))}
+          {LINE_LOOK !== 2 && <path d={`${line} L${x(last)},${H} L${x(0)},${H} Z`} fill="url(#value-fill)" />}
+          <path
+            d={line}
+            fill="none"
+            stroke="#058071"
+            strokeWidth={LINE_LOOK === 1 ? 2.5 : 1.75}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          {on !== null && <line x1={x(on)} x2={x(on)} y1={0} y2={H} stroke="#c9cfdf" strokeWidth="1" strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />}
         </svg>
+        {/* the value scale, outside the line on the right */}
+        {LINE_LOOK === 2 &&
+          [2, 3, 4].map((v) => (
+            <span key={v} className="pointer-events-none absolute right-0 -translate-y-1/2 text-[10px] leading-3 tabular-nums text-[#8f94a1]" style={{ top: pctY(v * 1e6) }}>
+              ${v}M
+            </span>
+          ))}
+        {/* start and today labelled */}
+        {LINE_LOOK === 3 && on === null && (
+          <>
+            <span className="pointer-events-none absolute pt-2 text-[10px] leading-3 tabular-nums text-[#8f94a1]" style={{ left: 0, top: pctY(HISTORY[0].value) }}>
+              {m2(HISTORY[0].value)}
+            </span>
+            <span className="pointer-events-none absolute right-0 -translate-y-full pb-2 text-[11px] font-semibold leading-3 tabular-nums text-[var(--green)]" style={{ top: pctY(end.value) }}>
+              {m2(end.value)}
+            </span>
+          </>
+        )}
         {/* dots drawn in HTML so they stay round however the chart is stretched */}
-        {HISTORY.map((p, i) =>
-          'sold' in p || i === last || i === on ? (
-            <span
-              key={p.year}
-              className={cn(
-                'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-[1.5px] ring-white',
-                i === on ? 'size-2' : 'size-1.5',
-                i === last ? 'bg-[#058071]' : 'sold' in p ? 'bg-[#0b4f47]' : 'bg-[#058071]',
-              )}
-              style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(p.value) / H) * 100}%` }}
-            />
-          ) : null,
+        {LINE_LOOK === 3 && (
+          <span className="pointer-events-none absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#8f94a1] ring-[1.5px] ring-white" style={{ left: pctX(0), top: pctY(HISTORY[0].value) }} />
+        )}
+        {on !== last && (
+          <span
+            className={cn(
+              'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full',
+              LINE_LOOK === 1 && 'size-2 bg-[var(--green)] shadow-[0_0_0_4px_rgba(5,128,113,0.16)]',
+              LINE_LOOK === 2 && 'size-2 border-2 border-[var(--green)] bg-white',
+              LINE_LOOK === 3 && 'size-1.5 bg-[var(--green)] ring-[1.5px] ring-white',
+            )}
+            style={{ left: pctX(last), top: pctY(end.value) }}
+          />
         )}
         {h && on !== null && (
-          <span
-            className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]"
-            style={{ left: `${Math.min(Math.max((x(on) / W) * 100, 18), 82)}%`, bottom: `calc(${100 - (y(h.value) / H) * 100}% + 10px)` }}
-          >
-            <span className="block text-[12px] leading-4 text-white/75">
-              {h.year}
-              {'sold' in h ? ' · Sold' : on === last ? ' · Today' : ''}
+          <>
+            <span
+              className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--green)] ring-2 ring-white"
+              style={{ left: pctX(on), top: pctY(h.value) }}
+            />
+            <span
+              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg bg-[#0b4f47] px-2.5 py-1.5 text-center whitespace-nowrap text-white shadow-[0_6px_16px_rgba(11,79,71,0.24)]"
+              style={{ left: `${Math.min(Math.max((x(on) / W) * 100, 22), 78)}%`, bottom: `calc(${100 - (y(h.value) / H) * 100}% + 10px)` }}
+            >
+              <span className="block text-[12px] leading-4 text-white/75">
+                {h.year}
+                {'sold' in h ? ' · Sold' : on === last ? ' · Today' : ''}
+              </span>
+              <span className="block text-[13px] font-semibold leading-4 tabular-nums">{m2(h.value)}</span>
             </span>
-            <span className="block text-[13px] font-semibold leading-4 tabular-nums">{m2(h.value)}</span>
-          </span>
+          </>
         )}
       </div>
       <span className="mt-1.5 text-center text-[11px] leading-4 whitespace-nowrap text-[#8f94a1]">10-year value history</span>
@@ -300,7 +365,7 @@ function Ring({ share }: { share: number }) {
   return (
     <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(left * 100)}% of the allowed floor area is still available to add`}>
       <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
-        <circle cx="56" cy="56" r={r} fill="none" stroke="#e3f2ef" strokeWidth="6" />
+        <circle cx="56" cy="56" r={r} fill="none" stroke="#eef0f5" strokeWidth="6" />
         <circle cx="56" cy="56" r={r} fill="none" stroke="#058071" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * left} ${len}`} strokeDashoffset={-len * share} />
       </svg>
       <span className="flex flex-col items-center leading-none">
@@ -629,11 +694,11 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
     <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
-        {/* lot-based options are marked eligible; updating the home is marked by its return instead */}
-        <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
-          {k === 'improve' ? <TrendingUp className="size-3.5 text-[var(--green)]" strokeWidth={2.25} /> : <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />}
-          {k === 'improve' ? 'High ROI' : 'Eligible'}
-        </span>
+        {/* lot-based options are marked eligible */}
+        {k !== 'improve' && <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
+          <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
+          Eligible
+        </span>}
       </button>
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-3.5' : 'px-3 pb-2 pt-5')}>
         <span className={cn('font-semibold tracking-[-0.01em] text-[#1b2a52]', four ? 'truncate text-[18px] leading-6 tracking-[-0.015em]' : 'text-[22px] leading-7')}>{n.title}</span>
