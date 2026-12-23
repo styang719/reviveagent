@@ -121,11 +121,11 @@ const BY_CONDITION = [
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
 /** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
-const GRAPH = 'h-[148px] w-[112px] shrink-0'
+const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
 
 /** Bars for the five condition grades, their height from what homes in each grade sold for per ft² nearby (measured
  *  from a floor, so the gaps read). The home's grade is filled and tagged "You"; the grade that sells best is tagged
- *  "Best seller" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
+ *  "Top sale" in teal; a caption under the bars says what they measure. Hovering or focusing a bar names it and its
  *  price in a tooltip. */
 function ConditionBars({ mark }: { mark?: 'best' }) {
   const [hover, setHover] = useState<number | null>(null)
@@ -143,7 +143,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               key={b.word}
               tabIndex={0}
               role="img"
-              aria-label={`${b.word} condition: ${ftText(b.ft)}${i === you ? ', your home' : ''}${i === best ? ', sells best nearby' : ''}`}
+              aria-label={`${b.word} condition: ${ftText(b.ft)}${i === you ? ', your home' : ''}${i === best ? ', the top sale nearby' : ''}`}
               onMouseEnter={() => setHover(i)}
               onFocus={() => setHover(i)}
               onBlur={() => setHover(null)}
@@ -158,10 +158,10 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               />
               {(i === you || i === best) && i !== hover && (
                 <span
-                  className={cn('pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#1b2a52]')}
+                  className={cn('pointer-events-none absolute left-1/2 z-[1] -translate-x-1/2 text-[11px] font-semibold leading-4 whitespace-nowrap', i === best ? 'text-[var(--green)]' : 'text-[#1b2a52]')}
                   style={{ bottom: `calc(${h}% + 2px)` }}
                 >
-                  {i === best ? 'Best' : 'You'}
+                  {i === best ? 'Top sale' : 'You'}
                 </span>
               )}
               {i === hover && (
@@ -171,7 +171,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
                 >
                   <span className="block text-[12px] leading-4 text-white/75">
                     {b.word}
-                    {i === you ? ' · your home' : i === best ? ' · sells best' : ''}
+                    {i === you ? ' · your home' : i === best ? ' · top sale' : ''}
                   </span>
                   <span className="block text-[13px] font-semibold leading-4 tabular-nums">{ftText(b.ft)}</span>
                 </span>
@@ -206,12 +206,24 @@ function ValueHistory() {
   const [on, setOn] = useState<number | null>(null)
   const W = 104
   const H = 104
-  const pad = 7
+  const pad = 4
   const lo = Math.min(...HISTORY.map((h) => h.value)) * 0.94
   const hi = Math.max(...HISTORY.map((h) => h.value)) * 1.02
   const x = (i: number) => pad + (i / (HISTORY.length - 1)) * (W - pad * 2)
   const y = (v: number) => pad + (1 - (v - lo) / (hi - lo)) * (H - pad * 2)
-  const line = HISTORY.map((h, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(h.value).toFixed(1)}`).join(' ')
+  const pts = HISTORY.map((h, i) => [x(i), y(h.value)] as const)
+  // Catmull-Rom through the points, as cubic curves
+  const line = pts
+    .map(([px, py], i) => {
+      if (i === 0) return `M${px.toFixed(1)},${py.toFixed(1)}`
+      const [ax, ay] = pts[i - 2] ?? pts[i - 1]
+      const [bx, by] = pts[i - 1]
+      const [dx, dy] = pts[i + 1] ?? [px, py]
+      const c1 = [bx + (px - ax) / 6, by + (py - ay) / 6]
+      const c2 = [px - (dx - bx) / 6, py - (dy - by) / 6]
+      return `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${px.toFixed(1)},${py.toFixed(1)}`
+    })
+    .join(' ')
   const last = HISTORY.length - 1
   const pick = (clientX: number, el: Element) => {
     const r = el.getBoundingClientRect()
@@ -238,7 +250,7 @@ function ValueHistory() {
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full overflow-visible" preserveAspectRatio="none">
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3557b7" stopOpacity="0.16" />
+              <stop offset="0%" stopColor="#3557b7" stopOpacity="0.1" />
               <stop offset="100%" stopColor="#3557b7" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -258,17 +270,6 @@ function ValueHistory() {
               )}
               style={{ left: `${(x(i) / W) * 100}%`, top: `${(y(p.value) / H) * 100}%` }}
             />
-          ) : null,
-        )}
-        {HISTORY.map((p, i) =>
-          'sold' in p && i !== on ? (
-            <span
-              key={`sold-${p.year}`}
-              className="pointer-events-none absolute -translate-x-1/2 text-[10px] font-semibold leading-3 text-[#1b2a52]"
-              style={{ left: `${(x(i) / W) * 100}%`, bottom: `calc(${100 - (y(p.value) / H) * 100}% + 7px)` }}
-            >
-              Sold
-            </span>
           ) : null,
         )}
         {h && on !== null && (
@@ -299,7 +300,7 @@ function Ring({ share }: { share: number }) {
   const len = 2 * Math.PI * r
   return (
     <span className={cn(GRAPH, 'relative grid place-items-center')} role="img" aria-label={`${Math.round(share * 100)}% of the allowed floor area is built`}>
-      <svg viewBox="0 0 112 112" className="absolute top-1/2 left-0 size-[112px] -translate-y-1/2 -rotate-90">
+      <svg viewBox="0 0 112 112" className="absolute inset-0 size-full -rotate-90">
         <circle cx="56" cy="56" r={r} fill="none" stroke="#e9ecf2" strokeWidth="6" />
         <circle cx="56" cy="56" r={r} fill="none" stroke="#1b2a52" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${len * share} ${len}`} />
       </svg>
@@ -316,13 +317,14 @@ function Ring({ share }: { share: number }) {
  *  narrow for both side by side, the graph drops below. */
 function Stat({ label, value, line, link, graph }: { label: string; value: React.ReactNode; line: React.ReactNode; link: React.ReactNode; graph: React.ReactNode }) {
   return (
-    <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-3.5 py-4">
+    <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-4 py-7">
       <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2">
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
-          <span className="mt-1 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
-          <div className="mt-1.5 flex flex-col gap-1">
-            <span className="flex items-center gap-2 text-[14px] leading-5 whitespace-nowrap text-[#3d4357]">{line}</span>
+          <span className="mt-2 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
+          <div className="mt-3 flex flex-col gap-2">
+            {/* two lines tall in every box, so a line that wraps (the as-is basis) keeps the links level */}
+            <span className="flex min-h-10 items-start gap-2 text-[14px] leading-5 text-[#3d4357]">{line}</span>
             {link}
           </div>
         </div>
@@ -350,7 +352,7 @@ function Glance() {
             </span>
           </span>
         }
-        line={<span>{HOME.photoCount} photos and nearby sales</span>}
+        line={<span>Based on {HOME.photoCount} photos and nearby sales</span>}
         link={
           <span className="text-[14px] leading-5">
             <OnlineSourcesLink short />
