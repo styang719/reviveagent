@@ -152,7 +152,7 @@ function ConditionBars({ mark }: { mark?: 'best' }) {
               <span
                 className={cn(
                   'w-full rounded-[5px] transition-colors duration-200',
-                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#06695d]' : 'bg-[#2fa494]') : i === hover ? 'bg-[#bfe3dc]' : 'bg-[#e3f2ef]',
+                  i === you ? 'bg-[#0b4f47]' : i === best ? (i === hover ? 'bg-[#06695d]' : 'bg-[#2fa494]') : i === hover ? 'bg-[#d5dae6]' : 'bg-[#eef0f5]',
                 )}
                 style={{ height: `${h}%` }}
               />
