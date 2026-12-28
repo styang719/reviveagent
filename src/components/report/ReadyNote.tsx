@@ -1,11 +1,8 @@
 import { ArrowRight, Compass, HardHat, Ruler, Wallet, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
 import mark from '@/assets/revive-mark.svg'
 import gridLines from '@/assets/help/grid-lines.svg'
 import logo from '@/assets/help/logo.svg'
-import callCircle from '@/assets/help/call-circle.svg'
 import check from '@/assets/help/check.svg'
-import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import hero from '@/assets/report/hero.jpg'
 
 /** Which closing layout to build, picked at build time: 0 two columns, 1 a header with the points in a row under it,
@@ -95,7 +92,6 @@ function Timeline({ steps, icons }: { steps: Step[]; icons?: LucideIcon[] }) {
  *  Revive mark faint beneath it; on the right, what happens next or how the team helps. */
 export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overview?: boolean }) {
   const talk = () => window.dispatchEvent(new Event('revive:help'))
-  const [call, setCall] = useState(false)
   const copy = overview
     ? { ...OVERVIEW_NOTE, eyebrow: 'How we can help', steps: OVERVIEW_NOTE.points, icons: [Compass, Ruler, HardHat, Wallet] }
     : steps
@@ -178,50 +174,42 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // on the right, all over a faint grid of lines that fades out from the middle
   if (LOOK === 4)
     return (
-      <div className="relative isolate flex flex-col gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
+      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
           style={{ backgroundImage: 'radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-10">
-          <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-8">
+          <div className="flex flex-col gap-5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="size-8" />
-            <div className="flex flex-col gap-3">
-              <h2 className="text-balance text-[30px] font-semibold leading-10">{copy.title}</h2>
-              {copy.intro && <p className="text-[16px] leading-[26px] text-[#f0f3fa]">{copy.intro}</p>}
+            <div className="flex flex-col gap-2">
+              <h2 className="text-balance text-[22px] font-medium leading-8">{copy.title}</h2>
+              {copy.intro && <p className="text-[15px] leading-6 text-[#f0f3fa]/80">{copy.intro}</p>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={talk}
-              className="flex h-12 items-center rounded-xl bg-[linear-gradient(103deg,#3e62b6_0%,#14b396_100%)] px-5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
-            >
-              {copy.cta}
+          <div className="flex flex-col items-start gap-3">
+            <button onClick={talk} className="group flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
+              {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-            <button onClick={() => setCall(true)} className="flex h-12 items-center gap-2 rounded-xl pl-5 pr-4 text-[16px] font-medium text-white transition-colors hover:bg-white/10">
-              Speak to a human
-              <img src={callCircle} alt="" aria-hidden width={20} height={20} className="size-5" />
-            </button>
+            <span className="text-[13px] text-white/55">{copy.note}</span>
           </div>
         </div>
-        <div className="flex w-full shrink-0 flex-col gap-7 @min-[960px]:w-[340px]">
-          <div className="flex flex-col gap-4">
-            <p className="text-[16px] font-semibold leading-6">
-              <span className="font-medium text-[#f0f3fa]">{copy.eyebrow}:</span>
-            </p>
-            <ul className="flex flex-col gap-3">
-              {copy.steps.map((p) => (
-                <li key={p.title} className="flex items-center gap-4 text-[16px] leading-[26px] text-[#f0f3fa]">
-                  <img src={check} alt="" aria-hidden width={16} height={16} className="size-4 shrink-0" />
-                  {p.title}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className="text-[20px] font-semibold leading-7">{copy.note}</p>
+        {/* what the team covers, as a checklist in two columns */}
+        <div className="flex flex-col gap-5">
+          <p className="text-[15px] font-medium leading-6 text-[#f0f3fa]">{copy.eyebrow}:</p>
+          <ul className="grid grid-cols-1 gap-x-10 gap-y-6 @min-[640px]:grid-cols-2">
+            {copy.steps.map((p) => (
+              <li key={p.title} className="flex gap-4">
+                <img src={check} alt="" aria-hidden width={16} height={16} className="mt-1 size-4 shrink-0" />
+                <span className="flex flex-col gap-1">
+                  <span className="text-[16px] font-medium leading-6">{p.title}</span>
+                  <span className="text-[14px] leading-[22px] text-white/70">{p.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
     )
 
