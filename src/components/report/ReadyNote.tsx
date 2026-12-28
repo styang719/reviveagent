@@ -1,10 +1,17 @@
 import { ArrowRight, Compass, HardHat, Ruler, Wallet, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import mark from '@/assets/revive-mark.svg'
+import gridLines from '@/assets/help/grid-lines.svg'
+import logo from '@/assets/help/logo.svg'
+import callCircle from '@/assets/help/call-circle.svg'
+import check from '@/assets/help/check.svg'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import hero from '@/assets/report/hero.jpg'
 
 /** Which closing layout to build, picked at build time: 0 two columns, 1 a header with the points in a row under it,
- *  2 the home's photo holding the message, 3 the message beside a grid of tiles. */
-const LOOK = Number(import.meta.env.VITE_CLOSE_LOOK ?? 3)
+ *  2 the home's photo holding the message, 3 the message beside a grid of tiles, 4 the website's closing block (logo,
+ *  message and two actions beside a checklist, over faint grid lines). */
+const LOOK = Number(import.meta.env.VITE_CLOSE_LOOK ?? 4)
 
 // what one team takes care of, in a line each
 const POINTS = [
@@ -16,7 +23,7 @@ const POINTS = [
 // the overview page's close: the same block, its own words and the whole path from advice to funding
 const OVERVIEW_NOTE = {
   title: 'From property potential to a plan that works for you',
-  intro: '',
+  intro: 'One team guides you from the first idea to the finished project, with funding options when you need them.',
   cta: 'Let’s talk about your home',
   note: 'No cost. No commitment.',
   points: [
@@ -88,6 +95,7 @@ function Timeline({ steps, icons }: { steps: Step[]; icons?: LucideIcon[] }) {
  *  Revive mark faint beneath it; on the right, what happens next or how the team helps. */
 export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overview?: boolean }) {
   const talk = () => window.dispatchEvent(new Event('revive:help'))
+  const [call, setCall] = useState(false)
   const copy = overview
     ? { ...OVERVIEW_NOTE, eyebrow: 'How we can help', steps: OVERVIEW_NOTE.points, icons: [Compass, Ruler, HardHat, Wallet] }
     : steps
@@ -163,6 +171,57 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
           <Timeline steps={copy.steps} icons={copy.icons} />
         </div>
+      </div>
+    )
+
+  // 4: the website's closing block: logo, message and two actions on the left, what the team covers as a checklist
+  // on the right, all over a faint grid of lines that fades out from the middle
+  if (LOOK === 4)
+    return (
+      <div className="relative isolate flex flex-col gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
+          style={{ backgroundImage: 'radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-10">
+          <div className="flex flex-col gap-6">
+            <img src={logo} alt="" aria-hidden width={32} height={32} className="size-8" />
+            <div className="flex flex-col gap-3">
+              <h2 className="text-balance text-[30px] font-semibold leading-10">{copy.title}</h2>
+              {copy.intro && <p className="text-[16px] leading-[26px] text-[#f0f3fa]">{copy.intro}</p>}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={talk}
+              className="flex h-12 items-center rounded-xl bg-[linear-gradient(103deg,#3e62b6_0%,#14b396_100%)] px-5 text-[16px] font-medium text-white transition-opacity hover:opacity-90"
+            >
+              {copy.cta}
+            </button>
+            <button onClick={() => setCall(true)} className="flex h-12 items-center gap-2 rounded-xl pl-5 pr-4 text-[16px] font-medium text-white transition-colors hover:bg-white/10">
+              Speak to a human
+              <img src={callCircle} alt="" aria-hidden width={20} height={20} className="size-5" />
+            </button>
+          </div>
+        </div>
+        <div className="flex w-full shrink-0 flex-col gap-7 @min-[960px]:w-[340px]">
+          <div className="flex flex-col gap-4">
+            <p className="text-[16px] font-semibold leading-6">
+              <span className="font-medium text-[#f0f3fa]">{copy.eyebrow}:</span>
+            </p>
+            <ul className="flex flex-col gap-3">
+              {copy.steps.map((p) => (
+                <li key={p.title} className="flex items-center gap-4 text-[16px] leading-[26px] text-[#f0f3fa]">
+                  <img src={check} alt="" aria-hidden width={16} height={16} className="size-4 shrink-0" />
+                  {p.title}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-[20px] font-semibold leading-7">{copy.note}</p>
+        </div>
+        {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
     )
 
