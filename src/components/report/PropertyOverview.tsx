@@ -346,7 +346,7 @@ function Neighborhood() {
     setPick(tabs[(i + d + tabs.length) % tabs.length].k)
   }
   const headline = (t: (typeof tabs)[number]) =>
-    t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
+    t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} over the past ${AREA.salesMonths} months`
     : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby`
     : t.k === 'size' ? `Homes between ${t.metric} sell fastest`
     : t.k === 'adu' ? `${t.metric} added an ADU nearby in the past ${AREA.aduYears} years`
