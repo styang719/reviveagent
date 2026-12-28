@@ -16,7 +16,7 @@ const POINTS = [
 // the overview page's close: the same block, its own words and the whole path from advice to funding
 const OVERVIEW_NOTE = {
   title: 'From property potential to a plan that works for you',
-  intro: 'Whether you’re planning to stay, sell, or generate rental income, Revive helps you evaluate your options and bring the right opportunities to life.',
+  intro: '',
   cta: 'Talk to a property advisor',
   note: 'No cost. No commitment.',
   points: [
@@ -170,21 +170,21 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   if (LOOK === 3)
     return (
       <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
-        {watermark("-bottom-20 -left-10 h-[340px] opacity-[0.06]")}
+        {watermark("bottom-6 -left-12 h-[300px] opacity-[0.06]")}
         <div className="flex flex-col gap-7 @min-[960px]:justify-center">
           <div className="flex flex-col gap-4">
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
             <h2 className="text-balance text-[28px] font-medium leading-9">{copy.title}</h2>
-            <p className="text-[15px] leading-6 text-white/75">{copy.intro}</p>
+            {copy.intro && <p className="text-[15px] leading-6 text-white/75">{copy.intro}</p>}
           </div>
           {cta()}
         </div>
-        {/* no tiles: the points sit in a 2x2 grid split by hairlines (the grid's 1px gaps show the line colour behind) */}
-        <ul className="grid grid-cols-1 gap-px self-center overflow-hidden bg-white/10 @min-[640px]:grid-cols-2">
+        {/* no tiles and no lines: the points sit in a 2x2 grid kept apart by space alone */}
+        <ul className="grid grid-cols-1 gap-x-12 gap-y-10 self-center @min-[640px]:grid-cols-2">
           {copy.steps.map((p, i) => (
             <li
               key={p.title}
-              className="flex flex-col gap-3 bg-[#1b2a52] py-6 @min-[640px]:[&:nth-child(even)]:pl-8 @min-[640px]:[&:nth-child(odd)]:pr-8 @min-[640px]:[&:nth-child(-n+2)]:pt-0 @min-[640px]:[&:nth-last-child(-n+2)]:pb-0"
+              className="flex flex-col gap-3"
             >
               {marker(i, true)}
               <span className="text-[16px] font-semibold leading-6">{p.title}</span>
