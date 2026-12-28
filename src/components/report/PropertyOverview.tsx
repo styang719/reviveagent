@@ -284,7 +284,7 @@ function Neighborhood() {
         lots
         outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
         onOpen={() => navigate('/report/comps')}
-        openLabel="Explore comparable properties"
+        openLabel="Explore comparable homes"
         legend={legend}
         className="h-[380px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[460px]"
       />
