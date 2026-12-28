@@ -125,7 +125,7 @@ function insights(): Card[] {
     },
     {
       k: 'size',
-      label: 'Fastest-selling home size',
+      label: 'In-demand home size',
       metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
       support: FASTEST ? `Avg. ${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
       sample: true,
