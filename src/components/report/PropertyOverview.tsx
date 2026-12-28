@@ -167,8 +167,8 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** One insight tile: label, figure, a line of context, and a chevron centred on the right that turns into a navy
- *  check when the tile is chosen (navy border too). The whole tile is the button; choosing it again clears it. */
+/** One insight tile: label, figure, a line of context, and a chevron centred on the right. Like the opportunity tiles
+ *  in the left rail, it fills navy on hover and stays navy when chosen, with a check in place of the chevron. The whole tile is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
   return (
@@ -177,33 +177,31 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       disabled={none}
       onClick={pick}
       className={cn(
-        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border bg-white py-3 pl-4 pr-3 text-left transition-[border-color,box-shadow] disabled:cursor-default',
+        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border py-3 pl-4 pr-3 text-left transition-colors disabled:cursor-default',
         // the tile with the condition tooltip sits above the tiles below it, so the tooltip is never covered
         c.k === 'condition' && 'z-20',
-        on
-          ? 'border-[#1b2a52] shadow-[0_0_0_1px_#1b2a52]'
-          : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[#c9d0dc]',
+        on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[#1b2a52] enabled:hover:bg-[#1b2a52]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
+        <span className={cn('flex items-center gap-1.5 text-[13px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>
           <span className="truncate">{c.label}</span>
-          {c.k === 'condition' && <ConditionTip />}
+          {c.k === 'condition' && <ConditionTip on={on} />}
         </span>
         {none ? (
           <span className="text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
-          <span className="truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{c.metric}</span>
+          <span className={cn('truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-white' : 'text-[#1b2a52] group-hover:text-white')}>{c.metric}</span>
         )}
-        <span className="text-[13.5px] leading-5 text-[#5b5f6e]">{c.support}</span>
+        <span className={cn('text-[13.5px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>{c.support}</span>
       </span>
       {!none &&
         (on ? (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white" aria-hidden>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]" aria-hidden>
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         ) : (
-          <ChevronRight className="size-5 shrink-0 text-[#b6b9c3] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" aria-hidden />
+          <ChevronRight className="size-5 shrink-0 text-[#b6b9c3] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
         ))}
     </button>
   )
@@ -212,12 +210,12 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
 /** The condition scale behind "Best-selling condition": each grade with what it means and what homes in it sold for per
  *  ft² nearby, your home's grade marked, the best-selling one in teal. Opens on hover or keyboard focus of the info
  *  icon; clicking the icon doesn't choose the insight. */
-function ConditionTip() {
+function ConditionTip({ on }: { on: boolean }) {
   const you = 1
   const best = 3
   return (
     <span className="group/tip relative inline-flex" onClick={(e) => e.stopPropagation()}>
-      <span tabIndex={0} role="img" aria-label="About the condition scale" className="grid size-4 place-items-center rounded-full text-[#8f94a1] outline-none hover:text-[#1b2a52] focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+      <span tabIndex={0} role="img" aria-label="About the condition scale" className={cn('grid size-4 place-items-center rounded-full outline-none', on ? 'text-white/75 hover:text-white' : 'text-[#8f94a1] group-hover:text-white/75 hover:!text-white', 'focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40')}>
         <Info className="size-3.5" />
       </span>
       <span
