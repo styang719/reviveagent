@@ -168,7 +168,7 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
 }
 
 /** One insight tile: label, figure, a line of context, and a chevron centred on the right. Like the opportunity tiles
- *  it turns light blue on hover and when chosen; the chosen one shows a navy check in place of the chevron. The whole tile is the button; choosing it again clears it. */
+ *  it turns light grey on hover and when chosen; the chosen one shows a teal check (the map's highlight colour) in place of the chevron. The whole tile is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
   return (
@@ -180,7 +180,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
         'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border py-3 pl-4 pr-3 text-left transition-colors disabled:cursor-default',
         // the tile with the condition tooltip sits above the tiles below it, so the tooltip is never covered
         c.k === 'condition' && 'z-20',
-        on ? 'border-[var(--brand-primary-border)] bg-[var(--brand-primary-subtle)]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[var(--brand-primary-border)] enabled:hover:bg-[var(--brand-primary-subtle)]',
+        on ? 'border-[#d5dae4] bg-[#f4f6f9]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[#d5dae4] enabled:hover:bg-[#f4f6f9]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col">
@@ -197,7 +197,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       </span>
       {!none &&
         (on ? (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white" aria-hidden>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         ) : (
