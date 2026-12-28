@@ -349,7 +349,7 @@ function Neighborhood() {
     t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} over the last ${AREA.salesMonths === 12 ? 'year' : `${AREA.salesMonths} months`}`
     : t.k === 'condition' ? `${t.metric} homes sold for more`
     : t.k === 'size' ? `Homes between ${t.metric} sell fastest`
-    : t.k === 'adu' ? `${t.metric} added an ADU nearby in the past ${AREA.aduYears} years`
+    : t.k === 'adu' ? `${t.metric} nearby added ADUs in ${AREA.aduYears} years`
     : `${t.metric.replace('splits', 'lots')} nearby were split in the past ${AREA.splitYears} years`
 
   // 5: a navy frame. The figures run across the top as large numbers between hairlines; the chosen one lights up
