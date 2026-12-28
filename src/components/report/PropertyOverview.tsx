@@ -133,6 +133,15 @@ const VS_BEST: { v: React.ReactNode; l: string }[] = [
   { v: ftText(GREAT_FT), l: 'Great condition' },
 ]
 
+/** Your home's size against the fastest-selling size, for the third finding. */
+const DOMS = SALES.flatMap((s) => (s.dom === undefined || s.land ? [] : [s.dom]))
+const VS_SIZE = [
+  { v: fmt(LIVING), l: 'Your home (ft²)' },
+  { v: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)}` : '', l: 'Sells fastest (ft²)' },
+  { v: `${FASTEST?.days ?? ''} days`, l: 'Avg. for this size' },
+  { v: `${Math.round(DOMS.reduce((a, b) => a + b, 0) / DOMS.length)} days`, l: 'Avg. for all homes' },
+]
+
 type Card = {
   k: Insight
   label: string
@@ -308,7 +317,7 @@ function Neighborhood() {
   const headline = (t: (typeof tabs)[number]) =>
     t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
     : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby`
-    : t.k === 'size' ? `${t.metric} homes sell fastest`
+    : t.k === 'size' ? `Homes between ${t.metric} sell fastest`
     : t.k === 'adu' ? `${t.metric} nearby have an ADU`
     : `${t.metric.replace('splits', 'lots')} nearby were split`
 
@@ -401,11 +410,11 @@ function Neighborhood() {
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 {now.label}
               </span>
-              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null || now.k === 'condition' ? 'text-[26px] leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
-              {now.k !== null && now.k !== 'condition' && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
-              {(now.k === null || now.k === 'condition') && (
+              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null || now.k === 'condition' || now.k === 'size' ? 'text-[26px] leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
+              {now.k !== null && now.k !== 'condition' && now.k !== 'size' && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
+              {(now.k === null || now.k === 'condition' || (now.k === 'size' && FASTEST)) && (
                 <dl key={`${now.label} figures`} className="rv-fade relative z-20 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
-                  {(now.k === null ? MARKET : VS_BEST).map((m) => (
+                  {(now.k === null ? MARKET : now.k === 'condition' ? VS_BEST : VS_SIZE).map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
                       <dd className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
                       <dt className="text-[13.5px] leading-5 text-[#5b5f6e]">{m.l}</dt>
