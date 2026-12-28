@@ -109,6 +109,7 @@ type Card = {
   sample?: boolean
   match: (s: Sale) => boolean
   tag: (s: Sale) => string
+  why: (s: Sale) => string // the sale card's line on why it is highlighted
   shown: string // the map's label while this insight is chosen
 }
 
@@ -128,6 +129,7 @@ function insights(): Card[] {
       compare: `Yours: ${MINE} · ${ftText(FAIR_FT)}`,
       match: pref,
       tag: perFt,
+      why: (s) => `${s.condition} condition, similar size to yours`,
       shown: `Great or better, similar size (${count(pref)})`,
     },
     {
@@ -139,6 +141,7 @@ function insights(): Card[] {
       sample: true,
       match: inBand,
       tag: (s) => ft(s.ft),
+      why: () => 'In the fastest-selling size range',
       shown: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft² homes (${count(inBand)})` : '',
     },
     {
@@ -149,6 +152,7 @@ function insights(): Card[] {
       sample: true,
       match: has('adu'),
       tag: () => 'ADU',
+      why: () => 'Documented ADU',
       shown: `Homes with a documented ADU (${count(has('adu'))} of ${RECORDS.adus ?? 0} shown)`,
     },
     {
@@ -159,6 +163,7 @@ function insights(): Card[] {
       sample: true,
       match: has('split'),
       tag: () => 'Lot split',
+      why: () => 'Recorded lot split',
       shown: `Recorded lot splits (${count(has('split'))} of ${RECORDS.splits ?? 0} shown)`,
     },
   ]
@@ -172,7 +177,7 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     kind: undefined,
     tone: !card ? 'near' : on ? 'match' : 'dim',
     tag: card && on ? card.tag(s) : undefined,
-    facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom },
+    facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
   }
 }
 

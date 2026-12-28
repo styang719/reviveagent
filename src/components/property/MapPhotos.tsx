@@ -1,5 +1,5 @@
 import L from 'leaflet'
-import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Maximize2, Minus, Plus, Scan, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, ImagePlus, Images, Layers, MapPin, Maximize2, Minus, Plus, Scan, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, Polygon, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
@@ -52,6 +52,8 @@ export type SaleFacts = {
   usedIn?: string
   /** days on market before it sold */
   dom?: number
+  /** why it is highlighted under the chosen insight */
+  match?: string
 }
 
 const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'
@@ -243,44 +245,76 @@ function useReveal(maxMi: number) {
   return still ? maxMi : mi
 }
 
-/** The overview map's preview: condition and features first, then the sale, then where each fact comes from. */
+/** The overview map's sale card, laid out like the report's comp cards (photo with its condition, sale, price, the
+ *  home's facts) without their actions. It adds why the sale is highlighted, what it is documented to have (an ADU,
+ *  a lot split), and where the facts come from. */
+const BADGE: Record<MapComp['condition'], string> = {
+  Excellent: 'bg-[#058071]',
+  Great: 'bg-[#058071]',
+  Good: 'bg-[#3e62b6]',
+  Fair: 'bg-[#b86e12]',
+  Poor: 'bg-[#5b5f6e]',
+}
 function SaleCard({ c, f, onClose }: { c: MapComp; f: SaleFacts; onClose: () => void }) {
   const price = Number(c.price.replace(/[^0-9.]/g, '')) * (c.price.endsWith('M') ? 1e6 : 1)
   const sqft = Number(c.sqft.replace(/,/g, ''))
-  const head = [f.land ? 'Land sale' : `${c.condition} condition`, ...f.features].join(' · ')
+  const fact = (k: string, v: ReactNode) => (
+    <div className="flex min-w-0 flex-col">
+      <span className="text-[12px] leading-4 text-[var(--muted)]">{k}</span>
+      <span className="truncate text-[14px] font-medium leading-5 text-[var(--ink)]">{v}</span>
+    </div>
+  )
   return (
-    <div className="relative w-[256px] overflow-hidden rounded-[12px] bg-white shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
-      {c.photo && <img src={c.photo} alt={c.address} className="h-[104px] w-full object-cover" />}
-      <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
-        <X className="size-4" />
-      </button>
-      <div className="flex flex-col p-3 text-left">
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[13px] font-medium leading-5 text-[#1b2a52]">{head}</span>
-          <span className="shrink-0 text-[12px] text-[var(--muted)]">{c.distMi} mi</span>
+    <div className="relative w-[292px] overflow-hidden rounded-[14px] bg-white text-left shadow-[0_10px_30px_rgba(16,24,40,0.2)]">
+      <div className="relative h-[100px] bg-[var(--line-soft)]">
+        {c.photo && <img src={c.photo} alt={c.address} className="size-full object-cover" />}
+        <span className={cn('absolute left-2.5 top-2.5 rounded-md px-2 py-0.5 text-[12px] font-semibold leading-5 text-white', f.land ? 'bg-[#5b5f6e]' : BADGE[c.condition])}>{f.land ? 'Land' : c.condition}</span>
+        <button onClick={onClose} aria-label="Close" className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/90 text-[var(--ink)] shadow hover:bg-white">
+          <X className="size-4" />
+        </button>
+      </div>
+      {/* why this sale is teal right now */}
+      {f.match && (
+        <div className="flex items-center gap-1.5 bg-[#058071]/[0.08] px-3.5 py-1.5 text-[12px] font-medium leading-4 text-[#058071]">
+          <Check className="size-3.5 shrink-0" strokeWidth={2.5} /> <span className="truncate">{f.match}</span>
         </div>
-        <div className="mt-1.5 flex items-baseline justify-between gap-2">
-          <span className="text-[18px] font-semibold leading-6 text-[var(--ink)]">
-            {c.price} <span className="text-[12px] font-normal text-[var(--muted)]">sold price</span>
+      )}
+      <div className="flex flex-col gap-2 px-3.5 pb-3 pt-2.5">
+        <div className="flex items-center justify-between gap-2 text-[12px] leading-4">
+          <span className="flex min-w-0 items-center gap-1.5 truncate text-[var(--muted)]">
+            <span className="size-2 shrink-0 rounded-full bg-[#8f94a1]" />
+            <span className="font-medium text-[var(--ink)]">Sold {c.sold}</span>
+            {f.dom !== undefined && <> · {f.dom} days on market</>}
           </span>
-          <span className="shrink-0 text-[12px] text-[var(--muted)]">{c.sold}</span>
+          <span className="flex shrink-0 items-center gap-0.5 text-[var(--muted)]">
+            <MapPin className="size-3.5" /> {c.distMi} mi
+          </span>
         </div>
-        <div className="mt-0.5 text-[14px] leading-5 text-[var(--ink)]">{c.address}</div>
-        <div className="mt-1 text-[13px] leading-5 text-[var(--muted)]">
-          {f.dom !== undefined && <span className="block">{f.dom} days on market</span>}
+        <div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-[22px] font-semibold leading-7 text-[var(--ink)]">{c.price}</span>
+            {f.ppsf && sqft > 0 && <span className="text-[13px] text-[var(--muted)]">${Math.round(price / sqft).toLocaleString('en-US')}/ft²</span>}
+          </div>
+          <div className="truncate text-[14px] leading-5 text-[var(--ink)]">{c.address}</div>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
           {f.land ? (
-            <>{c.sqft} ft² lot · no home on it</>
+            <>
+              {fact('Lot size', `${c.sqft} ft²`)}
+              {fact('Home', 'None')}
+            </>
           ) : (
             <>
-              {c.sqft} ft² main home
-              {f.ppsf && sqft > 0 && <> · ${Math.round(price / sqft).toLocaleString('en-US')}/ft²</>}
+              {fact('Beds/Baths', `${c.beds}/${c.baths}`)}
+              {fact('Living area', `${c.sqft} ft²`)}
             </>
           )}
+          {f.features.length > 0 && fact('Documented', f.features.join(', '))}
         </div>
-        {/* where the facts come from: a recorded sale or an example, and that condition is our read of the photos */}
-        <div className="mt-2.5 border-t border-[#eef0f5] pt-2 text-[12px] leading-4 text-[#8f94a1]">
-          {f.sample ? 'Illustrative example, not a recorded sale' : `Recorded sale${f.usedIn ? ` · in your ${f.usedIn}` : ' · for context only'}`}
-          {!f.land && !f.sample && <span className="block">Condition is our read of the listing photos</span>}
+        {/* where the facts come from */}
+        <div className="border-t border-[#eef0f5] pt-2 text-[11px] leading-4 text-[#8f94a1]">
+          {f.sample ? 'Illustrative example, not a recorded sale' : 'Recorded sale'}
+          {!f.land && ' · condition from listing photos'}
         </div>
       </div>
     </div>
@@ -318,7 +352,7 @@ function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
 
 
 /** The clicked comp's card, pinned above its dot, following the map as it moves and zooms. */
-function AnchoredCard({ c, at, onClose, pan = true }: { c: MapComp; at: [number, number]; onClose: () => void; pan?: boolean }) {
+function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; onClose: () => void }) {
   const map = useMap()
   const [, redraw] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
@@ -327,19 +361,24 @@ function AnchoredCard({ c, at, onClose, pan = true }: { c: MapComp; at: [number,
     const el = ref.current
     if (!el) return
     L.DomEvent.disableClickPropagation(el)
-    if (!pan) return // opened by hovering: never move the map under the pointer
     L.DomEvent.disableScrollPropagation(el)
     // Keep the zoom; pan only as far as needed so the whole card sits inside the map box.
     const pt = map.latLngToContainerPoint(at)
     const { x: W, y: H } = map.getSize()
     const w = el.offsetWidth
     const h = el.offsetHeight
+    if (c.facts) {
+      // the overview: bring the sale to the middle, with its card and the dot under it centred in the map
+      const top = Math.max(8, (H - h - 12) / 2)
+      map.panBy([pt.x - W / 2, pt.y - (top + h)], { animate: true, duration: 0.45, easeLinearity: 0.4 })
+      return
+    }
     const PAD = 16 // sides and bottom; the top keeps 60px clear for the "See all" button
     const box = { l: pt.x - w / 2, r: pt.x + w / 2, t: pt.y - h, b: pt.y + 12 }
     const dx = box.l < PAD ? box.l - PAD : box.r > W - PAD ? box.r - (W - PAD) : 0
     const dy = box.t < 60 ? box.t - 60 : box.b > H - PAD ? box.b - (H - PAD) : 0
     if (dx || dy) map.panBy([dx, dy], { animate: true, duration: 0.45, easeLinearity: 0.4 })
-  }, [map, at, pan])
+  }, [map, at, c.facts])
   const p = map.latLngToContainerPoint(at)
   return (
     <div ref={ref} className="mp-card absolute z-[700] -translate-x-1/2 -translate-y-full pb-4" style={{ left: p.x, top: p.y }}>
@@ -376,7 +415,6 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   const [satellite, setSatellite] = useState(false)
   const [lotLines, setLotLines] = useState(!simple)
   const [open, setOpen] = useState<number | null>(null)
-  const [panOpen, setPanOpen] = useState(true) // a card opened by a click may move the map to fit; one opened by hover may not
   const markers = useRef<(L.Marker | null)[]>([])
   // faded / highlighted states go straight onto the marker elements, so hovering never rebuilds the icons
   useEffect(() => {
@@ -410,17 +448,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   const maxMi = useMemo(() => Math.max(0.5, ...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
   // clicking a comp opens its card above the dot; the card nudges the map just enough to fit (no zoom)
-  const pick = (i: number) => {
-    if (!cards) return
-    if (open === i && panOpen) return setOpen(null)
-    setPanOpen(true)
-    setOpen(i)
-  }
-  const peek = (i: number) => {
-    if (!cards || !lots || open === i) return
-    setPanOpen(false)
-    setOpen(i)
-  }
+  const pick = (i: number) => cards && setOpen(open === i ? null : i)
   const done = reach >= maxMi
 
   return (
@@ -484,11 +512,11 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
               markers.current[i] = m
             }}
             icon={compIcon(c, open === i)}
-            eventHandlers={{ click: () => pick(i), mouseover: () => peek(i) }}
+            eventHandlers={{ click: () => pick(i) }}
           />
         ))}
         <Marker position={[home.lat, home.lng]} icon={subjectIcon} zIndexOffset={1000} title={`${home.address}: click to see the lot`} eventHandlers={{ click: () => map?.flyTo([home.lat, home.lng], 18, { duration: 0.8 }) }} />
-        {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} pan={panOpen} onClose={() => setOpen(null)} />}
+        {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} onClose={() => setOpen(null)} />}
       </MapContainer>
 
       {/* top left on the overview map: the plain map or the parcel boundaries */}
@@ -500,7 +528,11 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
               <button
                 key={k}
                 aria-pressed={on}
-                onClick={() => setLotLines(k === 'Lot lines')}
+                onClick={() => {
+                  // lot lines read best on the satellite view, as on the ADU page
+                  setLotLines(k === 'Lot lines')
+                  setSatellite(k === 'Lot lines')
+                }}
                 className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
               >
                 {k}
