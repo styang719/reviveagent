@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, Info, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -56,7 +56,6 @@ type Feature = 'adu' | 'split'
 type Sale = MapComp & { features: Feature[]; land: boolean; sample: boolean; ft: number; dom?: number }
 type Insight = 'condition' | 'size' | 'adu' | 'split'
 
-const PREFERRED: MapComp['condition'][] = ['Great', 'Excellent']
 const FEATURE_WORD: Record<Feature, string> = { adu: 'ADU', split: 'Lot split' }
 const HOME_FT = area(HOME_FACTS.sqft)
 
@@ -110,7 +109,7 @@ type Card = {
 }
 
 function insights(): Card[] {
-  const pref = (s: Sale) => similar(s) && PREFERRED.includes(s.condition)
+  const pref = (s: Sale) => similar(s) && s.condition === 'Great'
   const inBand = (s: Sale) => !!FASTEST && !s.land && s.ft >= FASTEST.lo && s.ft < FASTEST.hi
   const count = (f: (s: Sale) => boolean) => SALES.filter(f).length
   const has = (k: Feature) => (s: Sale) => s.features.includes(k)
@@ -118,17 +117,17 @@ function insights(): Card[] {
     {
       k: 'condition',
       label: 'Best-selling condition',
-      metric: 'Great',
+      metric: 'Great condition',
       support: ftText(GREAT_FT),
       match: pref,
       why: (s) => `${s.condition} condition, similar size to yours`,
-      shown: `Great or better, similar size (${count(pref)})`,
+      shown: `Great condition homes (${count(pref)})`,
     },
     {
       k: 'size',
       label: 'Fastest-selling home size',
       metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
-      support: FASTEST ? `${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
+      support: FASTEST ? `Avg. ${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
       sample: true,
       match: inBand,
       why: () => 'In the fastest-selling size range',
@@ -178,7 +177,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       aria-pressed={on}
       disabled={none}
       onClick={pick}
-      className={cn('group flex min-w-0 items-center gap-3.5 px-4 py-3 text-left transition-colors', on ? 'bg-[#f5f7fa]' : 'bg-white hover:bg-[#fafbfc]')}
+      className={cn('group flex min-w-0 items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f5f7fa]' : 'bg-white hover:bg-[#fafbfc]')}
     >
       <span
         className={cn(
@@ -190,7 +189,10 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
         {on && <span className="size-[7px] rounded-full bg-white" />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
+          <span className="truncate">{c.label}</span>
+          {c.k === 'condition' && <ConditionTip />}
+        </span>
         {none ? (
           <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
@@ -199,6 +201,40 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
         <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.support}</span>
       </span>
     </button>
+  )
+}
+
+/** The condition scale behind "Best-selling condition": each grade with what it means and what homes in it sold for per
+ *  ft² nearby, your home's grade marked, the best-selling one in teal. Opens on hover or keyboard focus of the info
+ *  icon; clicking the icon doesn't choose the insight. */
+function ConditionTip() {
+  const you = 1
+  const best = 3
+  return (
+    <span className="group/tip relative inline-flex" onClick={(e) => e.stopPropagation()}>
+      <span tabIndex={0} role="img" aria-label="About the condition scale" className="grid size-4 place-items-center rounded-full text-[#8f94a1] outline-none hover:text-[#1b2a52] focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+        <Info className="size-3.5" />
+      </span>
+      <span
+        role="tooltip"
+        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
+      >
+        <span className="block px-1 pb-2 text-[12px] leading-4 text-[#8f94a1]">Condition scale · sold price per ft² nearby</span>
+        {BY_CONDITION.map((b, i) => (
+          <span key={b.word} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5', i === you && 'bg-[#eef1f7]')}>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={cn('flex items-center gap-1.5 text-[13px] font-medium leading-5', i === best ? 'text-[#058071]' : 'text-[#1b2a52]')}>
+                {b.word}
+                {i === you && <span className="rounded-full bg-[#1b2a52] px-1.5 text-[10px] font-medium leading-4 text-white">Your home</span>}
+                {i === best && <span className="text-[11px] font-normal leading-4">Sells best</span>}
+              </span>
+              <span className="text-[11.5px] leading-4 text-[#8f94a1]">{b.means}</span>
+            </span>
+            <span className={cn('shrink-0 text-[13px] font-medium tabular-nums leading-5', i === best ? 'text-[#058071]' : 'text-[#1b2a52]')}>{ftText(b.ft)}</span>
+          </span>
+        ))}
+      </span>
+    </span>
   )
 }
 
@@ -228,7 +264,7 @@ function Neighborhood() {
       {/* the insights in a column on the left, the map filling the height beside them; stacked above it when narrow */}
       <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[324px_minmax(0,1fr)]">
       <div className="flex flex-col">
-        <div className="grid flex-1 grid-cols-1 @min-[860px]/sales:auto-rows-fr divide-y divide-[#eef0f5] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
+        <div className="grid flex-1 grid-cols-1 @min-[860px]/sales:auto-rows-fr divide-y divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
           {cards.map((c) => (
             <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
           ))}
