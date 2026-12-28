@@ -382,7 +382,7 @@ function Neighborhood() {
                 {now.label}
                 {now.k === 'condition' && <ConditionTip />}
               </span>
-              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null ? 'text-[24px] leading-[32px]' : 'text-[32px] leading-[40px]')}>{headline(now)}</p>
+              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null ? 'text-[24px] leading-[32px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
               {now.k !== null && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
               {now.k === null && (
                 <dl className="rv-fade grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
