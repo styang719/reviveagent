@@ -135,9 +135,10 @@ const VS_BEST: { v: React.ReactNode; l: string }[] = [
 
 /** Your home's size against the fastest-selling size, for the third finding. */
 const DOMS = SALES.flatMap((s) => (s.dom === undefined || s.land ? [] : [s.dom]))
-const VS_SIZE = [
-  { v: fmt(LIVING), l: 'Your home (ft²)' },
-  { v: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)}` : '', l: 'Sells fastest (ft²)' },
+const FT = <span className="ml-1 text-[14px] font-normal text-[#5b5f6e]">ft²</span>
+const VS_SIZE: { v: React.ReactNode; l: string }[] = [
+  { v: <span className="whitespace-nowrap">{fmt(LIVING)}{FT}</span>, l: 'Your home' },
+  { v: FASTEST ? <span className="whitespace-nowrap">{fmt(FASTEST.lo)}–{fmt(FASTEST.hi)}{FT}</span> : '', l: 'Sells fastest' },
   { v: `${FASTEST?.days ?? ''} days`, l: 'Avg. for this size' },
   { v: `${Math.round(DOMS.reduce((a, b) => a + b, 0) / DOMS.length)} days`, l: 'Avg. for all homes' },
 ]
@@ -249,6 +250,8 @@ function ConditionTip({ mark = 1 }: { mark?: number }) {
 /** How the neighborhood tabs look, picked at build time while we compare: 1 underlined label and figure, 2 underlined
  *  labels with the figure read out below, 3 label pills with the figure read out below. */
 const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 7)
+/** The finding beside the map with no panel behind it (a look under review). */
+const NB_BARE = import.meta.env.VITE_NB_BARE === '1'
 
 function Neighborhood() {
   const [pick, setPick] = useState<Insight | null>(null)
@@ -404,7 +407,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-4">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className="flex flex-col justify-between gap-10 rounded-[24px] bg-[#f4f6f9] p-8">
+          <div className={cn('flex flex-col justify-between gap-10', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[#f4f6f9] p-8')}>
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
