@@ -1341,10 +1341,10 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
                   <Overline>Your opportunities</Overline>
                 </span>
               ) : (
-                // a real button, full width, so the way back to the overview isn't missed
-                <button onClick={() => go('overview')} className="group flex h-11 w-full items-center gap-2.5 rounded-xl border border-[#e3e7ef] bg-white px-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#c9d0dc] hover:bg-[#f7f8fa] lg:[@media(max-height:859px)]:h-10">
+                // a soft grey pill: easy to spot, lighter than a full-width button
+                <button onClick={() => go('overview')} className="group flex h-9 items-center gap-2 self-start rounded-full bg-[#f1f3f6] pl-3 pr-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ebf0] lg:[@media(max-height:859px)]:h-8">
                   <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
-                  Back to property overview
+                  Property overview
                 </button>
               )
             ) : (

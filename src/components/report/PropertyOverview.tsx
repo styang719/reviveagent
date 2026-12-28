@@ -200,8 +200,8 @@ function ConditionTip() {
   )
 }
 
-/** How the neighborhood tabs look, picked at build time while we compare: 1 folder tabs joined to the map, 2 a segmented
- *  control, 3 underlined tabs. */
+/** How the neighborhood tabs look, picked at build time while we compare: 1 underlined label and figure, 2 underlined
+ *  labels with the figure read out below, 3 label pills with the figure read out below. */
 const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 1)
 
 function Neighborhood() {
@@ -225,60 +225,28 @@ function Neighborhood() {
       )}
     </>
   )
-  const [lotView, setLotView] = useState(false)
   // "All sales" comes first, so one tab is always chosen and the row reads as tabs
-  const tabs: { k: Insight | null; label: string; metric: string; support: string }[] = [
-    { k: null, label: 'All nearby sales', metric: `${SALES.length} homes`, support: `Past ${AREA.salesMonths} months` },
-    ...cards.map((c) => ({ k: c.k as Insight | null, label: c.label, metric: c.metric ?? 'Not available', support: c.support })),
+  const tabs: { k: Insight | null; label: string; short: string; metric: string; support: string }[] = [
+    { k: null, label: 'All nearby sales', short: 'All sales', metric: `${SALES.length} homes`, support: `Past ${AREA.salesMonths} months` },
+    ...cards.map((c) => ({ k: c.k as Insight | null, label: c.label, short: SHORT_TAB[c.k], metric: c.metric ?? 'Not available', support: c.support })),
   ]
-  const EYEBROW = 'flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.05em]'
-  const label = (t: (typeof tabs)[number]) => (
-    <>
-      <span>{t.label}</span>
-      {t.k === 'condition' && <ConditionTip />}
-    </>
-  )
+  const now = tabs.find((t) => t.k === pick) ?? tabs[0]
   const map = (cls: string) => (
     <CompsMap
       home={HOME}
       comps={comps}
       lots
-      lotView={lotView}
       outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+      onOpen={() => navigate('/report/comps')}
+      openLabel="Explore comparable homes"
       legend={legend}
-      className={cn('isolate h-[380px] @min-[860px]/sales:h-[460px]', cls)}
+      className={cn('isolate h-[380px] rounded-2xl border-[#e3e7ef] @min-[860px]/sales:h-[480px]', cls)}
     />
   )
   const head = (
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="flex flex-col gap-0.5">
-        <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
-        <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="flex rounded-full border border-[#e3e7ef] bg-white p-0.5">
-          {(['Map', 'Lot lines'] as const).map((k) => {
-            const on = (k === 'Lot lines') === lotView
-            return (
-              <button
-                key={k}
-                aria-pressed={on}
-                onClick={() => setLotView(k === 'Lot lines')}
-                className={cn('rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors', on ? 'bg-[#1b2a52] text-white' : 'text-[#1b2a52] hover:bg-[#f4f6f9]')}
-              >
-                {k}
-              </button>
-            )
-          })}
-        </div>
-        <button
-          onClick={() => navigate('/report/comps')}
-          className="group flex items-center gap-1.5 rounded-full border border-[#e3e7ef] bg-white py-[7px] pl-4 pr-3 text-[13.5px] font-medium text-[#1b2a52] transition-colors hover:border-[#c9d0dc]"
-        >
-          Explore comparable homes
-          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </div>
+    <div className="flex flex-col gap-0.5">
+      <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
+      <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
     </div>
   )
   const note = (
@@ -287,51 +255,24 @@ function Neighborhood() {
       existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
     </p>
   )
-  // the condition and size tabs carry the longest words, so they get a little more room
-  const GRID = 'grid grid-cols-2 @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.05fr)]'
+  /** the chosen tab's figure, said once in one line */
+  const readout = (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <span className="relative z-20 flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
+        {now.label}
+        {now.k === 'condition' && <ConditionTip />}
+      </span>
+      <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">{now.metric}</span>
+      <span className="text-[15px] leading-6 text-[#5b5f6e]">{now.support}</span>
+    </div>
+  )
 
-  // 1: folder tabs. The chosen one is white and runs into the map below it; the others sit back on grey
+  // 1: underlined tabs holding only the label and the figure; what the figure means goes in the map's legend
   if (NB_LOOK === 1)
     return (
       <div className="@container/sales flex flex-col gap-4">
         {head}
-        <div className="flex flex-col">
-          <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'relative z-10 gap-1.5 px-0')}>
-            {tabs.map((t) => {
-              const on = pick === t.k
-              return (
-                <button
-                  key={t.label}
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setPick(t.k)}
-                  className={cn(
-                    'relative flex min-w-0 flex-col rounded-t-2xl border border-b-0 px-4 pb-4 pt-3.5 text-left transition-colors',
-                    t.k === 'condition' && 'z-20',
-                    on
-                      ? '-mb-px border-[#e3e7ef] bg-white pb-[17px]'
-                      : 'mb-1.5 rounded-b-2xl border-b border-transparent bg-[#f1f3f6] hover:bg-[#e8ebf0]',
-                  )}
-                >
-                  <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label(t)}</span>
-                  <span className="mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{t.metric}</span>
-                  <span className="text-[13px] leading-5 text-[#5b5f6e]">{t.support}</span>
-                </button>
-              )
-            })}
-          </div>
-          {map(cn('rounded-2xl border-[#e3e7ef]', pick === null ? 'rounded-tl-none' : ''))}
-        </div>
-        {note}
-      </div>
-    )
-
-  // 2: a segmented control. A grey track holding the five; the chosen one is a raised white piece
-  if (NB_LOOK === 2)
-    return (
-      <div className="@container/sales flex flex-col gap-4">
-        {head}
-        <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'gap-1 rounded-[20px] bg-[#f1f3f6] p-1.5')}>
+        <div role="tablist" aria-label="Neighborhood insights" className="flex gap-8 overflow-x-auto border-b border-[#e3e7ef]">
           {tabs.map((t) => {
             const on = pick === t.k
             return (
@@ -340,29 +281,54 @@ function Neighborhood() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setPick(t.k)}
-                className={cn(
-                  'relative flex min-w-0 flex-col rounded-[14px] px-4 py-3 text-left transition-colors',
-                  t.k === 'condition' && 'z-20',
-                  on ? 'bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06),0_2px_8px_rgba(16,24,40,0.06)]' : 'hover:bg-white/60',
-                )}
+                className={cn('group relative -mb-px flex shrink-0 flex-col border-b-[3px] pb-3 text-left transition-colors', t.k === 'condition' && 'z-20', on ? 'border-[#1b2a52]' : 'border-transparent hover:border-[#c9d0dc]')}
               >
-                <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label(t)}</span>
-                <span className="mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{t.metric}</span>
-                <span className="text-[13px] leading-5 text-[#5b5f6e]">{t.support}</span>
+                <span className={cn('flex items-center gap-1.5 text-[13px] leading-5 transition-colors', on ? 'text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-[#5b5f6e]')}>
+                  {t.short}
+                  {t.k === 'condition' && <ConditionTip />}
+                </span>
+                <span className={cn('text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] group-hover:text-[#1b2a52]')}>{t.metric}</span>
               </button>
             )
           })}
         </div>
-        {map('rounded-2xl border-[#e3e7ef]')}
+        {map('')}
         {note}
       </div>
     )
 
-  // 3: underlined tabs. A navy rule under the chosen one, a grey one under the others on hover
+  // 2: short label tabs, underlined, and the chosen figure read out once below them
+  if (NB_LOOK === 2)
+    return (
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div role="tablist" aria-label="Neighborhood insights" className="flex gap-7 overflow-x-auto border-b border-[#e3e7ef]">
+          {tabs.map((t) => {
+            const on = pick === t.k
+            return (
+              <button
+                key={t.label}
+                role="tab"
+                aria-selected={on}
+                onClick={() => setPick(t.k)}
+                className={cn('-mb-px shrink-0 border-b-[3px] pb-3 pt-1 text-[16px] font-medium transition-colors', on ? 'border-[#1b2a52] text-[#1b2a52]' : 'border-transparent text-[#8f94a1] hover:border-[#c9d0dc] hover:text-[#1b2a52]')}
+              >
+                {t.short}
+              </button>
+            )
+          })}
+        </div>
+        {readout}
+        {map('')}
+        {note}
+      </div>
+    )
+
+  // 3: short labels as pills, the chosen one navy, and the chosen figure read out once below them
   return (
     <div className="@container/sales flex flex-col gap-4">
       {head}
-      <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'border-b border-[#e3e7ef]')}>
+      <div role="tablist" aria-label="Neighborhood insights" className="flex flex-wrap gap-2">
         {tabs.map((t) => {
           const on = pick === t.k
           return (
@@ -371,24 +337,21 @@ function Neighborhood() {
               role="tab"
               aria-selected={on}
               onClick={() => setPick(t.k)}
-              className={cn(
-                'group relative -mb-px flex min-w-0 flex-col border-b-[3px] px-1 pb-4 pr-4 pt-1 text-left transition-colors',
-                t.k === 'condition' && 'z-20',
-                on ? 'border-[#1b2a52]' : 'border-transparent hover:border-[#c9d0dc]',
-              )}
+              className={cn('h-10 rounded-full border px-4 text-[15px] font-medium transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52] text-white' : 'border-[#e3e7ef] bg-white text-[#1b2a52] hover:border-[#c9d0dc]')}
             >
-              <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-[#5b5f6e]')}>{label(t)}</span>
-              <span className={cn('mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] group-hover:text-[#1b2a52]')}>{t.metric}</span>
-              <span className="text-[13px] leading-5 text-[#8f94a1]">{t.support}</span>
+              {t.short}
             </button>
           )
         })}
       </div>
-      {map('rounded-2xl border-[#e3e7ef]')}
+      {readout}
+      {map('')}
       {note}
     </div>
   )
 }
+
+const SHORT_TAB: Record<Insight, string> = { condition: 'Condition', size: 'Home size', adu: 'ADUs', split: 'Lot splits' }
 
 /** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
 const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
@@ -1329,6 +1292,283 @@ function PlanBand({ onClick }: { onClick: () => void }) {
     </div>
   )
 }
+/* ---------- the opportunities, scored (three looks while we compare) ---------- */
+
+/** 1 a best match on top with the rest ranked under it, 2 scored cards on a navy band, 3 a fit meter beside a summary.
+ *  0 keeps the plain four cards. */
+const OPP_SHOW = Number(import.meta.env.VITE_OPP_SHOW ?? 0)
+/** An opportunity that doesn't fit this property, to show how that reads (previews only). */
+const UNFIT = (import.meta.env.VITE_UNFIT ?? '') as OppKey | ''
+const MIN_LOT = 6_000
+
+/** How well each opportunity fits: added value against cost and time, and what the lot and zoning allow, out of 100. */
+const FIT: Record<OppKey, { score: number; why: string; no?: string }> = {
+  improve: { score: 92, why: `Homes in Great condition sell for ${usd(Math.round(GREAT_FT - FAIR_FT))}/ft² more nearby` },
+  adu: { score: 86, why: `Room for a detached ADU of up to ${fmt(ADU_MAX)} ft² behind the house` },
+  expand: { score: 74, why: `Zoning allows ${fmt(EXTRA)} ft² more than you have today` },
+  split: {
+    score: 81,
+    why: `Your ${HOME_FACTS.lot} ft² lot could divide into two of about ${fmt(PER_LOT)} ft²`,
+    no: `Each new lot must be at least ${fmt(MIN_LOT)} ft² here; an equal split of your lot gives ${fmt(PER_LOT)} ft².`,
+  },
+}
+const fitOf = (k: OppKey) => (k === UNFIT ? { ...FIT[k], score: 38 } : FIT[k])
+const fits = (k: OppKey) => k !== UNFIT
+const RANKED = [...OPP_NAV].sort((a, b) => fitOf(b.k).score - fitOf(a.k).score)
+const GOOD = RANKED.filter((o) => fits(o.k))
+const OUT = RANKED.filter((o) => !fits(o.k))
+const fitWord = (s: number) => (s >= 85 ? 'Excellent fit' : s >= 70 ? 'Good fit' : 'Not a fit')
+const FIT_NOTE = 'Fit score, out of 100: the value it could add against its cost and time, and what your lot and zoning allow.'
+
+/** The score in a ring. */
+function ScoreRing({ score, size = 56, dark, off }: { score: number; size?: number; dark?: boolean; off?: boolean }) {
+  const r = size / 2 - 4
+  const c = 2 * Math.PI * r
+  return (
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={size > 70 ? 6 : 4} className={dark ? 'stroke-white/15' : 'stroke-[#e9ecf2]'} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          strokeWidth={size > 70 ? 6 : 4}
+          strokeLinecap="round"
+          strokeDasharray={`${(c * score) / 100} ${c}`}
+          className={off ? 'stroke-[#b6b9c3]' : 'stroke-[#058071]'}
+        />
+      </svg>
+      <span
+        className={cn('absolute font-semibold tabular-nums tracking-[-0.02em]', size > 70 ? 'text-[26px]' : 'text-[16px]', off ? 'text-[#8f94a1]' : dark ? 'text-white' : 'text-[#1b2a52]')}
+        aria-label={`Fit score ${score} out of 100`}
+      >
+        {score}
+      </span>
+    </span>
+  )
+}
+
+function Head({ dark }: { dark?: boolean }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <h2 className={cn('text-[22px] font-medium leading-8', dark ? 'text-white' : 'text-[#1b2a52]')}>
+        {GOOD.length === OPP_NAV.length ? `${GOOD.length} opportunities fit your property` : `${GOOD.length} of ${OPP_NAV.length} opportunities fit your property`}
+      </h2>
+      <p className={cn('text-[15px] leading-6', dark ? 'text-white/70' : 'text-[#5b5f6e]')}>Ranked by fit score, from your home’s condition, neighborhood sales, and what your lot and zoning allow.</p>
+    </div>
+  )
+}
+
+/** What a poor fit says instead of its facts: why, and a quiet way to read more. */
+function NotFit({ k, open, dark }: { k: OppKey; open: () => void; dark?: boolean }) {
+  const n = OPP_NAV.find((o) => o.k === k)!
+  return (
+    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-dashed px-5 py-4', dark ? 'border-white/20' : 'border-[#d5dae4]')}>
+      <ScoreRing score={fitOf(k).score} size={44} off dark={dark} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn('text-[12px] font-medium uppercase tracking-[0.06em]', dark ? 'text-white/55' : 'text-[#8f94a1]')}>Not a fit for your lot</span>
+        <span className={cn('text-[16px] font-medium leading-6', dark ? 'text-white' : 'text-[#1b2a52]')}>{n.title}</span>
+        <span className={cn('text-[14px] leading-5', dark ? 'text-white/70' : 'text-[#5b5f6e]')}>{FIT[k].no}</span>
+      </span>
+      <button onClick={open} className={cn('flex items-center gap-1 text-[14px] font-medium hover:underline', dark ? 'text-white' : 'text-[var(--blue)]')}>
+        See the details <ChevronRight className="size-4" />
+      </button>
+    </div>
+  )
+}
+
+function Pair({ k, dark }: { k: OppKey; dark?: boolean }) {
+  return (
+    <span className={cn('grid grid-cols-2 divide-x rounded-xl py-2.5', dark ? 'divide-white/10 bg-white/[0.06]' : 'divide-[#e9ecf2] bg-[#f6f7fa]')}>
+      {PAIR[k].map(([v, l]) => (
+        <span key={l} className="flex min-w-0 flex-col px-3">
+          <span className={cn('truncate text-[14px] font-semibold leading-5 tabular-nums', dark ? 'text-white' : 'text-[#1b2a52]')}>{v}</span>
+          <span className={cn('text-[12px] leading-4', dark ? 'text-white/60' : 'text-[#8f94a1]')}>{l}</span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/* 1: the best match large, the rest ranked beneath it, a poor fit last and quiet */
+function OppBest({ open }: { open: (k: OppKey) => void }) {
+  const [top, ...rest] = GOOD
+  const n = top
+  return (
+    <div className="flex flex-col gap-3 rounded-[28px] bg-[#f0f3fa] p-3">
+      <div className="grid grid-cols-1 gap-2 rounded-[22px] bg-white p-2.5 shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] @min-[760px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <button onClick={() => open(n.k)} aria-label={n.cta} className="group relative aspect-[16/10] overflow-hidden rounded-[16px]">
+          <span className="absolute inset-0">{CARDS[n.k].art}</span>
+        </button>
+        <div className="flex flex-col gap-5 p-4 @min-[760px]:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <span className="flex flex-col gap-1.5">
+              <span className="w-fit rounded-full bg-[#e6f3f1] px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#058071]">Best match</span>
+              <span className="text-[26px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">{n.title}</span>
+            </span>
+            <span className="flex flex-col items-center gap-1">
+              <ScoreRing score={fitOf(n.k).score} size={84} />
+              <span className="text-[12px] font-medium text-[#058071]">{fitWord(fitOf(n.k).score)}</span>
+            </span>
+          </div>
+          <p className="text-[16px] leading-6 text-[#5b5f6e]">{fitOf(n.k).why}.</p>
+          <Pair k={n.k} />
+          <button onClick={() => open(n.k)} className="mt-auto flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+            {n.cta} <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 @min-[760px]:grid-cols-2">
+        {rest.map((o, i) => (
+          <button
+            key={o.k}
+            onClick={() => open(o.k)}
+            className="group flex items-center gap-4 rounded-[20px] border border-transparent bg-white p-2.5 pr-5 text-left transition-colors hover:border-[#c9d0dc]"
+          >
+            <span className="relative size-[104px] shrink-0 overflow-hidden rounded-[14px]">
+              <span className="absolute inset-0">{CARDS[o.k].art}</span>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">No. {i + 2} · {fitWord(fitOf(o.k).score)}</span>
+              <span className="text-[18px] font-medium leading-6 text-[#1b2a52]">{o.title}</span>
+              <span className="line-clamp-2 text-[14px] leading-5 text-[#5b5f6e]">{fitOf(o.k).why}</span>
+            </span>
+            <ScoreRing score={fitOf(o.k).score} />
+            <ChevronRight className="size-5 shrink-0 text-[#b6b9c3] transition-colors group-hover:text-[#1b2a52]" />
+          </button>
+        ))}
+      </div>
+      {OUT.map((o) => <NotFit key={o.k} k={o.k} open={() => open(o.k)} />)}
+      <p className="px-2 pb-1 text-[12px] leading-[18px] text-[#8f94a1]">{FIT_NOTE}</p>
+    </div>
+  )
+}
+
+/* 2: the cards on a navy band, ranked, each wearing its score; a poor fit stays in the row, greyed, with the reason */
+function OppBand({ open }: { open: (k: OppKey) => void }) {
+  return (
+    <div className="flex flex-col gap-6 rounded-[32px] bg-[#1b2a52] p-6 @min-[760px]:p-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Head dark />
+        <span className="flex items-center gap-2 text-[13px] text-white/60">
+          <Info className="size-4" /> {FIT_NOTE.split(':')[0]}: value, cost, time, lot and zoning
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-4">
+        {RANKED.map((o, i) => {
+          const f = fitOf(o.k)
+          const ok = fits(o.k)
+          return (
+            <div key={o.k} className={cn('group flex flex-col rounded-[24px] p-2.5', ok ? 'bg-white' : 'border border-white/15 bg-white/[0.04]')}>
+              <button onClick={() => open(o.k)} aria-label={o.cta} className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
+                <span className={cn('absolute inset-0', !ok && 'opacity-40 grayscale')}>{CARDS[o.k].art}</span>
+                <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
+                  <span className={cn('grid size-7 place-items-center rounded-full text-[13px] font-semibold tabular-nums text-white', ok ? 'bg-[#058071]' : 'bg-[#8f94a1]')}>{f.score}</span>
+                  <span className={cn('text-[12.5px] font-semibold', ok ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{fitWord(f.score)}</span>
+                </span>
+                              </button>
+              <div className="flex flex-1 flex-col px-2 pb-1 pt-3.5">
+                {ok && i === 0 && <span className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#058071]">Best match</span>}
+                <span className={cn('line-clamp-2 text-[18px] font-semibold leading-6 tracking-[-0.015em]', ok ? 'text-[#1b2a52]' : 'text-white')}>{o.title}</span>
+                <span className={cn('mt-1 text-[14px] leading-5', ok ? 'text-[#5b5f6e]' : 'text-white/70')}>{ok ? f.why : f.no}</span>
+                {ok && <span className="mb-3 mt-4"><Pair k={o.k} /></span>}
+                {ok ? (
+                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#1b2a52] px-2 text-[13.5px] font-medium text-white transition-colors hover:bg-[#25386b]">
+                    {o.cta} <ArrowRight className="size-4" />
+                  </button>
+                ) : (
+                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1 rounded-xl border border-white/20 text-[14px] font-medium text-white transition-colors hover:border-white/40">
+                    See why it doesn’t fit
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/* 3: a summary on the left, a fit meter on the right: one row per opportunity, the bar its score, a line at the fit mark */
+function OppMeter({ open }: { open: (k: OppKey) => void }) {
+  const MARK = 60
+  const best = GOOD[0]
+  return (
+    <div className="grid grid-cols-1 gap-3 rounded-[28px] bg-[#f0f3fa] p-3 @min-[900px]:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="flex flex-col justify-between gap-8 rounded-[22px] bg-[#1b2a52] p-6 text-white">
+        <div className="flex flex-col gap-2">
+          <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/55">Opportunities that fit</span>
+          <span className="text-[56px] font-medium leading-[60px] tracking-[-0.03em]">
+            {GOOD.length}
+            <span className="text-[28px] text-white/50"> of {OPP_NAV.length}</span>
+          </span>
+          <span className="text-[15px] leading-6 text-white/75">Ranked by how well each fits your home, your lot and what sells nearby.</span>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-white/15 pt-5">
+          <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/55">Best match</span>
+          <span className="flex items-center gap-3">
+            <ScoreRing score={fitOf(best.k).score} size={52} dark />
+            <span className="text-[17px] font-medium leading-6">{best.title}</span>
+          </span>
+          <button onClick={() => open(best.k)} className="mt-1 flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ecf5]">
+            {best.cta} <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </div>
+      <div className="flex flex-col rounded-[22px] bg-white px-2 py-2">
+        {RANKED.map((o, i) => {
+          const f = fitOf(o.k)
+          const ok = fits(o.k)
+          return (
+            <button
+              key={o.k}
+              onClick={() => open(o.k)}
+              className={cn('group grid grid-cols-[64px_minmax(0,1fr)_28px] items-center gap-4 rounded-2xl p-3 text-left transition-colors hover:bg-[#f7f8fa] @min-[700px]:grid-cols-[72px_minmax(0,1.1fr)_minmax(0,1fr)_28px]', i > 0 && 'border-t border-[#eef0f5]')}
+            >
+              <span className={cn('relative size-16 overflow-hidden rounded-xl @min-[700px]:size-[72px]', !ok && 'opacity-50 grayscale')}>
+                <span className="absolute inset-0">{CARDS[o.k].art}</span>
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className={cn('text-[17px] font-medium leading-6', ok ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{o.title}</span>
+                <span className="text-[14px] leading-5 text-[#5b5f6e]">{ok ? f.why : f.no}</span>
+              </span>
+              <span className="col-span-3 flex flex-col gap-1.5 @min-[700px]:col-span-1">
+                <span className="flex items-baseline justify-between">
+                  <span className={cn('text-[13px] font-medium', ok ? 'text-[#058071]' : 'text-[#8f94a1]')}>{fitWord(f.score)}</span>
+                  <span className={cn('text-[20px] font-semibold tabular-nums', ok ? 'text-[#1b2a52]' : 'text-[#8f94a1]')}>
+                    {f.score}
+                    <span className="text-[13px] font-normal text-[#8f94a1]">/100</span>
+                  </span>
+                </span>
+                <span className="relative h-2 rounded-full bg-[#eef0f5]">
+                  <span className={cn('absolute inset-y-0 left-0 rounded-full', ok ? 'bg-[#058071]' : 'bg-[#b6b9c3]')} style={{ width: `${f.score}%` }} />
+                  <span className="absolute -inset-y-1 w-px bg-[#1b2a52]/40" style={{ left: `${MARK}%` }} aria-hidden />
+                </span>
+              </span>
+              <ChevronRight className="row-start-1 col-start-3 size-5 justify-self-end text-[#b6b9c3] transition-colors group-hover:text-[#1b2a52] @min-[700px]:col-start-4" />
+            </button>
+          )
+        })}
+        <p className="flex items-center gap-2 px-3 pb-2 pt-3 text-[12px] leading-[18px] text-[#8f94a1]">
+          <span className="h-3 w-px bg-[#1b2a52]/40" aria-hidden /> A fit starts at {MARK}. {FIT_NOTE}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function OppShow({ open }: { open: (k: OppKey) => void }) {
+  if (OPP_SHOW === 2) return <OppBand open={open} />
+  return (
+    <div className="flex flex-col gap-3">
+      <Head />
+      {OPP_SHOW === 1 ? <OppBest open={open} /> : <OppMeter open={open} />}
+    </div>
+  )
+}
+
 const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand', adu: 'ADU', split: 'Lot split' }
 
 /* ---------- the page ---------- */
@@ -1343,11 +1583,17 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
       </div>
 
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
-        </div>
-        <OppList open={open} />
+        {OPP_SHOW ? (
+          <OppShow open={open} />
+        ) : (
+          <>
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
+              <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
+            </div>
+            <OppList open={open} />
+          </>
+        )}
         {onPlan && <PlanBand onClick={onPlan} />}
       </section>
 
