@@ -177,10 +177,13 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** How the insight list looks, picked at build time while we compare:
- *  1 icon rows: a tinted icon tile leads each row (as on the opportunity cards), teal when chosen, in a bordered card;
- *  2 rows with a mini chart on the right (as on the overview cards), a teal bar and teal chart when chosen;
- *  3 a typographic ledger: no box, small capitals, hairlines, a teal rule and teal figure when chosen. */
+/** How the insight list looks, picked at build time while we compare. Each reads as something to press:
+ *  1 separate tiles like the "Your opportunities" tiles, a round chevron button in the corner, lifting on hover; the
+ *    chosen tile gets a teal border and its button turns into a teal check;
+ *  2 a settings-style list in one card: icon tile, figure, chevron on the right, the row tinting on hover; the chosen
+ *    row's icon and chevron turn teal;
+ *  3 separate tiles with a small chart on the right (as on the overview cards), lifting on hover; the chosen tile gets
+ *    a teal border and its chart turns teal. */
 const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
 
 const INSIGHT_ICON: Record<Insight, LucideIcon> = { condition: Sparkles, size: Ruler, adu: HousePlus, split: LandPlot }
@@ -218,39 +221,55 @@ function MiniChart({ c, on }: { c: Card; on: boolean }) {
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
   const Icon = INSIGHT_ICON[c.k]
+  const tile = PICK_LOOK !== 2
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
       className={cn(
-        'group relative flex min-w-0 items-center text-left transition-colors',
-        PICK_LOOK === 1 && ['gap-4 px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f2f8f7]' : 'hover:bg-[#fafbfc]'],
-        PICK_LOOK === 2 && ['gap-3 py-3 pl-5 pr-4 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f5f7fa]' : 'hover:bg-[#fafbfc]'],
-        PICK_LOOK === 3 && ['gap-3 py-3 pl-5 pr-2', on ? '' : 'hover:bg-[#fafbfc]'],
+        'group relative flex min-w-0 cursor-pointer items-center gap-4 text-left transition-[background-color,border-color,box-shadow,transform] disabled:cursor-default',
+        tile && [
+          'rounded-2xl border px-4 py-3',
+          on
+            ? 'border-[#058071] bg-[#f4f9f8] shadow-[0_0_0_1px_#058071]'
+            : 'border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:-translate-y-px hover:border-[#c9cfda] hover:shadow-[0_6px_16px_rgba(16,24,40,0.08)]',
+        ],
+        !tile && ['px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f4f9f8]' : 'hover:bg-[#f7f8fa]'],
       )}
     >
-      {PICK_LOOK !== 1 && (
-        <span className={cn('absolute left-0 rounded-r-full bg-[#058071] transition-opacity', PICK_LOOK === 2 ? 'inset-y-3 w-[3px]' : 'inset-y-4 w-[2px]', on ? 'opacity-100' : 'opacity-0')} aria-hidden />
-      )}
-      {PICK_LOOK === 1 && (
-        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', none ? 'bg-[#f5f6f8] text-[#b6b9c3]' : on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52]')} aria-hidden>
+      {PICK_LOOK === 2 && (
+        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', none ? 'bg-[#f5f6f8] text-[#b6b9c3]' : on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52] group-hover:bg-[#e6e9ef]')} aria-hidden>
           <Icon className="size-[18px]" strokeWidth={1.75} />
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('flex items-center gap-1.5', PICK_LOOK === 3 ? 'text-[11.5px] font-medium uppercase leading-5 tracking-[0.08em] text-[#8f94a1]' : 'text-[13px] leading-5 text-[#5b5f6e]')}>
+        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
           <span className="truncate">{c.label}</span>
           {c.k === 'condition' && <ConditionTip />}
         </span>
         {none ? (
           <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
-          <span className={cn('mt-0.5 truncate font-medium transition-colors', PICK_LOOK === 3 ? 'text-[24px] leading-8' : 'text-[21px] leading-8', PICK_LOOK === 3 && on ? 'text-[#058071]' : 'text-[#1b2a52]')}>{c.metric}</span>
+          <span className="mt-0.5 truncate text-[21px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
         )}
         <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.support}</span>
       </span>
-      {PICK_LOOK === 2 && !none && <MiniChart c={c} on={on} />}
+      {PICK_LOOK === 1 && !none && (
+        <span
+          className={cn(
+            'grid size-8 shrink-0 place-items-center self-start rounded-full transition-colors',
+            on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white',
+          )}
+          aria-hidden
+        >
+          {on ? <Check className="size-4" strokeWidth={2.5} /> : <ChevronRight className="size-4" strokeWidth={2.25} />}
+        </span>
+      )}
+      {PICK_LOOK === 2 && !none && (
+        <ChevronRight className={cn('size-5 shrink-0 transition-[color,transform]', on ? 'text-[#058071]' : 'text-[#b6b9c3] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]')} aria-hidden />
+      )}
+      {PICK_LOOK === 3 && !none && <MiniChart c={c} on={on} />}
     </button>
   )
 }
@@ -318,7 +337,7 @@ function Neighborhood() {
         <div
           className={cn(
             'grid flex-1 grid-cols-1 divide-y @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:auto-rows-fr @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y',
-            PICK_LOOK === 3 ? 'divide-[#e9ecf2] border-y border-[#e3e7ef]' : 'divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white',
+            PICK_LOOK === 2 ? 'divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white' : 'gap-2.5 divide-y-0 @min-[860px]/sales:divide-y-0',
           )}
         >
           {cards.map((c) => (
