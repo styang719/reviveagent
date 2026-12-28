@@ -167,46 +167,6 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** One insight tile: label, figure, a line of context, and a chevron centred on the right. Like the opportunity tiles
- *  it turns light grey on hover and when chosen; the chosen one shows a teal check (the map's highlight colour) in place of the chevron. The whole tile is the button; choosing it again clears it. */
-function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
-  const none = c.metric === null
-  return (
-    <button
-      aria-pressed={on}
-      disabled={none}
-      onClick={pick}
-      className={cn(
-        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border py-3 pl-4 pr-3 text-left transition-colors disabled:cursor-default',
-        // the tile with the condition tooltip sits above the tiles below it, so the tooltip is never covered
-        c.k === 'condition' && 'z-20',
-        on ? 'border-[#d5dae4] bg-[#f4f6f9]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[#d5dae4] enabled:hover:bg-[#f4f6f9]',
-      )}
-    >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase leading-5 tracking-[0.06em] transition-colors', on ? 'text-[#5b5f6e]' : 'text-[#5b5f6e]')}>
-          <span className="truncate">{c.label}</span>
-          {c.k === 'condition' && <ConditionTip />}
-        </span>
-        {none ? (
-          <span className="text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
-        ) : (
-          <span className={cn('truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', 'text-[#1b2a52]')}>{c.metric}</span>
-        )}
-        <span className={cn('mt-1 text-[13.5px] leading-5 transition-colors', on ? 'text-[#5b5f6e]' : 'text-[#5b5f6e]')}>{c.support}</span>
-      </span>
-      {!none &&
-        (on ? (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
-            <Check className="size-3.5" strokeWidth={3} />
-          </span>
-        ) : (
-          <ChevronRight className="size-5 shrink-0 text-[#b6b9c3] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" aria-hidden />
-        ))}
-    </button>
-  )
-}
-
 /** The condition scale behind "Best-selling condition": each grade with what it means and what homes in it sold for per
  *  ft² nearby, your home's grade marked, the best-selling one in teal. Opens on hover or keyboard focus of the info
  *  icon; clicking the icon doesn't choose the insight. */
@@ -240,6 +200,10 @@ function ConditionTip() {
   )
 }
 
+/** How the neighborhood section is laid out, picked at build time while we compare: 1 tabs along the top of the map,
+ *  2 a floating panel on the map, 3 short sentences beside the map with the key phrases as links. */
+const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 1)
+
 function Neighborhood() {
   const [pick, setPick] = useState<Insight | null>(null)
   const navigate = useNavigate()
@@ -261,41 +225,155 @@ function Neighborhood() {
       )}
     </>
   )
+  const choose = (k: Insight) => setPick((p) => (p === k ? null : k))
+  const map = (cls: string) => (
+    <CompsMap
+      home={HOME}
+      comps={comps}
+      lots
+      outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+      onOpen={() => navigate('/report/comps')}
+      openLabel="Explore comparable homes"
+      legend={legend}
+      className={cn('isolate', cls)}
+    />
+  )
+  const note = (
+    <p className="text-[12px] leading-[18px] text-[#8f94a1]">
+      Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: documented,
+      existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
+    </p>
+  )
+  const EYEBROW = 'flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.06em] text-[#5b5f6e]'
+
+  // 1: the four figures as tabs along the top of the map, one card; the chosen tab carries a navy bar
+  if (NB_LOOK === 1)
+    return (
+      <div className="@container/sales flex flex-col gap-3">
+        <div className="rounded-[20px] border border-[#e3e7ef] bg-white">
+          <div role="tablist" aria-label="Neighborhood insights" className="grid grid-cols-2 border-b border-[#e3e7ef] @min-[860px]/sales:grid-cols-4">
+            {cards.map((c, i) => {
+              const on = pick === c.k
+              return (
+                <button
+                  key={c.k}
+                  role="tab"
+                  aria-selected={on}
+                  disabled={c.metric === null}
+                  onClick={() => choose(c.k)}
+                  className={cn(
+                    'relative flex min-w-0 flex-col px-5 pb-4 pt-[18px] text-left transition-colors',
+                    i > 0 && 'border-l border-[#e3e7ef]',
+                    i === 0 && 'rounded-tl-[20px]',
+                    i === cards.length - 1 && 'rounded-tr-[20px]',
+                    c.k === 'condition' && 'z-20',
+                    on ? 'bg-white' : 'bg-[#f7f8fa] hover:bg-[#f1f3f6]',
+                  )}
+                >
+                  <span className={cn('absolute inset-x-0 top-0 h-[3px] transition-colors', i === 0 && 'rounded-tl-[20px]', i === cards.length - 1 && 'rounded-tr-[20px]', on ? 'bg-[#1b2a52]' : 'bg-transparent')} aria-hidden />
+                  <span className={EYEBROW}>
+                    <span className="truncate">{c.label}</span>
+                    {c.k === 'condition' && <ConditionTip />}
+                  </span>
+                  <span className="mt-1.5 truncate text-[22px] font-medium leading-8 tracking-[-0.01em] text-[#1b2a52]">{c.metric ?? 'Not available'}</span>
+                  <span className="text-[13.5px] leading-5 text-[#5b5f6e]">{c.support}</span>
+                </button>
+              )
+            })}
+          </div>
+          {map('h-[460px] rounded-none rounded-b-[20px] border-0')}
+        </div>
+        {note}
+      </div>
+    )
+
+  // 2: the map full width, the four figures in one floating panel on it, like a map legend you can press
+  if (NB_LOOK === 2)
+    return (
+      <div className="@container/sales flex flex-col gap-3">
+        <div className="relative flex flex-col gap-3">
+          {map('h-[380px] @min-[860px]/sales:h-[600px]')}
+          <div className="z-10 divide-y divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white @min-[860px]/sales:absolute @min-[860px]/sales:right-4 @min-[860px]/sales:top-[72px] @min-[860px]/sales:w-[300px] @min-[860px]/sales:border-transparent @min-[860px]/sales:shadow-[0_10px_30px_rgba(16,24,40,0.14)]">
+            {cards.map((c, i) => {
+              const on = pick === c.k
+              return (
+                <button
+                  key={c.k}
+                  aria-pressed={on}
+                  disabled={c.metric === null}
+                  onClick={() => choose(c.k)}
+                  className={cn(
+                    'group relative flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors',
+                    i === 0 && 'rounded-t-2xl',
+                    i === cards.length - 1 && 'rounded-b-2xl',
+                    c.k === 'condition' && 'z-20',
+                    on ? 'bg-[#f4f6f9]' : 'hover:bg-[#f7f8fa]',
+                  )}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className={EYEBROW}>
+                      <span className="truncate">{c.label}</span>
+                      {c.k === 'condition' && <ConditionTip />}
+                    </span>
+                    <span className="mt-0.5 truncate text-[18px] font-medium leading-7 text-[#1b2a52]">{c.metric ?? 'Not available'}</span>
+                    <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.support}</span>
+                  </span>
+                  {on ? (
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                  ) : (
+                    <ChevronRight className="size-4 shrink-0 text-[#b6b9c3] transition-colors group-hover:text-[#1b2a52]" aria-hidden />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        {note}
+      </div>
+    )
+
+  // 3: the figures told as three short sentences beside the map; each key phrase is a link that shows its homes
+  const phrase = (k: Insight, text: string) => {
+    const on = pick === k
+    return (
+      <button
+        aria-pressed={on}
+        onClick={() => choose(k)}
+        className={cn(
+          'rounded-md px-1 -mx-1 font-medium underline decoration-[1.5px] underline-offset-[6px] transition-colors',
+          on ? 'bg-[#e8f3f1] text-[#058071] decoration-[#058071]' : 'text-[#1b2a52] decoration-[#b6b9c3] decoration-dotted hover:bg-[#f4f6f9] hover:decoration-[#1b2a52]',
+        )}
+      >
+        {text}
+      </button>
+    )
+  }
+  const [cond, size, adu, split] = cards
   return (
     <div className="@container/sales flex flex-col gap-3">
-      {/* the insights in a column on the left, the map filling the height beside them; stacked above it when narrow */}
-      <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[324px_minmax(0,1fr)]">
-      <div className="flex flex-col">
-        <div
-          className={cn(
-            'grid flex-1 grid-cols-1 divide-y @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:auto-rows-fr @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y',
-            'gap-2.5 divide-y-0 @min-[860px]/sales:divide-y-0',
+      <div className="grid grid-cols-1 gap-8 @min-[860px]/sales:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="flex flex-col justify-center gap-7 text-[19px] leading-[34px] text-[#3d4252] @min-[860px]/sales:py-4">
+          <p>
+            Homes in {phrase('condition', cond.metric ?? '')} sell for the most nearby, about <span className="whitespace-nowrap font-medium text-[#1b2a52]">{cond.support}</span>{' '}
+            <span className="relative z-20 inline-flex align-middle text-[13px] leading-5"><ConditionTip /></span>
+          </p>
+          {size.metric && (
+            <p>
+              Homes of {phrase('size', size.metric)} sell fastest, in about <span className="font-medium text-[#1b2a52]">{FASTEST?.days} days</span>.
+            </p>
           )}
-        >
-          {cards.map((c) => (
-            <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
-          ))}
+          <p>
+            {phrase('adu', `${adu.metric}`)} nearby have a documented ADU, and {phrase('split', `${split.metric?.replace('splits', 'lots')}`)} were split in the past {AREA.splitYears} years.
+          </p>
         </div>
+        {map('h-[380px] @min-[860px]/sales:h-[460px]')}
       </div>
-      <CompsMap
-        home={HOME}
-        comps={comps}
-        lots
-        outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
-        onOpen={() => navigate('/report/comps')}
-        openLabel="Explore comparable homes"
-        legend={legend}
-        className="h-[380px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[460px]"
-      />
-      </div>
-      <p className="text-[12px] leading-[18px] text-[#8f94a1]">
-        Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: documented,
-        existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
-      </p>
+      {note}
     </div>
   )
 }
-
 
 /** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
 const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
