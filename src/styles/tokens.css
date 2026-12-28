@@ -479,7 +479,7 @@
 .mp-comp.other .mp-dot { background: #fff; box-shadow: 0 0 0 2px #b6b9c3; }
 /* the overview map: every sale shows its price on a compact white tag in grey; the chosen insight's sales turn teal and
    sit on top, the rest keep their grey tags a little fainter */
-.mp-comp.near .mp-tag, .mp-comp.dim .mp-tag, .mp-comp.match .mp-tag { padding: 4px 10px; font-size: 13px; }
+.mp-comp.near .mp-tag, .mp-comp.dim .mp-tag, .mp-comp.match .mp-tag { padding: 2px 7px; font-size: 11.5px; line-height: 16px; }
 .mp-comp.near .mp-tag, .mp-comp.dim .mp-tag { color: #5b5f6e; font-weight: 500; }
 .mp-comp.near .mp-dot, .mp-comp.dim .mp-dot { background: #8f94a1; }
 .mp-comp.match .mp-tag { background: #058071; color: #fff; }

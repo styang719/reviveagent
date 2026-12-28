@@ -119,7 +119,7 @@ function insights(): Card[] {
       k: 'condition',
       label: 'Best-selling condition',
       metric: 'Great',
-      support: ftText(GREAT_FT),
+      support: `${ftText(GREAT_FT)} · past ${AREA.salesMonths} months`,
       match: pref,
       why: (s) => `${s.condition} condition, similar size to yours`,
       shown: `Great or better, similar size (${count(pref)})`,
@@ -128,7 +128,7 @@ function insights(): Card[] {
       k: 'size',
       label: 'Fastest-selling home size',
       metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
-      support: FASTEST ? `${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
+      support: FASTEST ? `${FASTEST.days} days on market · past ${AREA.salesMonths} months` : 'Not enough recent sales to compare sizes',
       sample: true,
       match: inBand,
       why: () => 'In the fastest-selling size range',
@@ -137,22 +137,22 @@ function insights(): Card[] {
     {
       k: 'adu',
       label: 'Homes with ADUs',
-      metric: RECORDS.adus === null ? null : `${RECORDS.adus} homes`,
-      support: RECORDS.adus === null ? 'No reliable ADU records for this area yet' : 'Documented ADUs nearby',
+      metric: RECORDS.adus ? `${count(has('adu'))} homes` : null,
+      support: RECORDS.adus ? `Documented · within ${AREA.miles} mile` : 'No reliable ADU records for this area yet',
       sample: true,
       match: has('adu'),
       why: () => 'Documented ADU',
-      shown: `Homes with a documented ADU (${count(has('adu'))} of ${RECORDS.adus ?? 0} shown)`,
+      shown: `Homes with a documented ADU (${count(has('adu'))})`,
     },
     {
       k: 'split',
       label: 'Recorded lot splits',
-      metric: RECORDS.splits === null ? null : `${RECORDS.splits} splits`,
-      support: RECORDS.splits === null ? 'No reliable subdivision records yet' : `Over the past ${AREA.splitYears} years`,
+      metric: RECORDS.splits ? `${count(has('split'))} splits` : null,
+      support: RECORDS.splits ? `Within ${AREA.miles} mile · past ${AREA.splitYears} years` : 'No reliable subdivision records yet',
       sample: true,
       match: has('split'),
       why: () => 'Recorded lot split',
-      shown: `Recorded lot splits (${count(has('split'))} of ${RECORDS.splits ?? 0} shown)`,
+      shown: `Recorded lot splits (${count(has('split'))})`,
     },
   ]
 }
@@ -227,10 +227,8 @@ function Neighborhood() {
     <div className="@container/sales flex flex-col gap-3">
       {/* the insights in a column on the left, the map filling the height beside them; stacked above it when narrow */}
       <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[324px_minmax(0,1fr)]">
-      <div className="flex flex-col gap-2">
-        {/* one hint for all four, in place of a link on each */}
-        <span className="text-[13px] leading-5 text-[#8f94a1]">Select an insight to see it on the map</span>
-        <div className="grid flex-1 grid-cols-1 divide-y divide-[#eef0f5] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
+      <div className="flex flex-col">
+        <div className="grid flex-1 grid-cols-1 @min-[860px]/sales:auto-rows-fr divide-y divide-[#eef0f5] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
           {cards.map((c) => (
             <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
           ))}
@@ -248,8 +246,8 @@ function Neighborhood() {
       />
       </div>
       <p className="text-[12px] leading-[18px] text-[#8f94a1]">
-        Sales within {AREA.miles} mile of your home over {AREA.salesWindow}; lot splits over the past {AREA.splitYears} years. Only documented ADUs and
-        completed subdivisions are counted, not lots that could have them.
+        Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: documented,
+        existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
       </p>
     </div>
   )

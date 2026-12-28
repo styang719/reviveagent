@@ -438,12 +438,21 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   }, [])
   const pts = useMemo(() => comps.map((c) => offset(home.lat, home.lng, c.distMi, c.bearing)), [comps, home.lat, home.lng])
   // mirror each comp through the home so the home sits in the middle and zooming keeps it in view
+  // the overview map frames just the sales and the home, so they fill the map; the others mirror each sale through the
+  // home so it sits in the middle
   const bounds = useMemo(
-    () => L.latLngBounds(pts.length ? [[home.lat, home.lng], ...pts, ...pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number])] : [offset(home.lat, home.lng, 0.6, 45), offset(home.lat, home.lng, 0.6, 225)]),
-    [home.lat, home.lng, pts],
+    () =>
+      L.latLngBounds(
+        pts.length
+          ? [[home.lat, home.lng], ...pts, ...(lots ? [] : pts.map(([a, b]) => [2 * home.lat - a, 2 * home.lng - b] as [number, number]))]
+          : [offset(home.lat, home.lng, 0.6, 45), offset(home.lat, home.lng, 0.6, 225)],
+      ),
+    [home.lat, home.lng, pts, lots],
   )
   // room above for the price tags, which sit over each sale's dot
-  const FIT = { paddingTopLeft: [32, 64] as L.PointTuple, paddingBottomRight: [32, 36] as L.PointTuple }
+  const FIT = lots
+    ? { paddingTopLeft: [24, 56] as L.PointTuple, paddingBottomRight: [24, 20] as L.PointTuple }
+    : { paddingTopLeft: [32, 64] as L.PointTuple, paddingBottomRight: [32, 36] as L.PointTuple }
   const fit = () => map?.fitBounds(bounds, FIT)
   const maxMi = useMemo(() => Math.max(0.5, ...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)

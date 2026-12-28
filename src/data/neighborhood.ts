@@ -8,7 +8,7 @@ import mediterranean from '@/assets/homes/10-mediterranean.jpg'
  * themselves (as-is, renovated and larger homes) are the report's own comps. */
 
 /** The neighborhood every figure is measured in, and over what time. */
-export const AREA = { miles: 1, salesWindow: 'the past 12 months', splitYears: 5 }
+export const AREA = { miles: 1, salesMonths: 12, splitYears: 5 }
 
 /** Days on market for each sale (sample), keyed by address. */
 export const DOM: Record<string, number> = {
@@ -29,6 +29,9 @@ export const DOM: Record<string, number> = {
   '1207 Cedar St': 31,
   '88 Vista Ct': 33,
   '512 Hillcrest Dr': 38,
+  '27 Wakefield Dr': 35,
+  '1440 Cordilleras Ave': 29,
+  '9 Coronet Ct': 40,
   '4 Belle Monti Ct': 15,
   '1820 Brittan Ave': 18,
   '65 Edgewood Rd': 24,
@@ -41,9 +44,9 @@ export const MID_COMPS: MapComp[] = [
   { address: '65 Edgewood Rd', price: '$6.31M', sold: 'Nov 1', beds: 5, baths: 4.5, sqft: '4,410', distMi: 0.85, bearing: 240, condition: 'Excellent', photo: mediterranean },
 ]
 
-/** How many documented ADUs and completed lot splits the area has (sample counts). null would mean no reliable
- *  records, and the card says so instead of showing a number. The map shows only the examples we have. */
-export const RECORDS: { adus: number | null; splits: number | null } = { adus: 18, splits: 6 }
+/** Whether reliable ADU and lot split records exist for the area. Without them the card says so instead of showing a
+ *  number; with them, the count is every documented one on the map, never more. */
+export const RECORDS = { adus: true, splits: true }
 
 /** A size group needs at least this many sales before its days on market count. */
 export const MIN_GROUP = 3
