@@ -290,7 +290,7 @@ function Neighborhood() {
   }
   const headline = (t: (typeof tabs)[number]) =>
     t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
-    : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby, a median of ${ftText(GREAT_FT)}`
+    : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby`
     : t.k === 'size' ? `${t.metric} homes sell fastest`
     : t.k === 'adu' ? `${t.metric} nearby have an ADU`
     : `${t.metric.replace('splits', 'lots')} nearby were split`
