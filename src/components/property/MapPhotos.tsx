@@ -451,7 +451,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   )
   // room above for the price tags, which sit over each sale's dot
   const FIT = lots
-    ? { paddingTopLeft: [24, 56] as L.PointTuple, paddingBottomRight: [24, 20] as L.PointTuple }
+    ? { paddingTopLeft: [24, 64] as L.PointTuple, paddingBottomRight: [24, 60] as L.PointTuple }
     : { paddingTopLeft: [32, 64] as L.PointTuple, paddingBottomRight: [32, 36] as L.PointTuple }
   const fit = () => map?.fitBounds(bounds, FIT)
   const maxMi = useMemo(() => Math.max(0.5, ...comps.map((c) => c.distMi)) * 1.12, [comps])

@@ -119,7 +119,7 @@ function insights(): Card[] {
       k: 'condition',
       label: 'Best-selling condition',
       metric: 'Great',
-      support: `${ftText(GREAT_FT)} · past ${AREA.salesMonths} months`,
+      support: ftText(GREAT_FT),
       match: pref,
       why: (s) => `${s.condition} condition, similar size to yours`,
       shown: `Great or better, similar size (${count(pref)})`,
@@ -128,7 +128,7 @@ function insights(): Card[] {
       k: 'size',
       label: 'Fastest-selling home size',
       metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
-      support: FASTEST ? `${FASTEST.days} days on market · past ${AREA.salesMonths} months` : 'Not enough recent sales to compare sizes',
+      support: FASTEST ? `${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
       sample: true,
       match: inBand,
       why: () => 'In the fastest-selling size range',
@@ -138,7 +138,7 @@ function insights(): Card[] {
       k: 'adu',
       label: 'Homes with ADUs',
       metric: RECORDS.adus ? `${count(has('adu'))} homes` : null,
-      support: RECORDS.adus ? `Documented · within ${AREA.miles} mile` : 'No reliable ADU records for this area yet',
+      support: RECORDS.adus ? 'Documented ADUs nearby' : 'No reliable ADU records for this area yet',
       sample: true,
       match: has('adu'),
       why: () => 'Documented ADU',
@@ -148,7 +148,7 @@ function insights(): Card[] {
       k: 'split',
       label: 'Recorded lot splits',
       metric: RECORDS.splits ? `${count(has('split'))} splits` : null,
-      support: RECORDS.splits ? `Within ${AREA.miles} mile · past ${AREA.splitYears} years` : 'No reliable subdivision records yet',
+      support: RECORDS.splits ? 'Completed lot splits nearby' : 'No reliable subdivision records yet',
       sample: true,
       match: has('split'),
       why: () => 'Recorded lot split',
@@ -242,7 +242,7 @@ function Neighborhood() {
         onOpen={() => navigate('/report/comps')}
         openLabel="Explore comparable properties"
         legend={legend}
-        className="h-[380px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[400px]"
+        className="h-[380px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[460px]"
       />
       </div>
       <p className="text-[12px] leading-[18px] text-[#8f94a1]">
