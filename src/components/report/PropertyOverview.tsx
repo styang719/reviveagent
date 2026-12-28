@@ -202,7 +202,7 @@ function ConditionTip() {
 
 /** How the neighborhood tabs look, picked at build time while we compare: 1 underlined label and figure, 2 underlined
  *  labels with the figure read out below, 3 label pills with the figure read out below. */
-const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 1)
+const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 4)
 
 function Neighborhood() {
   const [pick, setPick] = useState<Insight | null>(null)
@@ -266,6 +266,37 @@ function Neighborhood() {
       <span className="text-[15px] leading-6 text-[#5b5f6e]">{now.support}</span>
     </div>
   )
+
+  // 4: underlined tabs with the label, the figure and one line under it (the one kept)
+  if (NB_LOOK === 4)
+    return (
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div role="tablist" aria-label="Neighborhood insights" className="grid grid-cols-2 border-b border-[#e3e7ef] @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.05fr)]">
+          {tabs.map((t) => {
+            const on = pick === t.k
+            return (
+              <button
+                key={t.label}
+                role="tab"
+                aria-selected={on}
+                onClick={() => setPick(t.k)}
+                className={cn('group relative -mb-px flex min-w-0 flex-col border-b-[3px] px-1 pb-4 pr-4 pt-1 text-left transition-colors', t.k === 'condition' && 'z-20', on ? 'border-[#1b2a52]' : 'border-transparent hover:border-[#c9d0dc]')}
+              >
+                <span className={cn('flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.05em]', on ? 'text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-[#5b5f6e]')}>
+                  <span>{t.label}</span>
+                  {t.k === 'condition' && <ConditionTip />}
+                </span>
+                <span className={cn('mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] group-hover:text-[#1b2a52]')}>{t.metric}</span>
+                <span className="text-[13px] leading-5 text-[#8f94a1]">{t.support}</span>
+              </button>
+            )
+          })}
+        </div>
+        {map('')}
+        {note}
+      </div>
+    )
 
   // 1: underlined tabs holding only the label and the figure; what the figure means goes in the map's legend
   if (NB_LOOK === 1)
