@@ -171,8 +171,8 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
     return (
       <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
         <div className="relative flex flex-col gap-7 @min-[960px]:justify-center">
-          {/* the whole mark, centred behind the message: one deliberate position, not a crop off a corner */}
-          {watermark("left-1/2 top-1/2 h-[340px] -translate-x-1/2 -translate-y-1/2 opacity-[0.05]")}
+          {/* the whole mark, set low and left behind the message, close to the corner without being cut by it */}
+          {watermark("-left-4 -bottom-4 h-[320px] opacity-[0.05]")}
           <div className="flex flex-col gap-4">
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
             <h2 className="text-balance text-[28px] font-medium leading-9">{copy.title}</h2>
