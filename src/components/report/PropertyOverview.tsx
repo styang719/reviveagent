@@ -278,8 +278,6 @@ function Neighborhood() {
       <p className="text-[12px] leading-[18px] text-[#8f94a1]">
         Sales within {AREA.miles} mile of your home over {AREA.salesWindow}; lot splits over the past {AREA.splitYears} years. Only documented ADUs and
         completed subdivisions are counted, not lots that could have them.
-        <br />
-        Sample data in this prototype: days on market, the 4,000–4,500 ft² sales, and ADU and lot split records. The map shows the examples we have.
       </p>
     </div>
   )
