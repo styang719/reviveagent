@@ -477,6 +477,15 @@
 .mp-comp.split .mp-dot { background: #b86e12; }
 .mp-comp.other .mp-tag { color: #8f94a1; font-weight: 500; }
 .mp-comp.other .mp-dot { background: #fff; box-shadow: 0 0 0 2px #b6b9c3; }
+/* the overview map: nearby sales as plain dots (their facts on hover), the chosen insight's sales as compact teal tags */
+.mp-comp.near .mp-tag { visibility: hidden; }
+.mp-comp.near .mp-dot { width: 10px; height: 10px; background: #8f94a1; }
+.mp-comp.match .mp-tag { background: #058071; color: #fff; padding: 4px 10px; font-size: 13px; }
+.mp-comp.match .mp-dot { background: #058071; }
+/* not part of the chosen insight: kept on the map as a quiet dot, no tag */
+.mp-comp.dim { opacity: 0.7; }
+.mp-comp.dim .mp-tag { visibility: hidden; }
+.mp-comp.dim .mp-dot { background: #fff; box-shadow: 0 0 0 2px #b6b9c3; }
 .mp-card { animation: mp-card-in 0.3s 0.35s ease-out both; }
 .rp-menu { animation: mp-card-in 0.16s ease-out both; }
 @keyframes mp-card-in { from { opacity: 0; margin-top: 8px; } }

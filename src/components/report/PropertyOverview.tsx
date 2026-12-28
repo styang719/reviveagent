@@ -10,6 +10,7 @@ import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type 
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
+import { AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS } from '@/data/neighborhood'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -17,254 +18,6 @@ import { cn } from '@/lib/utils'
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 const usd = (n: number) => `$${fmt(n)}`
-
-/* ---------- the comps map: every nearby sale once, filtered by condition and by what it has ---------- */
-
-/* Each sale is described on three separate axes, because they overlap (a Great home can also have an ADU):
- *  - similarity to this home: distance, main home size, lot, beds and baths, sale date (in the sale record)
- *  - condition: Poor to Excellent, our read of the listing photos
- *  - configuration: a main home only, or a larger home, an ADU, a lot split
- * Page 0 is for exploring the area, so the map can show any of them. Choosing which sales feed an estimate is
- * stricter and happens on each opportunity's own page:
- *  - as-is: similar size, condition and configuration to this home
- *  - renovation (ARV): similar size and configuration, in the preferred condition; never just "any Great home"
- *  - expansion: homes near the expanded size, in the preferred condition
- *  - ADU: comparable main homes that also have an ADU
- *  - lot split: subdivided parcels, land sales kept apart from finished homes
- * A sale on this map is not necessarily in any estimate; its preview says which one, if any, uses it. */
-
-type Feature = 'larger' | 'adu' | 'split'
-type CondGroup = 'similar' | 'preferred' | 'other'
-type Sale = MapComp & { features: Feature[]; land: boolean; sample: boolean }
-
-const MINE: MapComp['condition'] = 'Fair' // this home's condition, as the overview's condition box reads it
-const PREFERRED: MapComp['condition'][] = ['Great', 'Excellent']
-const groupOf = (s: Sale): CondGroup => (s.land ? 'other' : s.condition === MINE ? 'similar' : PREFERRED.includes(s.condition) ? 'preferred' : 'other')
-const FEATURE_WORD: Record<Feature, string> = { larger: 'Larger home', adu: 'ADU', split: 'Lot split' }
-
-// one list, each address once: the as-is and ARV comps, the larger homes, and the ADU and lot split examples
-const SALES: Sale[] = (() => {
-  const all: Sale[] = [
-    ...COMPS.map((c) => ({ ...c, features: [] as Feature[], land: false, sample: false })),
-    ...BIG_COMPS.map((c) => ({ ...c, features: ['larger'] as Feature[], land: false, sample: false })),
-    ...ADU_COMPS.map((c) => ({ ...c, features: ['adu'] as Feature[], land: false, sample: true })),
-    ...SPLIT_COMPS.map((c) => ({ ...c, features: ['split'] as Feature[], land: true, sample: true })),
-  ]
-  const seen = new Map<string, Sale>()
-  for (const s of all) {
-    const had = seen.get(s.address)
-    if (had) had.features = [...new Set([...had.features, ...s.features])]
-    else seen.set(s.address, s)
-  }
-  return [...seen.values()]
-})()
-
-/** How a sale looks on the map and in its preview: colour by condition group only, never by feature. */
-function asMapComp(s: Sale): MapComp {
-  const g = groupOf(s)
-  const plain = s.features.length === 0
-  // only the main-home comps with a matching condition feed an estimate today; the rest are context
-  const usedIn = plain && s.kind === 'asis' && g === 'similar' ? 'as-is estimate' : plain && s.kind === 'arv' && g === 'preferred' ? 'renovation estimate' : undefined
-  return {
-    ...s,
-    kind: g === 'similar' ? 'asis' : g === 'preferred' ? 'arv' : undefined,
-    tone: g === 'other' ? 'other' : undefined,
-    facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), usedIn },
-  }
-}
-
-const COND_ROWS: { k: CondGroup; label: string; hint: string; swatch: string }[] = [
-  { k: 'similar', label: 'Similar condition', hint: `${MINE}, like your home`, swatch: 'bg-[#8f94a1]' },
-  { k: 'preferred', label: 'Preferred condition', hint: 'Great or Excellent', swatch: 'bg-[#058071]' },
-  { k: 'other', label: 'Other conditions', hint: 'Good, Poor, or land', swatch: 'bg-white ring-[1.5px] ring-inset ring-[#b6b9c3]' },
-]
-const FEATURE_ROWS: { k: Feature; label: string; hint: string; sample?: boolean }[] = [
-  { k: 'larger', label: 'Larger homes', hint: 'Main home over 4,500 ft²' },
-  { k: 'adu', label: 'With an ADU', hint: 'Illustrative examples', sample: true },
-  { k: 'split', label: 'With a lot split', hint: 'Illustrative examples', sample: true },
-]
-
-type Filters = { cond: Set<CondGroup>; feat: Set<Feature> }
-const DEFAULT: Filters = { cond: new Set<CondGroup>(['similar', 'preferred']), feat: new Set<Feature>() }
-const isDefault = (f: Filters) => f.feat.size === 0 && f.cond.size === 2 && f.cond.has('similar') && f.cond.has('preferred')
-
-/** A sale shows when its condition group is on (land has no condition, so it skips that test) and it is either a
- *  plain main home like this one or has a feature that is switched on. Each sale is one marker however many match. */
-const passesCond = (s: Sale, f: Filters) => s.land || f.cond.has(groupOf(s))
-const passesFeat = (s: Sale, f: Filters) => s.features.length === 0 || s.features.some((x) => f.feat.has(x))
-const visible = (f: Filters) => SALES.filter((s) => passesCond(s, f) && passesFeat(s, f))
-
-/** The filters, beside the map rather than on it: this home, then two groups, live counts, and a way back to the default. */
-function SalesFilters({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
-  const head = 'mb-3 text-[12px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
-  // what each pill covers: a condition pill counts its sales under the current features, a feature pill its sales under the current conditions
-  const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
-  const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
-  const label: Record<CondGroup, string> = { similar: `Similar (${MINE})`, preferred: 'Preferred (Great+)', other: 'Other' }
-  return (
-    // beside the map the column is exactly the map's height: count on its top edge, the last pill on its bottom edge
-    <div className="flex flex-col gap-6 @min-[760px]/sales:h-[440px] @min-[760px]/sales:gap-8">
-      <div className="flex h-6 items-center justify-between gap-3">
-        <span className="text-[15px] font-semibold leading-6 text-[#1b2a52]">
-          {shown} {shown === 1 ? 'sale' : 'sales'} shown
-        </span>
-        {!isDefault(f) && (
-          <button onClick={reset} className="text-[13px] font-medium text-[var(--blue)] hover:underline">
-            Reset
-          </button>
-        )}
-      </div>
-      {/* the two groups sit side by side when the column is above the map, stacked when it is beside it */}
-      <div className="grid gap-6 @min-[560px]/sales:grid-cols-2 @min-[760px]/sales:flex-1 @min-[760px]/sales:grid-cols-1 @min-[760px]/sales:content-between">
-        <div className="flex flex-col">
-          <span className={head}>Condition</span>
-          <div className="flex flex-col gap-2">
-            {COND_ROWS.map((x) => (
-              <TogglePill key={x.k} block on={f.cond.has(x.k)} swatch={x.swatch} label={label[x.k]} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col">
-          <span className={head}>Features</span>
-          <div className="flex flex-col gap-2">
-            {FEATURE_ROWS.map((x) => (
-              <TogglePill key={x.k} block on={f.feat.has(x.k)} label={x.label} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Which filter layout the overview map gets, picked at build time: 1 a rail beside the map, 2 dropdown chips above it. */
-const SALES_FILTER = Number(import.meta.env.VITE_SALES_FILTER ?? 1)
-
-/** One visible on/off pill: navy outline and tick when on, quiet when off, with how many sales it covers. */
-function TogglePill({ on, label, count, swatch, block, onClick }: { on: boolean; label: string; count: string; swatch?: string; block?: boolean; onClick: () => void }) {
-  return (
-    <button
-      role="checkbox"
-      aria-checked={on}
-      onClick={onClick}
-      className={cn(
-        'flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] leading-5 transition-colors',
-        block && 'w-full text-left @min-[760px]/sales:h-11',
-        on ? 'border-[#1b2a52] bg-[#1b2a52]/[0.04] font-medium text-[#1b2a52]' : 'border-[#e3e7ef] bg-white text-[#5b5f6e] hover:border-[#c9cdd6]',
-      )}
-    >
-      {on ? <Check className="size-4" strokeWidth={2.5} /> : <span className="size-4 rounded-full border-[1.5px] border-[#c9cdd6]" aria-hidden />}
-      {swatch && <span className={cn('size-2.5 rounded-full', swatch)} aria-hidden />}
-      {label}
-      <span className={cn('tabular-nums', block && 'ml-auto', on ? 'text-[#5b5f6e]' : 'text-[#a3a8b5]')}>{count}</span>
-    </button>
-  )
-}
-
-/** Every filter in view as a pill, in two labelled groups; the colour key lives on the map itself. */
-function SalesChips({ f, shown, flipCond, flipFeat, reset }: { f: Filters; shown: number; flipCond: (k: CondGroup) => void; flipFeat: (k: Feature) => void; reset: () => void }) {
-  const condCount = (k: CondGroup) => SALES.filter((s) => !s.land && groupOf(s) === k && passesFeat(s, f)).length
-  const featCount = (k: Feature) => SALES.filter((s) => s.features.includes(k) && passesCond(s, f)).length
-  const head = 'shrink-0 text-[12px] @min-[700px]/sales:w-[92px] font-medium uppercase leading-4 tracking-[0.06em] text-[#8f94a1]'
-  const short: Record<CondGroup, string> = { similar: 'Similar', preferred: 'Preferred', other: 'Other' }
-  const group = 'flex flex-col gap-2 @min-[700px]/sales:flex-row @min-[700px]/sales:items-center'
-  return (
-    <div className="flex flex-col gap-4 @min-[700px]/sales:gap-2.5">
-      {/* a group's label sits beside its pills when there is room, above them when there is not */}
-      <div className={group}>
-        <span className={head}>Condition</span>
-        <div className="flex flex-wrap gap-2">
-          {COND_ROWS.map((x) => (
-            <TogglePill key={x.k} on={f.cond.has(x.k)} swatch={x.swatch} label={`${short[x.k]} ${x.k === 'similar' ? `(${MINE})` : x.k === 'preferred' ? '(Great+)' : ''}`.trim()} count={String(condCount(x.k))} onClick={() => flipCond(x.k)} />
-          ))}
-        </div>
-      </div>
-      <div className={group}>
-        <span className={head}>Features</span>
-        <div className="flex flex-wrap gap-2">
-          {FEATURE_ROWS.map((x) => (
-            <TogglePill key={x.k} on={f.feat.has(x.k)} label={x.label} count={`${featCount(x.k)}${x.sample ? '*' : ''}`} onClick={() => flipFeat(x.k)} />
-          ))}
-        </div>
-        <span className="flex items-center gap-3 text-[13px] leading-5 @min-[700px]/sales:ml-auto">
-          {!isDefault(f) && (
-            <button onClick={reset} className="font-medium text-[var(--blue)] hover:underline">
-              Reset
-            </button>
-          )}
-          <span className="font-medium text-[#1b2a52]">
-            {shown} {shown === 1 ? 'sale' : 'sales'} shown
-          </span>
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/** The key that sits on the map: what each marker colour means. */
-const SALES_LEGEND = (
-  <>
-    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
-    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#8f94a1]" /> Similar condition</span>
-    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#058071]" /> Preferred condition</span>
-    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-white ring-[1.5px] ring-inset ring-[#b6b9c3]" /> Other</span>
-  </>
-)
-
-function CompsOverview() {
-  const [f, setF] = useState<Filters>(DEFAULT)
-  const navigate = useNavigate()
-  const comps = visible(f).map(asMapComp)
-  const toggle = <T,>(set: Set<T>, k: T) => {
-    const n = new Set(set)
-    if (n.has(k)) n.delete(k)
-    else n.add(k)
-    return n
-  }
-  const flipCond = (k: CondGroup) => setF((x) => ({ ...x, cond: toggle(x.cond, k) }))
-  const flipFeat = (k: Feature) => setF((x) => ({ ...x, feat: toggle(x.feat, k) }))
-  return (
-    <div className="flex flex-col gap-2">
-      {/* the rail sits beside the map on wide screens and above it on narrow ones, so the map is never covered */}
-      <div className="@container/sales">
-        <div className={cn('flex flex-col', SALES_FILTER === 2 ? 'gap-3' : 'gap-5 @min-[760px]/sales:flex-row @min-[760px]/sales:gap-8')}>
-          {SALES_FILTER === 2 ? (
-            <SalesChips f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
-          ) : (
-            <div className="shrink-0 @min-[760px]/sales:w-[236px]">
-              <SalesFilters f={f} shown={comps.length} flipCond={flipCond} flipFeat={flipFeat} reset={() => setF(DEFAULT)} />
-            </div>
-          )}
-          <div className="relative min-w-0 flex-1">
-            <CompsMap
-              key={comps.map((c) => c.address).join()}
-              home={HOME}
-              comps={comps}
-              onOpen={comps.length ? () => navigate('/report/comps') : undefined}
-              legend={SALES_LEGEND}
-              className={SALES_FILTER === 2 ? 'h-[440px]' : 'h-[400px] @min-[760px]/sales:h-[440px]'}
-            />
-            {comps.length === 0 && (
-              <div className="pointer-events-none absolute inset-x-0 top-16 z-[450] flex justify-center px-4">
-                <div className="pointer-events-auto flex max-w-[280px] flex-col items-center gap-1 rounded-2xl bg-white/95 px-5 py-4 text-center shadow-[0_2px_12px_rgba(16,24,40,0.14)]">
-                  <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">No sales match these filters</span>
-                  <span className="text-[13px] leading-5 text-[#5b5f6e]">Turn on a condition or a feature to see nearby sales.</span>
-                  <button onClick={() => setF(DEFAULT)} className="mt-1 text-[13px] font-medium text-[var(--blue)] hover:underline">
-                    Reset filters
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      <p className="text-[12px] leading-[18px] text-[#8f94a1]">
-        Not every sale here is used in an estimate; each sale’s preview says if it is.
-        <br />* ADU and lot split sales are illustrative examples until local records are added. Nearby sales don’t confirm what your lot allows.
-      </p>
-    </div>
-  )
-}
 
 /* ---------- the property at a glance ---------- */
 
@@ -290,6 +43,228 @@ const BY_CONDITION = [
   { word: 'Excellent', ft: GREAT_FT * 1.04, means: 'Like new, top finishes' },
 ] as const
 const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
+
+/* ---------- your neighborhood at a glance: four insights above one map ---------- */
+
+/* Every nearby sale appears once on the map, however many insights it fits (a Great home can also have an ADU).
+ * With no insight chosen, the map shows them all in one neutral look around this home. Choosing an insight turns the
+ * sales that support it teal, with a tag that fits it, and dims the rest; it never removes them or leaves the page.
+ * The insights only describe the neighborhood. Which sales feed an estimate is stricter and lives on each
+ * opportunity's own page. */
+
+type Feature = 'adu' | 'split'
+type Sale = MapComp & { features: Feature[]; land: boolean; sample: boolean; ft: number; dom?: number }
+type Insight = 'condition' | 'size' | 'adu' | 'split'
+
+const MINE: MapComp['condition'] = 'Fair' // this home's condition, as the overview's condition box reads it
+const PREFERRED: MapComp['condition'][] = ['Great', 'Excellent']
+const FEATURE_WORD: Record<Feature, string> = { adu: 'ADU', split: 'Lot split' }
+const HOME_FT = area(HOME_FACTS.sqft)
+const priceOf = (s: MapComp) => parseFloat(s.price.replace(/[$M]/g, '')) * 1e6
+
+// one list, each address once: the report's comps and larger homes, the mid-size sales, and the ADU and lot split examples
+const SALES: Sale[] = (() => {
+  const all: Sale[] = [
+    ...[...COMPS, ...BIG_COMPS].map((c) => ({ ...c, features: [] as Feature[], land: false, sample: false, ft: area(c.sqft) })),
+    ...MID_COMPS.map((c) => ({ ...c, features: [] as Feature[], land: false, sample: true, ft: area(c.sqft) })),
+    ...ADU_COMPS.map((c) => ({ ...c, features: ['adu'] as Feature[], land: false, sample: true, ft: area(c.sqft) })),
+    ...SPLIT_COMPS.map((c) => ({ ...c, features: ['split'] as Feature[], land: true, sample: true, ft: area(c.sqft) })),
+  ]
+  const seen = new Map<string, Sale>()
+  for (const s of all) {
+    const had = seen.get(s.address)
+    if (had) had.features = [...new Set([...had.features, ...s.features])]
+    else seen.set(s.address, { ...s, dom: DOM[s.address] })
+  }
+  return [...seen.values()]
+})()
+
+/** Similar to this home in size (within 20%) and configuration (a main home only, no ADU, not land). */
+const similar = (s: Sale) => !s.land && s.features.length === 0 && Math.abs(s.ft - HOME_FT) <= HOME_FT * 0.2
+
+/** The fastest-selling size: sales grouped in 500 ft² bands, only bands with enough sales, lowest median days on
+ *  market wins. Bigger is not assumed to be faster; if no band has enough sales there is no answer. */
+const median = (xs: number[]) => {
+  const v = [...xs].sort((a, b) => a - b)
+  const m = Math.floor(v.length / 2)
+  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2
+}
+const FASTEST = (() => {
+  const bands = new Map<number, number[]>()
+  for (const s of SALES) {
+    if (s.land || s.dom === undefined) continue
+    const lo = Math.floor(s.ft / 500) * 500
+    bands.set(lo, [...(bands.get(lo) ?? []), s.dom])
+  }
+  const ok = [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, hi: lo + 500, days: median(d) }))
+  return ok.length ? ok.reduce((a, b) => (b.days < a.days ? b : a)) : null
+})()
+
+type Card = {
+  k: Insight
+  label: string
+  metric: string | null // null: no reliable records, so no figure
+  support: string
+  compare?: string
+  sample?: boolean
+  match: (s: Sale) => boolean
+  tag: (s: Sale) => string
+  shown: string // the map's label while this insight is chosen
+}
+
+function insights(): Card[] {
+  const ft = (n: number) => `${fmt(n)} ft²`
+  const perFt = (s: Sale) => `${usd(Math.round(priceOf(s) / s.ft))}/ft²`
+  const pref = (s: Sale) => similar(s) && PREFERRED.includes(s.condition)
+  const inBand = (s: Sale) => !!FASTEST && !s.land && s.ft >= FASTEST.lo && s.ft < FASTEST.hi
+  const count = (f: (s: Sale) => boolean) => SALES.filter(f).length
+  const has = (k: Feature) => (s: Sale) => s.features.includes(k)
+  return [
+    {
+      k: 'condition',
+      label: 'Best-selling condition',
+      metric: 'Great',
+      support: ftText(GREAT_FT),
+      compare: `Yours: ${MINE} · ${ftText(FAIR_FT)}`,
+      match: pref,
+      tag: perFt,
+      shown: `Great or better, similar size (${count(pref)})`,
+    },
+    {
+      k: 'size',
+      label: 'Fastest-selling home size',
+      metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
+      support: FASTEST ? `${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
+      compare: `Yours: ${ft(HOME_FT)}`,
+      sample: true,
+      match: inBand,
+      tag: (s) => ft(s.ft),
+      shown: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft² homes (${count(inBand)})` : '',
+    },
+    {
+      k: 'adu',
+      label: 'Homes with ADUs',
+      metric: RECORDS.adus === null ? null : `${RECORDS.adus} homes`,
+      support: RECORDS.adus === null ? 'No reliable ADU records for this area yet' : 'Documented ADUs nearby',
+      sample: true,
+      match: has('adu'),
+      tag: () => 'ADU',
+      shown: `Homes with a documented ADU (${count(has('adu'))} of ${RECORDS.adus ?? 0} shown)`,
+    },
+    {
+      k: 'split',
+      label: 'Recorded lot splits',
+      metric: RECORDS.splits === null ? null : `${RECORDS.splits} splits`,
+      support: RECORDS.splits === null ? 'No reliable subdivision records yet' : `Over the past ${AREA.splitYears} years`,
+      sample: true,
+      match: has('split'),
+      tag: () => 'Lot split',
+      shown: `Recorded lot splits (${count(has('split'))} of ${RECORDS.splits ?? 0} shown)`,
+    },
+  ]
+}
+
+/** How a sale looks on the map: neutral, teal when it fits the chosen insight, a quiet dot when it does not. */
+function asMapComp(s: Sale, card: Card | undefined): MapComp {
+  const on = card?.match(s)
+  return {
+    ...s,
+    kind: undefined,
+    tone: !card ? 'near' : on ? 'match' : 'dim',
+    tag: card && on ? card.tag(s) : undefined,
+    facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom },
+  }
+}
+
+/** One insight: label, the figure, a line of context, how this home compares, and a quiet link. The whole card is the
+ *  button; choosing it again clears it. */
+function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
+  const none = c.metric === null
+  return (
+    <button
+      aria-pressed={on}
+      disabled={none}
+      onClick={pick}
+      className={cn(
+        'flex min-w-0 flex-col rounded-2xl border px-4 py-3.5 text-left transition-colors',
+        on ? 'border-[#058071]/50 bg-[#058071]/[0.05]' : 'border-[#e3e7ef] bg-white',
+        !none && !on && 'hover:border-[#c9cdd6]',
+      )}
+    >
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+        {c.sample && <span className="shrink-0 text-[11px] leading-4 text-[#a3a8b5]">Sample</span>}
+      </span>
+      {none ? (
+        <span className="mt-1 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
+      ) : (
+        <span className="mt-1 truncate text-[22px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
+      )}
+      <span className="text-[14px] leading-5 text-[#1b2a52]">{c.support}</span>
+      {c.compare && <span className="mt-0.5 truncate text-[13px] leading-5 text-[#8f94a1]">{c.compare}</span>}
+      {!none && (
+        <span className={cn('mt-auto flex items-center gap-1 pt-2.5 text-[13px] font-medium leading-5', on ? 'text-[#058071]' : 'text-[var(--blue)]')}>
+          {on ? (
+            <>
+              <Check className="size-3.5" strokeWidth={2.5} /> Shown on map
+            </>
+          ) : (
+            'Show on map'
+          )}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function Neighborhood() {
+  const [pick, setPick] = useState<Insight | null>(null)
+  const navigate = useNavigate()
+  const cards = insights()
+  const card = cards.find((c) => c.k === pick)
+  const comps = SALES.map((s) => asMapComp(s, card))
+  const legend = (
+    <>
+      <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
+      {card ? (
+        <>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#058071]" /> {card.shown}</span>
+          <button onClick={() => setPick(null)} className="font-medium text-[var(--blue)] hover:underline">
+            Clear selection
+          </button>
+        </>
+      ) : (
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#8f94a1]" /> Nearby sales ({SALES.length})</span>
+      )}
+    </>
+  )
+  return (
+    <div className="@container/sales flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-3 @min-[520px]/sales:grid-cols-2 @min-[900px]/sales:grid-cols-4">
+        {cards.map((c) => (
+          <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
+        ))}
+      </div>
+      <CompsMap
+        home={HOME}
+        comps={comps}
+        lots
+        outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+        onOpen={() => navigate('/report/comps')}
+        openLabel="Explore comparable properties"
+        legend={legend}
+        className="h-[380px] @min-[760px]/sales:h-[400px]"
+      />
+      <p className="text-[12px] leading-[18px] text-[#8f94a1]">
+        Sales within {AREA.miles} mile of your home over {AREA.salesWindow}; lot splits over the past {AREA.splitYears} years. Only documented ADUs and
+        completed subdivisions are counted, not lots that could have them.
+        <br />
+        Sample data in this prototype: days on market, the 4,000–4,500 ft² sales, and ADU and lot split records. The map shows the examples we have.
+      </p>
+    </div>
+  )
+}
+
 
 /** Every graph in the boxes takes this space, so the three line up; each box centres it vertically. */
 const GRAPH = 'h-[164px] w-[34%] min-w-[112px] shrink-0'
@@ -1254,10 +1229,10 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Nearby sales</h2>
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">The neighborhood evidence behind each opportunity. Choose which sales to show.</p>
+          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
+          <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
         </div>
-        <CompsOverview />
+        <Neighborhood />
       </section>
 
       {OPP_ROW < 8 && <ReviveHelp />}

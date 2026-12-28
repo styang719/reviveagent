@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { ChevronLeft, ChevronRight, ImagePlus, Images, Layers, Maximize2, Minus, Plus, Scan, X } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { Circle, GeoJSON, ImageOverlay, MapContainer, Marker, Polygon, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { cn } from '@/lib/utils'
 import reviveMark from '@/assets/revive-mark.svg?raw'
 
@@ -31,7 +31,9 @@ export type MapComp = {
   bearing: number // degrees clockwise from north, to place it on the map
   condition: 'Excellent' | 'Great' | 'Good' | 'Fair' | 'Poor'
   kind?: 'asis' | 'arv' // as-is comps set today's value; ARV (after-repair value) comps set the potential value
-  tone?: 'expand' | 'adu' | 'split' | 'other' // colours a sale on the overview map; 'other' is the neutral look for conditions outside the filters' two groups
+  tone?: 'expand' | 'adu' | 'split' | 'other' | 'near' | 'match' | 'dim' // the overview map: 'near' a nearby sale, 'match' one that fits the chosen insight, 'dim' one that does not
+  /** the marker's tag when it should say something other than the price (ft², $/ft², "ADU") */
+  tag?: string
   photo?: string
   /** the overview map's preview: what the sale has beyond a main home, and how sure we are of it */
   facts?: SaleFacts
@@ -48,6 +50,8 @@ export type SaleFacts = {
   ppsf?: boolean
   /** which estimate, if any, uses this sale */
   usedIn?: string
+  /** days on market before it sold */
+  dom?: number
 }
 
 const PARCELS = 'https://gis.smcgov.org/maps/rest/services/Common/ACTIVE_PARCELS_APN/FeatureServer/0/query'
@@ -95,7 +99,7 @@ function compIcon(c: MapComp, on: boolean) {
   return L.divIcon({
     className: 'mp-wrap',
     // a price tag above a dot that sits on the sale's spot
-    html: `<span class="mp-comp${c.kind ? ' ' + c.kind : ''}${c.tone ? ' ' + c.tone : ''}${on ? ' on' : ''}"><span class="mp-tag">${esc(c.price)}</span><span class="mp-dot"></span></span>`,
+    html: `<span class="mp-comp${c.kind ? ' ' + c.kind : ''}${c.tone ? ' ' + c.tone : ''}${on ? ' on' : ''}"><span class="mp-tag">${esc(c.tag ?? c.price)}</span><span class="mp-dot"></span></span>`,
     iconSize: undefined,
     iconAnchor: [0, 0],
   })
@@ -120,7 +124,7 @@ function MapRef({ onMap }: { onMap: (m: L.Map) => void }) {
 type Parcels = GeoJSON.FeatureCollection
 
 /** The county's parcels for the part of the map on screen, refetched as you pan and zoom. */
-export function LotLines({ satellite, apn }: { satellite: boolean; apn?: string }) {
+export function LotLines({ satellite, apn, minZoom = LOT_LINES_MIN_ZOOM }: { satellite: boolean; apn?: string; minZoom?: number }) {
   const map = useMap()
   const [data, setData] = useState<{ fc: Parcels; v: number } | null>(null)
   const [zoom, setZoom] = useState(map.getZoom())
@@ -131,7 +135,7 @@ export function LotLines({ satellite, apn }: { satellite: boolean; apn?: string 
     const load = () => {
       const z = map.getZoom()
       setZoom(z)
-      if (z < LOT_LINES_MIN_ZOOM) return
+      if (z < minZoom) return
       if (PACK) {
         if (!ask.current) packParcels().then((fc) => setData({ fc, v: ++ask.current }), () => {})
         return
@@ -165,9 +169,9 @@ export function LotLines({ satellite, apn }: { satellite: boolean; apn?: string 
       map.off('moveend', soon)
       window.clearTimeout(timer)
     }
-  }, [map])
+  }, [map, minZoom])
 
-  if (!data || zoom < LOT_LINES_MIN_ZOOM) return null
+  if (!data || zoom < minZoom) return null
   const line = satellite ? '#ffffff' : '#7b8db8'
   return (
     <GeoJSON
@@ -263,6 +267,7 @@ function SaleCard({ c, f, onClose }: { c: MapComp; f: SaleFacts; onClose: () => 
         </div>
         <div className="mt-0.5 text-[14px] leading-5 text-[var(--ink)]">{c.address}</div>
         <div className="mt-1 text-[13px] leading-5 text-[var(--muted)]">
+          {f.dom !== undefined && <span className="block">{f.dom} days on market</span>}
           {f.land ? (
             <>{c.sqft} ft² lot · no home on it</>
           ) : (
@@ -313,7 +318,7 @@ function CompCard({ c, onClose }: { c: MapComp; onClose: () => void }) {
 
 
 /** The clicked comp's card, pinned above its dot, following the map as it moves and zooms. */
-function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; onClose: () => void }) {
+function AnchoredCard({ c, at, onClose, pan = true }: { c: MapComp; at: [number, number]; onClose: () => void; pan?: boolean }) {
   const map = useMap()
   const [, redraw] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
@@ -322,6 +327,7 @@ function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; on
     const el = ref.current
     if (!el) return
     L.DomEvent.disableClickPropagation(el)
+    if (!pan) return // opened by hovering: never move the map under the pointer
     L.DomEvent.disableScrollPropagation(el)
     // Keep the zoom; pan only as far as needed so the whole card sits inside the map box.
     const pt = map.latLngToContainerPoint(at)
@@ -333,7 +339,7 @@ function AnchoredCard({ c, at, onClose }: { c: MapComp; at: [number, number]; on
     const dx = box.l < PAD ? box.l - PAD : box.r > W - PAD ? box.r - (W - PAD) : 0
     const dy = box.t < 60 ? box.t - 60 : box.b > H - PAD ? box.b - (H - PAD) : 0
     if (dx || dy) map.panBy([dx, dy], { animate: true, duration: 0.45, easeLinearity: 0.4 })
-  }, [map, at])
+  }, [map, at, pan])
   const p = map.latLngToContainerPoint(at)
   return (
     <div ref={ref} className="mp-card absolute z-[700] -translate-x-1/2 -translate-y-full pb-4" style={{ left: p.x, top: p.y }}>
@@ -358,12 +364,19 @@ type MapViewProps = {
   legend?: ReactNode
   /** false: the markers are not clickable (sample points with no sale card) */
   cards?: boolean
+  /** a Map / Lot lines switch in the top left (the overview map) */
+  lots?: boolean
+  /** comps whose parcel is outlined in the lot lines view (documented lot splits) */
+  outline?: boolean[]
+  /** the words on the top-right button */
+  openLabel?: string
 }
 
-function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards = true }: MapViewProps) {
+function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards = true, lots, outline, openLabel }: MapViewProps) {
   const [satellite, setSatellite] = useState(false)
   const [lotLines, setLotLines] = useState(!simple)
   const [open, setOpen] = useState<number | null>(null)
+  const [panOpen, setPanOpen] = useState(true) // a card opened by a click may move the map to fit; one opened by hover may not
   const markers = useRef<(L.Marker | null)[]>([])
   // faded / highlighted states go straight onto the marker elements, so hovering never rebuilds the icons
   useEffect(() => {
@@ -397,7 +410,17 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
   const maxMi = useMemo(() => Math.max(0.5, ...comps.map((c) => c.distMi)) * 1.12, [comps])
   const reach = useReveal(maxMi)
   // clicking a comp opens its card above the dot; the card nudges the map just enough to fit (no zoom)
-  const pick = (i: number) => cards && setOpen(open === i ? null : i)
+  const pick = (i: number) => {
+    if (!cards) return
+    if (open === i && panOpen) return setOpen(null)
+    setPanOpen(true)
+    setOpen(i)
+  }
+  const peek = (i: number) => {
+    if (!cards || !lots || open === i) return
+    setPanOpen(false)
+    setOpen(i)
+  }
   const done = reach >= maxMi
 
   return (
@@ -429,7 +452,23 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
             <TileLayer key="grey-close" url={STREETS.close} minZoom={17} maxNativeZoom={19} maxZoom={20} className="mp-greyed" />
           </>
         )}
-        {lotLines && <LotLines satellite={satellite} apn={home.apn} />}
+        {lotLines && <LotLines satellite={satellite} apn={home.apn} minZoom={lots ? 13 : undefined} />}
+        {lotLines &&
+          outline?.map((on, i) => {
+            if (!on || !pts[i]) return null
+            // the subdivided parcel, drawn around the sale's spot and split down the middle (records give no geometry yet)
+            const [a, b] = pts[i]
+            const dLat = 0.0004
+            const dLng = 0.0003
+            return (
+              <Polygon
+                key={`lot-${comps[i].address}`}
+                positions={[[[a - dLat, b - dLng], [a - dLat, b + dLng], [a + dLat, b + dLng], [a + dLat, b - dLng]], [[a - dLat, b], [a + dLat, b]]]}
+                interactive={false}
+                pathOptions={{ color: '#058071', weight: 2, fillColor: '#058071', fillOpacity: 0.12 }}
+              />
+            )
+          })}
         {home.apn && <SubjectLot apn={home.apn} satellite={satellite} show={lotLines} />}
         <Circle
           center={[home.lat, home.lng]}
@@ -445,12 +484,31 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
               markers.current[i] = m
             }}
             icon={compIcon(c, open === i)}
-            eventHandlers={{ click: () => pick(i) }}
+            eventHandlers={{ click: () => pick(i), mouseover: () => peek(i) }}
           />
         ))}
         <Marker position={[home.lat, home.lng]} icon={subjectIcon} zIndexOffset={1000} title={`${home.address}: click to see the lot`} eventHandlers={{ click: () => map?.flyTo([home.lat, home.lng], 18, { duration: 0.8 }) }} />
-        {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} onClose={() => setOpen(null)} />}
+        {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} pan={panOpen} onClose={() => setOpen(null)} />}
       </MapContainer>
+
+      {/* top left on the overview map: the plain map or the parcel boundaries */}
+      {lots && (
+        <div className="absolute left-3 top-3 z-[500] flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
+          {(['Map', 'Lot lines'] as const).map((k) => {
+            const on = (k === 'Lot lines') === lotLines
+            return (
+              <button
+                key={k}
+                aria-pressed={on}
+                onClick={() => setLotLines(k === 'Lot lines')}
+                className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
+              >
+                {k}
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {/* top left: map style and lot lines */}
       {!simple && (<div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2">
@@ -482,7 +540,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
 
       {/* bottom left: legend */}
       {simple && legend === null ? null : simple && legend ? (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-64px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">{legend}</div>
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-64px)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/95 px-3 py-1.5 text-[12px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)] [&_button]:pointer-events-auto">{legend}</div>
       ) : simple ? (
         <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex max-w-[calc(100%-76px)] flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap rounded-2xl bg-white/95 px-3.5 py-2 text-[12px] sm:rounded-full sm:text-[13px] text-[var(--ink)] shadow-[0_2px_10px_rgba(16,24,40,0.12)]">
           <span className="flex items-center gap-1.5">
@@ -514,7 +572,11 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
           onClick={onOpen}
           className="absolute right-3 top-3 z-[500] flex items-center gap-2 rounded-full bg-[var(--navy)] py-2 pl-3.5 pr-4 text-[14px] font-medium text-white shadow-[0_4px_14px_rgba(28,46,88,0.3)] transition-colors hover:bg-[var(--navy-2)]"
         >
-          <Maximize2 className="size-4" /> See all {comps.length} comps
+          {openLabel ?? (
+            <>
+              <Maximize2 className="size-4" /> See all {comps.length} comps
+            </>
+          )}
         </button>
       )}
 
