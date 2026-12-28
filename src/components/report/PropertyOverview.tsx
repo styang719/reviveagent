@@ -106,6 +106,8 @@ const MARKET = (() => {
     { v: `$${(median(SALES.map(price)) / 1e6).toFixed(2)}M`, l: 'Median sale price' },
     { v: `${Math.round(SALE_TO_LIST * 100)}%`, l: 'Sale-to-list ratio' },
     { v: `$${fmt(Math.round(median(homes.map((s) => price(s) / s.ft))))}/ft²`, l: 'Median price per ft²' },
+    { v: `${fmt(Math.round(median(homes.map((s) => s.ft)) / 10) * 10)} ft²`, l: 'Median home size' },
+    { v: `$${(Math.min(...SALES.map(price)) / 1e6).toFixed(1)}–${(Math.max(...SALES.map(price)) / 1e6).toFixed(1)}M`, l: 'Price range' },
   ]
 })()
 
@@ -284,7 +286,7 @@ function Neighborhood() {
     setPick(tabs[(i + d + tabs.length) % tabs.length].k)
   }
   const headline = (t: (typeof tabs)[number]) =>
-    t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours`
+    t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
     : t.k === 'condition' ? `${t.metric} sells best`
     : t.k === 'size' ? `${t.metric} homes sell fastest`
     : t.k === 'adu' ? `${t.metric} nearby have an ADU`
@@ -380,10 +382,10 @@ function Neighborhood() {
                 {now.label}
                 {now.k === 'condition' && <ConditionTip />}
               </span>
-              <p key={now.label} className="rv-fade text-[32px] font-medium leading-[40px] tracking-[-0.02em] text-[#1b2a52]">{headline(now)}</p>
-              <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>
+              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null ? 'text-[24px] leading-[32px]' : 'text-[32px] leading-[40px]')}>{headline(now)}</p>
+              {now.k !== null && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
               {now.k === null && (
-                <dl className="rv-fade mt-1 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
+                <dl className="rv-fade grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
                   {MARKET.map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
                       <dd className="text-[22px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
