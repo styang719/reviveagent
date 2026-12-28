@@ -10,6 +10,9 @@ import mediterranean from '@/assets/homes/10-mediterranean.jpg'
 /** The neighborhood every figure is measured in, and over what time. */
 export const AREA = { miles: 1, salesMonths: 12, splitYears: 5 }
 
+/** The median size of the documented ADUs nearby, in ft² (sample). */
+export const ADU_SIZE = 850
+
 /** What the nearby homes sold for against their list price, as a median (sample). */
 export const SALE_TO_LIST = 1.02
 
