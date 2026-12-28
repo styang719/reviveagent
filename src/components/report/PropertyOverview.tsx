@@ -167,48 +167,22 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** How the insight tiles look, picked at build time while we compare. All are separate raised tiles, led by an icon,
- *  with a chevron centred on the right that turns into a teal check when the tile is chosen (teal border too):
- *  1 white tiles, icon on a soft grey square;
- *  2 the same tiles resting on a soft grey tray, so they read as layered;
- *  3 white tiles, icon on a solid navy circle (teal when chosen). */
-const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
-
-const INSIGHT_ICON: Record<Insight, LucideIcon> = { condition: Sparkles, size: Ruler, adu: HousePlus, split: LandPlot }
-
-/** One insight tile. The whole tile is the button; choosing it again clears it. */
+/** One insight tile: label, figure, a line of context, and a chevron centred on the right that turns into a navy
+ *  check when the tile is chosen (navy border too). The whole tile is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
-  const Icon = INSIGHT_ICON[c.k]
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
       className={cn(
-        'group relative flex min-w-0 cursor-pointer items-center gap-3.5 rounded-2xl border py-3 pl-3.5 pr-3 text-left transition-[background-color,border-color,box-shadow,transform] disabled:cursor-default',
+        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border bg-white py-3 pl-4 pr-3 text-left transition-[border-color,box-shadow,transform] disabled:cursor-default',
         on
-          ? 'border-[#058071] bg-white shadow-[0_0_0_1px_#058071,0_6px_16px_rgba(5,128,113,0.10)]'
-          : cn(
-              'bg-white hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(16,24,40,0.08)]',
-              PICK_LOOK === 2 ? 'border-transparent shadow-[0_1px_3px_rgba(16,24,40,0.06)]' : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[#d3d8e2]',
-            ),
+          ? 'border-[#1b2a52] shadow-[0_0_0_1px_#1b2a52,0_6px_16px_rgba(27,42,82,0.10)]'
+          : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:-translate-y-px hover:border-[#d3d8e2] hover:shadow-[0_8px_20px_rgba(16,24,40,0.08)]',
       )}
     >
-      <span
-        className={cn(
-          'grid size-11 shrink-0 place-items-center transition-colors',
-          PICK_LOOK === 3 ? 'rounded-full' : 'rounded-xl',
-          none
-            ? 'bg-[#f5f6f8] text-[#b6b9c3]'
-            : PICK_LOOK === 3
-              ? on ? 'bg-[#058071] text-white' : 'bg-[#1b2a52] text-white'
-              : on ? 'bg-[#e6f3f1] text-[#058071]' : 'bg-[#f1f3f6] text-[#1b2a52]',
-        )}
-        aria-hidden
-      >
-        <Icon className="size-5" strokeWidth={1.75} />
-      </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
           <span className="truncate">{c.label}</span>
@@ -223,7 +197,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       </span>
       {!none &&
         (on ? (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white" aria-hidden>
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         ) : (
@@ -297,7 +271,6 @@ function Neighborhood() {
           className={cn(
             'grid flex-1 grid-cols-1 divide-y @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:auto-rows-fr @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y',
             'gap-2.5 divide-y-0 @min-[860px]/sales:divide-y-0',
-            PICK_LOOK === 2 && 'rounded-[22px] bg-[#f2f4f7] p-2',
           )}
         >
           {cards.map((c) => (
