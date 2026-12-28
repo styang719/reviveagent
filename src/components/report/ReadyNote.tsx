@@ -170,7 +170,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   if (LOOK === 3)
     return (
       <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
-        <div className="relative flex flex-col gap-14 @min-[960px]:justify-center">
+        <div className="relative flex flex-col gap-14 @min-[960px]:justify-between">
           <div className="flex flex-col gap-4">
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
             <h2 className="text-balance text-[28px] font-medium leading-9">{copy.title}</h2>
@@ -179,7 +179,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           {cta()}
         </div>
         {/* no tiles and no lines: the points sit in a 2x2 grid kept apart by space alone */}
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-7 self-center @min-[640px]:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-7 @min-[640px]:grid-cols-2">
           {copy.steps.map((p, i) => (
             <li
               key={p.title}
