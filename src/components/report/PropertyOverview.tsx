@@ -110,9 +110,25 @@ const MARKET = (() => {
 })()
 
 /** Your home against the best-selling condition, for the second finding. */
-const VS_BEST = [
-  { v: 'Fair', l: 'Your home today' },
-  { v: 'Great', l: 'Sells best nearby' },
+const VS_BEST: { v: React.ReactNode; l: string }[] = [
+  {
+    v: (
+      <span className="flex items-center gap-2.5">
+        Fair <Dots level={2} tone="navy" size={8} />
+        <ConditionTip mark={1} />
+      </span>
+    ),
+    l: 'Your home today',
+  },
+  {
+    v: (
+      <span className="flex items-center gap-2.5">
+        Great <Dots level={4} tone="teal" size={8} />
+        <ConditionTip mark={3} />
+      </span>
+    ),
+    l: 'Sells best nearby',
+  },
   { v: ftText(FAIR_FT), l: 'Your home’s value' },
   { v: ftText(GREAT_FT), l: 'Great condition' },
 ]
@@ -190,7 +206,8 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
 /** The condition scale behind "Best-selling condition": each grade with what it means and what homes in it sold for per
  *  ft² nearby, your home's grade marked, the best-selling one in teal. Opens on hover or keyboard focus of the info
  *  icon; clicking the icon doesn't choose the insight. */
-function ConditionTip() {
+/** `mark` picks the grade to highlight in the list (your home's, unless another is given). */
+function ConditionTip({ mark = 1 }: { mark?: number }) {
   const you = 1
   const best = 3
   return (
@@ -203,7 +220,7 @@ function ConditionTip() {
         className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] font-normal normal-case tracking-normal -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
       >
         {BY_CONDITION.map((b, i) => (
-          <span key={b.word} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5', i === you && 'bg-[#eef1f7]')}>
+          <span key={b.word} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5', i === mark && 'bg-[#eef1f7]')}>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className={cn('flex items-center gap-1.5 text-[13px] font-medium leading-5', i === best ? 'text-[#058071]' : 'text-[#1b2a52]')}>
                 {b.word}
@@ -383,12 +400,11 @@ function Neighborhood() {
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 {now.label}
-                {now.k === 'condition' && <ConditionTip />}
               </span>
-              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null || now.k === 'condition' ? 'text-[26px] font-semibold leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
+              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null || now.k === 'condition' ? 'text-[26px] leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
               {now.k !== null && now.k !== 'condition' && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
               {(now.k === null || now.k === 'condition') && (
-                <dl key={`${now.label} figures`} className="rv-fade grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
+                <dl key={`${now.label} figures`} className="rv-fade relative z-20 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
                   {(now.k === null ? MARKET : VS_BEST).map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
                       <dd className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
