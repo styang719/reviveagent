@@ -1,5 +1,10 @@
 import { ArrowRight, Compass, HardHat, Ruler, Wallet, type LucideIcon } from 'lucide-react'
 import mark from '@/assets/revive-mark.svg'
+import hero from '@/assets/report/hero.jpg'
+
+/** Which closing layout to build, picked at build time: 0 two columns, 1 a header with the points in a row under it,
+ *  2 the home's photo holding the message, 3 the message beside a grid of tiles. */
+const LOOK = Number(import.meta.env.VITE_CLOSE_LOOK ?? 0)
 
 // what one team takes care of, in a line each
 const POINTS = [
@@ -96,6 +101,96 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           steps: POINTS,
           icons: [Compass, Ruler, Wallet],
         }
+  const marker = (i: number, light?: boolean) => {
+    const Icon = copy.icons?.[i]
+    return (
+      <span className={light ? 'grid size-10 shrink-0 place-items-center rounded-full bg-white/10 text-[14px] font-semibold text-white' : 'grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-[13px] font-semibold text-white/85'}>
+        {Icon ? <Icon className={light ? 'size-[18px]' : 'size-4'} strokeWidth={1.75} aria-hidden /> : i + 1}
+      </span>
+    )
+  }
+  const cta = (row?: boolean) => (
+    <div className={row ? 'flex flex-col items-start gap-3 @min-[960px]:items-end' : 'flex flex-col gap-3'}>
+      <button
+        onClick={talk}
+        className="group flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7] @min-[960px]:[.items-end>&]:self-end"
+      >
+        {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </button>
+      <span className="text-[13px] text-white/55">{copy.note}</span>
+    </div>
+  )
+  const watermark = (className: string) => <img src={mark} alt="" aria-hidden="true" className={`pointer-events-none absolute -z-10 w-auto ${className}`} />
+
+  // 1: the message and the button share a header row; the points run across the full width beneath, one column each
+  if (LOOK === 1)
+    return (
+      <div className="relative isolate flex flex-col gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10">
+        {watermark("-bottom-20 -left-10 h-[320px] opacity-[0.05]")}
+        <div className="flex flex-col gap-6 @min-[960px]:flex-row @min-[960px]:items-end @min-[960px]:justify-between @min-[960px]:gap-16">
+          <div className="flex max-w-[640px] flex-col gap-4">
+            <h2 className="text-balance text-[26px] font-medium leading-9">{copy.title}</h2>
+            <p className="text-[15px] leading-6 text-white/75">{copy.intro}</p>
+          </div>
+          {cta(true)}
+        </div>
+        <ul className="grid grid-cols-1 gap-6 border-t border-white/10 pt-8 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-4 @min-[960px]:gap-8">
+          {copy.steps.map((p, i) => (
+            <li key={p.title} className="flex flex-col gap-3">
+              {marker(i, true)}
+              <span className="text-[16px] font-semibold leading-6">{p.title}</span>
+              <span className="text-[14px] leading-[22px] text-white/70">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+
+  // 2: the left half is the home itself, the message laid over its photo; the points sit beside it
+  if (LOOK === 2)
+    return (
+      <div className="grid grid-cols-1 overflow-hidden rounded-3xl bg-[#1b2a52] text-white @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="relative isolate flex min-h-[360px] flex-col justify-end gap-6 p-6 @min-[640px]:p-10">
+          <img src={hero} alt="" aria-hidden="true" className="absolute inset-0 -z-20 size-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(27,42,82,0.15)_0%,rgba(27,42,82,0.7)_45%,#1b2a52_100%)]" />
+          <div className="flex flex-col gap-4">
+            <h2 className="text-balance text-[26px] font-medium leading-9">{copy.title}</h2>
+            <p className="max-w-[460px] text-[15px] leading-6 text-white/80">{copy.intro}</p>
+          </div>
+          {cta()}
+        </div>
+        <div className="flex flex-col gap-6 p-6 @min-[640px]:p-10">
+          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
+          <Timeline steps={copy.steps} icons={copy.icons} />
+        </div>
+      </div>
+    )
+
+  // 3: the message, centred, beside the points as a grid of quiet tiles, so both halves carry the same weight
+  if (LOOK === 3)
+    return (
+      <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
+        {watermark("-bottom-20 -left-10 h-[340px] opacity-[0.06]")}
+        <div className="flex flex-col gap-7 @min-[960px]:justify-center">
+          <div className="flex flex-col gap-4">
+            <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
+            <h2 className="text-balance text-[28px] font-medium leading-9">{copy.title}</h2>
+            <p className="text-[15px] leading-6 text-white/75">{copy.intro}</p>
+          </div>
+          {cta()}
+        </div>
+        <ul className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-2">
+          {copy.steps.map((p, i) => (
+            <li key={p.title} className="flex flex-col gap-3 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-inset ring-white/10">
+              {marker(i, true)}
+              <span className="text-[16px] font-semibold leading-6">{p.title}</span>
+              <span className="text-[14px] leading-[22px] text-white/70">{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+
   return (
     <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[960px]:gap-16">
       {/* the Revive mark as a faint watermark, bleeding off the corner under the message */}

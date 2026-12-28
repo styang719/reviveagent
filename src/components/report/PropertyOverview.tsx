@@ -1237,7 +1237,7 @@ const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand'
 export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
-    <div className="@container flex flex-col gap-14 pb-24 lg:[@media(max-height:859px)]:gap-10">
+    <div className="@container flex flex-col gap-14 lg:[@media(max-height:859px)]:gap-10">
       <div className="flex flex-col gap-3">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">Property overview</h2>
         <Glance />

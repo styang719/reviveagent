@@ -1700,10 +1700,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {look === 7 && OVERVIEW && page === 'overview' ? (
-              <>
+              // the closing block keeps the overview's own section rhythm, not the page's wider gap
+              <div className="flex flex-col gap-14 lg:[@media(max-height:859px)]:gap-10">
                 <PropertyOverview open={setPage} onPlan={openPlan} />
                 <section className="@container pb-24"><ReadyNote overview /></section>
-              </>
+              </div>
             ) : detail ? (
               <>
                 <button onClick={() => navigate('/report-b')} className="flex items-center gap-1.5 self-start text-[14px] font-medium text-[var(--blue)] hover:underline">
