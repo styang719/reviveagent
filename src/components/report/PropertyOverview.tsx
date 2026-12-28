@@ -222,7 +222,6 @@ function ConditionTip() {
         role="tooltip"
         className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] font-normal normal-case tracking-normal -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
       >
-        <span className="block px-1 pb-2 text-[12px] leading-4 text-[#8f94a1]">Condition scale · sold price per ft² nearby</span>
         {BY_CONDITION.map((b, i) => (
           <span key={b.word} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5', i === you && 'bg-[#eef1f7]')}>
             <span className="flex min-w-0 flex-1 flex-col">
