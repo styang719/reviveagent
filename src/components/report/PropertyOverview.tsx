@@ -10,7 +10,7 @@ import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type 
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
-import { ADU_SIZE, AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
+import { ADU_FACTS, ADU_FT, AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -144,16 +144,12 @@ const VS_SIZE: { v: React.ReactNode; l: string }[] = [
 ]
 
 /** The homes with an ADU, for the fourth finding. */
-const ADU_FIGS: { v: React.ReactNode; l: string }[] = (() => {
-  const adu = SALES.filter((s) => s.features.includes('adu'))
-  const days = adu.flatMap((s) => (s.dom === undefined ? [] : [s.dom]))
-  return [
-    { v: `${Math.round((adu.length / SALES.length) * 100)}%`, l: 'Share of nearby sales' },
-    { v: <span className="whitespace-nowrap">{fmt(ADU_SIZE)}{FT}</span>, l: 'Median ADU size' },
-    { v: `$${(median(adu.map(price)) / 1e6).toFixed(2)}M`, l: 'Median sale price' },
-    { v: `${Math.round(median(days))} days`, l: 'Median time to sell' },
-  ]
-})()
+const ADU_FIGS: { v: React.ReactNode; l: string }[] = [
+  { v: <span className="whitespace-nowrap">{fmt(median(Object.values(ADU_FT)))}{FT}</span>, l: 'Median ADU size' },
+  { v: ADU_FACTS.type, l: 'Most common ADU type' },
+  { v: <span className="whitespace-nowrap">{fmt(ADU_FACTS.lotFt)}{FT}</span>, l: 'Median lot size' },
+  { v: <span className="whitespace-nowrap">${fmt(ADU_FACTS.rent)}<span className="ml-0.5 text-[14px] font-normal text-[#5b5f6e]">/mo</span></span>, l: 'Median ADU rent' },
+]
 
 type Card = {
   k: Insight
@@ -193,7 +189,7 @@ function insights(): Card[] {
     },
     {
       k: 'adu',
-      label: 'Homes with ADUs',
+      label: 'ADU activity',
       metric: RECORDS.adus ? `${count(has('adu'))} homes` : null,
       support: RECORDS.adus ? 'Documented, nearby' : 'No reliable ADU records for this area yet',
       sample: true,
@@ -221,6 +217,8 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     ...s,
     kind: undefined,
     tone: !card ? 'near' : on ? 'match' : 'dim',
+    // on the ADU finding the highlighted homes are labelled with their ADU, not their price
+    tag: card?.k === 'adu' && on && ADU_FT[s.address] ? `${fmt(ADU_FT[s.address])} ft² ADU` : undefined,
     facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
   }
 }
@@ -309,8 +307,8 @@ function Neighborhood() {
   )
   const note = (
     <p className="text-[12px] leading-[18px] text-[#8f94a1]">
-      Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: documented,
-      existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
+      Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: added over the
+      past {AREA.aduYears} years. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
     </p>
   )
   /** the chosen tab's figure, said once in one line */
@@ -333,7 +331,7 @@ function Neighborhood() {
     t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
     : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby`
     : t.k === 'size' ? `Homes between ${t.metric} sell fastest`
-    : t.k === 'adu' ? `${t.metric.replace('homes', 'homes with ADUs')} sold nearby in the past ${AREA.salesMonths === 12 ? 'year' : `${AREA.salesMonths} months`}`
+    : t.k === 'adu' ? `${t.metric} added an ADU nearby in the past ${AREA.aduYears} years`
     : `${t.metric.replace('splits', 'lots')} nearby were split`
 
   // 5: a navy frame. The figures run across the top as large numbers between hairlines; the chosen one lights up

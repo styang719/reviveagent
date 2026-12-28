@@ -8,10 +8,20 @@ import mediterranean from '@/assets/homes/10-mediterranean.jpg'
  * themselves (as-is, renovated and larger homes) are the report's own comps. */
 
 /** The neighborhood every figure is measured in, and over what time. */
-export const AREA = { miles: 1, salesMonths: 12, splitYears: 5 }
+export const AREA = { miles: 1, salesMonths: 12, splitYears: 5, aduYears: 5 }
 
-/** The median size of the documented ADUs nearby, in ft² (sample). */
-export const ADU_SIZE = 850
+/** Each nearby ADU's size in ft² (sample), keyed by the home's address. */
+export const ADU_FT: Record<string, number> = {
+  '41 Arbor Ln': 800,
+  '1207 Cedar St': 1000,
+  '88 Vista Ct': 850,
+  '512 Hillcrest Dr': 640,
+  '27 Wakefield Dr': 1200,
+  '1440 Cordilleras Ave': 950,
+  '9 Coronet Ct': 750,
+}
+/** The ADUs nearby in short (sample): the most common kind, the median lot they sit on, the median rent they earn. */
+export const ADU_FACTS = { type: 'Detached', lotFt: 9_200, rent: 3_200 }
 
 /** What the nearby homes sold for against their list price, as a median (sample). */
 export const SALE_TO_LIST = 1.02
