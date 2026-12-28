@@ -168,7 +168,7 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
 }
 
 /** One insight tile: label, figure, a line of context, and a chevron centred on the right. Like the opportunity tiles
- *  in the left rail, it fills navy on hover and stays navy when chosen, with a check in place of the chevron. The whole tile is the button; choosing it again clears it. */
+ *  in the left rail, it fills navy on hover; when chosen it turns light blue with a navy check in place of the chevron. The whole tile is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
   return (
@@ -180,24 +180,24 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
         'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border py-3 pl-4 pr-3 text-left transition-colors disabled:cursor-default',
         // the tile with the condition tooltip sits above the tiles below it, so the tooltip is never covered
         c.k === 'condition' && 'z-20',
-        on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[#1b2a52] enabled:hover:bg-[#1b2a52]',
+        on ? 'border-[var(--brand-primary-border)] bg-[var(--brand-primary-subtle)]' : 'border-[#e3e7ef] bg-white enabled:hover:border-[#1b2a52] enabled:hover:bg-[#1b2a52]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase leading-5 tracking-[0.06em] transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>
+        <span className={cn('mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase leading-5 tracking-[0.06em] transition-colors', on ? 'text-[#5b5f6e]' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>
           <span className="truncate">{c.label}</span>
           {c.k === 'condition' && <ConditionTip on={on} />}
         </span>
         {none ? (
           <span className="text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
-          <span className={cn('truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-white' : 'text-[#1b2a52] group-hover:text-white')}>{c.metric}</span>
+          <span className={cn('truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-[#1b2a52]' : 'text-[#1b2a52] group-hover:text-white')}>{c.metric}</span>
         )}
-        <span className={cn('mt-1 text-[13.5px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>{c.support}</span>
+        <span className={cn('mt-1 text-[13.5px] leading-5 transition-colors', on ? 'text-[#5b5f6e]' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>{c.support}</span>
       </span>
       {!none &&
         (on ? (
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]" aria-hidden>
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white" aria-hidden>
             <Check className="size-3.5" strokeWidth={3} />
           </span>
         ) : (
@@ -215,7 +215,7 @@ function ConditionTip({ on }: { on: boolean }) {
   const best = 3
   return (
     <span className="group/tip relative inline-flex" onClick={(e) => e.stopPropagation()}>
-      <span tabIndex={0} role="img" aria-label="About the condition scale" className={cn('grid size-4 place-items-center rounded-full outline-none', on ? 'text-white/75 hover:text-white' : 'text-[#8f94a1] group-hover:text-white/75 hover:!text-white', 'focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40')}>
+      <span tabIndex={0} role="img" aria-label="About the condition scale" className={cn('grid size-4 place-items-center rounded-full outline-none', on ? 'text-[#8f94a1] hover:text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-white/75 hover:!text-white', 'focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40')}>
         <Info className="size-3.5" />
       </span>
       <span
