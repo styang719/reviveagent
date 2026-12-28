@@ -202,7 +202,7 @@ function ConditionTip() {
 
 /** How the neighborhood tabs look, picked at build time while we compare: 1 underlined label and figure, 2 underlined
  *  labels with the figure read out below, 3 label pills with the figure read out below. */
-const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 4)
+const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 7)
 
 function Neighborhood() {
   const [pick, setPick] = useState<Insight | null>(null)
