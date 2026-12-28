@@ -184,7 +184,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('flex items-center gap-1.5 text-[13px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>
+        <span className={cn('mb-2 flex items-center gap-1.5 text-[13px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>
           <span className="truncate">{c.label}</span>
           {c.k === 'condition' && <ConditionTip on={on} />}
         </span>
