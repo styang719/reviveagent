@@ -409,11 +409,16 @@ type MapViewProps = {
   outline?: boolean[]
   /** the words on the top-right button */
   openLabel?: string
+  /** set from outside: the lot lines view on or off, and no switch drawn on the map */
+  lotView?: boolean
 }
 
-function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards = true, lots, outline, openLabel }: MapViewProps) {
-  const [satellite, setSatellite] = useState(false)
-  const [lotLines, setLotLines] = useState(!simple)
+function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards = true, lots, outline, openLabel, lotView }: MapViewProps) {
+  const [ownSatellite, setSatellite] = useState(false)
+  const [ownLotLines, setLotLines] = useState(!simple)
+  // lot lines read best on the satellite view, so a view set from outside turns both on together
+  const satellite = lotView ?? ownSatellite
+  const lotLines = lotView ?? ownLotLines
   const [open, setOpen] = useState<number | null>(null)
   const markers = useRef<(L.Marker | null)[]>([])
   // faded / highlighted states go straight onto the marker elements, so hovering never rebuilds the icons
@@ -529,7 +534,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
       </MapContainer>
 
       {/* top left on the overview map: the plain map or the parcel boundaries */}
-      {lots && (
+      {lots && lotView === undefined && (
         <div className="absolute left-3 top-3 z-[500] flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
           {(['Map', 'Lot lines'] as const).map((k) => {
             const on = (k === 'Lot lines') === lotLines

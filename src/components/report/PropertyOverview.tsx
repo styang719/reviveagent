@@ -137,7 +137,7 @@ function insights(): Card[] {
       k: 'adu',
       label: 'Homes with ADUs',
       metric: RECORDS.adus ? `${count(has('adu'))} homes` : null,
-      support: RECORDS.adus ? 'Documented ADUs nearby' : 'No reliable ADU records for this area yet',
+      support: RECORDS.adus ? 'Documented, nearby' : 'No reliable ADU records for this area yet',
       sample: true,
       match: has('adu'),
       why: () => 'Documented ADU',
@@ -147,7 +147,7 @@ function insights(): Card[] {
       k: 'split',
       label: 'Recorded lot splits',
       metric: RECORDS.splits ? `${count(has('split'))} splits` : null,
-      support: RECORDS.splits ? 'Completed lot splits nearby' : 'No reliable subdivision records yet',
+      support: RECORDS.splits ? 'Completed, nearby' : 'No reliable subdivision records yet',
       sample: true,
       match: has('split'),
       why: () => 'Recorded lot split',
@@ -200,8 +200,8 @@ function ConditionTip() {
   )
 }
 
-/** How the neighborhood section is laid out, picked at build time while we compare: 1 tabs along the top of the map,
- *  2 a floating panel on the map, 3 short sentences beside the map with the key phrases as links. */
+/** How the neighborhood tabs look, picked at build time while we compare: 1 folder tabs joined to the map, 2 a segmented
+ *  control, 3 underlined tabs. */
 const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 1)
 
 function Neighborhood() {
@@ -225,18 +225,61 @@ function Neighborhood() {
       )}
     </>
   )
-  const choose = (k: Insight) => setPick((p) => (p === k ? null : k))
+  const [lotView, setLotView] = useState(false)
+  // "All sales" comes first, so one tab is always chosen and the row reads as tabs
+  const tabs: { k: Insight | null; label: string; metric: string; support: string }[] = [
+    { k: null, label: 'All nearby sales', metric: `${SALES.length} homes`, support: `Past ${AREA.salesMonths} months` },
+    ...cards.map((c) => ({ k: c.k as Insight | null, label: c.label, metric: c.metric ?? 'Not available', support: c.support })),
+  ]
+  const EYEBROW = 'flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.05em]'
+  const label = (t: (typeof tabs)[number]) => (
+    <>
+      <span>{t.label}</span>
+      {t.k === 'condition' && <ConditionTip />}
+    </>
+  )
   const map = (cls: string) => (
     <CompsMap
       home={HOME}
       comps={comps}
       lots
+      lotView={lotView}
       outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
-      onOpen={() => navigate('/report/comps')}
-      openLabel="Explore comparable homes"
       legend={legend}
-      className={cn('isolate', cls)}
+      className={cn('isolate h-[380px] @min-[860px]/sales:h-[460px]', cls)}
     />
+  )
+  const head = (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
+        <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="flex rounded-full border border-[#e3e7ef] bg-white p-0.5">
+          {(['Map', 'Lot lines'] as const).map((k) => {
+            const on = (k === 'Lot lines') === lotView
+            return (
+              <button
+                key={k}
+                aria-pressed={on}
+                onClick={() => setLotView(k === 'Lot lines')}
+                className={cn('rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-colors', on ? 'bg-[#1b2a52] text-white' : 'text-[#1b2a52] hover:bg-[#f4f6f9]')}
+              >
+                {k}
+              </button>
+            )
+          })}
+        </div>
+        <button
+          onClick={() => navigate('/report/comps')}
+          className="group flex items-center gap-1.5 rounded-full border border-[#e3e7ef] bg-white py-[7px] pl-4 pr-3 text-[13.5px] font-medium text-[#1b2a52] transition-colors hover:border-[#c9d0dc]"
+        >
+          Explore comparable homes
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </button>
+      </div>
+    </div>
   )
   const note = (
     <p className="text-[12px] leading-[18px] text-[#8f94a1]">
@@ -244,132 +287,104 @@ function Neighborhood() {
       existing ones. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
     </p>
   )
-  const EYEBROW = 'flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.06em] text-[#5b5f6e]'
+  // the condition and size tabs carry the longest words, so they get a little more room
+  const GRID = 'grid grid-cols-2 @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.05fr)]'
 
-  // 1: the four figures as tabs along the top of the map, one card; the chosen tab carries a navy bar
+  // 1: folder tabs. The chosen one is white and runs into the map below it; the others sit back on grey
   if (NB_LOOK === 1)
     return (
-      <div className="@container/sales flex flex-col gap-3">
-        <div className="rounded-[20px] border border-[#e3e7ef] bg-white">
-          <div role="tablist" aria-label="Neighborhood insights" className="grid grid-cols-2 border-b border-[#e3e7ef] @min-[860px]/sales:grid-cols-4">
-            {cards.map((c, i) => {
-              const on = pick === c.k
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div className="flex flex-col">
+          <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'relative z-10 gap-1.5 px-0')}>
+            {tabs.map((t) => {
+              const on = pick === t.k
               return (
                 <button
-                  key={c.k}
+                  key={t.label}
                   role="tab"
                   aria-selected={on}
-                  disabled={c.metric === null}
-                  onClick={() => choose(c.k)}
+                  onClick={() => setPick(t.k)}
                   className={cn(
-                    'relative flex min-w-0 flex-col px-5 pb-4 pt-[18px] text-left transition-colors',
-                    i > 0 && 'border-l border-[#e3e7ef]',
-                    i === 0 && 'rounded-tl-[20px]',
-                    i === cards.length - 1 && 'rounded-tr-[20px]',
-                    c.k === 'condition' && 'z-20',
-                    on ? 'bg-white' : 'bg-[#f7f8fa] hover:bg-[#f1f3f6]',
+                    'relative flex min-w-0 flex-col rounded-t-2xl border border-b-0 px-4 pb-4 pt-3.5 text-left transition-colors',
+                    t.k === 'condition' && 'z-20',
+                    on
+                      ? '-mb-px border-[#e3e7ef] bg-white pb-[17px]'
+                      : 'mb-1.5 rounded-b-2xl border-b border-transparent bg-[#f1f3f6] hover:bg-[#e8ebf0]',
                   )}
                 >
-                  <span className={cn('absolute inset-x-0 top-0 h-[3px] transition-colors', i === 0 && 'rounded-tl-[20px]', i === cards.length - 1 && 'rounded-tr-[20px]', on ? 'bg-[#1b2a52]' : 'bg-transparent')} aria-hidden />
-                  <span className={EYEBROW}>
-                    <span className="truncate">{c.label}</span>
-                    {c.k === 'condition' && <ConditionTip />}
-                  </span>
-                  <span className="mt-1.5 truncate text-[22px] font-medium leading-8 tracking-[-0.01em] text-[#1b2a52]">{c.metric ?? 'Not available'}</span>
-                  <span className="text-[13.5px] leading-5 text-[#5b5f6e]">{c.support}</span>
+                  <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label(t)}</span>
+                  <span className="mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{t.metric}</span>
+                  <span className="text-[13px] leading-5 text-[#5b5f6e]">{t.support}</span>
                 </button>
               )
             })}
           </div>
-          {map('h-[460px] rounded-none rounded-b-[20px] border-0')}
+          {map(cn('rounded-2xl border-[#e3e7ef]', pick === null ? 'rounded-tl-none' : ''))}
         </div>
         {note}
       </div>
     )
 
-  // 2: the map full width, the four figures in one floating panel on it, like a map legend you can press
+  // 2: a segmented control. A grey track holding the five; the chosen one is a raised white piece
   if (NB_LOOK === 2)
     return (
-      <div className="@container/sales flex flex-col gap-3">
-        <div className="relative flex flex-col gap-3">
-          {map('h-[380px] @min-[860px]/sales:h-[600px]')}
-          <div className="z-10 divide-y divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white @min-[860px]/sales:absolute @min-[860px]/sales:right-4 @min-[860px]/sales:top-[72px] @min-[860px]/sales:w-[300px] @min-[860px]/sales:border-transparent @min-[860px]/sales:shadow-[0_10px_30px_rgba(16,24,40,0.14)]">
-            {cards.map((c, i) => {
-              const on = pick === c.k
-              return (
-                <button
-                  key={c.k}
-                  aria-pressed={on}
-                  disabled={c.metric === null}
-                  onClick={() => choose(c.k)}
-                  className={cn(
-                    'group relative flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors',
-                    i === 0 && 'rounded-t-2xl',
-                    i === cards.length - 1 && 'rounded-b-2xl',
-                    c.k === 'condition' && 'z-20',
-                    on ? 'bg-[#f4f6f9]' : 'hover:bg-[#f7f8fa]',
-                  )}
-                >
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={EYEBROW}>
-                      <span className="truncate">{c.label}</span>
-                      {c.k === 'condition' && <ConditionTip />}
-                    </span>
-                    <span className="mt-0.5 truncate text-[18px] font-medium leading-7 text-[#1b2a52]">{c.metric ?? 'Not available'}</span>
-                    <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.support}</span>
-                  </span>
-                  {on ? (
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
-                      <Check className="size-3" strokeWidth={3} />
-                    </span>
-                  ) : (
-                    <ChevronRight className="size-4 shrink-0 text-[#b6b9c3] transition-colors group-hover:text-[#1b2a52]" aria-hidden />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'gap-1 rounded-[20px] bg-[#f1f3f6] p-1.5')}>
+          {tabs.map((t) => {
+            const on = pick === t.k
+            return (
+              <button
+                key={t.label}
+                role="tab"
+                aria-selected={on}
+                onClick={() => setPick(t.k)}
+                className={cn(
+                  'relative flex min-w-0 flex-col rounded-[14px] px-4 py-3 text-left transition-colors',
+                  t.k === 'condition' && 'z-20',
+                  on ? 'bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06),0_2px_8px_rgba(16,24,40,0.06)]' : 'hover:bg-white/60',
+                )}
+              >
+                <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{label(t)}</span>
+                <span className="mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{t.metric}</span>
+                <span className="text-[13px] leading-5 text-[#5b5f6e]">{t.support}</span>
+              </button>
+            )
+          })}
         </div>
+        {map('rounded-2xl border-[#e3e7ef]')}
         {note}
       </div>
     )
 
-  // 3: the figures told as three short sentences beside the map; each key phrase is a link that shows its homes
-  const phrase = (k: Insight, text: string) => {
-    const on = pick === k
-    return (
-      <button
-        aria-pressed={on}
-        onClick={() => choose(k)}
-        className={cn(
-          'rounded-md px-1 -mx-1 font-medium underline decoration-[1.5px] underline-offset-[6px] transition-colors',
-          on ? 'bg-[#e8f3f1] text-[#058071] decoration-[#058071]' : 'text-[#1b2a52] decoration-[#b6b9c3] decoration-dotted hover:bg-[#f4f6f9] hover:decoration-[#1b2a52]',
-        )}
-      >
-        {text}
-      </button>
-    )
-  }
-  const [cond, size, adu, split] = cards
+  // 3: underlined tabs. A navy rule under the chosen one, a grey one under the others on hover
   return (
-    <div className="@container/sales flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-8 @min-[860px]/sales:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-        <div className="flex flex-col justify-center gap-7 text-[19px] leading-[34px] text-[#3d4252] @min-[860px]/sales:py-4">
-          <p>
-            Homes in {phrase('condition', cond.metric ?? '')} sell for the most nearby, about <span className="whitespace-nowrap font-medium text-[#1b2a52]">{cond.support}</span>{' '}
-            <span className="relative z-20 inline-flex align-middle text-[13px] leading-5"><ConditionTip /></span>
-          </p>
-          {size.metric && (
-            <p>
-              Homes of {phrase('size', size.metric)} sell fastest, in about <span className="font-medium text-[#1b2a52]">{FASTEST?.days} days</span>.
-            </p>
-          )}
-          <p>
-            {phrase('adu', `${adu.metric}`)} nearby have a documented ADU, and {phrase('split', `${split.metric?.replace('splits', 'lots')}`)} were split in the past {AREA.splitYears} years.
-          </p>
-        </div>
-        {map('h-[380px] @min-[860px]/sales:h-[460px]')}
+    <div className="@container/sales flex flex-col gap-4">
+      {head}
+      <div role="tablist" aria-label="Neighborhood insights" className={cn(GRID, 'border-b border-[#e3e7ef]')}>
+        {tabs.map((t) => {
+          const on = pick === t.k
+          return (
+            <button
+              key={t.label}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setPick(t.k)}
+              className={cn(
+                'group relative -mb-px flex min-w-0 flex-col border-b-[3px] px-1 pb-4 pr-4 pt-1 text-left transition-colors',
+                t.k === 'condition' && 'z-20',
+                on ? 'border-[#1b2a52]' : 'border-transparent hover:border-[#c9d0dc]',
+              )}
+            >
+              <span className={cn(EYEBROW, on ? 'text-[#1b2a52]' : 'text-[#8f94a1] group-hover:text-[#5b5f6e]')}>{label(t)}</span>
+              <span className={cn('mt-1 truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e] group-hover:text-[#1b2a52]')}>{t.metric}</span>
+              <span className="text-[13px] leading-5 text-[#8f94a1]">{t.support}</span>
+            </button>
+          )
+        })}
       </div>
+      {map('rounded-2xl border-[#e3e7ef]')}
       {note}
     </div>
   )
@@ -1337,10 +1352,6 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
       </section>
 
       <section className="flex flex-col gap-4">
-        <div className="flex flex-col gap-0.5">
-          <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
-        </div>
         <Neighborhood />
       </section>
 
