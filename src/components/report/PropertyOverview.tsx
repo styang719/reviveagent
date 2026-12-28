@@ -316,12 +316,7 @@ function Neighborhood() {
       className={cn('isolate h-[380px] rounded-2xl border-[#e3e7ef] @min-[860px]/sales:h-[480px]', cls)}
     />
   )
-  const head = (
-    <div className="flex flex-col gap-0.5">
-      <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
-      <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
-    </div>
-  )
+  const head = <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">Your neighborhood at a glance</h2>
   // the one-finding-at-a-time look goes without the footnote
   const note = NB_LOOK === 7 ? null : (
     <p className="text-[12px] leading-[18px] text-[#8f94a1]">
