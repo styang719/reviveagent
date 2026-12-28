@@ -117,7 +117,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
       >
         {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
-      <span className="text-[13px] text-white/55">{copy.note}</span>
+      <span className="mt-4 text-[13px] text-white/55">{copy.note}</span>
     </div>
   )
   const watermark = (className: string) => <img src={mark} alt="" aria-hidden="true" className={`pointer-events-none absolute -z-10 w-auto ${className}`} />
@@ -170,7 +170,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   if (LOOK === 3)
     return (
       <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
-        <div className="relative flex flex-col gap-14 @min-[960px]:justify-between @min-[960px]:pb-20">
+        <div className="relative flex flex-col gap-14 @min-[960px]:justify-between @min-[960px]:pb-16">
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
             <h2 className="text-balance text-[28px] font-medium leading-9">{copy.title}</h2>
