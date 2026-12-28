@@ -193,7 +193,7 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
         ) : (
           <span className={cn('truncate text-[20px] font-medium leading-7 tracking-[-0.01em] transition-colors', on ? 'text-white' : 'text-[#1b2a52] group-hover:text-white')}>{c.metric}</span>
         )}
-        <span className={cn('text-[13.5px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>{c.support}</span>
+        <span className={cn('mt-1 text-[13.5px] leading-5 transition-colors', on ? 'text-white/75' : 'text-[#5b5f6e] group-enabled:group-hover:text-white/75')}>{c.support}</span>
       </span>
       {!none &&
         (on ? (
