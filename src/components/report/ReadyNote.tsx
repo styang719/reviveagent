@@ -17,7 +17,7 @@ const POINTS = [
 const OVERVIEW_NOTE = {
   title: 'From property potential to a plan that works for you',
   intro: '',
-  cta: 'Talk to a property advisor',
+  cta: 'Let’s talk about your home',
   note: 'No cost. No commitment.',
   points: [
     { title: 'Expert guidance', text: 'Evaluate opportunities based on your property, goals, and local market.' },
