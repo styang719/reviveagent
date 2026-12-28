@@ -96,6 +96,16 @@ const FASTEST = (() => {
   const ok = [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, hi: lo + 500, days: median(d) }))
   return ok.length ? ok.reduce((a, b) => (b.days < a.days ? b : a)) : null
 })()
+/** Every size band with enough sales, smallest first, for the size row's mini chart. */
+const BANDS = (() => {
+  const bands = new Map<number, number[]>()
+  for (const s of SALES) {
+    if (s.land || s.dom === undefined) continue
+    const lo = Math.floor(s.ft / 500) * 500
+    bands.set(lo, [...(bands.get(lo) ?? []), s.dom])
+  }
+  return [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, days: median(d) })).sort((a, b) => a.lo - b.lo)
+})()
 
 type Card = {
   k: Insight
@@ -167,39 +177,80 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** One insight, as a row of the list: a ring on its own on the left, like the map's markers, that fills teal when the
- *  insight is shown; then the label, the figure and a line of context. The whole row is the button; choosing it again
- *  clears it. */
+/** How the insight list looks, picked at build time while we compare:
+ *  1 icon rows: a tinted icon tile leads each row (as on the opportunity cards), teal when chosen, in a bordered card;
+ *  2 rows with a mini chart on the right (as on the overview cards), a teal bar and teal chart when chosen;
+ *  3 a typographic ledger: no box, small capitals, hairlines, a teal rule and teal figure when chosen. */
+const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
+
+const INSIGHT_ICON: Record<Insight, LucideIcon> = { condition: Sparkles, size: Ruler, adu: HousePlus, split: LandPlot }
+
+/** A small chart for a row: the condition grades' $/ft², days on market by size band, or the share of nearby sales. */
+function MiniChart({ c, on }: { c: Card; on: boolean }) {
+  const hi = on ? 'bg-[#058071]' : 'bg-[#1b2a52]'
+  if (c.k === 'condition' || c.k === 'size') {
+    const bars =
+      c.k === 'condition'
+        ? BY_CONDITION.map((b, i) => ({ v: b.ft, mark: i === 3 }))
+        : BANDS.map((b) => ({ v: 1 / b.days, mark: b.lo === FASTEST?.lo }))
+    const min = Math.min(...bars.map((b) => b.v)) * 0.8
+    const max = Math.max(...bars.map((b) => b.v))
+    return (
+      <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden>
+        {bars.map((b, i) => (
+          <span key={i} className={cn('w-[6px] rounded-full transition-colors', b.mark ? hi : 'bg-[#dfe3ea]')} style={{ height: `${Math.round(22 + ((b.v - min) / (max - min)) * 78)}%` }} />
+        ))}
+      </span>
+    )
+  }
+  const share = SALES.filter(c.match).length / SALES.length
+  const r = 13
+  const len = 2 * Math.PI * r
+  return (
+    <svg viewBox="0 0 32 32" className="size-10 shrink-0 -rotate-90" aria-hidden>
+      <circle cx="16" cy="16" r={r} fill="none" stroke="#e8ebf0" strokeWidth="3.5" />
+      <circle cx="16" cy="16" r={r} fill="none" stroke={on ? '#058071' : '#1b2a52'} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${share * len} ${len}`} className="transition-[stroke]" />
+    </svg>
+  )
+}
+
+/** One insight. The whole row is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
+  const Icon = INSIGHT_ICON[c.k]
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
-      className={cn('group flex min-w-0 items-center gap-3.5 px-4 py-3 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f5f7fa]' : 'bg-white hover:bg-[#fafbfc]')}
+      className={cn(
+        'group relative flex min-w-0 items-center text-left transition-colors',
+        PICK_LOOK === 1 && ['gap-4 px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f2f8f7]' : 'hover:bg-[#fafbfc]'],
+        PICK_LOOK === 2 && ['gap-3 py-3 pl-5 pr-4 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f5f7fa]' : 'hover:bg-[#fafbfc]'],
+        PICK_LOOK === 3 && ['gap-3 py-3 pl-5 pr-2', on ? '' : 'hover:bg-[#fafbfc]'],
+      )}
     >
-      <span
-        className={cn(
-          'grid size-[18px] shrink-0 place-items-center rounded-full transition-colors',
-          none ? 'ring-[1.5px] ring-inset ring-[#e3e7ef]' : on ? 'bg-[#058071]' : 'ring-[1.5px] ring-inset ring-[#b6b9c3] group-hover:ring-[#8f94a1]',
-        )}
-        aria-hidden
-      >
-        {on && <span className="size-[7px] rounded-full bg-white" />}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
+      {PICK_LOOK !== 1 && (
+        <span className={cn('absolute left-0 rounded-r-full bg-[#058071] transition-opacity', PICK_LOOK === 2 ? 'inset-y-3 w-[3px]' : 'inset-y-4 w-[2px]', on ? 'opacity-100' : 'opacity-0')} aria-hidden />
+      )}
+      {PICK_LOOK === 1 && (
+        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', none ? 'bg-[#f5f6f8] text-[#b6b9c3]' : on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52]')} aria-hidden>
+          <Icon className="size-[18px]" strokeWidth={1.75} />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn('flex items-center gap-1.5', PICK_LOOK === 3 ? 'text-[11.5px] font-medium uppercase leading-5 tracking-[0.08em] text-[#8f94a1]' : 'text-[13px] leading-5 text-[#5b5f6e]')}>
           <span className="truncate">{c.label}</span>
           {c.k === 'condition' && <ConditionTip />}
         </span>
         {none ? (
           <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
-          <span className="mt-0.5 truncate text-[21px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
+          <span className={cn('mt-0.5 truncate font-medium transition-colors', PICK_LOOK === 3 ? 'text-[24px] leading-8' : 'text-[21px] leading-8', PICK_LOOK === 3 && on ? 'text-[#058071]' : 'text-[#1b2a52]')}>{c.metric}</span>
         )}
         <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.support}</span>
       </span>
+      {PICK_LOOK === 2 && !none && <MiniChart c={c} on={on} />}
     </button>
   )
 }
@@ -264,7 +315,12 @@ function Neighborhood() {
       {/* the insights in a column on the left, the map filling the height beside them; stacked above it when narrow */}
       <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[324px_minmax(0,1fr)]">
       <div className="flex flex-col">
-        <div className="grid flex-1 grid-cols-1 @min-[860px]/sales:auto-rows-fr divide-y divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
+        <div
+          className={cn(
+            'grid flex-1 grid-cols-1 divide-y @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:auto-rows-fr @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y',
+            PICK_LOOK === 3 ? 'divide-[#e9ecf2] border-y border-[#e3e7ef]' : 'divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white',
+          )}
+        >
           {cards.map((c) => (
             <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
           ))}
