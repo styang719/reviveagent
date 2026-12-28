@@ -109,6 +109,14 @@ const MARKET = (() => {
   ]
 })()
 
+/** Your home against the best-selling condition, for the second finding. */
+const VS_BEST = [
+  { v: 'Fair', l: 'Your home today' },
+  { v: 'Great', l: 'Sells best nearby' },
+  { v: ftText(FAIR_FT), l: 'Your home’s value' },
+  { v: ftText(GREAT_FT), l: 'Great condition' },
+]
+
 type Card = {
   k: Insight
   label: string
@@ -228,9 +236,6 @@ function Neighborhood() {
       {card ? (
         <>
           <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#058071]" /> {card.shown}</span>
-          <button onClick={() => setPick(null)} className="font-medium text-[var(--blue)] hover:underline">
-            Clear selection
-          </button>
         </>
       ) : (
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#8f94a1]" /> Nearby sales ({SALES.length})</span>
@@ -285,7 +290,7 @@ function Neighborhood() {
   }
   const headline = (t: (typeof tabs)[number]) =>
     t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours over the past ${AREA.salesMonths} months`
-    : t.k === 'condition' ? `${t.metric} sells best`
+    : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby, a median of ${ftText(GREAT_FT)}`
     : t.k === 'size' ? `${t.metric} homes sell fastest`
     : t.k === 'adu' ? `${t.metric} nearby have an ADU`
     : `${t.metric.replace('splits', 'lots')} nearby were split`
@@ -380,13 +385,13 @@ function Neighborhood() {
                 {now.label}
                 {now.k === 'condition' && <ConditionTip />}
               </span>
-              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null ? 'text-[24px] leading-[32px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
-              {now.k !== null && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
-              {now.k === null && (
-                <dl className="rv-fade grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
-                  {MARKET.map((m) => (
+              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k === null || now.k === 'condition' ? 'text-[26px] font-semibold leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
+              {now.k !== null && now.k !== 'condition' && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
+              {(now.k === null || now.k === 'condition') && (
+                <dl key={`${now.label} figures`} className="rv-fade grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
+                  {(now.k === null ? MARKET : VS_BEST).map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
-                      <dd className="text-[22px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
+                      <dd className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
                       <dt className="text-[13.5px] leading-5 text-[#5b5f6e]">{m.l}</dt>
                     </div>
                   ))}
