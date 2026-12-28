@@ -227,7 +227,7 @@ function Neighborhood() {
   )
   // "All sales" comes first, so one tab is always chosen and the row reads as tabs
   const tabs: { k: Insight | null; label: string; short: string; metric: string; support: string }[] = [
-    { k: null, label: 'All nearby sales', short: 'All sales', metric: `${SALES.length} homes`, support: `Past ${AREA.salesMonths} months` },
+    { k: null, label: 'All nearby sales', short: 'All sales', metric: `${SALES.length} homes`, support: `Over the past ${AREA.salesMonths} months` },
     ...cards.map((c) => ({ k: c.k as Insight | null, label: c.label, short: SHORT_TAB[c.k], metric: c.metric ?? 'Not available', support: c.support })),
   ]
   const now = tabs.find((t) => t.k === pick) ?? tabs[0]
@@ -272,7 +272,7 @@ function Neighborhood() {
     setPick(tabs[(i + d + tabs.length) % tabs.length].k)
   }
   const headline = (t: (typeof tabs)[number]) =>
-    t.k === null ? `${t.metric} sold nearby`
+    t.k === null ? `${t.metric} sold within ${AREA.miles === 1 ? 'a mile' : `${AREA.miles} miles`} of yours`
     : t.k === 'condition' ? `${t.metric} sells best`
     : t.k === 'size' ? `${t.metric} homes sell fastest`
     : t.k === 'adu' ? `${t.metric} nearby have an ADU`
