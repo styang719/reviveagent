@@ -432,7 +432,7 @@ function Neighborhood() {
   if (NB_LOOK === 7) {
     const i = Math.max(0, tabs.findIndex((t) => t.k === pick))
     return (
-      <div className="@container/sales flex flex-col gap-4">
+      <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <div className={cn('flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[#f4f6f9] p-8')}>
@@ -1823,13 +1823,13 @@ const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand'
 export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
-    <div className="@container flex flex-col gap-20 lg:[@media(max-height:859px)]:gap-16">
+    <div className="@container flex flex-col gap-16 lg:[@media(max-height:859px)]:gap-12">
       <div className="flex flex-col gap-3">
         <h2 className="text-[26px] font-medium leading-9 text-[#1b2a52]">Property overview</h2>
         <Glance />
       </div>
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-col gap-6">
         {OPP_SHOW ? (
           <OppShow open={open} />
         ) : (
