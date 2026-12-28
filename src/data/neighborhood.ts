@@ -26,6 +26,13 @@ export const ADU_FACTS = { type: 'Detached', lotFt: 9_200, rent: 3_200 }
 /** The lot splits nearby in short (sample): how many lots a split most often makes, and the median time from filing to
  *  recorded split. */
 export const SPLIT_FACTS = { lots: 2, months: 9 }
+/** The year each nearby lot split was recorded (sample), keyed by the lot's address. */
+export const SPLIT_YEAR: Record<string, number> = {
+  '230 Oak Hill Rd': 2024,
+  '76 Ridgeview Way': 2022,
+  '1530 Alameda Dr': 2025,
+  '61 Crestwood Ln': 2023,
+}
 
 /** What the nearby homes sold for against their list price, as a median (sample). */
 export const SALE_TO_LIST = 1.02

@@ -10,7 +10,7 @@ import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type 
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
-import { ADU_FACTS, ADU_FT, AREA, SPLIT_FACTS, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
+import { ADU_FACTS, ADU_FT, AREA, SPLIT_FACTS, SPLIT_YEAR, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -231,7 +231,7 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     // on the ADU finding the highlighted homes are labelled with their ADU, not their price
     tag:
       card?.k === 'adu' && on && ADU_FT[s.address] ? `${fmt(ADU_FT[s.address])} ft² ADU`
-      : card?.k === 'split' && on ? `${fmt(s.ft)} ft² lot`
+      : card?.k === 'split' && on && SPLIT_YEAR[s.address] ? `Split in ${SPLIT_YEAR[s.address]}`
       : undefined,
     facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
   }
@@ -282,8 +282,8 @@ function Neighborhood() {
   const navigate = useNavigate()
   const cards = insights()
   const card = cards.find((c) => c.k === pick)
-  // on the ADU finding only the homes with an ADU stay on the map
-  const comps = (card?.k === 'adu' ? SALES.filter(card.match) : SALES).map((s) => asMapComp(s, card))
+  // on the ADU and lot split findings only the homes they count stay on the map
+  const comps = (card?.k === 'adu' || card?.k === 'split' ? SALES.filter(card.match) : SALES).map((s) => asMapComp(s, card))
   const legend = (
     <>
       <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
@@ -307,7 +307,7 @@ function Neighborhood() {
       home={HOME}
       comps={comps}
       lots
-      outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+      outline={card?.k === 'split' ? comps.map(() => true) : undefined}
       onOpen={() => navigate('/report/comps')}
       openLabel="Explore comparable homes"
       legend={legend}
@@ -394,7 +394,7 @@ function Neighborhood() {
             home={HOME}
             comps={comps}
             lots
-            outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+            outline={card?.k === 'split' ? comps.map(() => true) : undefined}
             onOpen={() => navigate('/report/comps')}
             openLabel="Explore comparable homes"
             legend={null}
