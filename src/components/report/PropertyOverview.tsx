@@ -56,7 +56,6 @@ type Feature = 'adu' | 'split'
 type Sale = MapComp & { features: Feature[]; land: boolean; sample: boolean; ft: number; dom?: number }
 type Insight = 'condition' | 'size' | 'adu' | 'split'
 
-const MINE: MapComp['condition'] = 'Fair' // this home's condition, as the overview's condition box reads it
 const PREFERRED: MapComp['condition'][] = ['Great', 'Excellent']
 const FEATURE_WORD: Record<Feature, string> = { adu: 'ADU', split: 'Lot split' }
 const HOME_FT = area(HOME_FACTS.sqft)
@@ -104,7 +103,6 @@ type Card = {
   label: string
   metric: string | null // null: no reliable records, so no figure
   support: string
-  compare?: string
   sample?: boolean
   match: (s: Sale) => boolean
   why: (s: Sale) => string // the sale card's line on why it is highlighted
@@ -112,7 +110,6 @@ type Card = {
 }
 
 function insights(): Card[] {
-  const ft = (n: number) => `${fmt(n)} ft²`
   const pref = (s: Sale) => similar(s) && PREFERRED.includes(s.condition)
   const inBand = (s: Sale) => !!FASTEST && !s.land && s.ft >= FASTEST.lo && s.ft < FASTEST.hi
   const count = (f: (s: Sale) => boolean) => SALES.filter(f).length
@@ -123,7 +120,6 @@ function insights(): Card[] {
       label: 'Best-selling condition',
       metric: 'Great',
       support: ftText(GREAT_FT),
-      compare: `Yours: ${MINE} · ${ftText(FAIR_FT)}`,
       match: pref,
       why: (s) => `${s.condition} condition, similar size to yours`,
       shown: `Great or better, similar size (${count(pref)})`,
@@ -133,7 +129,6 @@ function insights(): Card[] {
       label: 'Fastest-selling home size',
       metric: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft²` : null,
       support: FASTEST ? `${FASTEST.days} days on market` : 'Not enough recent sales to compare sizes',
-      compare: `Yours: ${ft(HOME_FT)}`,
       sample: true,
       match: inBand,
       why: () => 'In the fastest-selling size range',
@@ -173,43 +168,61 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** One insight: label, the figure, a line of context, how this home compares, and a quiet link. The whole card is the
- *  button; choosing it again clears it. */
+/** How a chosen card looks, picked at build time while we compare: 1 a navy outline, 2 a teal bar on its left edge
+ *  over a soft grey, 3 filled navy. */
+const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
+
+/** One insight: label, the figure with a quiet link beside it, and a line of context. The whole card is the button;
+ *  choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
+  const dark = on && PICK_LOOK === 3
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
       className={cn(
-        'flex min-w-0 flex-col rounded-2xl border px-4 py-3.5 text-left transition-colors',
-        on ? 'border-[#058071]/50 bg-[#058071]/[0.05]' : 'border-[#e3e7ef] bg-white',
+        'relative flex min-w-0 flex-col overflow-hidden rounded-2xl border px-4 py-3 text-left transition-colors',
+        !on && 'border-[#e3e7ef] bg-white',
         !none && !on && 'hover:border-[#c9cdd6]',
+        on && PICK_LOOK === 1 && 'border-[#1b2a52] bg-white shadow-[inset_0_0_0_1px_#1b2a52]',
+        on && PICK_LOOK === 2 && 'border-[#e3e7ef] bg-[#f5f7fa]',
+        dark && 'border-[#1b2a52] bg-[#1b2a52]',
       )}
     >
+      {on && PICK_LOOK === 2 && <span className="absolute inset-y-0 left-0 w-1 bg-[#058071]" aria-hidden />}
       <span className="flex items-baseline justify-between gap-2">
-        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
-        {c.sample && <span className="shrink-0 text-[11px] leading-4 text-[#a3a8b5]">Sample</span>}
+        <span className={cn('truncate text-[13px] leading-5', dark ? 'text-white/70' : 'text-[#5b5f6e]')}>{c.label}</span>
+        {c.sample && <span className={cn('shrink-0 text-[11px] leading-4', dark ? 'text-white/50' : 'text-[#a3a8b5]')}>Sample</span>}
       </span>
-      {none ? (
-        <span className="mt-1 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
-      ) : (
-        <span className="mt-1 truncate text-[22px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
-      )}
-      <span className="text-[14px] leading-5 text-[#1b2a52]">{c.support}</span>
-      {c.compare && <span className="mt-0.5 truncate text-[13px] leading-5 text-[#8f94a1]">{c.compare}</span>}
-      {!none && (
-        <span className={cn('mt-auto flex items-center gap-1 pt-2.5 text-[13px] font-medium leading-5', on ? 'text-[#058071]' : 'text-[var(--blue)]')}>
-          {on ? (
-            <>
-              <Check className="size-3.5" strokeWidth={2.5} /> Shown on map
-            </>
-          ) : (
-            'Show on map'
-          )}
-        </span>
-      )}
+      <span className="mt-0.5 flex items-baseline justify-between gap-3">
+        {none ? (
+          <span className="text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
+        ) : (
+          <span className={cn('truncate text-[21px] font-medium leading-8', dark ? 'text-white' : 'text-[#1b2a52]')}>{c.metric}</span>
+        )}
+        {!none && (
+          <span
+            className={cn(
+              'flex shrink-0 items-center gap-1 text-[13px] font-medium leading-5',
+              !on && 'text-[var(--blue)]',
+              on && PICK_LOOK === 1 && 'text-[#1b2a52]',
+              on && PICK_LOOK === 2 && 'text-[#058071]',
+              dark && 'text-white',
+            )}
+          >
+            {on ? (
+              <>
+                <Check className="size-3.5" strokeWidth={2.5} /> Shown on map
+              </>
+            ) : (
+              'Show on map'
+            )}
+          </span>
+        )}
+      </span>
+      <span className={cn('text-[14px] leading-5', dark ? 'text-white/80' : 'text-[#5b5f6e]')}>{c.support}</span>
     </button>
   )
 }
@@ -237,7 +250,9 @@ function Neighborhood() {
   )
   return (
     <div className="@container/sales flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 @min-[520px]/sales:grid-cols-2 @min-[900px]/sales:grid-cols-4">
+      {/* the insights in a column on the left, the map filling the height beside them; stacked above it when narrow */}
+      <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[324px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-2.5 @min-[520px]/sales:grid-cols-2 @min-[860px]/sales:grid-cols-1">
         {cards.map((c) => (
           <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
         ))}
@@ -250,8 +265,9 @@ function Neighborhood() {
         onOpen={() => navigate('/report/comps')}
         openLabel="Explore comparable properties"
         legend={legend}
-        className="h-[380px] @min-[760px]/sales:h-[400px]"
+        className="h-[380px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[400px]"
       />
+      </div>
       <p className="text-[12px] leading-[18px] text-[#8f94a1]">
         Sales within {AREA.miles} mile of your home over {AREA.salesWindow}; lot splits over the past {AREA.splitYears} years. Only documented ADUs and
         completed subdivisions are counted, not lots that could have them.
