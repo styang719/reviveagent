@@ -181,7 +181,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           style={{ backgroundImage: 'radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
         />
         <div className="flex min-w-0 flex-col gap-8">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="size-8" />
             <div className="flex flex-col gap-2">
               <h2 className="text-balance text-[26px] font-medium leading-[34px]">{copy.title}</h2>
