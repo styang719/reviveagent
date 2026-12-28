@@ -10,7 +10,7 @@ import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type 
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
-import { ADU_FACTS, ADU_FT, AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
+import { ADU_FACTS, ADU_FT, AREA, SPLIT_FACTS, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -151,6 +151,17 @@ const ADU_FIGS: { v: React.ReactNode; l: string }[] = [
   { v: <span className="whitespace-nowrap">${fmt(ADU_FACTS.rent)}<span className="ml-0.5 text-[14px] font-normal text-[#5b5f6e]">/mo</span></span>, l: 'Median ADU rent' },
 ]
 
+/** The recorded lot splits, for the fifth finding: the lots they made and what those sold for. */
+const SPLIT_FIGS: { v: React.ReactNode; l: string }[] = (() => {
+  const lots = SALES.filter((s) => s.features.includes('split'))
+  return [
+    { v: <span className="whitespace-nowrap">{fmt(median(lots.map((s) => s.ft)))}{FT}</span>, l: 'Median new lot size' },
+    { v: `$${(median(lots.map(price)) / 1e6).toFixed(2)}M`, l: 'Median new lot price' },
+    { v: `${SPLIT_FACTS.lots} lots`, l: 'Most common split' },
+    { v: `${SPLIT_FACTS.months} months`, l: 'Time to approve' },
+  ]
+})()
+
 type Card = {
   k: Insight
   label: string
@@ -199,7 +210,7 @@ function insights(): Card[] {
     },
     {
       k: 'split',
-      label: 'Recorded lot splits',
+      label: 'Lot split activity',
       metric: RECORDS.splits ? `${count(has('split'))} splits` : null,
       support: RECORDS.splits ? 'Completed, nearby' : 'No reliable subdivision records yet',
       sample: true,
@@ -218,7 +229,10 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     kind: undefined,
     tone: !card ? 'near' : on ? 'match' : 'dim',
     // on the ADU finding the highlighted homes are labelled with their ADU, not their price
-    tag: card?.k === 'adu' && on && ADU_FT[s.address] ? `${fmt(ADU_FT[s.address])} ft² ADU` : undefined,
+    tag:
+      card?.k === 'adu' && on && ADU_FT[s.address] ? `${fmt(ADU_FT[s.address])} ft² ADU`
+      : card?.k === 'split' && on ? `${fmt(s.ft)} ft² lot`
+      : undefined,
     facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
   }
 }
@@ -268,7 +282,8 @@ function Neighborhood() {
   const navigate = useNavigate()
   const cards = insights()
   const card = cards.find((c) => c.k === pick)
-  const comps = SALES.map((s) => asMapComp(s, card))
+  // on the ADU finding only the homes with an ADU stay on the map
+  const comps = (card?.k === 'adu' ? SALES.filter(card.match) : SALES).map((s) => asMapComp(s, card))
   const legend = (
     <>
       <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
@@ -305,7 +320,8 @@ function Neighborhood() {
       <p className="text-[15px] leading-6 text-[#5b5f6e]">See how your home compares and explore what’s happening nearby.</p>
     </div>
   )
-  const note = (
+  // the one-finding-at-a-time look goes without the footnote
+  const note = NB_LOOK === 7 ? null : (
     <p className="text-[12px] leading-[18px] text-[#8f94a1]">
       Everything within {AREA.miles} mile of your home. Condition and size: comparable sales over the past {AREA.salesMonths} months. ADUs: added over the
       past {AREA.aduYears} years. Lot splits: completed over the past {AREA.splitYears} years. Lots that could have an ADU or split are not counted.
@@ -332,7 +348,7 @@ function Neighborhood() {
     : t.k === 'condition' ? `Homes in ${t.metric} sold for the most nearby`
     : t.k === 'size' ? `Homes between ${t.metric} sell fastest`
     : t.k === 'adu' ? `${t.metric} added an ADU nearby in the past ${AREA.aduYears} years`
-    : `${t.metric.replace('splits', 'lots')} nearby were split`
+    : `${t.metric.replace('splits', 'lots')} nearby were split in the past ${AREA.splitYears} years`
 
   // 5: a navy frame. The figures run across the top as large numbers between hairlines; the chosen one lights up
   // with a teal rule, the map sits inside the frame beneath them
@@ -423,11 +439,10 @@ function Neighborhood() {
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
                 {now.label}
               </span>
-              <p key={now.label} className={cn('rv-fade font-medium tracking-[-0.02em] text-[#1b2a52]', now.k !== 'split' ? 'text-[26px] leading-[34px]' : 'text-[32px] leading-[40px]')}>{headline(now)}.</p>
-              {now.k === 'split' && <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>}
-              {(now.k === null || now.k === 'condition' || now.k === 'adu' || (now.k === 'size' && FASTEST)) && (
+              <p key={now.label} className="rv-fade text-[26px] font-medium leading-[34px] tracking-[-0.02em] text-[#1b2a52]">{headline(now)}.</p>
+              {(now.k !== 'size' || FASTEST) && (
                 <dl key={`${now.label} figures`} className="rv-fade relative z-20 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
-                  {(now.k === null ? MARKET : now.k === 'condition' ? VS_BEST : now.k === 'adu' ? ADU_FIGS : VS_SIZE).map((m) => (
+                  {(now.k === null ? MARKET : now.k === 'condition' ? VS_BEST : now.k === 'adu' ? ADU_FIGS : now.k === 'split' ? SPLIT_FIGS : VS_SIZE).map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
                       <dd className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
                       <dt className="text-[13.5px] leading-5 text-[#5b5f6e]">{m.l}</dt>

@@ -23,6 +23,10 @@ export const ADU_FT: Record<string, number> = {
 /** The ADUs nearby in short (sample): the most common kind, the median lot they sit on, the median rent they earn. */
 export const ADU_FACTS = { type: 'Detached', lotFt: 9_200, rent: 3_200 }
 
+/** The lot splits nearby in short (sample): how many lots a split most often makes, and the median time from filing to
+ *  recorded split. */
+export const SPLIT_FACTS = { lots: 2, months: 9 }
+
 /** What the nearby homes sold for against their list price, as a median (sample). */
 export const SALE_TO_LIST = 1.02
 
