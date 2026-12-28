@@ -231,6 +231,7 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     // on the ADU finding the highlighted homes are labelled with their ADU, not their price
     tag:
       card?.k === 'adu' && on && ADU_FT[s.address] ? `${fmt(ADU_FT[s.address])} ft² ADU`
+      : card?.k === 'size' && s.dom !== undefined ? `${s.dom} days`
       : card?.k === 'split' && on && SPLIT_YEAR[s.address] ? `Split in ${SPLIT_YEAR[s.address]}`
       : undefined,
     facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
@@ -283,7 +284,8 @@ function Neighborhood() {
   const cards = insights()
   const card = cards.find((c) => c.k === pick)
   // on the ADU and lot split findings only the homes they count stay on the map
-  const comps = (card?.k === 'adu' || card?.k === 'split' ? SALES.filter(card.match) : SALES).map((s) => asMapComp(s, card))
+  // (and on the size finding, land sales, which have no days on market, are left off)
+  const comps = (card?.k === 'adu' || card?.k === 'split' ? SALES.filter(card.match) : card?.k === 'size' ? SALES.filter((s) => s.dom !== undefined) : SALES).map((s) => asMapComp(s, card))
   const legend = (
     <>
       <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
