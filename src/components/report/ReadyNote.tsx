@@ -184,7 +184,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           <div className="flex flex-col gap-5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="size-8" />
             <div className="flex flex-col gap-2">
-              <h2 className="text-balance text-[22px] font-medium leading-8">{copy.title}</h2>
+              <h2 className="text-balance text-[26px] font-medium leading-[34px]">{copy.title}</h2>
               {copy.intro && <p className="text-[15px] leading-6 text-[#f0f3fa]/80">{copy.intro}</p>}
             </div>
           </div>
