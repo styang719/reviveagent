@@ -174,7 +174,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // on the right, all over a faint grid of lines that fades out from the middle
   if (LOOK === 4)
     return (
-      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
+      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
