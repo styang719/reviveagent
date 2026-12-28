@@ -363,9 +363,8 @@ function Neighborhood() {
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <div className="flex flex-col justify-between gap-10 rounded-[24px] bg-[#f4f6f9] p-8">
             <div className="flex flex-col gap-5">
-              <span className="relative z-20 flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
+              <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
                 <span className="tabular-nums text-[#1b2a52]">{String(i + 1).padStart(2, '0')}</span>
-                <span className="h-px w-6 bg-[#c9d0dc]" aria-hidden />
                 {now.label}
                 {now.k === 'condition' && <ConditionTip />}
               </span>
