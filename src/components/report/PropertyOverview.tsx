@@ -177,10 +177,12 @@ function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }
       disabled={none}
       onClick={pick}
       className={cn(
-        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border bg-white py-3 pl-4 pr-3 text-left transition-[border-color,box-shadow,transform] disabled:cursor-default',
+        'group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border bg-white py-3 pl-4 pr-3 text-left transition-[border-color,box-shadow] disabled:cursor-default',
+        // the tile with the condition tooltip sits above the tiles below it, so the tooltip is never covered
+        c.k === 'condition' && 'z-20',
         on
-          ? 'border-[#1b2a52] shadow-[0_0_0_1px_#1b2a52,0_6px_16px_rgba(27,42,82,0.10)]'
-          : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:-translate-y-px hover:border-[#d3d8e2] hover:shadow-[0_8px_20px_rgba(16,24,40,0.08)]',
+          ? 'border-[#1b2a52] shadow-[0_0_0_1px_#1b2a52]'
+          : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[#c9d0dc]',
       )}
     >
       <span className="flex min-w-0 flex-1 flex-col">
@@ -771,7 +773,7 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
   const c = CARDS[k]
   if (OPP_ROW === 2)
     return (
-      <button onClick={open} className="group relative isolate flex min-h-[84px] w-full items-center gap-5 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 py-2.5 lg:[@media(max-height:859px)]:min-h-[72px] text-left transition-shadow hover:shadow-[0_12px_28px_rgba(27,42,82,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50">
+      <button onClick={open} className="group relative isolate flex min-h-[84px] w-full items-center gap-5 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 hover:bg-[#24386b] py-2.5 lg:[@media(max-height:859px)]:min-h-[72px] text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50">
         <span className="absolute inset-0 -z-10 [&_img]:object-[center_60%]">{c.art}</span>
         <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(90deg,rgba(12,17,33,0.9)_0%,rgba(12,17,33,0.62)_40%,rgba(12,17,33,0.18)_100%)]" />
         <span className="relative z-[510] flex min-w-0 flex-1 flex-col">
@@ -794,7 +796,7 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_ROW === 3)
     return (
-      <button onClick={open} className="group flex min-h-[84px] w-full items-stretch lg:[@media(max-height:859px)]:min-h-[72px] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] hover:border-[#c9d0dc] hover:shadow-[0_10px_24px_rgba(27,42,82,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+      <button onClick={open} className="group flex min-h-[84px] w-full items-stretch lg:[@media(max-height:859px)]:min-h-[72px] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] hover:border-[#c9d0dc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
         <span className="relative w-[120px] shrink-0 overflow-hidden @min-[640px]:w-[200px]">
           <span className="absolute inset-0">{c.art}</span>
         </span>
@@ -910,7 +912,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
   const c = CARDS[k]
   const meta = META[k]
   return (
-    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] transition-shadow duration-300 hover:shadow-[0_1px_2px_rgba(27,42,82,0.06),0_18px_44px_rgba(27,42,82,0.13)]', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
+    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
         {/* lot-based options are marked eligible */}
@@ -1009,7 +1011,7 @@ function OppCardRow({ k, open }: { k: OppKey; open: () => void }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   const c = CARDS[k]
   return (
-    <div className="group flex items-stretch gap-6 rounded-[20px] border border-[#e3e7ef] bg-white p-3 transition-[border-color,box-shadow] duration-300 hover:border-[#d5dae4] hover:shadow-[0_14px_34px_rgba(27,42,82,0.09)]">
+    <div className="group flex items-stretch gap-6 rounded-[20px] border border-[#e3e7ef] bg-white p-3 transition-[border-color,box-shadow] duration-300 hover:border-[#c9d0dc]">
       <button onClick={open} aria-label={n.cta} className="relative aspect-[4/3] w-[176px] shrink-0 overflow-hidden rounded-[14px] @min-[860px]:w-[224px]">
         <span className="absolute inset-0">{c.art}</span>
         <span className="absolute bottom-2 left-2 z-[520] rounded-full bg-black/45 px-2.5 py-1 text-[12px] font-medium whitespace-nowrap text-white backdrop-blur">{c.chip}</span>

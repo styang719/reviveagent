@@ -737,7 +737,7 @@ function ArtTab({ c, on, pick }: TabProps) {
       {...tabAttrs(on, pick)}
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-[20px] bg-white text-left transition-[box-shadow,transform] duration-300',
-        on ? 'shadow-[0_0_0_2px_#1b2a52,0_14px_34px_rgba(27,42,82,0.14)]' : 'shadow-[0_0_0_1px_#e3e7ef] hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_#cfd5e1,0_12px_28px_rgba(27,42,82,0.10)]',
+        on ? 'shadow-[0_0_0_2px_#1b2a52,0_14px_34px_rgba(27,42,82,0.14)]' : 'shadow-[0_0_0_1px_#e3e7ef] hover:shadow-[0_0_0_1px_#c9d0dc]',
       )}
     >
       <span className={cn('relative flex h-[132px] items-center justify-center overflow-hidden transition-colors duration-300 @min-[640px]:h-[150px]', on ? 'bg-[linear-gradient(160deg,#eef2fb_0%,#e1e8f8_100%)]' : 'bg-[#f6f8fc]')}>
@@ -791,7 +791,7 @@ function ProposalTab({ c, on, pick }: TabProps) {
       {...tabAttrs(on, pick)}
       className={cn(
         'relative flex flex-col overflow-hidden rounded-[20px] p-5 text-left transition-[background-color,box-shadow,color] duration-300 @min-[640px]:p-6',
-        on ? 'bg-[linear-gradient(145deg,#14204a_0%,#1f3468_60%,#2c4a8c_100%)] text-white shadow-[0_16px_36px_rgba(20,32,74,0.28)]' : 'bg-white text-[#1b2a52] shadow-[0_0_0_1px_#e3e7ef] hover:shadow-[0_0_0_1px_#cfd5e1,0_10px_26px_rgba(27,42,82,0.08)]',
+        on ? 'bg-[linear-gradient(145deg,#14204a_0%,#1f3468_60%,#2c4a8c_100%)] text-white shadow-[0_16px_36px_rgba(20,32,74,0.28)]' : 'bg-white text-[#1b2a52] shadow-[0_0_0_1px_#e3e7ef] hover:shadow-[0_0_0_1px_#c9d0dc]',
       )}
     >
       {on && <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-[#5fd3c3]/15 blur-2xl" />}

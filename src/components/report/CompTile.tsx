@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 /** A sold comp as a photo card: its condition (teal for an ARV comp), distance, price and specs. */
 export function CompTile({ c }: { c: MapComp }) {
   return (
-    <div className="group overflow-hidden rounded-[18px] border border-[#d8dadf] bg-white transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]">
+    <div className="group overflow-hidden rounded-[18px] border border-[#d8dadf] bg-white transition-colors hover:border-[#c9d0dc]">
       <div className="relative flex h-[140px] items-start justify-between p-2.5">
         <img src={c.photo} alt={c.address} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         <span className="relative flex gap-1.5">

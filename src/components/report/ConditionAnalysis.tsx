@@ -372,7 +372,7 @@ export function ConditionAnalysis({ values }: { values?: boolean }) {
                     return p
                   })
                 }
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white text-left transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.08)]"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white text-left transition-colors hover:border-[#c9d0dc]"
               >
                 <div className="relative aspect-video overflow-hidden">
                   <img src={a.photo} alt={`Your ${a.name.toLowerCase()}`} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
