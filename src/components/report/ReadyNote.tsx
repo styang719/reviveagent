@@ -1,5 +1,4 @@
 import { ArrowRight, Compass, HardHat, Ruler, Wallet, type LucideIcon } from 'lucide-react'
-import avatar from '@/assets/avatar-michelle.jpg'
 import mark from '@/assets/revive-mark.svg'
 
 // what one team takes care of, in a line each
@@ -81,7 +80,7 @@ function Timeline({ steps, icons }: { steps: Step[]; icons?: LucideIcon[] }) {
 }
 
 /** A quiet close to the report, the same block on every page: the message and a way to talk on the left, with the
- *  agent's face at its foot so the left holds its weight; on the right, what happens next or how the team helps. */
+ *  Revive mark faint beneath it; on the right, what happens next or how the team helps. */
 export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overview?: boolean }) {
   const talk = () => window.dispatchEvent(new Event('revive:help'))
   const copy = overview
@@ -99,14 +98,14 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
         }
   return (
     <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[960px]:gap-16">
-      {/* the Revive mark as a faint watermark, bleeding off the far corner, clear of the agent */}
+      {/* the Revive mark as a faint watermark, bleeding off the corner under the message */}
       <img
         src={mark}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -right-10 -z-10 h-[300px] w-auto opacity-[0.05] @min-[960px]:-bottom-20 @min-[960px]:h-[340px]"
+        className="pointer-events-none absolute -bottom-16 -left-10 -z-10 h-[300px] w-auto opacity-[0.06] @min-[960px]:-bottom-20 @min-[960px]:h-[340px]"
       />
-      <div className="flex flex-col gap-8 @min-[960px]:justify-between">
+      <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-7">
           <div className="flex flex-col gap-4">
             <h2 className="text-[24px] font-medium leading-8">{copy.title}</h2>
@@ -121,17 +120,6 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
             </button>
             <span className="text-[13px] text-white/55">{copy.note}</span>
           </div>
-        </div>
-        {/* who picks up: the same agent as in the sidebar, so the button leads to a person */}
-        <div className="flex items-center gap-3 border-t border-white/10 pt-6">
-          <span className="relative shrink-0">
-            <img src={avatar} alt="" className="size-11 rounded-full bg-white/10 object-cover object-top" />
-            <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-[#1b2a52] bg-[#22c55e]" />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="text-[15px] font-medium leading-5">Michelle Phillips</span>
-            <span className="text-[13px] leading-5 text-white/60">Real Estate Expert</span>
-          </span>
         </div>
       </div>
       <div className="flex flex-col gap-6">
