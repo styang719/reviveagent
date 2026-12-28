@@ -106,8 +106,6 @@ const MARKET = (() => {
     { v: `$${(median(SALES.map(price)) / 1e6).toFixed(2)}M`, l: 'Median sale price' },
     { v: `${Math.round(SALE_TO_LIST * 100)}%`, l: 'Sale-to-list ratio' },
     { v: `$${fmt(Math.round(median(homes.map((s) => price(s) / s.ft))))}/ft²`, l: 'Median price per ft²' },
-    { v: `${fmt(Math.round(median(homes.map((s) => s.ft)) / 10) * 10)} ft²`, l: 'Median home size' },
-    { v: `$${(Math.min(...SALES.map(price)) / 1e6).toFixed(1)}–${(Math.max(...SALES.map(price)) / 1e6).toFixed(1)}M`, l: 'Price range' },
   ]
 })()
 
