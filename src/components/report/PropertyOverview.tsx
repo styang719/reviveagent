@@ -220,7 +220,7 @@ function ConditionTip() {
       </span>
       <span
         role="tooltip"
-        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
+        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] font-normal normal-case tracking-normal -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
       >
         <span className="block px-1 pb-2 text-[12px] leading-4 text-[#8f94a1]">Condition scale · sold price per ft² nearby</span>
         {BY_CONDITION.map((b, i) => (
@@ -603,7 +603,7 @@ function Stat({ label, value, line, link, graph }: { label: string; value: React
     <div className="@container/box flex min-w-0 flex-col justify-center rounded-[20px] border border-[#e3e7ef] bg-white px-4 py-7">
       <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[14px] leading-5 text-[#5b5f6e]">{label}</span>
+          <span className="truncate text-[11.5px] font-medium uppercase leading-5 tracking-[0.04em] text-[#5b5f6e]">{label}</span>
           <span className="mt-2 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
           <div className="mt-3 flex flex-col gap-2">
             {/* two lines tall in every box, so a line that wraps (the as-is basis) keeps the links level */}
