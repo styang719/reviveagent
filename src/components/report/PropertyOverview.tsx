@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, MapPin, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -168,56 +168,35 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** How the insights look and show their chosen one, picked at build time while we compare (no per-card link in any):
- *  1 separate cards with a map-pin circle in the corner that becomes a navy check when chosen (Whop's widget picker);
- *  2 one list split by hairlines, each row led by a ring like the map's markers that fills teal when chosen;
- *  3 tiles in a grey tray, the chosen one lifted out on white (a segmented control). */
-const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
-
-/** One insight: label, the figure, a line of context. The whole card is the button; choosing it again clears it. */
+/** One insight, as a row of the list: a ring on its own on the left, like the map's markers, that fills teal when the
+ *  insight is shown; then the label, the figure and a line of context. The whole row is the button; choosing it again
+ *  clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
-  const ring = PICK_LOOK !== 1 && !none && (
-    <span className={cn('grid size-3.5 shrink-0 place-items-center rounded-full transition-colors', on ? 'bg-[#058071]' : 'ring-[1.5px] ring-inset ring-[#b6b9c3] group-hover:ring-[#8f94a1]')} aria-hidden>
-      {on && <span className="size-1.5 rounded-full bg-white" />}
-    </span>
-  )
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
-      className={cn(
-        'group relative flex min-w-0 flex-col text-left transition-[background-color,border-color,box-shadow]',
-        PICK_LOOK === 1 && ['rounded-2xl border px-4 py-3', on ? 'border-[#1b2a52]/25 bg-[#f7f8fa]' : 'border-[#e3e7ef] bg-white hover:border-[#c9cdd6]'],
-        PICK_LOOK === 2 && ['px-4 py-3', on ? 'bg-[#f5f7fa]' : 'bg-white hover:bg-[#fafbfc]'],
-        PICK_LOOK === 3 && ['rounded-xl px-4 py-3', on ? 'bg-white shadow-[0_1px_3px_rgba(16,24,40,0.12),0_0_0_1px_rgba(16,24,40,0.04)]' : 'hover:bg-white/60'],
-      )}
+      className={cn('group flex min-w-0 items-center gap-3.5 px-4 py-3 text-left transition-colors', on ? 'bg-[#f5f7fa]' : 'bg-white hover:bg-[#fafbfc]')}
     >
-      {PICK_LOOK === 1 && !none && (
-        <span
-          className={cn(
-            'absolute right-3 top-3 grid size-6 place-items-center rounded-full transition-colors',
-            on ? 'bg-[#1b2a52] text-white' : 'bg-[#f1f3f6] text-[#8f94a1] group-hover:text-[#1b2a52]',
-          )}
-          aria-hidden
-        >
-          {on ? <Check className="size-3.5" strokeWidth={2.5} /> : <MapPin className="size-3.5" />}
-        </span>
-      )}
-      <span className={cn('flex items-center gap-2', PICK_LOOK === 1 && 'pr-8')}>
-        {ring}
-        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
-        {c.sample && PICK_LOOK !== 1 && <span className="ml-auto shrink-0 text-[11px] leading-4 text-[#a3a8b5]">Sample</span>}
+      <span
+        className={cn(
+          'grid size-[18px] shrink-0 place-items-center rounded-full transition-colors',
+          none ? 'ring-[1.5px] ring-inset ring-[#e3e7ef]' : on ? 'bg-[#058071]' : 'ring-[1.5px] ring-inset ring-[#b6b9c3] group-hover:ring-[#8f94a1]',
+        )}
+        aria-hidden
+      >
+        {on && <span className="size-[7px] rounded-full bg-white" />}
       </span>
-      {none ? (
-        <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
-      ) : (
-        <span className="mt-0.5 truncate text-[21px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
-      )}
-      <span className="flex items-baseline justify-between gap-2 text-[14px] leading-5 text-[#5b5f6e]">
-        {c.support}
-        {c.sample && PICK_LOOK === 1 && <span className="shrink-0 text-[11px] leading-4 text-[#a3a8b5]">Sample</span>}
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
+        {none ? (
+          <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
+        ) : (
+          <span className="mt-0.5 truncate text-[21px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
+        )}
+        <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.support}</span>
       </span>
     </button>
   )
@@ -251,14 +230,7 @@ function Neighborhood() {
       <div className="flex flex-col gap-2">
         {/* one hint for all four, in place of a link on each */}
         <span className="text-[13px] leading-5 text-[#8f94a1]">Select an insight to see it on the map</span>
-        <div
-          className={cn(
-            'grid flex-1 grid-cols-1 @min-[520px]/sales:grid-cols-2 @min-[860px]/sales:grid-cols-1',
-            PICK_LOOK === 1 && 'gap-2.5',
-            PICK_LOOK === 2 && 'divide-y divide-[#eef0f5] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:divide-y-0 @min-[860px]/sales:divide-y',
-            PICK_LOOK === 3 && 'gap-1 rounded-2xl bg-[#f1f3f6] p-1.5',
-          )}
-        >
+        <div className="grid flex-1 grid-cols-1 divide-y divide-[#eef0f5] overflow-hidden rounded-2xl border border-[#e3e7ef] @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y">
           {cards.map((c) => (
             <InsightCard key={c.k} c={c} on={pick === c.k} pick={() => setPick((p) => (p === c.k ? null : c.k))} />
           ))}

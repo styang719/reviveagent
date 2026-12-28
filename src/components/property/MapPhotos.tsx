@@ -423,7 +423,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
       if (!el || !m) return
       el.classList.toggle('muted', !!muted?.[i])
       el.classList.toggle('hl', hl === i)
-      m.setZIndexOffset(open === i ? 900 : hl === i ? 800 : muted?.[i] ? -100 : 0)
+      m.setZIndexOffset(open === i ? 900 : hl === i ? 800 : comps[i]?.tone === 'match' ? 600 : muted?.[i] || comps[i]?.tone === 'dim' ? -100 : 0)
     })
   })
   const [prevFocus, setPrevFocus] = useState(focus)
