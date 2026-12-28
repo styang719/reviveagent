@@ -48,7 +48,7 @@ const ftText = (n: number) => `$${Math.round(n).toLocaleString('en-US')}/ft²`
 
 /* Every nearby sale appears once on the map, however many insights it fits (a Great home can also have an ADU).
  * With no insight chosen, the map shows them all in one neutral look around this home. Choosing an insight turns the
- * sales that support it teal, with a tag that fits it, and dims the rest; it never removes them or leaves the page.
+ * sales that support it teal, still tagged with their price, and dims the rest; it never removes them or leaves the page.
  * The insights only describe the neighborhood. Which sales feed an estimate is stricter and lives on each
  * opportunity's own page. */
 
@@ -60,7 +60,6 @@ const MINE: MapComp['condition'] = 'Fair' // this home's condition, as the overv
 const PREFERRED: MapComp['condition'][] = ['Great', 'Excellent']
 const FEATURE_WORD: Record<Feature, string> = { adu: 'ADU', split: 'Lot split' }
 const HOME_FT = area(HOME_FACTS.sqft)
-const priceOf = (s: MapComp) => parseFloat(s.price.replace(/[$M]/g, '')) * 1e6
 
 // one list, each address once: the report's comps and larger homes, the mid-size sales, and the ADU and lot split examples
 const SALES: Sale[] = (() => {
@@ -108,14 +107,12 @@ type Card = {
   compare?: string
   sample?: boolean
   match: (s: Sale) => boolean
-  tag: (s: Sale) => string
   why: (s: Sale) => string // the sale card's line on why it is highlighted
   shown: string // the map's label while this insight is chosen
 }
 
 function insights(): Card[] {
   const ft = (n: number) => `${fmt(n)} ft²`
-  const perFt = (s: Sale) => `${usd(Math.round(priceOf(s) / s.ft))}/ft²`
   const pref = (s: Sale) => similar(s) && PREFERRED.includes(s.condition)
   const inBand = (s: Sale) => !!FASTEST && !s.land && s.ft >= FASTEST.lo && s.ft < FASTEST.hi
   const count = (f: (s: Sale) => boolean) => SALES.filter(f).length
@@ -128,7 +125,6 @@ function insights(): Card[] {
       support: ftText(GREAT_FT),
       compare: `Yours: ${MINE} · ${ftText(FAIR_FT)}`,
       match: pref,
-      tag: perFt,
       why: (s) => `${s.condition} condition, similar size to yours`,
       shown: `Great or better, similar size (${count(pref)})`,
     },
@@ -140,7 +136,6 @@ function insights(): Card[] {
       compare: `Yours: ${ft(HOME_FT)}`,
       sample: true,
       match: inBand,
-      tag: (s) => ft(s.ft),
       why: () => 'In the fastest-selling size range',
       shown: FASTEST ? `${fmt(FASTEST.lo)}–${fmt(FASTEST.hi)} ft² homes (${count(inBand)})` : '',
     },
@@ -151,7 +146,6 @@ function insights(): Card[] {
       support: RECORDS.adus === null ? 'No reliable ADU records for this area yet' : 'Documented ADUs nearby',
       sample: true,
       match: has('adu'),
-      tag: () => 'ADU',
       why: () => 'Documented ADU',
       shown: `Homes with a documented ADU (${count(has('adu'))} of ${RECORDS.adus ?? 0} shown)`,
     },
@@ -162,7 +156,6 @@ function insights(): Card[] {
       support: RECORDS.splits === null ? 'No reliable subdivision records yet' : `Over the past ${AREA.splitYears} years`,
       sample: true,
       match: has('split'),
-      tag: () => 'Lot split',
       why: () => 'Recorded lot split',
       shown: `Recorded lot splits (${count(has('split'))} of ${RECORDS.splits ?? 0} shown)`,
     },
@@ -176,7 +169,6 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
     ...s,
     kind: undefined,
     tone: !card ? 'near' : on ? 'match' : 'dim',
-    tag: card && on ? card.tag(s) : undefined,
     facts: { features: s.features.map((f) => FEATURE_WORD[f]), land: s.land, sample: s.sample, ppsf: !s.land && !s.features.includes('adu'), dom: s.dom, match: card && on ? card.why(s) : undefined },
   }
 }
