@@ -10,7 +10,7 @@ import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type 
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
-import { AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS } from '@/data/neighborhood'
+import { AREA, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -95,6 +95,18 @@ const FASTEST = (() => {
   }
   const ok = [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, hi: lo + 500, days: median(d) }))
   return ok.length ? ok.reduce((a, b) => (b.days < a.days ? b : a)) : null
+})()
+
+/** The market in four figures, for the first finding: medians over every sale within the area. */
+const price = (s: Sale) => parseFloat(s.price.replace(/[$,M]/g, '')) * (s.price.includes('M') ? 1e6 : 1)
+const MARKET = (() => {
+  const homes = SALES.filter((s) => !s.land)
+  return [
+    { v: `${Math.round(median(SALES.flatMap((s) => (s.dom === undefined ? [] : [s.dom]))))} days`, l: 'Median time to sell' },
+    { v: `$${(median(SALES.map(price)) / 1e6).toFixed(2)}M`, l: 'Median sale price' },
+    { v: `${Math.round(SALE_TO_LIST * 100)}%`, l: 'Sale-to-list ratio' },
+    { v: `$${fmt(Math.round(median(homes.map((s) => price(s) / s.ft))))}/ft²`, l: 'Median price per ft²' },
+  ]
 })()
 
 type Card = {
@@ -370,6 +382,16 @@ function Neighborhood() {
               </span>
               <p key={now.label} className="rv-fade text-[32px] font-medium leading-[40px] tracking-[-0.02em] text-[#1b2a52]">{headline(now)}</p>
               <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>
+              {now.k === null && (
+                <dl className="rv-fade mt-1 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-[#dfe3ea] pt-6">
+                  {MARKET.map((m) => (
+                    <div key={m.l} className="flex flex-col gap-1">
+                      <dd className="text-[22px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>
+                      <dt className="text-[13.5px] leading-5 text-[#5b5f6e]">{m.l}</dt>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
             <div className="flex items-center justify-between gap-4">
               <div className="flex gap-1.5">
