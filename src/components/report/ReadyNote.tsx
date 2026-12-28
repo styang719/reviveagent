@@ -4,7 +4,7 @@ import hero from '@/assets/report/hero.jpg'
 
 /** Which closing layout to build, picked at build time: 0 two columns, 1 a header with the points in a row under it,
  *  2 the home's photo holding the message, 3 the message beside a grid of tiles. */
-const LOOK = Number(import.meta.env.VITE_CLOSE_LOOK ?? 0)
+const LOOK = Number(import.meta.env.VITE_CLOSE_LOOK ?? 3)
 
 // what one team takes care of, in a line each
 const POINTS = [
@@ -179,9 +179,13 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           </div>
           {cta()}
         </div>
-        <ul className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-2">
+        {/* no tiles: the points sit in a 2x2 grid split by hairlines (the grid's 1px gaps show the line colour behind) */}
+        <ul className="grid grid-cols-1 gap-px self-center overflow-hidden bg-white/10 @min-[640px]:grid-cols-2">
           {copy.steps.map((p, i) => (
-            <li key={p.title} className="flex flex-col gap-3 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-inset ring-white/10">
+            <li
+              key={p.title}
+              className="flex flex-col gap-3 bg-[#1b2a52] py-6 @min-[640px]:[&:nth-child(even)]:pl-8 @min-[640px]:[&:nth-child(odd)]:pr-8 @min-[640px]:[&:nth-child(-n+2)]:pt-0 @min-[640px]:[&:nth-last-child(-n+2)]:pb-0"
+            >
               {marker(i, true)}
               <span className="text-[16px] font-semibold leading-6">{p.title}</span>
               <span className="text-[14px] leading-[22px] text-white/70">{p.text}</span>

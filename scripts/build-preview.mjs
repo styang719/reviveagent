@@ -1,19 +1,27 @@
 // Builds a single self-contained HTML file (JS + CSS inlined, hash routing) for hosted previews.
 import { build } from 'vite'
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs'
+
+// PREVIEW_IMG_DIR (e.g. img) ships the photos as files in that folder beside the page instead of packing them into it:
+// a page with every photo inlined grows past 16 MB and can fail to load in the hosted viewer
+const imgDir = process.env.PREVIEW_IMG_DIR
+const isImg = (f) => /\.(jpe?g|png|webp|gif|avif)$/i.test(f)
 
 process.env.VITE_ROUTER = 'hash'
 await build({
   logLevel: 'warn',
+  // the script is inlined into the page, so a photo's address is written relative to the page itself
+  ...(imgDir ? { experimental: { renderBuiltUrl: (f) => `./${f}` } } : {}),
   build: {
     outDir: 'preview-dist',
     emptyOutDir: true,
-    assetsInlineLimit: 100_000_000,
+    ...(imgDir ? { assetsDir: imgDir } : {}),
+    assetsInlineLimit: imgDir ? (f) => !isImg(f) : 100_000_000,
     cssCodeSplit: false,
     rolldownOptions: { output: { codeSplitting: false } },
   },
 })
-const dir = 'preview-dist/assets'
+const dir = `preview-dist/${imgDir || 'assets'}`
 const files = readdirSync(dir)
 const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n')
 const css = files.filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n')
@@ -35,6 +43,11 @@ ${start ? `<script>{const h=location.hash,s=${JSON.stringify(start)},m=h.match(/
 <script type="module">${safeJs}</script>
 `
 mkdirSync('preview', { recursive: true })
+if (imgDir) {
+  rmSync(`preview/${imgDir}`, { recursive: true, force: true })
+  mkdirSync(`preview/${imgDir}`, { recursive: true })
+  for (const f of files.filter(isImg)) copyFileSync(`${dir}/${f}`, `preview/${imgDir}/${f}`)
+}
 writeFileSync(`preview/${out}`, html)
 console.log(`preview/${out}`, (html.length / 1024).toFixed(0) + ' KB')
 
