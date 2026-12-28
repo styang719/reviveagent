@@ -96,16 +96,6 @@ const FASTEST = (() => {
   const ok = [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, hi: lo + 500, days: median(d) }))
   return ok.length ? ok.reduce((a, b) => (b.days < a.days ? b : a)) : null
 })()
-/** Every size band with enough sales, smallest first, for the size row's mini chart. */
-const BANDS = (() => {
-  const bands = new Map<number, number[]>()
-  for (const s of SALES) {
-    if (s.land || s.dom === undefined) continue
-    const lo = Math.floor(s.ft / 500) * 500
-    bands.set(lo, [...(bands.get(lo) ?? []), s.dom])
-  }
-  return [...bands].filter(([, d]) => d.length >= MIN_GROUP).map(([lo, d]) => ({ lo, days: median(d) })).sort((a, b) => a.lo - b.lo)
-})()
 
 type Card = {
   k: Insight
@@ -177,99 +167,68 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
-/** How the insight list looks, picked at build time while we compare. Each reads as something to press:
- *  1 separate tiles like the "Your opportunities" tiles, a round chevron button in the corner, lifting on hover; the
- *    chosen tile gets a teal border and its button turns into a teal check;
- *  2 a settings-style list in one card: icon tile, figure, chevron on the right, the row tinting on hover; the chosen
- *    row's icon and chevron turn teal;
- *  3 separate tiles with a small chart on the right (as on the overview cards), lifting on hover; the chosen tile gets
- *    a teal border and its chart turns teal. */
+/** How the insight tiles look, picked at build time while we compare. All are separate raised tiles, led by an icon,
+ *  with a chevron centred on the right that turns into a teal check when the tile is chosen (teal border too):
+ *  1 white tiles, icon on a soft grey square;
+ *  2 the same tiles resting on a soft grey tray, so they read as layered;
+ *  3 white tiles, icon on a solid navy circle (teal when chosen). */
 const PICK_LOOK = Number(import.meta.env.VITE_PICK_LOOK ?? 1)
 
 const INSIGHT_ICON: Record<Insight, LucideIcon> = { condition: Sparkles, size: Ruler, adu: HousePlus, split: LandPlot }
 
-/** A small chart for a row: the condition grades' $/ft², days on market by size band, or the share of nearby sales. */
-function MiniChart({ c, on }: { c: Card; on: boolean }) {
-  const hi = on ? 'bg-[#058071]' : 'bg-[#1b2a52]'
-  if (c.k === 'condition' || c.k === 'size') {
-    const bars =
-      c.k === 'condition'
-        ? BY_CONDITION.map((b, i) => ({ v: b.ft, mark: i === 3 }))
-        : BANDS.map((b) => ({ v: 1 / b.days, mark: b.lo === FASTEST?.lo }))
-    const min = Math.min(...bars.map((b) => b.v)) * 0.8
-    const max = Math.max(...bars.map((b) => b.v))
-    return (
-      <span className="flex h-10 shrink-0 items-end gap-1" aria-hidden>
-        {bars.map((b, i) => (
-          <span key={i} className={cn('w-[6px] rounded-full transition-colors', b.mark ? hi : 'bg-[#dfe3ea]')} style={{ height: `${Math.round(22 + ((b.v - min) / (max - min)) * 78)}%` }} />
-        ))}
-      </span>
-    )
-  }
-  const share = SALES.filter(c.match).length / SALES.length
-  const r = 13
-  const len = 2 * Math.PI * r
-  return (
-    <svg viewBox="0 0 32 32" className="size-10 shrink-0 -rotate-90" aria-hidden>
-      <circle cx="16" cy="16" r={r} fill="none" stroke="#e8ebf0" strokeWidth="3.5" />
-      <circle cx="16" cy="16" r={r} fill="none" stroke={on ? '#058071' : '#1b2a52'} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${share * len} ${len}`} className="transition-[stroke]" />
-    </svg>
-  )
-}
-
-/** One insight. The whole row is the button; choosing it again clears it. */
+/** One insight tile. The whole tile is the button; choosing it again clears it. */
 function InsightCard({ c, on, pick }: { c: Card; on: boolean; pick: () => void }) {
   const none = c.metric === null
   const Icon = INSIGHT_ICON[c.k]
-  const tile = PICK_LOOK !== 2
   return (
     <button
       aria-pressed={on}
       disabled={none}
       onClick={pick}
       className={cn(
-        'group relative flex min-w-0 cursor-pointer items-center gap-4 text-left transition-[background-color,border-color,box-shadow,transform] disabled:cursor-default',
-        tile && [
-          'rounded-2xl border px-4 py-3',
-          on
-            ? 'border-[#058071] bg-[#f4f9f8] shadow-[0_0_0_1px_#058071]'
-            : 'border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:-translate-y-px hover:border-[#c9cfda] hover:shadow-[0_6px_16px_rgba(16,24,40,0.08)]',
-        ],
-        !tile && ['px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl', on ? 'bg-[#f4f9f8]' : 'hover:bg-[#f7f8fa]'],
+        'group relative flex min-w-0 cursor-pointer items-center gap-3.5 rounded-2xl border py-3 pl-3.5 pr-3 text-left transition-[background-color,border-color,box-shadow,transform] disabled:cursor-default',
+        on
+          ? 'border-[#058071] bg-white shadow-[0_0_0_1px_#058071,0_6px_16px_rgba(5,128,113,0.10)]'
+          : cn(
+              'bg-white hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(16,24,40,0.08)]',
+              PICK_LOOK === 2 ? 'border-transparent shadow-[0_1px_3px_rgba(16,24,40,0.06)]' : 'border-[#e3e7ef] shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-[#d3d8e2]',
+            ),
       )}
     >
-      {PICK_LOOK === 2 && (
-        <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors', none ? 'bg-[#f5f6f8] text-[#b6b9c3]' : on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52] group-hover:bg-[#e6e9ef]')} aria-hidden>
-          <Icon className="size-[18px]" strokeWidth={1.75} />
-        </span>
-      )}
+      <span
+        className={cn(
+          'grid size-11 shrink-0 place-items-center transition-colors',
+          PICK_LOOK === 3 ? 'rounded-full' : 'rounded-xl',
+          none
+            ? 'bg-[#f5f6f8] text-[#b6b9c3]'
+            : PICK_LOOK === 3
+              ? on ? 'bg-[#058071] text-white' : 'bg-[#1b2a52] text-white'
+              : on ? 'bg-[#e6f3f1] text-[#058071]' : 'bg-[#f1f3f6] text-[#1b2a52]',
+        )}
+        aria-hidden
+      >
+        <Icon className="size-5" strokeWidth={1.75} />
+      </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1.5 text-[13px] leading-5 text-[#5b5f6e]">
           <span className="truncate">{c.label}</span>
           {c.k === 'condition' && <ConditionTip />}
         </span>
         {none ? (
-          <span className="mt-0.5 text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
+          <span className="text-[17px] font-medium leading-7 text-[#8f94a1]">Not available</span>
         ) : (
-          <span className="mt-0.5 truncate text-[21px] font-medium leading-8 text-[#1b2a52]">{c.metric}</span>
+          <span className="truncate text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{c.metric}</span>
         )}
-        <span className="text-[14px] leading-5 text-[#5b5f6e]">{c.support}</span>
+        <span className="text-[13.5px] leading-5 text-[#5b5f6e]">{c.support}</span>
       </span>
-      {PICK_LOOK === 1 && !none && (
-        <span
-          className={cn(
-            'grid size-8 shrink-0 place-items-center self-start rounded-full transition-colors',
-            on ? 'bg-[#058071] text-white' : 'bg-[#f1f3f6] text-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white',
-          )}
-          aria-hidden
-        >
-          {on ? <Check className="size-4" strokeWidth={2.5} /> : <ChevronRight className="size-4" strokeWidth={2.25} />}
-        </span>
-      )}
-      {PICK_LOOK === 2 && !none && (
-        <ChevronRight className={cn('size-5 shrink-0 transition-[color,transform]', on ? 'text-[#058071]' : 'text-[#b6b9c3] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]')} aria-hidden />
-      )}
-      {PICK_LOOK === 3 && !none && <MiniChart c={c} on={on} />}
+      {!none &&
+        (on ? (
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#058071] text-white" aria-hidden>
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
+        ) : (
+          <ChevronRight className="size-5 shrink-0 text-[#b6b9c3] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" aria-hidden />
+        ))}
     </button>
   )
 }
@@ -337,7 +296,8 @@ function Neighborhood() {
         <div
           className={cn(
             'grid flex-1 grid-cols-1 divide-y @min-[520px]/sales:grid-cols-2 @min-[520px]/sales:divide-y-0 @min-[860px]/sales:auto-rows-fr @min-[860px]/sales:grid-cols-1 @min-[860px]/sales:divide-y',
-            PICK_LOOK === 2 ? 'divide-[#eef0f5] rounded-2xl border border-[#e3e7ef] bg-white' : 'gap-2.5 divide-y-0 @min-[860px]/sales:divide-y-0',
+            'gap-2.5 divide-y-0 @min-[860px]/sales:divide-y-0',
+            PICK_LOOK === 2 && 'rounded-[22px] bg-[#f2f4f7] p-2',
           )}
         >
           {cards.map((c) => (
