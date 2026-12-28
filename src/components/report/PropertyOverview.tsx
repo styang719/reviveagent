@@ -267,6 +267,140 @@ function Neighborhood() {
     </div>
   )
 
+  const step = (d: number) => {
+    const i = tabs.findIndex((t) => t.k === pick)
+    setPick(tabs[(i + d + tabs.length) % tabs.length].k)
+  }
+  const headline = (t: (typeof tabs)[number]) =>
+    t.k === null ? `${t.metric} sold nearby`
+    : t.k === 'condition' ? `${t.metric} sells best`
+    : t.k === 'size' ? `${t.metric} homes sell fastest`
+    : t.k === 'adu' ? `${t.metric} nearby have an ADU`
+    : `${t.metric.replace('splits', 'lots')} nearby were split`
+
+  // 5: a navy frame. The figures run across the top as large numbers between hairlines; the chosen one lights up
+  // with a teal rule, the map sits inside the frame beneath them
+  if (NB_LOOK === 5)
+    return (
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div className="flex flex-col gap-3 rounded-[28px] bg-[#1b2a52] p-3">
+          <div className="grid grid-cols-2 @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.05fr)]">
+            {tabs.map((t, i) => {
+              const on = pick === t.k
+              return (
+                <button
+                  key={t.label}
+                  aria-pressed={on}
+                  onClick={() => setPick(t.k)}
+                  className={cn('group relative flex min-w-0 flex-col px-5 pb-5 pt-6 text-left', i > 0 && '@min-[860px]/sales:border-l @min-[860px]/sales:border-white/10', t.k === 'condition' && 'z-20')}
+                >
+                  <span className={cn('absolute left-5 right-5 top-0 h-[3px] rounded-b-full transition-colors', on ? 'bg-[#3fb8a6]' : 'bg-transparent group-hover:bg-white/20')} aria-hidden />
+                  <span className={cn('flex items-center gap-1.5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.06em] transition-colors [&_[role=img]]:text-white/50 [&_[role=img]:hover]:text-white', on ? 'text-[#7fd3c6]' : 'text-white/50 group-hover:text-white/75')}>
+                    <span>{t.label}</span>
+                    {t.k === 'condition' && <ConditionTip />}
+                  </span>
+                  <span className={cn('mt-2 truncate text-[22px] font-medium leading-8 tracking-[-0.02em] transition-colors', on ? 'text-white' : 'text-white/70 group-hover:text-white')}>{t.metric}</span>
+                  <span className={cn('mt-0.5 text-[13.5px] leading-5 transition-colors', on ? 'text-white/70' : 'text-white/45')}>{t.support}</span>
+                </button>
+              )
+            })}
+          </div>
+          {map('rounded-[20px] border-0')}
+        </div>
+        {note}
+      </div>
+    )
+
+  // 6: the map is the section. A frosted bar docked along its foot holds the figures; the chosen one carries a teal rule
+  if (NB_LOOK === 6)
+    return (
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div className="relative">
+          <CompsMap
+            home={HOME}
+            comps={comps}
+            lots
+            outline={card?.k === 'split' ? SALES.map((s) => s.features.includes('split')) : undefined}
+            onOpen={() => navigate('/report/comps')}
+            openLabel="Explore comparable homes"
+            legend={null}
+            className="isolate h-[420px] rounded-[24px] border-[#e3e7ef] @min-[860px]/sales:h-[600px]"
+          />
+          <div className="relative z-10 mt-3 grid grid-cols-2 overflow-visible rounded-[20px] border border-white/60 bg-white/85 p-1.5 shadow-[0_12px_40px_rgba(16,24,40,0.16)] backdrop-blur-md @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:absolute @min-[860px]/sales:inset-x-4 @min-[860px]/sales:bottom-4 @min-[860px]/sales:right-[68px] @min-[860px]/sales:mt-0 @min-[860px]/sales:grid-cols-5">
+            {tabs.map((t) => {
+              const on = pick === t.k
+              return (
+                <button
+                  key={t.label}
+                  aria-pressed={on}
+                  onClick={() => setPick(t.k)}
+                  className={cn('group relative flex min-w-0 flex-col rounded-[14px] px-4 py-3 text-left transition-colors', t.k === 'condition' && 'z-20', on ? 'bg-white shadow-[0_1px_3px_rgba(16,24,40,0.08)]' : 'hover:bg-white/70')}
+                >
+                  <span className={cn('flex items-center gap-1.5 text-[11px] font-medium uppercase leading-5 tracking-[0.06em]', on ? 'text-[#058071]' : 'text-[#5b5f6e]')}>
+                    {on && <span className="size-1.5 rounded-full bg-[#058071]" aria-hidden />}
+                    <span className="truncate">{t.short}</span>
+                    {t.k === 'condition' && <ConditionTip />}
+                  </span>
+                  <span className="truncate text-[19px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{t.metric}</span>
+                  <span className="truncate text-[12.5px] leading-[18px] text-[#5b5f6e]">{t.support}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        {note}
+      </div>
+    )
+
+  // 7: one finding at a time, told large beside the map, stepped through like a story
+  if (NB_LOOK === 7) {
+    const i = Math.max(0, tabs.findIndex((t) => t.k === pick))
+    return (
+      <div className="@container/sales flex flex-col gap-4">
+        {head}
+        <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+          <div className="flex flex-col justify-between gap-10 rounded-[24px] bg-[#f4f6f9] p-8">
+            <div className="flex flex-col gap-5">
+              <span className="relative z-20 flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
+                <span className="tabular-nums text-[#1b2a52]">{String(i + 1).padStart(2, '0')}</span>
+                <span className="h-px w-6 bg-[#c9d0dc]" aria-hidden />
+                {now.label}
+                {now.k === 'condition' && <ConditionTip />}
+              </span>
+              <p key={now.label} className="rv-fade text-[32px] font-medium leading-[40px] tracking-[-0.02em] text-[#1b2a52]">{headline(now)}</p>
+              <p className="text-[16px] leading-6 text-[#5b5f6e]">{now.support}</p>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex gap-1.5">
+                {tabs.map((t) => (
+                  <button
+                    key={t.label}
+                    aria-label={t.label}
+                    aria-pressed={pick === t.k}
+                    onClick={() => setPick(t.k)}
+                    className={cn('h-1.5 rounded-full transition-all', pick === t.k ? 'w-8 bg-[#1b2a52]' : 'w-3 bg-[#c9d0dc] hover:bg-[#8f94a1]')}
+                  />
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => step(-1)} aria-label="Previous" className="grid size-11 place-items-center rounded-full border border-[#d5dae4] bg-white text-[#1b2a52] transition-colors hover:border-[#1b2a52]">
+                  <ArrowRight className="size-4 rotate-180" />
+                </button>
+                <button onClick={() => step(1)} aria-label="Next" className="grid size-11 place-items-center rounded-full bg-[#1b2a52] text-white transition-colors hover:bg-[#24386b]">
+                  <ArrowRight className="size-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+          {map('rounded-[24px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[500px]')}
+        </div>
+        {note}
+      </div>
+    )
+  }
+
   // 4: underlined tabs with the label, the figure and one line under it (the one kept)
   if (NB_LOOK === 4)
     return (
