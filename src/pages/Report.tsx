@@ -1704,7 +1704,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               // the closing block keeps the overview's own section rhythm, not the page's wider gap
               <div className="flex flex-col gap-14 lg:[@media(max-height:859px)]:gap-10">
                 <PropertyOverview open={setPage} onPlan={openPlan} />
-                <section className="@container pb-24"><ReadyNote overview /></section>
+                <section className="@container pb-24 lg:pb-1"><ReadyNote overview /></section>
               </div>
             ) : detail ? (
               <>
@@ -1712,7 +1712,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                   <ArrowLeft className="size-4" /> Back to your report
                 </button>
                 <section className="@container -mt-8 lg:-mt-16">{detail === 'renovation' ? <ConditionAnalysis /> : <LandPotential />}</section>
-                <section className="@container pb-24"><ReadyNote /></section>
+                <section className="@container pb-24 lg:pb-1"><ReadyNote /></section>
               </>
             ) : (
               <>
