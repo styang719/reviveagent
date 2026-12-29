@@ -219,9 +219,9 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
           onClick={() => setCall(true)}
           className={cn('group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5', INVITE >= 10 && 'lg:[@media(max-height:959px)]:h-9 lg:[@media(max-height:959px)]:px-3.5')}
         >
+          <House className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
           <span className={cn('lg:[@media(max-height:859px)]:hidden', INVITE >= 10 && 'lg:[@media(max-height:959px)]:hidden')}>Discuss your home</span>
           <span className={cn('hidden lg:[@media(max-height:859px)]:inline', INVITE >= 10 && 'lg:[@media(max-height:959px)]:inline')}>Discuss</span>
-          <ChevronRight className="size-4 text-[#8f94a1] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white" strokeWidth={2} aria-hidden />
         </button>
         {INVITE === 9 && openPlan && (
           <button onClick={openPlan} className="group -mt-1.5 flex items-center justify-center gap-1 text-[13.5px] leading-5 text-[#5b5f6e] transition-colors hover:text-[#1b2a52] lg:[@media(max-height:859px)]:hidden">
