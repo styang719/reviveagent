@@ -1263,11 +1263,11 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
     <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
-        {/* lot-based options are marked eligible */}
-        {k !== 'improve' && <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
-          <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
-          Eligible
-        </span>}
+        {/* lot-based options are marked eligible; the renovation card says there is room to improve */}
+        <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
+          {k === 'improve' ? <TrendingUp className="size-3.5 text-[var(--green)]" strokeWidth={2.5} /> : <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />}
+          {k === 'improve' ? 'Room to improve' : 'Eligible'}
+        </span>
       </button>
       <div className={cn('flex min-w-0 flex-1 flex-col', wide ? 'justify-center px-5 py-3' : four ? 'px-2 pb-1 pt-3.5' : 'px-3 pb-2 pt-5')}>
         {/* title and line kept together, the facts 16px below whatever height they take */}
