@@ -1268,7 +1268,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
               Find your strategy
               <ChevronRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
-            <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Explore plans tailored to your goals.</span>
+            <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Combine opportunities to fit your goals.</span>
           </>
         )}
       </span>
