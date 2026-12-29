@@ -1869,29 +1869,42 @@ const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand'
 const OPP_SCORE = 82
 /** The look of the four opportunity cards, picked at build time while we compare: 1 editorial, no frame, the photo
  *  carries the edge; 2 the photo fills the card with the words over a dark fade; 3 a soft grey panel with an inset
- *  photo and a round arrow. */
-const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 1)
+ *  photo and a round arrow; at the size of 2, with the words on white: 4 photo on top and the words below; 5 the photo
+ *  fills the card under a white panel at the bottom; 6 the words on top and the photo below them. */
+const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 4)
 
+/** The score as a ring: a pale track and the teal share of it, the number in the middle. */
+function OppRing({ value, size = 128 }: { value: number; size?: number }) {
+  const w = 10
+  const r = (size - w) / 2
+  const c = 2 * Math.PI * r
+  return (
+    <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3e8e3" strokeWidth={w} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#058071" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${(c * value) / 100} ${c}`} />
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-[36px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[#1b2a52]">{value}</span>
+        <span className="mt-1 text-[13px] leading-4 text-[#5b5f6e]">out of 100</span>
+      </span>
+    </span>
+  )
+}
+
+/** The first card: the score, and the section's own title, so the section needs no heading above the cards. */
 function ScoreCard() {
   return (
-    <div className="relative isolate flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-[#1b2a52] p-7 text-white">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 [mask-position:right_top] [mask-repeat:no-repeat] [mask-size:880px_754px]"
-        style={{ backgroundImage: 'radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
-      />
-      <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-white/60">Opportunity score</span>
-      <span className="mt-5 flex items-baseline gap-1.5">
-        <span className="text-[72px] font-medium leading-none tracking-[-0.03em] tabular-nums">{OPP_SCORE}</span>
-        <span className="text-[18px] text-white/55">/100</span>
-      </span>
-      <span className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-        <span className="block h-full rounded-full bg-[linear-gradient(90deg,#7fd8c9_0%,#ffffff_100%)]" style={{ width: `${OPP_SCORE}%` }} />
-      </span>
-      <span className="mt-3 text-[15px] font-medium text-white">High potential</span>
-      <p className="mt-auto pt-8 text-[15px] leading-6 text-white/75">
-        Your home’s condition, lot and {SALES.length} nearby sales point to {OPP_NAV.length} ways to add value.
-      </p>
+    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-[#eef6f4] p-7">
+      <div className="flex items-center gap-5">
+        <OppRing value={OPP_SCORE} />
+        <span className="flex flex-col gap-1">
+          <span className="whitespace-nowrap text-[15px] leading-5 text-[#5b5f6e]">Opportunity score</span>
+          <span className="text-[18px] font-medium leading-6 text-[#058071]">High potential</span>
+        </span>
+      </div>
+      <h2 className="mt-auto pt-8 text-[24px] font-medium leading-8 tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
+      <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
     </div>
   )
 }
@@ -1925,6 +1938,70 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
   const art = CARDS[k].art
   const sub = META[k].sub
   const facts = PAIR[k]
+  const facts_row = (
+    <span className="flex gap-5">
+      {facts.map(([v, l]) => (
+        <span key={l} className="flex min-w-0 flex-col">
+          <span className="whitespace-nowrap text-[16px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
+          <span className="text-[12.5px] leading-4 text-[#8f94a1]">{l}</span>
+        </span>
+      ))}
+    </span>
+  )
+  const arrow = (
+    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white">
+      <ArrowRight className="size-4" />
+    </span>
+  )
+  if (OPP_CARD === 4)
+    return (
+      <button onClick={open} className="group flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-white text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+        <span className="relative min-h-[180px] w-full flex-1 overflow-hidden">
+          <span className="absolute inset-0">{art}</span>
+          {k !== 'improve' && <Eligible />}
+        </span>
+        <span className="flex flex-col px-6 pb-5 pt-5">
+          <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+          <span className="mt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+          <span className="mt-4 flex items-end justify-between gap-4">
+            {facts_row}
+            {arrow}
+          </span>
+        </span>
+      </button>
+    )
+  if (OPP_CARD === 5)
+    return (
+      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+        <span className="absolute inset-0 -z-10">{art}</span>
+        {k !== 'improve' && <Eligible />}
+        <span className="flex flex-col rounded-[20px] bg-white px-5 pb-4 pt-4">
+          <span className="text-[19px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+          <span className="mt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+          <span className="mt-3 flex items-end justify-between gap-4 border-t border-[#eef0f4] pt-3">
+            {facts_row}
+            {arrow}
+          </span>
+        </span>
+      </button>
+    )
+  if (OPP_CARD === 6)
+    return (
+      <button onClick={open} className="group flex h-full min-h-[380px] flex-col rounded-[28px] bg-white p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+        <span className="flex flex-col px-4 pb-4 pt-4">
+          <span className="flex items-start justify-between gap-3">
+            <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+            {arrow}
+          </span>
+          <span className="mt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+          <span className="mt-4">{facts_row}</span>
+        </span>
+        <span className="relative min-h-[150px] w-full flex-1 overflow-hidden rounded-[20px]">
+          <span className="absolute inset-0">{art}</span>
+          {k !== 'improve' && <Eligible />}
+        </span>
+      </button>
+    )
   if (OPP_CARD === 2)
     return (
       <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
@@ -2028,7 +2105,7 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
           <OppShow open={open} />
         ) : (
           <>
-            <div className="flex flex-col gap-0.5">
+            <div className={cn('flex flex-col gap-0.5', OPP_ROW === 11 && 'hidden')}>
               <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
               <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
             </div>
