@@ -279,12 +279,13 @@ function ConditionTip({ mark = 1 }: { mark?: number }) {
 const NB_PAT = Number(import.meta.env.VITE_NB_PAT ?? 2)
 function NbPattern() {
   const fade = '[mask-image:radial-gradient(110%_75%_at_100%_0%,black_0%,transparent_75%)]'
-  // the dots gather at the panel's edges and clear away behind the words, so the field itself draws the frame
+  // fine grid lines, as in the closing block, gather at the panel's rounded edges and clear away behind the words, so
+  // the grid itself draws the frame
   if (NB_PAT === 2)
     return (
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(62,98,182,0.3)_1px,transparent_1.3px)] bg-[size:12px_12px] bg-[position:5px_5px] [mask-image:radial-gradient(75%_70%_at_50%_50%,transparent_55%,black_100%)]"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[size:40px_40px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(62,98,182,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.12)_1px,transparent_1px)] [mask-image:radial-gradient(75%_70%_at_50%_50%,transparent_45%,black_100%)]"
       />
     )
   return (
@@ -459,7 +460,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] bg-white p-8', NB_PAT !== 2 && 'border border-[#e3e7ef]'))}>
+          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 ? 'bg-[#f7f9fd]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
