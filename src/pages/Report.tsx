@@ -219,7 +219,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         >
           <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
           <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
-          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+          <ChevronRight className="size-4 text-[#8f94a1] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white" strokeWidth={2} aria-hidden />
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
@@ -1073,7 +1073,7 @@ function PlanOption({ onClick, flush, small }: { onClick: () => void; flush?: bo
 const OPP_LOOK = Number(import.meta.env.VITE_OPP_LOOK ?? 0)
 
 const Overline = ({ children, dark }: { children: React.ReactNode; dark?: boolean }) => (
-  <span className={cn('text-[11px] font-semibold uppercase leading-4 tracking-[0.1em]', dark ? 'text-[#7fe3d6]' : 'text-[#8f94a1]')}>{children}</span>
+  <span className={cn('text-[13px] font-medium leading-5', dark ? 'text-[#7fe3d6]' : 'text-[#8f94a1]')}>{children}</span>
 )
 
 /** 1. Quiet overview: no box around the section. It earns its weight from type and space instead: a small overline,
@@ -1114,7 +1114,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
             <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
             <span className="flex items-center gap-1.5 text-[15px] font-medium leading-6 text-[#3e62b6] group-hover:text-[#1b2a52]">
               <span className="truncate">{planName(plan.mix)}</span>
-              <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+              <ChevronRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
             <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
               <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
@@ -1124,7 +1124,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
           <>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium leading-6 text-[#3e62b6] transition-colors group-hover:text-[#1b2a52]">
               Find your strategy
-              <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+              <ChevronRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
             <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Explore plans tailored to your goals.</span>
           </>
@@ -1265,7 +1265,7 @@ const SHORT: Record<OvOpp, { t: string; v: string; sub: string }> = {
   improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'Potential added value' },
   expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live' },
   adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent' },
-  split: { t: 'Split your lot', v: '2 Lots', sub: 'Build another home' },
+  split: { t: 'Split your lot', v: '2 lots', sub: 'Build another home' },
 }
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
 
@@ -1288,12 +1288,12 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
         <ChevronRight
-          className="absolute top-4 right-2.5 size-4 text-[#1b2a52] lg:[@media(max-height:859px)]:top-3.5 transition-colors duration-200 group-hover:text-white"
+          className="absolute top-4 right-2.5 size-4 text-[#a3a8b4] lg:[@media(max-height:859px)]:top-3.5 transition-colors duration-200 group-hover:text-white/70"
           strokeWidth={2}
         />
       )}
       <span className="flex w-full min-w-0 flex-col">
-        <span className={cn('truncate pr-5 text-[11.5px] font-medium uppercase leading-5 tracking-[0.06em]', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
+        <span className={cn('truncate pr-5 text-[13px] font-medium leading-5', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
         <span className={cn('truncate text-[22px] font-medium leading-7 tracking-[-0.02em] tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
         {k !== 'overview' && (
           <span className={cn('text-[12px] leading-4 tracking-[-0.01em]', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
@@ -1339,7 +1339,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
               ) : (
                 // a plain back link: an arrow and the page it goes back to, no fill
                 <button onClick={() => go('overview')} className="group -ml-0.5 flex h-9 items-center gap-2.5 self-start text-[16px] font-medium text-[#1b2a52] lg:[@media(max-height:859px)]:h-8">
-                  <ChevronLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
+                  <ChevronLeft className="size-4 text-[#8f94a1] transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
                   Property overview
                 </button>
               )
