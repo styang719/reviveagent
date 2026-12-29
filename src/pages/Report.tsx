@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -212,7 +212,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <button onClick={() => setCall(true)} className="flex h-9 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
           Discuss
-          <ArrowUpRight className="size-3.5" strokeWidth={2} aria-hidden />
+          <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
@@ -1099,7 +1099,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group mt-1 flex items-start gap-3 rounded-2xl bg-[#f1f4fa] py-4 pl-[18px] pr-4 text-left transition-colors hover:bg-[#e9eef8] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:py-2.5"
+      className="group mt-1 flex items-start gap-3 rounded-2xl border border-[#d9e0ec] bg-white py-4 pl-[18px] pr-4 text-left transition-colors hover:border-[#b9c5db] hover:bg-[#f7f9fc] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:py-2.5"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         {plan && sc ? (
@@ -1275,7 +1275,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       {k === 'overview' && <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />}
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
-        <ArrowUpRight
+        <ArrowRight
           className="absolute top-4 right-2.5 size-4 text-[#1b2a52] lg:[@media(max-height:859px)]:top-3.5 transition-colors duration-200 group-hover:text-white"
           strokeWidth={2}
         />
