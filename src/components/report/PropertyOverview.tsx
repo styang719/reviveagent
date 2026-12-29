@@ -1659,14 +1659,14 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     )
   if (GOAL_BAND === 9)
     return (
-      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-white bg-[radial-gradient(70%_100%_at_50%_0%,#f1f4fb_0%,#f8fafd_45%,#ffffff_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
+      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-[#f6f8fb] bg-[radial-gradient(70%_100%_at_50%_0%,#eef2fa_0%,#f6f8fb_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
         {/* a square grid at the top centre, fading out in an ellipse before the edges and the buttons */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.14)_1px,transparent_1px)] [mask-image:radial-gradient(36%_48%_at_50%_24%,black_0%,transparent_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.11)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.11)_1px,transparent_1px)] [mask-image:radial-gradient(36%_48%_at_50%_24%,black_0%,transparent_100%)]" />
         <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
         <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
         <span className="mt-7 flex flex-wrap justify-center gap-3">
           {ROUTES.map((r) => (
-            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-shadow hover:ring-[#9fb0d6]">
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-[background-color,box-shadow] hover:bg-[#eef3fd] hover:ring-[#b9c8e8]">
               {r.label}
               <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
             </button>
