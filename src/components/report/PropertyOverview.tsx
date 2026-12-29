@@ -1874,20 +1874,23 @@ const OPP_SCORE = 82
  *  holding an inset photo with the name and an Explore pill over a short fade at its foot, the figures below. */
 const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 7)
 
-/** The score as a ring: a pale track and the teal share of it, the number in the middle. */
-function OppRing({ value, size = 128 }: { value: number; size?: number }) {
-  const w = 10
+/** The score as a thin ring: a pale track and the teal share of it, the number light and large in the middle. */
+function OppRing({ value, size = 200 }: { value: number; size?: number }) {
+  const w = 5
   const r = (size - w) / 2
   const c = 2 * Math.PI * r
   return (
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e3efec" strokeWidth={w} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#dcebe7" strokeWidth={w} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#058071" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${(c * value) / 100} ${c}`} />
       </svg>
-      <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[36px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[#1b2a52]">{value}</span>
-        <span className="mt-1 text-[13px] leading-4 text-[#5b5f6e]">out of 100</span>
+      <span className="absolute inset-0 flex items-center justify-center">
+        {/* the number sits dead centre; the /100 hangs off its top right */}
+        <span className="relative">
+          <span className="text-[60px] font-light leading-none tracking-[-0.03em] tabular-nums text-[#1b2a52]">{value}</span>
+          <span className="absolute left-full top-1 ml-1 text-[14px] leading-none text-[#8f94a1]">/100</span>
+        </span>
       </span>
     </span>
   )
@@ -1925,16 +1928,14 @@ function ScoreTip() {
  *  as a ring in the middle with what it means beneath. */
 function ScoreCard() {
   return (
-    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-white p-7 ring-1 ring-[#e9ecf2]">
-      <h2 className="text-[22px] font-medium leading-[30px] tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
-      <p className="mt-1.5 text-[14px] leading-[22px] text-[#8f94a1]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 pt-6">
-        <OppRing value={OPP_SCORE} size={140} />
-        <span className="flex flex-col items-center">
-          <span className="text-[17px] font-medium leading-6 text-[#058071]">High potential</span>
-          <span className="flex items-center gap-1.5 text-[14px] leading-5 text-[#5b5f6e]">
-            Opportunity score <ScoreTip />
-          </span>
+    <div className="flex h-full min-h-[380px] flex-col">
+      <h2 className="text-[26px] font-medium leading-9 tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
+      <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 pt-8">
+        <OppRing value={OPP_SCORE} />
+        <span className="flex items-center gap-1.5 text-[16px] leading-6 text-[#1b2a52]">
+          <span><span className="font-semibold">High</span> opportunity score</span>
+          <ScoreTip />
         </span>
       </div>
     </div>
