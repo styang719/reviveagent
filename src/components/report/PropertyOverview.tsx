@@ -290,7 +290,7 @@ function NbPattern() {
       return (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 [mask-position:right_top] [mask-repeat:no-repeat] [mask-size:880px_754px]"
+          className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] [mask-position:right_top] [mask-repeat:no-repeat] [mask-size:880px_754px]"
           style={{ backgroundImage: 'radial-gradient(100% 85% at 100% 0%, rgba(62,98,182,0.35) 0%, rgba(62,98,182,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
         />
       )
@@ -298,7 +298,7 @@ function NbPattern() {
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:-1px_-1px]',
+          'pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[size:32px_32px] bg-[position:-1px_-1px]',
           NB_GRID === 2
             ? '[background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_90%)]'
             : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]',
@@ -478,7 +478,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && NB_GRID !== 1 ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
+          <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && NB_GRID !== 1 ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
@@ -1591,8 +1591,10 @@ function PlanBand({ onClick }: { onClick: () => void }) {
  *  three white choices; 2 a white strip with the question on the left and three choices on the right; 3 three
  *  numbered route cards under a small heading, each with what that route could bring; lighter, no icon or figures:
  *  4 a slim pale blue panel with three white choices; 5 no panel, three soft pill choices under a quiet heading;
- *  6 a pale blue panel with one white bar split three ways. 0 keeps the plan band. */
-const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 4)
+ *  6 a pale blue panel with one white bar split three ways; more presence, still under the cards: 7 the slim panel with
+ *  the neighborhood panel's corner grid; 8 a photo of the home fading into the panel, the goals as a list beside it;
+ *  9 a centred panel with a soft glow and the goals in a row. 0 keeps the plan band. */
+const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 7)
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 /** Each route, what it is for, and what our pick for it could bring. */
 const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string }[] = (() => {
@@ -1607,6 +1609,68 @@ const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: str
 })()
 
 function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
+  const grid =
+    '[background-image:linear-gradient(to_right,rgba(62,98,182,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.16)_1px,transparent_1px)] bg-[size:28px_28px] bg-[position:-1px_-1px]'
+  if (GOAL_BAND === 7)
+    return (
+      <div className="relative isolate mt-2 overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] px-7 py-7 @min-[640px]:px-9">
+        <div aria-hidden className={cn('pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(45%_90%_at_100%_0%,black_0%,transparent_100%)]', grid)} />
+        <span className="flex flex-col gap-1">
+          <span className="text-[22px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
+          <span className="text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
+        </span>
+        <span className="mt-6 grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-14 items-center justify-between gap-3 rounded-2xl bg-white px-5 text-left text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#e3e8f3] transition-shadow hover:ring-[#b7c4e3]">
+              {r.label}
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--brand-primary-subtle)] transition-colors group-hover:bg-[#1b2a52] group-hover:text-white">
+                <ArrowRight className="size-3.5" />
+              </span>
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  if (GOAL_BAND === 8)
+    return (
+      <div className="mt-2 grid overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] @min-[760px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="relative hidden @min-[760px]:block">
+          <img src={HOME.photos[0].src} alt="" className="absolute inset-0 size-full object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgba(240,243,250,0)_45%,#f0f3fa_100%)]" />
+        </div>
+        <div className="flex flex-col gap-5 px-7 py-7 @min-[760px]:pl-4 @min-[760px]:pr-9">
+          <span className="flex flex-col gap-1">
+            <span className="text-[22px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
+            <span className="text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
+          </span>
+          <span className="flex flex-col divide-y divide-[#e6ebf5] overflow-hidden rounded-2xl bg-white">
+            {ROUTES.map((r) => (
+              <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-14 items-center justify-between gap-3 px-5 text-left text-[15.5px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f7f9fd]">
+                {r.label}
+                <ArrowRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+              </button>
+            ))}
+          </span>
+        </div>
+      </div>
+    )
+  if (GOAL_BAND === 9)
+    return (
+      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-white px-6 py-10 text-center ring-1 ring-[#e9ecf2]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_50%_0%,#e6ecfa_0%,rgba(230,236,250,0)_100%)]" />
+        <div aria-hidden className={cn('pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(50%_80%_at_50%_0%,black_0%,transparent_100%)]', grid)} />
+        <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
+        <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
+        <span className="mt-7 flex flex-wrap justify-center gap-3">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-shadow hover:ring-[#9fb0d6]">
+              {r.label}
+              <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+            </button>
+          ))}
+        </span>
+      </div>
+    )
   const quietHead = (
     <span className="flex flex-col gap-0.5">
       <span className="text-[18px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">What matters most to you?</span>
