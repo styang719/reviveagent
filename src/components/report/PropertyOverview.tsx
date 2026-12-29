@@ -282,7 +282,7 @@ const NB_GRID = Number(import.meta.env.VITE_NB_GRID ?? 1)
 function NbPattern() {
   const fade = '[mask-image:radial-gradient(110%_75%_at_100%_0%,black_0%,transparent_75%)]'
   // grid lines like the closing block's, in one of three treatments (NB_GRID): 1 a white panel with a faint edge and
-  // a small patch of grid in the top right corner only; 2 a pale blue panel with white grid lines over all of it,
+  // a small patch of grid in the top right corner and a smaller one in the bottom left; 2 a pale blue panel with white grid lines over all of it,
   // fading toward the bottom; 3 a pale blue panel with the closing block's own uneven grid, fading from the top right
   if (NB_PAT === 2) {
     if (NB_GRID === 3)
@@ -300,7 +300,7 @@ function NbPattern() {
           'pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:-1px_-1px]',
           NB_GRID === 2
             ? '[background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_90%)]'
-            : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%)]',
+            : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]',
         )}
       />
     )
