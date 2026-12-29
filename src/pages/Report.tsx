@@ -1130,6 +1130,44 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
         </span>
       </button>
     )
+  // 4–6 build on 2: text lines up with the tiles' text, and the button is quieter or squarer
+  if (INVITE === 4)
+    return (
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
+        </span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#eef2fa] text-[#1b2a52] transition-colors group-hover:bg-[#1b2a52] group-hover:text-white">
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        </span>
+      </button>
+    )
+  if (INVITE === 5)
+    return (
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3.5 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[13px] font-medium leading-5 text-[#7a7f8e]">{plan && sc ? 'Your plan' : 'Not sure where to start?'}</span>
+          <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
+        </span>
+        <span className="grid size-8 shrink-0 place-items-center self-center rounded-full bg-[#1b2a52] text-white">
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        </span>
+      </button>
+    )
+  if (INVITE === 6)
+    return (
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
+        </span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-[#1b2a52] text-white transition-colors group-hover:bg-[#24386b]">
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        </span>
+      </button>
+    )
   if (INVITE === 3)
     return (
       <button onClick={onClick} className="group relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-[#eef2fa] py-3.5 pl-4 pr-3.5 text-left transition-colors hover:bg-[#e6ecf8]">
