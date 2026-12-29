@@ -1589,8 +1589,10 @@ function PlanBand({ onClick }: { onClick: () => void }) {
 
 /** How the goal picker under the opportunities looks, picked at build time while we compare: 1 a pale blue panel with
  *  three white choices; 2 a white strip with the question on the left and three choices on the right; 3 three
- *  numbered route cards under a small heading, each with what that route could bring. 0 keeps the plan band. */
-const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 1)
+ *  numbered route cards under a small heading, each with what that route could bring; lighter, no icon or figures:
+ *  4 a slim pale blue panel with three white choices; 5 no panel, three soft pill choices under a quiet heading;
+ *  6 a pale blue panel with one white bar split three ways. 0 keeps the plan band. */
+const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 4)
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 /** Each route, what it is for, and what our pick for it could bring. */
 const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string }[] = (() => {
@@ -1605,6 +1607,54 @@ const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: str
 })()
 
 function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
+  const quietHead = (
+    <span className="flex flex-col gap-0.5">
+      <span className="text-[18px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">What matters most to you?</span>
+      <span className="text-[14.5px] leading-[22px] text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
+    </span>
+  )
+  if (GOAL_BAND === 4)
+    return (
+      <div className="mt-2 flex flex-col gap-4 rounded-[20px] bg-[var(--brand-primary-subtle)] px-6 py-5">
+        {quietHead}
+        <span className="grid grid-cols-1 gap-2.5 @min-[640px]:grid-cols-3">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center justify-between gap-3 rounded-xl bg-white px-4 text-left text-[15px] font-medium text-[#1b2a52] ring-1 ring-transparent transition-shadow hover:ring-[#c2ceea]">
+              {r.label}
+              <ArrowRight className="size-4 shrink-0 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  if (GOAL_BAND === 5)
+    return (
+      <div className="mt-4 flex flex-col gap-4 border-t border-[#eef0f4] pt-8">
+        {quietHead}
+        <span className="flex flex-wrap gap-2.5">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-11 items-center gap-2 rounded-full bg-[var(--brand-primary-subtle)] pl-5 pr-4 text-[15px] font-medium text-[#1b2a52] ring-1 ring-transparent transition-shadow hover:ring-[#c2ceea]">
+              {r.label}
+              <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  if (GOAL_BAND === 6)
+    return (
+      <div className="mt-2 flex flex-col gap-4 rounded-[20px] bg-[linear-gradient(135deg,#f0f3fa_0%,#f6f8fc_100%)] px-6 py-5 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-8">
+        <span className="shrink-0 @min-[960px]:w-[250px]">{quietHead}</span>
+        <span className="grid flex-1 grid-cols-1 divide-y divide-[#e6ebf5] overflow-hidden rounded-2xl bg-white @min-[640px]:grid-cols-3 @min-[640px]:divide-x @min-[640px]:divide-y-0">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-14 items-center justify-between gap-3 whitespace-nowrap px-5 text-left text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f7f9fd]">
+              {r.label}
+              <ArrowRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+            </button>
+          ))}
+        </span>
+      </div>
+    )
   const head = (
     <span className="flex flex-col gap-1">
       <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">What matters most to you?</span>
