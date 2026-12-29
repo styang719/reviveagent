@@ -1661,7 +1661,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     return (
       <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-[#f6f8fb] bg-[radial-gradient(70%_100%_at_50%_0%,#eef2fa_0%,#f6f8fb_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
         {/* a square grid at the top centre, fading out in an ellipse before the edges and the buttons */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.11)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.11)_1px,transparent_1px)] [mask-image:radial-gradient(36%_48%_at_50%_24%,black_0%,transparent_100%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:44px_44px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.11)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.11)_1px,transparent_1px)] [mask-image:radial-gradient(50%_62%_at_50%_24%,black_0%,transparent_100%)]" />
         <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
         <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
         <span className="mt-7 flex flex-wrap justify-center gap-3">
