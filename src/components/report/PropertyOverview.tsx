@@ -1666,9 +1666,9 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
         <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
         <span className="mt-7 flex flex-wrap justify-center gap-3">
           {ROUTES.map((r) => (
-            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-[background-color,box-shadow] hover:bg-[#eef3fd] hover:ring-[#b9c8e8]">
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-[background-color,box-shadow,color] hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]">
               {r.label}
-              <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1b2a52]" />
+              <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
             </button>
           ))}
         </span>
