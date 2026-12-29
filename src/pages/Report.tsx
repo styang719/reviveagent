@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -219,7 +219,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         >
           <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
           <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
@@ -1114,7 +1114,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
             <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
             <span className="flex items-center gap-1.5 text-[15px] font-medium leading-6 text-[#3e62b6] group-hover:text-[#1b2a52]">
               <span className="truncate">{planName(plan.mix)}</span>
-              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+              <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
             <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
               <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
@@ -1124,7 +1124,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
           <>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium leading-6 text-[#3e62b6] transition-colors group-hover:text-[#1b2a52]">
               Find your strategy
-              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+              <ChevronRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
             <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Explore plans tailored to your goals.</span>
           </>
@@ -1287,7 +1287,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       {k === 'overview' && <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />}
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
-        <ArrowRight
+        <ChevronRight
           className="absolute top-4 right-2.5 size-4 text-[#1b2a52] lg:[@media(max-height:859px)]:top-3.5 transition-colors duration-200 group-hover:text-white"
           strokeWidth={2}
         />
@@ -1339,7 +1339,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
               ) : (
                 // a plain back link: an arrow and the page it goes back to, no fill
                 <button onClick={() => go('overview')} className="group -ml-0.5 flex h-9 items-center gap-2.5 self-start text-[16px] font-medium text-[#1b2a52] lg:[@media(max-height:859px)]:h-8">
-                  <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
+                  <ChevronLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
                   Property overview
                 </button>
               )
