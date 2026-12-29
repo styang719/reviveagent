@@ -1476,8 +1476,8 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
           <>
             {OVTOP === 3 ? (
               ov ? (
-                <span className="flex items-center justify-between px-1 pt-1 lg:[@media(max-height:859px)]:pt-0">
-                  <Overline>Your opportunities</Overline>
+                <span className="flex items-center justify-between">
+                  <span className="flex h-9 items-center text-[16px] font-medium text-[#1b2a52] lg:[@media(max-height:859px)]:h-8">Your opportunities</span>
                   {INVITE === 7 && onPlan && (
                     <button onClick={onPlan} className="group flex items-center gap-1 text-[13px] font-medium leading-5 text-[#3e62b6] transition-colors hover:text-[#1b2a52]">
                       Compare plans
