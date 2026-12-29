@@ -1169,7 +1169,7 @@ function GoalShortcuts() {
 /** How the strategy invite under the opportunity tiles looks, picked at build time while we compare: 1 a full-width tile
  *  in the tiles' own style, so it reads as the last of the set; 2 a white row with a navy round button; 3 a pale blue
  *  row with a patch of the goal section's grid. 0 keeps the ghost link. */
-const INVITE = Number(import.meta.env.VITE_INVITE ?? 1)
+const INVITE = Number(import.meta.env.VITE_INVITE ?? 0)
 function PlanInvite({ onClick }: { onClick: () => void }) {
   const plan = useContext(PlanSummary)
   const sc = plan && score(plan.mix, plan.goal)
