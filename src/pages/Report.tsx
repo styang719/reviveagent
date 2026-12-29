@@ -1100,9 +1100,47 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
  * the eye without reading as a third option beside the two white-and-navy cards above. */
 const PlanSummary = createContext<PlanState | null>(null)
 
+/** How the strategy invite under the opportunity tiles looks, picked at build time while we compare: 1 a full-width tile
+ *  in the tiles' own style, so it reads as the last of the set; 2 a white row with a navy round button; 3 a pale blue
+ *  row with a patch of the goal section's grid. 0 keeps the ghost link. */
+const INVITE = Number(import.meta.env.VITE_INVITE ?? 1)
 function PlanInvite({ onClick }: { onClick: () => void }) {
   const plan = useContext(PlanSummary)
   const sc = plan && score(plan.mix, plan.goal)
+  const title = plan && sc ? planName(plan.mix) : 'Find your strategy'
+  const sub = plan && sc ? <><span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment</> : 'Plans tailored to your goals'
+  if (INVITE === 1)
+    return (
+      <button onClick={onClick} className={cn('group relative mt-1 flex flex-col rounded-2xl border px-2.5 py-3.5 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:p-3', TILE_OFF)}>
+        <ChevronRight className="absolute top-4 right-2.5 size-4 text-[#a3a8b4] transition-colors duration-200 group-hover:text-white/70 lg:[@media(max-height:859px)]:top-3.5" strokeWidth={2} />
+        <span className="pr-5 text-[13px] font-medium leading-5 text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]">{plan && sc ? 'Your plan' : 'Not sure where to start?'}</span>
+        <span className="mt-1.5 truncate text-[17px] font-medium leading-6 text-[#1b2a52] transition-colors group-hover:text-white">{title}</span>
+        <span className="text-[12px] leading-4 text-[#7a7f8e] tabular-nums transition-colors group-hover:text-[#aebbdc]">{sub}</span>
+      </button>
+    )
+  if (INVITE === 2)
+    return (
+      <button onClick={onClick} className="group flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-4 pr-3 text-left transition-colors hover:border-[#1b2a52]">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
+        </span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white transition-colors group-hover:bg-[#24386b]">
+          <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+        </span>
+      </button>
+    )
+  if (INVITE === 3)
+    return (
+      <button onClick={onClick} className="group relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-[#eef2fa] py-3.5 pl-4 pr-3.5 text-left transition-colors hover:bg-[#e6ecf8]">
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:22px_22px] bg-[position:right_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.12)_1px,transparent_1px)] [mask-image:radial-gradient(45%_100%_at_100%_0%,black_0%,transparent_100%)]" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
+          <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-[#3e62b6] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+      </button>
+    )
   return (
     <button
       onClick={onClick}
