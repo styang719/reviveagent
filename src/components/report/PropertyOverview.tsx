@@ -1099,7 +1099,7 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
  *  1 list: one card, rows on hairlines; a thumbnail, the name and one fact, the number on the right, an arrow button
  *  2 banners: each row its own picture strip, darkened from the left; the name over it, the number and fact in a frosted box, a white button
  *  3 split cards: separate white cards, the picture bleeding off the left edge, the number leading the text, the way in on the right */
-const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 10)
+const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 11)
 
 function Fact({ k }: { k: OppKey }) {
   const d = CARDS[k].detail
@@ -1213,7 +1213,8 @@ function Viz({ k }: { k: OppKey }) {
   return <span className="flex flex-col">{bar((LIVING / total) * 100, (ADU_MAX / total) * 100)}{ends(`${fmt(LIVING)} ft² home`, `+${fmt(ADU_MAX)} ft² ADU`)}</span>
 }
 
-function OppList({ open }: { open: (k: OppKey) => void }) {
+function OppList({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
+  if (OPP_ROW === 11) return <OppGrid open={open} onPlan={onPlan} />
   if (OPP_ROW >= 8) return <TravelLayout open={open} />
   if (OPP_ROW === 7) return <div className="flex flex-col gap-3">{OPP_NAV.map((o) => <OppCardRow key={o.k} k={o.k} open={() => open(o.k)} />)}</div>
   if (OPP_ROW >= 4) return <OppStack open={open} />
@@ -1861,6 +1862,156 @@ function OppShow({ open }: { open: (k: OppKey) => void }) {
 
 const SHORTNAME: Record<OppKey, string> = { improve: 'Improve', expand: 'Expand', adu: 'ADU', split: 'Lot split' }
 
+
+/* ---------- 11: six cards, three to a row: the score, the four opportunities, the way to a plan ---------- */
+
+/** How strongly the property suits the opportunities, out of 100: a prototype figure from condition, lot and sales. */
+const OPP_SCORE = 82
+/** The look of the four opportunity cards, picked at build time while we compare: 1 editorial, no frame, the photo
+ *  carries the edge; 2 the photo fills the card with the words over a dark fade; 3 a soft grey panel with an inset
+ *  photo and a round arrow. */
+const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 1)
+
+function ScoreCard() {
+  return (
+    <div className="relative isolate flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-[#1b2a52] p-7 text-white">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 [mask-position:right_top] [mask-repeat:no-repeat] [mask-size:880px_754px]"
+        style={{ backgroundImage: 'radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
+      />
+      <span className="text-[13px] font-medium uppercase tracking-[0.08em] text-white/60">Opportunity score</span>
+      <span className="mt-5 flex items-baseline gap-1.5">
+        <span className="text-[72px] font-medium leading-none tracking-[-0.03em] tabular-nums">{OPP_SCORE}</span>
+        <span className="text-[18px] text-white/55">/100</span>
+      </span>
+      <span className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+        <span className="block h-full rounded-full bg-[linear-gradient(90deg,#7fd8c9_0%,#ffffff_100%)]" style={{ width: `${OPP_SCORE}%` }} />
+      </span>
+      <span className="mt-3 text-[15px] font-medium text-white">High potential</span>
+      <p className="mt-auto pt-8 text-[15px] leading-6 text-white/75">
+        Your home’s condition, lot and {SALES.length} nearby sales point to {OPP_NAV.length} ways to add value.
+      </p>
+    </div>
+  )
+}
+
+function StrategyCard({ onPlan }: { onPlan?: () => void }) {
+  return (
+    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-[var(--brand-primary-subtle)] p-7">
+      <span className="grid size-11 place-items-center rounded-full bg-white">
+        <Spark className="size-5" />
+      </span>
+      <h3 className="mt-6 text-[22px] font-medium leading-[30px] tracking-[-0.01em] text-[#1b2a52]">{TITLE}</h3>
+      <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">{SUB}</p>
+      <button onClick={onPlan} className="group/cta mt-auto flex h-12 items-center justify-center gap-2 self-start rounded-xl bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+        Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
+      </button>
+    </div>
+  )
+}
+
+function Eligible() {
+  return (
+    <span className="absolute left-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
+      <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
+      Eligible
+    </span>
+  )
+}
+
+function OppCard({ k, open }: { k: OppKey; open: () => void }) {
+  const n = OPP_NAV.find((o) => o.k === k)!
+  const art = CARDS[k].art
+  const sub = META[k].sub
+  const facts = PAIR[k]
+  if (OPP_CARD === 2)
+    return (
+      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+        <span className="absolute inset-0 -z-20">{art}</span>
+        <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(13,22,46,0.92)_0%,rgba(13,22,46,0.6)_42%,rgba(13,22,46,0)_72%)]" />
+        {k !== 'improve' && <Eligible />}
+        <span className="flex flex-col p-6 text-white">
+          <span className="text-[22px] font-medium leading-7 tracking-[-0.01em]">{n.title}</span>
+          <span className="mt-1 text-[14px] leading-[22px] text-white/75">{sub}</span>
+          <span className="mt-5 flex items-end justify-between gap-4 border-t border-white/20 pt-4">
+            <span className="flex gap-6">
+              {facts.map(([v, l]) => (
+                <span key={l} className="flex flex-col">
+                  <span className="text-[16px] font-medium leading-6 tabular-nums">{v}</span>
+                  <span className="text-[12.5px] leading-4 text-white/60">{l}</span>
+                </span>
+              ))}
+            </span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
+              <ArrowRight className="size-4" />
+            </span>
+          </span>
+        </span>
+      </button>
+    )
+  if (OPP_CARD === 3)
+    return (
+      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-[#f5f7fa] p-2 text-left ring-1 ring-transparent transition-shadow hover:ring-[#d5dbe5]">
+        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+          <span className="absolute inset-0">{art}</span>
+          {k !== 'improve' && <Eligible />}
+        </span>
+        <span className="flex flex-1 flex-col px-4 pb-4 pt-5">
+          <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+          <span className="mt-1 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+          <span className="mt-4 grid grid-cols-2 divide-x divide-[#eef0f4] rounded-2xl bg-white py-3">
+            {facts.map(([v, l]) => (
+              <span key={l} className="flex min-w-0 flex-col px-3.5">
+                <span className="truncate text-[15px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
+                <span className="text-[12.5px] leading-4 text-[#8f94a1]">{l}</span>
+              </span>
+            ))}
+          </span>
+          <span className="mt-auto flex items-center justify-between pt-5">
+            <span className="text-[15px] font-medium text-[#1b2a52]">{n.cta}</span>
+            <span className="grid size-10 place-items-center rounded-full bg-[#1b2a52] text-white">
+              <ArrowRight className="size-4" />
+            </span>
+          </span>
+        </span>
+      </button>
+    )
+  return (
+    <button onClick={open} className="group flex h-full flex-col text-left">
+      <span className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[24px] ring-1 ring-[#e9ecf2] transition-shadow group-hover:ring-[#9aa3b5]">
+        <span className="absolute inset-0">{art}</span>
+        {k !== 'improve' && <Eligible />}
+      </span>
+      <span className="flex flex-1 flex-col px-1 pt-5">
+        <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+        <span className="mt-1 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+        <span className="mt-4 grid grid-cols-2 gap-4 border-t border-[#e9ecf2] pt-4">
+          {facts.map(([v, l]) => (
+            <span key={l} className="flex min-w-0 flex-col">
+              <span className="truncate text-[17px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
+              <span className="text-[13px] leading-5 text-[#8f94a1]">{l}</span>
+            </span>
+          ))}
+        </span>
+        <span className="mt-auto flex items-center gap-1.5 pt-5 text-[15px] font-medium text-[var(--blue)]">
+          {n.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </span>
+    </button>
+  )
+}
+
+function OppGrid({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
+  return (
+    <div className={cn('grid grid-cols-1 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-3', OPP_CARD === 1 ? 'gap-x-6 gap-y-10' : 'gap-5')}>
+      <ScoreCard />
+      {OPP_NAV.map((o) => <OppCard key={o.k} k={o.k} open={() => open(o.k)} />)}
+      <StrategyCard onPlan={onPlan} />
+    </div>
+  )
+}
+
 /* ---------- the page ---------- */
 
 export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
@@ -1881,10 +2032,10 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
               <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
               <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
             </div>
-            <OppList open={open} />
+            <OppList open={open} onPlan={onPlan} />
           </>
         )}
-        {onPlan && <PlanBand onClick={onPlan} />}
+        {onPlan && OPP_ROW !== 11 && <PlanBand onClick={onPlan} />}
       </section>
 
       <section className="flex flex-col gap-4">
