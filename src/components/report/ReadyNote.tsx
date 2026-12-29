@@ -180,7 +180,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
           style={{ backgroundImage: 'radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
         />
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-8 @min-[960px]:pr-20">
           <div className="flex flex-col gap-1.5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="relative -top-2 size-8" />
             <div className="flex flex-col gap-2">
