@@ -1099,7 +1099,7 @@ const CARDS: Record<OppKey, { art: React.ReactNode; chip: string; metric: string
  *  1 list: one card, rows on hairlines; a thumbnail, the name and one fact, the number on the right, an arrow button
  *  2 banners: each row its own picture strip, darkened from the left; the name over it, the number and fact in a frosted box, a white button
  *  3 split cards: separate white cards, the picture bleeding off the left edge, the number leading the text, the way in on the right */
-const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 11)
+const OPP_ROW = Number(import.meta.env.VITE_OPPROW ?? 10)
 
 function Fact({ k }: { k: OppKey }) {
   const d = CARDS[k].detail
