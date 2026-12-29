@@ -1622,11 +1622,8 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
         </span>
         <span className="grid flex-1 grid-cols-1 gap-2.5 @min-[640px]:grid-cols-3">
           {ROUTES.map((r) => (
-            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex items-center justify-between gap-3 rounded-2xl bg-[#f4f6f9] px-4 py-3.5 text-left transition-colors hover:bg-[#eaeef5]">
-              <span className="flex min-w-0 flex-col">
-                <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">{r.label}</span>
-                <span className="text-[13px] leading-5 text-[#8f94a1]">{r.line}</span>
-              </span>
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-[#f4f6f9] px-5 py-3.5 text-left transition-colors hover:bg-[#eaeef5]">
+              <span className="text-[15px] font-medium leading-[22px] text-[#1b2a52]">{r.label}</span>
               <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" />
             </button>
           ))}
