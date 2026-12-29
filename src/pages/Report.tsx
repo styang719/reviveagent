@@ -202,7 +202,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   // into one line, with the button beside the name, to save height
   if (row)
     return (
-      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-4 lg:[@media(max-height:859px)]:flex-row lg:[@media(max-height:859px)]:items-center lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:859px)]:p-3">
+      <div className="flex flex-col gap-4 border-t border-[#e6e9ef] pt-5 lg:[@media(max-height:859px)]:flex-row lg:[@media(max-height:859px)]:items-center lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:859px)]:pt-4">
         <span className="flex min-w-0 flex-1 items-center gap-3">
           <span className="relative shrink-0">
             <img src={avatar} alt="" className="size-11 rounded-full bg-[#f0f0fb] object-cover object-top lg:[@media(max-height:859px)]:size-10" />
@@ -215,7 +215,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <button
           onClick={() => setCall(true)}
-          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#f1f4fa] px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e6ebf5] lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:bg-transparent lg:[@media(max-height:859px)]:px-2"
+          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5"
         >
           <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
           <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
@@ -1337,8 +1337,8 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
                   <Overline>Your opportunities</Overline>
                 </span>
               ) : (
-                // a soft grey pill: easy to spot, lighter than a full-width button
-                <button onClick={() => go('overview')} className="group flex h-9 items-center gap-2 self-start rounded-full bg-[#f1f3f6] pl-3 pr-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ebf0] lg:[@media(max-height:859px)]:h-8">
+                // a plain back link: an arrow and the page it goes back to, no fill
+                <button onClick={() => go('overview')} className="group -ml-0.5 flex h-9 items-center gap-2.5 self-start text-[16px] font-medium text-[#1b2a52] lg:[@media(max-height:859px)]:h-8">
                   <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
                   Property overview
                 </button>
