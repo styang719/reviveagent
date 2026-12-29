@@ -215,7 +215,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <button
           onClick={() => setCall(true)}
-          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5"
+          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5"
         >
           <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
           <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
@@ -238,7 +238,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
       </div>
       <button
         onClick={() => setCall(true)}
-        className={cn('h-10 rounded-full border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]', tight && 'lg:[@media(max-height:859px)]:h-9')}
+        className={cn('h-10 rounded-[12px] border border-[#d5dae5] text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]', tight && 'lg:[@media(max-height:859px)]:h-9')}
       >
         Discuss my home
       </button>
@@ -569,10 +569,10 @@ function PlanDialog({ plan, onClose, onSave }: { plan: Plan; onClose: () => void
         {group('When do you plan to sell?', SELL, 'sell')}
         {group('What’s your renovation budget?', BUDGET, 'budget')}
         <div className="flex justify-end gap-3">
-          <button onClick={onClose} className="h-9 rounded-full border border-[#b6b9c3] px-4 text-[14px] font-medium hover:bg-[var(--line-soft)]">
+          <button onClick={onClose} className="h-9 rounded-[12px] border border-[#b6b9c3] px-4 text-[14px] font-medium hover:bg-[var(--line-soft)]">
             Cancel
           </button>
-          <button onClick={() => onSave(draft)} className="h-9 rounded-full bg-[var(--blue)] px-4 text-[14px] font-medium text-white hover:bg-[var(--blue-hover)]">
+          <button onClick={() => onSave(draft)} className="h-9 rounded-[12px] bg-[var(--blue)] px-4 text-[14px] font-medium text-white hover:bg-[var(--blue-hover)]">
             Update recommendations
           </button>
         </div>
@@ -1039,7 +1039,7 @@ function PlanPill({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#d5dae3] bg-white pl-2 pr-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+      className="group flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[12px] border border-[#d5dae3] bg-white pl-2 pr-3.5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
     >
       <PlanMark size="size-6" />
       Your recommended plan

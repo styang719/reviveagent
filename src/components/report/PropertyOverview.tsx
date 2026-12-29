@@ -1,4 +1,4 @@
-import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge, Info, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Banknote, KeyRound, Sofa, TrendingUp, Check, ChevronDown, ChevronRight, Columns2, Gauge, Info, HardHat, HousePlus, LandPlot, PencilRuler, Ruler, Scaling, Sparkles, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
@@ -1043,7 +1043,7 @@ function ReviveHelp() {
           <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">One team takes it from plan to finish</h2>
           <p className="text-[15px] leading-6 text-[#5b5f6e]">Whichever opportunity you choose, Revive handles the work and the funding.</p>
         </div>
-        <button onClick={() => setCall(true)} className="flex h-11 items-center gap-2 rounded-full bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
+        <button onClick={() => setCall(true)} className="flex h-11 items-center gap-2 rounded-[12px] bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
           Schedule a call
         </button>
       </div>
@@ -1134,7 +1134,7 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
           </span>
           <span className="truncate text-[12px] leading-4 text-white/80"><Fact k={k} /></span>
         </span>
-        <span className="relative z-[510] flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[14px] @min-[860px]:w-[206px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#f3f5f9]">
+        <span className="relative z-[510] flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-white px-4 text-[14px] @min-[860px]:w-[206px] font-medium text-[#1b2a52] transition-colors group-hover:bg-[#f3f5f9]">
           <span className="hidden @min-[860px]:inline">{n.cta}</span>
           <span className="@min-[860px]:hidden">Explore</span>
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
@@ -1296,7 +1296,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
           </span>
         )}
         <span className={cn('flex items-center gap-2', four ? 'mt-auto pt-3' : 'mt-5')}>
-          <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
+          <button onClick={open} className={cn('flex min-w-0 flex-1 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]', four ? 'h-11 px-3 text-[14px]' : 'h-12 px-4 text-[15px]')}>
             {four ? <>{n.cta} <ArrowRight className="size-4" /></> : n.cta}
           </button>
         </span>
@@ -1328,7 +1328,7 @@ function ReviveAside() {
           </li>
         ))}
       </ul>
-      <button onClick={() => setCall(true)} className="flex h-12 items-center justify-center rounded-full bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+      <button onClick={() => setCall(true)} className="flex h-12 items-center justify-center rounded-[12px] bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
         Schedule a call
       </button>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
@@ -1374,7 +1374,7 @@ function OppCardRow({ k, open }: { k: OppKey; open: () => void }) {
           <span className="text-[28px] font-medium leading-9 tracking-[-0.01em] tabular-nums text-[var(--green)]">{c.metric}</span>
           <span className="text-[13px] leading-5 text-[#5b5f6e]">{c.label}</span>
         </span>
-        <button onClick={open} className="group/cta flex h-11 items-center justify-center gap-2 rounded-full bg-[#1b2a52] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
+        <button onClick={open} className="group/cta flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] px-4 text-[14px] font-medium whitespace-nowrap text-white transition-colors hover:bg-[#25386b]">
           {n.cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
         </button>
       </div>
@@ -1414,7 +1414,7 @@ function OppStack({ open }: { open: (k: OppKey) => void }) {
                   <span className="text-[14px] text-[#5b5f6e]">{c.label}</span>
                 </span>
                 <span className="hidden max-w-[320px] @min-[860px]:block"><Viz k={k} /></span>
-                <button onClick={() => open(k)} className="group/cta mt-1 flex h-11 w-fit items-center gap-2 rounded-full bg-[#1b2a52] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#25386b]">
+                <button onClick={() => open(k)} className="group/cta mt-1 flex h-11 w-fit items-center gap-2 rounded-[12px] bg-[#1b2a52] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#25386b]">
                   {cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
                 </button>
               </div>
@@ -1444,7 +1444,7 @@ function OppStack({ open }: { open: (k: OppKey) => void }) {
                     <span className="hidden min-w-0 border-l border-white/20 pl-5 text-[13px] leading-5 text-white/85 @min-[700px]:block"><Fact k={k} /></span>
                   </span>
                 </div>
-                <button onClick={() => open(k)} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
+                <button onClick={() => open(k)} className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-[12px] bg-white px-5 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
                   {cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
                 </button>
               </div>
@@ -1491,7 +1491,7 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
             </span>
             <span className="border-t border-white/15 pt-2 text-[13px] leading-5 text-white/85"><Fact k={on} /></span>
           </span>
-          <button onClick={() => open(on)} className="group/cta flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
+          <button onClick={() => open(on)} className="group/cta flex h-11 items-center justify-center gap-2 rounded-[12px] bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
             {n.cta} <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
           </button>
         </div>
@@ -1579,7 +1579,7 @@ function PlanBand({ onClick }: { onClick: () => void }) {
       {/* the button wears the AI wash and gradient edge of the plan invite in the sidebar, drawn as one border so the corners stay clean */}
       <button
         onClick={onClick}
-        className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-full border border-transparent px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52] transition-shadow hover:shadow-[0_4px_14px_rgba(110,120,240,0.18)]"
+        className="group/cta flex h-11 shrink-0 items-center gap-2 rounded-[12px] border border-transparent px-5 text-[14px] font-medium whitespace-nowrap text-[#1b2a52] transition-shadow hover:shadow-[0_4px_14px_rgba(110,120,240,0.18)]"
         style={{ background: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%) padding-box, linear-gradient(135deg, #cdb8fb, #9fc0fa) border-box' }}
       >
         Explore recommended plans <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
@@ -1600,14 +1600,14 @@ function PlanBand({ onClick }: { onClick: () => void }) {
 const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 9)
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 /** Each route, what it is for, and what our pick for it could bring. */
-const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string }[] = (() => {
+const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string; icon: LucideIcon }[] = (() => {
   const sell = score(recommend('sell', 12), 'sell')
   const rent = score(recommend('rent', 12), 'rent')
   const live = recommend('live', 12)
   return [
-    { g: 'sell', label: 'Maximize property value', line: 'Get the most when you sell', fig: `+${short(sell.value)}`, figLabel: 'Est. added value' },
-    { g: 'rent', label: 'Generate rental income', line: 'Rent it out, with room to add a unit', fig: `${usd(rent.rent)}/mo`, figLabel: 'Est. rent' },
-    { g: 'live', label: 'Improve everyday living', line: 'Make the home work better for you', fig: live.adu ? 'Kitchen, baths + ADU' : 'Kitchen and baths', figLabel: 'Our pick' },
+    { g: 'sell', icon: TrendingUp, label: 'Maximize property value', line: 'Get the most when you sell', fig: `+${short(sell.value)}`, figLabel: 'Est. added value' },
+    { g: 'rent', icon: KeyRound, label: 'Generate rental income', line: 'Rent it out, with room to add a unit', fig: `${usd(rent.rent)}/mo`, figLabel: 'Est. rent' },
+    { g: 'live', icon: Sofa, label: 'Improve everyday living', line: 'Make the home work better for you', fig: live.adu ? 'Kitchen, baths + ADU' : 'Kitchen and baths', figLabel: 'Our pick' },
   ]
 })()
 
@@ -1667,6 +1667,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
         <span className="mt-7 flex flex-wrap justify-center gap-3">
           {ROUTES.map((r) => (
             <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-12 items-center gap-2.5 rounded-full bg-white pl-6 pr-5 text-[15.5px] font-medium text-[#1b2a52] shadow-[0_1px_2px_rgba(27,42,82,0.06)] ring-1 ring-[#dfe5f2] transition-[background-color,box-shadow,color] hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]">
+              <r.icon className="-ml-1 size-[18px] shrink-0 text-[#3e62b6] transition-colors group-hover:text-white" strokeWidth={1.75} aria-hidden />
               {r.label}
               <ArrowRight className="size-4 text-[#5b5f6e] transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
             </button>
@@ -1921,7 +1922,7 @@ function OppBest({ open }: { open: (k: OppKey) => void }) {
           </div>
           <p className="text-[16px] leading-6 text-[#5b5f6e]">{fitOf(n.k).why}.</p>
           <Pair k={n.k} />
-          <button onClick={() => open(n.k)} className="mt-auto flex h-12 items-center justify-center gap-2 rounded-full bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+          <button onClick={() => open(n.k)} className="mt-auto flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
             {n.cta} <ArrowRight className="size-4" />
           </button>
         </div>
@@ -1981,11 +1982,11 @@ function OppBand({ open }: { open: (k: OppKey) => void }) {
                 <span className={cn('mt-1 text-[14px] leading-5', ok ? 'text-[#5b5f6e]' : 'text-white/70')}>{ok ? f.why : f.no}</span>
                 {ok && <span className="mb-3 mt-4"><Pair k={o.k} /></span>}
                 {ok ? (
-                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#1b2a52] px-2 text-[13.5px] font-medium text-white transition-colors hover:bg-[#25386b]">
+                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] bg-[#1b2a52] px-2 text-[13.5px] font-medium text-white transition-colors hover:bg-[#25386b]">
                     {o.cta} <ArrowRight className="size-4" />
                   </button>
                 ) : (
-                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1 rounded-full border border-white/20 text-[14px] font-medium text-white transition-colors hover:border-white/40">
+                  <button onClick={() => open(o.k)} className="mt-auto flex h-11 items-center justify-center gap-1 rounded-[12px] border border-white/20 text-[14px] font-medium text-white transition-colors hover:border-white/40">
                     See why it doesn’t fit
                   </button>
                 )}
@@ -2019,7 +2020,7 @@ function OppMeter({ open }: { open: (k: OppKey) => void }) {
             <ScoreRing score={fitOf(best.k).score} size={52} dark />
             <span className="text-[17px] font-medium leading-6">{best.title}</span>
           </span>
-          <button onClick={() => open(best.k)} className="mt-1 flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ecf5]">
+          <button onClick={() => open(best.k)} className="mt-1 flex h-11 items-center justify-center gap-2 rounded-[12px] bg-white text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e8ecf5]">
             {best.cta} <ArrowRight className="size-4" />
           </button>
         </div>
@@ -2167,7 +2168,7 @@ function StrategyCard({ onPlan }: { onPlan?: () => void }) {
       </span>
       <h3 className="mt-6 text-[22px] font-medium leading-[30px] tracking-[-0.01em] text-[#1b2a52]">{TITLE}</h3>
       <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">{SUB}</p>
-      <button onClick={onPlan} className="group/cta mt-auto flex h-12 items-center justify-center gap-2 self-start rounded-full bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
+      <button onClick={onPlan} className="group/cta mt-auto flex h-12 items-center justify-center gap-2 self-start rounded-[12px] bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#25386b]">
         Explore recommended plan <ArrowRight className="size-4 transition-transform group-hover/cta:translate-x-0.5" />
       </button>
     </div>
@@ -2289,7 +2290,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
               <span className="text-[18px] font-medium leading-6 tracking-[-0.01em]">{n.title}</span>
               <span className="mt-0.5 text-[13px] leading-[18px] text-white/85">{sub}</span>
             </span>
-            <button onClick={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
+            <button onClick={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
               Explore <ArrowRight className="size-4" />
             </button>
           </span>

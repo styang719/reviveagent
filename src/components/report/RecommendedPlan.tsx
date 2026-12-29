@@ -456,7 +456,7 @@ function Sheet({ state, mix, rec, mine, ours, custom, set, pickGoal, pickWhen }:
 
       <div className="flex flex-col gap-3 rounded-b-3xl bg-[#f6f8fc] px-6 py-6">
         <p className="text-[14px] leading-[22px] text-[#5b5f6e]">{state.goal === 'sell' ? 'Revive manages design, permits and building, and can cover the cost until you sell.' : 'Revive manages design, permits and building with vetted local teams.'}</p>
-        <button onClick={() => setCall(true)} className="group flex h-12 items-center justify-center gap-2 rounded-full bg-[#1b2a52] text-[16px] font-medium text-white transition-colors hover:bg-[#24366a]">
+        <button onClick={() => setCall(true)} className="group flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] text-[16px] font-medium text-white transition-colors hover:bg-[#24366a]">
           Discuss this plan <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
         <span className="text-center text-[12px] text-[#8f94a1]">Sample estimates. Final figures follow a site visit.</span>
@@ -470,7 +470,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-[#f3f5f9] pl-1.5 pr-5 text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#e8ecf5]"
+      className="group inline-flex h-11 items-center gap-2.5 rounded-[12px] bg-[#f3f5f9] pl-1.5 pr-5 text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#e8ecf5]"
     >
       <span className="grid size-8 place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(16,24,40,0.12)]">
         <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />

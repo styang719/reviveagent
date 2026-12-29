@@ -70,7 +70,7 @@ export function ShareMenu() {
             onClick={toggle}
             aria-haspopup="menu"
             aria-expanded={open}
-            className="flex h-9 items-center gap-2 rounded-full border border-[#b6b9c3] bg-white pl-3.5 pr-2.5 text-[14px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line-soft)]"
+            className="flex h-9 items-center gap-2 rounded-[12px] border border-[#b6b9c3] bg-white pl-3.5 pr-2.5 text-[14px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--line-soft)]"
           >
             <Share2 className="size-4" />
             Share
@@ -105,7 +105,7 @@ export function ShareMenu() {
                   <button
                     type="submit"
                     disabled={!validEmail}
-                    className="h-10 rounded-full bg-[#1b2a52] text-[14px] font-medium text-white transition-opacity disabled:opacity-40"
+                    className="h-10 rounded-[12px] bg-[#1b2a52] text-[14px] font-medium text-white transition-opacity disabled:opacity-40"
                   >
                     Send invite
                   </button>

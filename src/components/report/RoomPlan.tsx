@@ -296,7 +296,7 @@ function Neighbors({ room }: { room: PlanRoom }) {
                 </div>
                 <button
                   onClick={() => setOpen(i)}
-                  className="group flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+                  className="group flex h-11 items-center justify-center gap-2 rounded-[12px] text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
                 >
                   Compare in detail <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
@@ -580,7 +580,7 @@ function Sheet({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
         <p className="text-[14px] leading-[22px] text-[#5b5f6e]">Revive manages design, permits and construction with vetted local teams, and can cover the cost until you sell.</p>
         <button
           onClick={() => setCall(true)}
-          className="group flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[16px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+          className="group flex h-12 items-center justify-center gap-2 rounded-[12px] bg-white text-[16px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
         >
           Explore this opportunity <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
@@ -595,7 +595,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group inline-flex h-11 items-center gap-2.5 rounded-full bg-[#f3f5f9] pl-1.5 pr-5 text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#e8ecf5]"
+      className="group inline-flex h-11 items-center gap-2.5 rounded-[12px] bg-[#f3f5f9] pl-1.5 pr-5 text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#e3e7ef] transition-colors hover:bg-[#e8ecf5]"
     >
       <span className="grid size-8 place-items-center rounded-full bg-white shadow-[0_1px_3px_rgba(16,24,40,0.12)]">
         <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />

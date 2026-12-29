@@ -79,7 +79,7 @@ export function ScheduleCallDialog({ onClose }: { onClose: () => void }) {
               </div>
             </div>
             <p className="text-[15px] leading-6 text-[#5b5f6e]">Michelle will call you at the number on file. You’ll get a confirmation by email with a link to change the time if you need to.</p>
-            <button onClick={onClose} className="flex h-12 items-center justify-center rounded-full bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
+            <button onClick={onClose} className="flex h-12 items-center justify-center rounded-[12px] bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
               Done
             </button>
           </div>
@@ -147,7 +147,7 @@ export function ScheduleCallDialog({ onClose }: { onClose: () => void }) {
                         disabled={off}
                         onClick={() => setTime(t)}
                         className={cn(
-                          'flex h-11 items-center justify-center gap-1 rounded-full border text-[15px] font-medium tabular-nums transition-colors',
+                          'flex h-11 items-center justify-center gap-1 rounded-[12px] border text-[15px] font-medium tabular-nums transition-colors',
                           on && 'border-[var(--green)] bg-[#dff1ed] text-[#0b4f47]',
                           !on && !off && 'border-[#e3e7ef] text-[#1b2a52] hover:border-[#1b2a52]',
                           off && 'border-transparent bg-[#f6f8fc] text-[#b6bac4] line-through',
@@ -167,7 +167,7 @@ export function ScheduleCallDialog({ onClose }: { onClose: () => void }) {
               <button
                 disabled={!time}
                 onClick={() => setDone(true)}
-                className="group flex h-12 items-center justify-center gap-2 rounded-full bg-[#1b2a52] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] disabled:cursor-not-allowed disabled:bg-[#c9d0dc]"
+                className="group flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b] disabled:cursor-not-allowed disabled:bg-[#c9d0dc]"
               >
                 Confirm call <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </button>

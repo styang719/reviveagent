@@ -59,7 +59,7 @@ export function AddressPill() {
       <button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="group flex h-10 items-center gap-2 rounded-full bg-[#f3f5f9] pl-3.5 pr-4 text-[14px] text-[#1b2a52] transition-colors hover:bg-[#e9edf4]"
+        className="group flex h-10 items-center gap-2 rounded-[12px] bg-[#f3f5f9] pl-3.5 pr-4 text-[14px] text-[#1b2a52] transition-colors hover:bg-[#e9edf4]"
       >
         <MapPin className="size-4 text-[#5b5f6e]" strokeWidth={1.75} aria-hidden />
         <span className="font-medium">{HOME.address}</span>

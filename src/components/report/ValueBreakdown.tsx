@@ -140,7 +140,7 @@ function Cta({ onClick, className, label = 'Explore opportunity' }: { onClick: (
     <button
       onClick={onClick}
       className={cn(
-        'flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]',
+        'flex h-11 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]',
         className,
       )}
     >
@@ -184,7 +184,7 @@ export function HelpPanel({
       {secondary && (
         <button
           onClick={secondary.onClick}
-          className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-full border border-[#d5dae5] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
+          className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-[12px] border border-[#d5dae5] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fc]"
         >
           {secondary.label}
         </button>
@@ -334,7 +334,7 @@ export function BreakdownDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex justify-end border-t border-[#eef0f4] px-6 py-4">
-          <button onClick={onClose} className="h-10 rounded-full border border-[#d8dadf] px-4 text-[14px] font-medium transition-colors hover:bg-[var(--line-soft)]">
+          <button onClick={onClose} className="h-10 rounded-[12px] border border-[#d8dadf] px-4 text-[14px] font-medium transition-colors hover:bg-[var(--line-soft)]">
             Close
           </button>
         </div>

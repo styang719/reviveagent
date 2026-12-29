@@ -138,7 +138,7 @@ function FlipCard({ c }: { c: Card }) {
             e.stopPropagation()
             navigate(c.to)
           }}
-          className="group flex h-11 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
+          className="group flex h-11 items-center justify-center gap-2 rounded-[12px] bg-white text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
         >
           Explore opportunity <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
