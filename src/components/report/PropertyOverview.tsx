@@ -2,6 +2,8 @@ import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
+import topo from '@/assets/patterns/topo.svg'
+import parcels from '@/assets/patterns/parcels.svg'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { Dots } from '@/components/report/ConditionAnalysis'
@@ -272,6 +274,27 @@ function ConditionTip({ mark = 1 }: { mark?: number }) {
   )
 }
 
+/** The faint pattern behind the neighborhood finding, picked at build time while we compare: 1 topographic contour
+ *  lines, 2 a fine dot grid, 3 a parcel map of blocks and lots. Each fades out before it reaches the figures. */
+const NB_PAT = Number(import.meta.env.VITE_NB_PAT ?? 1)
+function NbPattern() {
+  const fade = '[mask-image:radial-gradient(110%_75%_at_100%_0%,black_0%,transparent_75%)]'
+  if (NB_PAT === 2)
+    return (
+      <div
+        aria-hidden
+        className={cn('pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(62,98,182,0.28)_1px,transparent_1.3px)] bg-[size:14px_14px]', fade)}
+      />
+    )
+  return (
+    <div
+      aria-hidden
+      className={cn('pointer-events-none absolute inset-0 -z-10 bg-no-repeat', NB_PAT === 3 ? 'opacity-[0.16]' : 'opacity-[0.24]', NB_PAT === 3 ? 'bg-[position:right_-60px_top_-40px]' : 'bg-[position:right_-90px_top_-40px]', fade)}
+      style={{ backgroundImage: `url("${NB_PAT === 3 ? parcels : topo}")` }}
+    />
+  )
+}
+
 /** How the neighborhood tabs look, picked at build time while we compare: 1 underlined label and figure, 2 underlined
  *  labels with the figure read out below, 3 label pills with the figure read out below. */
 const NB_LOOK = Number(import.meta.env.VITE_NB_LOOK ?? 7)
@@ -435,14 +458,8 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[#f4f6f9] p-8')}>
-            {/* a faint grid of lines, echoing the closing block, fading out from the top right */}
-            {!NB_BARE && (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 bg-[size:40px_40px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(27,42,82,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(27,42,82,0.07)_1px,transparent_1px)] [mask-image:radial-gradient(120%_90%_at_100%_0%,black_0%,transparent_70%)]"
-              />
-            )}
+          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[var(--brand-primary-subtle)] p-8')}>
+            {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
