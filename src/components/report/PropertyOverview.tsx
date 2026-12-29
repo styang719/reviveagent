@@ -480,7 +480,7 @@ function Neighborhood() {
     return (
       <div className="@container/sales flex flex-col gap-6">
         {head}
-        <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && (NB_GRID === 2 || NB_GRID === 3) ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
@@ -492,7 +492,7 @@ function Neighborhood() {
             </div>
             {/* the figures sit at the foot of the panel, just above the steppers */}
             {(now.k !== 'size' || FASTEST) && (
-                <dl key={`${now.label} figures`} className="rv-fade relative z-20 mt-auto grid grid-cols-[auto_auto] justify-start gap-x-20 gap-y-5">
+                <dl key={`${now.label} figures`} className="rv-fade relative z-20 mt-auto grid grid-cols-2 gap-x-6 gap-y-5">
                   {(now.k === null ? MARKET : now.k === 'condition' ? VS_BEST : now.k === 'adu' ? ADU_FIGS : now.k === 'split' ? SPLIT_FIGS : VS_SIZE).map((m) => (
                     <div key={m.l} className="flex flex-col gap-1">
                       <dd className="text-[20px] font-medium leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{m.v}</dd>

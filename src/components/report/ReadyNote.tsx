@@ -174,7 +174,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // on the right, all over a faint grid of lines that fades out from the middle
   if (LOOK === 4)
     return (
-      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-16 @min-[960px]:p-14">
+      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-20 @min-[960px]:p-14">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
@@ -184,8 +184,8 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           <div className="flex flex-col gap-1.5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="relative -top-2 size-8" />
             <div className="flex flex-col gap-2">
-              <h2 className="max-w-[380px] text-balance text-[26px] font-medium leading-[34px]">{copy.title}</h2>
-              {copy.intro && <p className="max-w-[340px] text-pretty text-[15px] leading-6 text-[#f0f3fa]/80">{copy.intro}</p>}
+              <h2 className="text-[26px] font-medium leading-[34px]">{copy.title}</h2>
+              {copy.intro && <p className="text-pretty text-[15px] leading-6 text-[#f0f3fa]/80">{copy.intro}</p>}
             </div>
           </div>
           <div className="flex flex-col items-start gap-3">
