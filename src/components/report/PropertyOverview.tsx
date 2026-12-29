@@ -949,11 +949,11 @@ function Ring({ share }: { share: number }) {
  *  narrow for both side by side, the graph drops below. */
 function Stat({ label, value, line, link, graph }: { label: string; value: React.ReactNode; line: React.ReactNode; link: React.ReactNode; graph: React.ReactNode }) {
   return (
-    <div className="@container/box flex min-w-0 flex-col justify-start rounded-[20px] border border-[#e3e7ef] bg-white p-5">
+    <div className="@container/box flex min-w-0 flex-col justify-start rounded-[20px] border border-[#e3e7ef] bg-white px-5 pb-5 pt-4">
       <div className="flex flex-col gap-4 @min-[300px]/box:flex-row @min-[300px]/box:items-center @min-[300px]/box:justify-between @min-[300px]/box:gap-2">
         <div className="flex min-w-0 flex-col">
-          <span className="truncate text-[11.5px] font-medium uppercase leading-5 tracking-[0.04em] text-[#5b5f6e]">{label}</span>
-          <span className="mt-2 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
+          <span className="truncate text-[11.5px] font-medium uppercase leading-4 tracking-[0.04em] text-[#5b5f6e]">{label}</span>
+          <span className="mt-2.5 text-[32px] font-medium leading-10 tracking-[-0.02em] whitespace-nowrap tabular-nums text-[#1b2a52]">{value}</span>
           <div className="mt-3 flex flex-col gap-2">
             {/* two lines tall in every box, so a line that wraps (the as-is basis) keeps the links level */}
             <span className="flex min-h-10 items-start gap-2 text-[14px] leading-5 text-[#3d4357]">{line}</span>
