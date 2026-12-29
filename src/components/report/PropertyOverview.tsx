@@ -1924,14 +1924,11 @@ function ScoreTip() {
   )
 }
 
-/** The first card: the section's own title on top, so the section needs no heading above the cards, then the score
- *  as a ring in the middle with what it means beneath. */
+/** The first card: the score as a ring, centred, with what it means beneath. */
 function ScoreCard() {
   return (
     <div className="flex h-full min-h-[380px] flex-col">
-      <h2 className="text-[26px] font-medium leading-9 tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
-      <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 pt-8">
+      <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <OppRing value={OPP_SCORE} />
         <span className="flex items-center gap-1.5 text-[16px] leading-6 text-[#1b2a52]">
           <span><span className="font-semibold">High</span> opportunity score</span>
@@ -2008,11 +2005,12 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
           </span>
         </span>
         <span className="px-4 pt-4 text-[14px] leading-[22px] text-[#5b5f6e]">{sub}</span>
-        <span className="grid grid-cols-2 gap-4 px-4 pb-3 pt-3">
+        {/* two facts side by side in a soft box: the number on top, what it means underneath */}
+        <span className="mx-2 mb-2 mt-3 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
           {facts.map(([v, l]) => (
-            <span key={l} className="flex min-w-0 flex-col">
-              <span className="whitespace-nowrap text-[17px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
-              <span className="text-[13px] leading-5 text-[#8f94a1]">{l}</span>
+            <span key={l} className="flex min-w-0 flex-col px-3">
+              <span className="truncate text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
+              <span className="text-[12px] leading-4 text-[#8f94a1]">{l}</span>
             </span>
           ))}
         </span>
@@ -2170,7 +2168,7 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
           <OppShow open={open} />
         ) : (
           <>
-            <div className={cn('flex flex-col gap-0.5', OPP_ROW === 11 && 'hidden')}>
+            <div className="flex flex-col gap-0.5">
               <h2 className="text-[22px] font-medium leading-8 text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
               <p className="text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
             </div>
