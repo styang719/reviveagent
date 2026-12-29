@@ -1927,7 +1927,9 @@ function ScoreTip() {
 /** The first card: the score as a ring, centred, with what it means beneath. */
 function ScoreCard() {
   return (
-    <div className="flex h-full min-h-[380px] flex-col">
+    <div className="relative isolate flex h-full min-h-[380px] flex-col overflow-hidden rounded-[32px] bg-[radial-gradient(110%_85%_at_50%_0%,#e7f3f0_0%,#f3f8f7_45%,#ffffff_100%)] ring-1 ring-[#e9ecf2]">
+      {/* faint grid lines, as in the closing block, fading out from the top */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(5,128,113,0.09)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,128,113,0.09)_1px,transparent_1px)] [mask-image:radial-gradient(90%_70%_at_50%_0%,black_0%,transparent_100%)]" />
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
         <OppRing value={OPP_SCORE} />
         <span className="flex items-center gap-1.5 text-[16px] leading-6 text-[#1b2a52]">
@@ -1988,22 +1990,22 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
       <div className="group flex h-full flex-col rounded-[32px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
         <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[24px]">
           <span className="absolute inset-0 -z-20">{art}</span>
-          {k !== 'improve' && (
-            <span className="absolute left-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
-              <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
-              Eligible
+          {/* frosted glass at the foot of the photo: a blur that fades in from above, with a soft dark tint, so the
+              words read clearly over any picture */}
+          <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[46%] backdrop-blur-[10px] [mask-image:linear-gradient(to_top,black_55%,transparent_100%)]" />
+          <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-[linear-gradient(to_top,rgba(13,22,46,0.72)_0%,rgba(13,22,46,0.38)_50%,rgba(13,22,46,0)_100%)]" />
+          <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+            <span className="flex min-w-0 flex-col text-white">
+              <span className="text-[18px] font-medium leading-6 tracking-[-0.01em]">{n.title}</span>
+              <span className="mt-0.5 text-[13px] leading-[18px] text-white/85">{sub}</span>
             </span>
-          )}
-          <span className="absolute bottom-0 right-0 p-4">
             <button onClick={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
               Explore <ArrowRight className="size-4" />
             </button>
           </span>
         </span>
-        <span className="px-4 pt-4 text-[19px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
-        <span className="px-4 pt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
         {/* two facts side by side in a soft box: the number on top, what it means underneath */}
-        <span className="mx-2 mb-2 mt-3 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
+        <span className="mt-2.5 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
           {facts.map(([v, l]) => (
             <span key={l} className="flex min-w-0 flex-col px-3">
               <span className="truncate text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
