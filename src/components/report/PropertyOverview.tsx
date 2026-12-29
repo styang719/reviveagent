@@ -1264,7 +1264,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
         {/* lot-based options are marked eligible; the renovation card says there is room to improve */}
-        <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
+        <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/70 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] ring-1 ring-inset ring-white/60 backdrop-blur-md backdrop-saturate-150">
           {k === 'improve' ? <TrendingUp className="size-3.5 text-[var(--green)]" strokeWidth={2.5} /> : <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />}
           {k === 'improve' ? 'Room to improve' : 'Eligible'}
         </span>

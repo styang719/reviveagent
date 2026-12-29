@@ -198,6 +198,7 @@ function Sizes({ tight }: { tight?: boolean }) {
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
 function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   const [call, setCall] = useState(false)
+  const openPlan = useContext(OpenPlan)
   // row: the face, name and role on one line, the button on its own line under them. On short screens it folds back
   // into one line, with the button beside the name, to save height
   if (row)
@@ -221,6 +222,12 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
           <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
           <ChevronRight className="size-4 text-[#8f94a1] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white" strokeWidth={2} aria-hidden />
         </button>
+        {INVITE === 9 && openPlan && (
+          <button onClick={openPlan} className="group -mt-1.5 flex items-center justify-center gap-1 text-[13.5px] leading-5 text-[#5b5f6e] transition-colors hover:text-[#1b2a52] lg:[@media(max-height:859px)]:hidden">
+            or <span className="font-medium text-[#3e62b6] group-hover:text-[#1b2a52]">explore plans for your goals</span>
+            <ChevronRight className="size-3.5 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+          </button>
+        )}
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
     )
@@ -1099,6 +1106,8 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
 /** The recommended plan as its own kind of card: a pale wash of the AI colours with a thin gradient edge, so it draws
  * the eye without reading as a third option beside the two white-and-navy cards above. */
 const PlanSummary = createContext<PlanState | null>(null)
+/** opens the plan page; read by the agent card when the strategy link sits under it (INVITE 9) */
+const OpenPlan = createContext<(() => void) | null>(null)
 
 /** How the strategy invite under the opportunity tiles looks, picked at build time while we compare: 1 a full-width tile
  *  in the tiles' own style, so it reads as the last of the set; 2 a white row with a navy round button; 3 a pale blue
@@ -1327,7 +1336,7 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
           <NavRow key={o.k} on={page === o.k} pick={() => go(o.k)} title={o.title} icon={NAV_ICONS[o.k]} />
         ))}
       </nav>
-      <PlanInvite onClick={onPlan} />
+      {INVITE < 7 && <PlanInvite onClick={onPlan} />}
     </div>
   )
 }
@@ -1409,8 +1418,14 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
           <>
             {OVTOP === 3 ? (
               ov ? (
-                <span className="px-1 pt-1 lg:[@media(max-height:859px)]:pt-0">
+                <span className="flex items-center justify-between px-1 pt-1 lg:[@media(max-height:859px)]:pt-0">
                   <Overline>Your opportunities</Overline>
+                  {INVITE === 7 && onPlan && (
+                    <button onClick={onPlan} className="group flex items-center gap-1 text-[13px] font-medium leading-5 text-[#3e62b6] transition-colors hover:text-[#1b2a52]">
+                      Compare plans
+                      <ChevronRight className="size-3.5 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+                    </button>
+                  )}
                 </span>
               ) : (
                 // a plain back link: an arrow and the page it goes back to, no fill
@@ -1428,7 +1443,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
           </>
         )}
       </nav>
-      <PlanInvite onClick={onPlan} />
+      {INVITE < 7 && <PlanInvite onClick={onPlan} />}
     </div>
   )
 }
@@ -1515,7 +1530,7 @@ function StepNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
           })}
         </ol>
       </nav>
-      <PlanInvite onClick={onPlan} />
+      {INVITE < 7 && <PlanInvite onClick={onPlan} />}
     </div>
   )
 }
@@ -1748,6 +1763,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   return (
     <PlanMarks.Provider value={PLAN_MARKS && look === 7 ? planState.mix : null}>
     <PlanSummary.Provider value={PLAN_MARKS && look === 7 ? planState : null}>
+    <OpenPlan.Provider value={openPlan}>
     {PLAN_MARKS && <AiDefs />}
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       {lot ? (
@@ -1875,6 +1891,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       {photos !== false && <Lightbox photos={HOME.photos} start={photos} onClose={() => setPhotos(false)} />}
       <ChatHelp raised={planView} />
     </div>
+    </OpenPlan.Provider>
     </PlanSummary.Provider>
     </PlanMarks.Provider>
   )
