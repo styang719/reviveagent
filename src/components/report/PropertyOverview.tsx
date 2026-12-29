@@ -1219,7 +1219,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
   const c = CARDS[k]
   const meta = META[k]
   return (
-    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
+    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
       <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
         {/* lot-based options are marked eligible */}
