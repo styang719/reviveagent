@@ -1871,7 +1871,7 @@ const OPP_SCORE = 82
  *  carries the edge; 2 the photo fills the card with the words over a dark fade; 3 a soft grey panel with an inset
  *  photo and a round arrow; at the size of 2, with the words on white: 4 photo on top and the words below; 5 the photo
  *  fills the card under a white panel at the bottom; 6 the words on top and the photo below them; 7 a white card
- *  holding an inset photo with the name and an Explore pill over a short fade at its foot, the figures below. */
+ *  holding an inset photo with an Explore pill at its foot, the name, a line and the figures below. */
 const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 7)
 
 /** The score as a thin ring: a pale track and the teal share of it, the number light and large in the middle. */
@@ -1988,23 +1988,20 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
       <div className="group flex h-full flex-col rounded-[32px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
         <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[24px]">
           <span className="absolute inset-0 -z-20">{art}</span>
-          <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[42%] bg-[linear-gradient(to_top,rgba(13,22,46,0.8)_0%,rgba(13,22,46,0.4)_55%,rgba(13,22,46,0)_100%)]" />
           {k !== 'improve' && (
             <span className="absolute right-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
               <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
               Eligible
             </span>
           )}
-          <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-            <span className="flex min-w-0 flex-col text-white">
-              <span className="text-[18px] font-medium leading-6 tracking-[-0.01em]">{n.title}</span>
-            </span>
+          <span className="absolute bottom-0 right-0 p-4">
             <button onClick={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
               Explore <ArrowRight className="size-4" />
             </button>
           </span>
         </span>
-        <span className="px-4 pt-4 text-[14px] leading-[22px] text-[#5b5f6e]">{sub}</span>
+        <span className="px-4 pt-4 text-[19px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+        <span className="px-4 pt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
         {/* two facts side by side in a soft box: the number on top, what it means underneath */}
         <span className="mx-2 mb-2 mt-3 grid grid-cols-2 divide-x divide-[#e9ecf2] rounded-xl bg-[#f6f7fa] py-2.5">
           {facts.map(([v, l]) => (
