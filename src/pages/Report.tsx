@@ -139,10 +139,10 @@ function Values({ selected, tight }: { selected: Opp[]; tight?: boolean }) {
   const arv = AS_IS + gain
   return (
     <div className={cn('flex shrink-0 flex-col gap-3', tight && 'lg:[@media(max-height:859px)]:gap-2')}>
-      <div className={cn('relative flex flex-col gap-1.5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
+      <div className={cn('relative flex flex-col gap-1.5 overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] px-5 pb-5 pt-[18px] text-white', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
         <span className="pointer-events-none absolute -bottom-16 -left-8 size-36 rounded-full bg-[#6f8fe0]/20 blur-2xl" />
-        <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+        <span className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-white/10" />
         <span className="relative text-[13px] text-[#aebbdc]">After Renovation Value</span>
         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span key={arv} className={cn('rp-pop text-[32px] font-medium leading-10 tabular-nums', tight && 'lg:[@media(max-height:859px)]:text-[26px] lg:[@media(max-height:859px)]:leading-8')}>
@@ -154,7 +154,7 @@ function Values({ selected, tight }: { selected: Opp[]; tight?: boolean }) {
           {gain > 0 ? <Condition level={4} word="Great" dark /> : <span className="text-[13px] text-[#aebbdc]">Select an opportunity to see this value.</span>}
         </div>
       </div>
-      <div className={cn('flex flex-col gap-1.5 rounded-2xl bg-[#f3f5f9] px-5 pb-5 pt-[18px]', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
+      <div className={cn('flex flex-col gap-1.5 rounded-[20px] bg-[#f3f5f9] px-5 pb-5 pt-[18px]', tight && 'lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:py-3')}>
         <span className="text-[13px] text-[#5b5f6e]">As-is value today</span>
         <span className={cn('text-[32px] font-medium leading-10 tabular-nums', tight && 'lg:[@media(max-height:859px)]:text-[26px] lg:[@media(max-height:859px)]:leading-8')}>{fmt(AS_IS)}</span>
         <Condition level={2} word="Fair" />
@@ -172,9 +172,9 @@ function Sizes({ tight }: { tight?: boolean }) {
   const unit = 'text-[16px] font-normal'
   return (
     <div className={cn('flex shrink-0 flex-col gap-3', tight && `${T}gap-2`)}>
-      <div className={cn('relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white', card)}>
+      <div className={cn('relative overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#14204a_0%,#1f3468_55%,#2c4a8c_100%)] text-white', card)}>
         <span className="pointer-events-none absolute -right-10 -top-14 size-40 rounded-full bg-[#5fd3c3]/15 blur-2xl" />
-        <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10" />
+        <span className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-white/10" />
         <span className="relative text-[13px] text-[#aebbdc]">Maximum buildable area</span>
         <div className="relative flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className={big}>
@@ -184,7 +184,7 @@ function Sizes({ tight }: { tight?: boolean }) {
         </div>
         <span className="relative text-[14px] leading-5 text-[#c9d3ec]">Potential to expand your living space.</span>
       </div>
-      <div className={cn('rounded-2xl bg-[#f3f5f9]', card)}>
+      <div className={cn('rounded-[20px] bg-[#f3f5f9]', card)}>
         <span className="text-[13px] text-[#5b5f6e]">Your home today</span>
         <span className={big}>
           {HOME_FACTS.sqft} <span className={unit}>ft²</span>
@@ -233,7 +233,7 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
       </div>
     )
   return (
-    <div className={cn('flex flex-col gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', tight && 'lg:[@media(max-height:859px)]:gap-2.5 lg:[@media(max-height:859px)]:p-3')}>
+    <div className={cn('flex flex-col gap-3 rounded-[20px] border border-[var(--brand-primary-border-subtle)] bg-white p-3.5', tight && 'lg:[@media(max-height:859px)]:gap-2.5 lg:[@media(max-height:859px)]:p-3')}>
       <div className="flex items-center gap-3">
         <span className="relative shrink-0">
           <img src={avatar} alt="" className={cn('size-12 rounded-full bg-[#f0f0fb] object-cover object-top', tight && 'lg:[@media(max-height:859px)]:size-10')} />
@@ -267,7 +267,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
         // on screens under 700px tall the photo is cropped wider, so the panel still fits
         <div className="flex flex-col gap-3">
           <div className="relative">
-          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className={cn('group relative block aspect-video w-full overflow-hidden rounded-2xl', OVERVIEW ? 'lg:[@media(max-height:939px)_and_(min-height:860px)]:aspect-[2/1] lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[7/2] lg:[@media(max-height:699px)]:aspect-[6/1]' : 'lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]')}>
+          <button onClick={onPhotos} aria-label={`See all ${photoCount} photos`} className={cn('group relative block aspect-video w-full overflow-hidden rounded-[20px]', OVERVIEW ? 'lg:[@media(max-height:939px)_and_(min-height:860px)]:aspect-[2/1] lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[7/2] lg:[@media(max-height:699px)]:aspect-[6/1]' : 'lg:[@media(max-height:859px)_and_(min-height:700px)]:aspect-[2/1] lg:[@media(max-height:699px)]:aspect-[8/3]')}>
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-[#25262c8c] px-2.5 py-1 text-[12px] font-medium text-white backdrop-blur-md">
               <Images className="size-3.5" strokeWidth={2} />
@@ -297,7 +297,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
             aria-label={`See all ${HOME.photoCount} photos`}
             className={cn(
               'group relative aspect-video w-full overflow-hidden lg:aspect-auto lg:transition-[height,border-radius] lg:duration-500 lg:ease-out',
-              thumb ? 'rounded-2xl lg:size-[72px] lg:rounded-xl' : 'rounded-2xl lg:h-[150px]',
+              thumb ? 'rounded-[20px] lg:size-[72px] lg:rounded-xl' : 'rounded-[20px] lg:h-[150px]',
             )}
           >
             <img src={HOME.photos[0].src} alt={HOME.photos[0].alt} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
@@ -362,7 +362,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
 
 function AiSummary({ onAsk }: { onAsk: (q: string) => void }) {
   return (
-    <div className="flex flex-col gap-3.5 rounded-2xl border border-[#6f97f3] bg-white/80 px-6 py-5 backdrop-blur-md">
+    <div className="flex flex-col gap-3.5 rounded-[20px] border border-[#6f97f3] bg-white/80 px-6 py-5 backdrop-blur-md">
       <div className="flex items-center gap-1.5 text-[12px] font-semibold">
         <AiIcon className="size-3.5" />
         <AiText>Revive AI property summary</AiText>
@@ -447,7 +447,7 @@ function OppCard({ o, on, st, toggle }: { o: Opp; on: boolean; st: { label: stri
       onMouseEnter={() => setFlip(true)}
       onMouseLeave={() => setFlip(false)}
       onClick={toggle}
-      className={cn('relative h-[340px] cursor-pointer overflow-hidden rounded-2xl border transition-[border-color,box-shadow]', on ? 'border-[#a9bdf0] shadow-[0_0_0_1px_#a9bdf0]' : 'border-[var(--brand-primary-border-subtle)]')}
+      className={cn('relative h-[340px] cursor-pointer overflow-hidden rounded-[20px] border transition-[border-color,box-shadow]', on ? 'border-[#a9bdf0] shadow-[0_0_0_1px_#a9bdf0]' : 'border-[var(--brand-primary-border-subtle)]')}
     >
       {/* front */}
       <div className={cn('absolute inset-0 flex flex-col bg-white p-4 transition-opacity duration-300', flip ? 'opacity-0' : 'opacity-100')}>
@@ -522,7 +522,7 @@ function OppCard({ o, on, st, toggle }: { o: Opp; on: boolean; st: { label: stri
 function PlanCard({ plan, onOpen }: { plan: Plan; onOpen: () => void }) {
   const set = plan.sell !== null || plan.budget !== null
   return (
-    <button onClick={onOpen} className="flex h-[340px] flex-col items-center justify-center rounded-2xl bg-[var(--brand-primary-subtle)] px-7 py-6 text-center transition-colors hover:bg-[#e8edf8]">
+    <button onClick={onOpen} className="flex h-[340px] flex-col items-center justify-center rounded-[20px] bg-[var(--brand-primary-subtle)] px-7 py-6 text-center transition-colors hover:bg-[#e8edf8]">
       <span className="grid size-12 place-items-center rounded-full border border-[var(--brand-primary-border-subtle)] bg-white">
         <img src={mark} alt="" className="h-[22px] w-[19px]" style={{ filter: 'brightness(0) saturate(100%) invert(35%) sepia(52%) saturate(1000%) hue-rotate(198deg) brightness(88%)' }} />
       </span>
@@ -566,7 +566,7 @@ function PlanDialog({ plan, onClose, onSave }: { plan: Plan; onClose: () => void
   )
   return (
     <div className="fixed inset-0 z-[3000] grid place-items-center bg-[#171a2166] p-4" onClick={onClose}>
-      <div role="dialog" aria-modal className="relative flex w-full max-w-[520px] flex-col gap-6 rounded-2xl bg-white p-7 shadow-[0_12px_40px_#0000001f]" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal className="relative flex w-full max-w-[520px] flex-col gap-6 rounded-[20px] bg-white p-7 shadow-[0_12px_40px_#0000001f]" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col gap-1.5">
           <h2 className="text-[22px] font-medium leading-8">Tell us your situation</h2>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">We’ll adjust your recommendations to fit your plans.</p>
@@ -958,8 +958,8 @@ function ListOption({ c, on, pick, soft }: TabProps & { soft?: boolean }) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-2xl border py-3 text-left transition-[border-color,background-color] duration-200',
-        soft ? 'rounded-[20px] px-6 py-5 lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:939px)]:px-5 lg:[@media(max-height:939px)]:py-3' : 'px-5',
+        'group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-[20px] border py-3 text-left transition-[border-color,background-color] duration-200',
+        soft ? 'rounded-[20px] px-6 py-5 lg:[@media(max-height:939px)]:rounded-[20px] lg:[@media(max-height:939px)]:px-5 lg:[@media(max-height:939px)]:py-3' : 'px-5',
         on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c3d8] hover:bg-[#f8f9fc]',
       )}
     >
@@ -1005,7 +1005,7 @@ function AccentOption({ c, on, pick }: TabProps) {
     <button
       {...tabAttrs(on, pick)}
       className={cn(
-        'group relative flex items-center gap-3 overflow-hidden rounded-2xl border py-3 pl-5 pr-4 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:py-2',
+        'group relative flex items-center gap-3 overflow-hidden rounded-[20px] border py-3 pl-5 pr-4 text-left transition-[border-color,background-color] duration-200 lg:[@media(max-height:859px)]:py-2',
         on ? 'border-[#a8dcd3] bg-[#eff8f6]' : 'border-[#e3e7ef] bg-white hover:border-[#c9cfdc] hover:bg-[#fafbfd]',
       )}
     >
@@ -1140,7 +1140,7 @@ function GoalShortcuts() {
     return (
       <div className="mt-1 flex flex-col gap-2 lg:[@media(max-height:859px)]:mt-0">
         {head}
-        <div className="flex flex-col divide-y divide-[#eef0f4] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white">
+        <div className="flex flex-col divide-y divide-[#eef0f4] overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white">
           {GOALS.map((r) => (
             <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-10 items-center gap-3 px-[11px] text-left text-[14.5px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fb] lg:[@media(max-height:859px)]:h-10">
               <r.icon className="size-[18px] shrink-0 text-[#3e62b6]" strokeWidth={1.75} aria-hidden />
@@ -1177,7 +1177,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   const sub = plan && sc ? <><span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment</> : 'Plans tailored to your goals'
   if (INVITE === 1)
     return (
-      <button onClick={onClick} className={cn('group relative mt-1 flex flex-col rounded-2xl border px-2.5 py-3.5 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:p-3', TILE_OFF)}>
+      <button onClick={onClick} className={cn('group relative mt-1 flex flex-col rounded-[20px] border px-2.5 py-3.5 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:p-3', TILE_OFF)}>
         <ChevronRight className="absolute top-4 right-2.5 size-4 text-[#a3a8b4] transition-colors duration-200 group-hover:text-white/70 lg:[@media(max-height:859px)]:top-3.5" strokeWidth={2} />
         <span className="pr-5 text-[13px] font-medium leading-5 text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]">{plan && sc ? 'Your plan' : 'Not sure where to start?'}</span>
         <span className="mt-1.5 truncate text-[17px] font-medium leading-6 text-[#1b2a52] transition-colors group-hover:text-white">{title}</span>
@@ -1186,7 +1186,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
     )
   if (INVITE === 2)
     return (
-      <button onClick={onClick} className="group flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-4 pr-3 text-left transition-colors hover:border-[#1b2a52]">
+      <button onClick={onClick} className="group flex items-center gap-3 rounded-[20px] border border-[#e3e7ef] bg-white py-3 pl-4 pr-3 text-left transition-colors hover:border-[#1b2a52]">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
           <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
@@ -1199,7 +1199,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   // 4–6 build on 2: text lines up with the tiles' text, and the button is quieter or squarer
   if (INVITE === 4)
     return (
-      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-[20px] border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
           <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
@@ -1211,7 +1211,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
     )
   if (INVITE === 5)
     return (
-      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3.5 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-[20px] border border-[#e3e7ef] bg-white py-3.5 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-[13px] font-medium leading-5 text-[#7a7f8e]">{plan && sc ? 'Your plan' : 'Not sure where to start?'}</span>
           <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
@@ -1224,7 +1224,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
     )
   if (INVITE === 6)
     return (
-      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-2xl border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
+      <button onClick={onClick} className="group mt-1 flex items-center gap-3 rounded-[20px] border border-[#e3e7ef] bg-white py-3 pl-[11px] pr-3 text-left transition-colors hover:border-[#1b2a52] lg:[@media(max-height:859px)]:mt-0">
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
           <span className="truncate text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">{sub}</span>
@@ -1236,7 +1236,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
     )
   if (INVITE === 3)
     return (
-      <button onClick={onClick} className="group relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-[#eef2fa] py-3.5 pl-4 pr-3.5 text-left transition-colors hover:bg-[#e6ecf8]">
+      <button onClick={onClick} className="group relative isolate flex items-center gap-3 overflow-hidden rounded-[20px] bg-[#eef2fa] py-3.5 pl-4 pr-3.5 text-left transition-colors hover:bg-[#e6ecf8]">
         <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:22px_22px] bg-[position:right_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.12)_1px,transparent_1px)] [mask-image:radial-gradient(45%_100%_at_100%_0%,black_0%,transparent_100%)]" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{title}</span>
@@ -1266,7 +1266,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
           <>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium leading-6 text-[#3e62b6] transition-colors group-hover:text-[#1b2a52]">
               Find your strategy
-              <ChevronRight className="size-4 shrink-0 text-[#8f94a1] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+              <ChevronRight className="size-4 shrink-0 text-[#3e62b6] transition-[color,transform] group-hover:text-[#1b2a52] group-hover:translate-x-0.5" strokeWidth={2} />
             </span>
             <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Combine opportunities to fit your goals.</span>
           </>
@@ -1280,7 +1280,7 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
 function NavyOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => void; onPlan?: () => void }) {
   return (
     <div
-      className="flex flex-col gap-1.5 rounded-[22px] bg-[#1b2a52] p-1.5 text-white"
+      className="flex flex-col gap-1.5 rounded-[20px] bg-[#1b2a52] p-1.5 text-white"
       style={{ backgroundImage: 'radial-gradient(120% 70% at 100% 0%, rgba(127,227,214,0.16), transparent 60%)' }}
     >
       <div className="flex flex-col gap-1 px-3.5 pb-1.5 pt-3 lg:[@media(max-height:859px)]:pt-2">
@@ -1296,7 +1296,7 @@ function NavyOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => 
               key={c.k}
               {...tabAttrs(on, () => setTab(c.k))}
               className={cn(
-                'group flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:py-2',
+                'group flex items-center gap-3 rounded-[20px] px-3.5 py-3 text-left transition-colors duration-200 lg:[@media(max-height:859px)]:py-2',
                 on ? 'bg-white/[0.09] ring-1 ring-inset ring-white/15' : 'hover:bg-white/[0.05]',
               )}
             >
@@ -1466,7 +1466,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
       <nav aria-label="Report pages" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
         {OVTOP === 2 ? (
           // one card; the open cell tints and its icon fills navy
-          <div className="overflow-hidden rounded-2xl border border-[#e3e7ef]">
+          <div className="overflow-hidden rounded-[20px] border border-[#e3e7ef]">
             {tile('overview', cn(wide, 'w-full border-b border-[#e3e7ef]'), 'bg-[#f2f4f9]', 'hover:bg-[#fafbfd]')}
             <div className="grid grid-cols-2">
               {OPP_NAV.map((o, n) => tile(o.k, cn(stack, n % 2 === 0 && 'border-r border-[#e3e7ef]', n < 2 && 'border-b border-[#e3e7ef]'), 'bg-[#f2f4f9]', 'hover:bg-[#fafbfd]'))}
@@ -1493,10 +1493,10 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
                 </button>
               )
             ) : (
-              tile('overview', cn(wide, 'rounded-2xl border'), TILE_ON, TILE_OFF)
+              tile('overview', cn(wide, 'rounded-[20px] border'), TILE_ON, TILE_OFF)
             )}
             <div className="grid grid-cols-2 gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-              {OPP_NAV.map((o) => tile(o.k, cn(stack, 'rounded-2xl border'), TILE_ON, TILE_OFF))}
+              {OPP_NAV.map((o) => tile(o.k, cn(stack, 'rounded-[20px] border'), TILE_ON, TILE_OFF))}
             </div>
           </>
         )}
@@ -1603,7 +1603,7 @@ function NextPart({ page, go }: { page: OvKey; go: (k: OvKey) => void }) {
   return (
     <button
       onClick={() => go(next.k)}
-      className="group -mt-12 mb-16 flex items-center gap-4 self-stretch rounded-2xl border border-[#e3e7ef] px-6 py-5 text-left transition-colors hover:border-[#c9cfdb] hover:bg-[#fafbfd] lg:-mt-32"
+      className="group -mt-12 mb-16 flex items-center gap-4 self-stretch rounded-[20px] border border-[#e3e7ef] px-6 py-5 text-left transition-colors hover:border-[#c9cfdb] hover:bg-[#fafbfd] lg:-mt-32"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#d5dae4] text-[14px] font-semibold tabular-nums text-[#5b5f6e]">{at + 2}</span>
       <span className="flex flex-1 flex-col">
@@ -1626,7 +1626,7 @@ function LeftOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) => 
         <h2 className={cn('font-medium text-[#1b2a52]', LOOK === 7 ? 'text-[17px] leading-6' : 'text-[20px] leading-8')}>{LOOK === 7 ? 'Explore property opportunities' : 'Explore your options'}</h2>
         {LOOK !== 7 && <p className="mt-0.5 text-[14px] leading-5 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Choose one to see it on the right.</p>}
       </div>
-      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-2xl bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
+      <div role="tablist" aria-orientation="vertical" aria-label="Your options" className={cn('flex flex-col', LOOK === 8 ? 'gap-1 rounded-[20px] bg-[#f1f3f8] p-1.5' : LOOK === 7 ? 'gap-3 lg:[@media(max-height:859px)]:gap-2' : 'gap-2 lg:[@media(max-height:859px)]:gap-1.5')}>
         {(LOOK === 7 ? C7_TABS : CARD_TABS).map((c) => (
           <Option key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
         ))}
@@ -1663,7 +1663,7 @@ function CardTabs({ tab, setTab }: { tab: CTab; setTab: (t: CTab) => void }) {
       <div
         role="tablist"
         aria-label="Your options"
-        className={cn('grid grid-cols-1 @min-[640px]:grid-cols-3', LOOK === 2 ? 'gap-1 rounded-[22px] bg-[#f3f5f9] p-1.5' : 'gap-3 @min-[640px]:gap-4')}
+        className={cn('grid grid-cols-1 @min-[640px]:grid-cols-3', LOOK === 2 ? 'gap-1 rounded-[20px] bg-[#f3f5f9] p-1.5' : 'gap-3 @min-[640px]:gap-4')}
       >
         {CARD_TABS.map((c) => (
           <Tab key={c.k} c={c} on={tab === c.k} pick={() => setTab(c.k)} />
@@ -1849,7 +1849,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                     onPlan={LOOK === 7 ? openPlan : undefined}
                   />
                 ) : undefined} />
-          <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[28px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
+          <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[20px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {OVERVIEW && OVNAV === 2 && <PageTabs page={page} go={setPage} />}
             {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}

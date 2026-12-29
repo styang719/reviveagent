@@ -359,7 +359,7 @@ function Neighborhood() {
       onOpen={() => navigate('/report/comps')}
       openLabel="Explore comparable homes"
       legend={legend}
-      className={cn('isolate h-[380px] rounded-2xl border-[#e3e7ef] @min-[860px]/sales:h-[480px]', cls)}
+      className={cn('isolate h-[380px] rounded-[20px] border-[#e3e7ef] @min-[860px]/sales:h-[480px]', cls)}
     />
   )
   const head = (
@@ -404,7 +404,7 @@ function Neighborhood() {
     return (
       <div className="@container/sales flex flex-col gap-4">
         {head}
-        <div className="flex flex-col gap-3 rounded-[28px] bg-[#1b2a52] p-3">
+        <div className="flex flex-col gap-3 rounded-[20px] bg-[#1b2a52] p-3">
           <div className="grid grid-cols-2 @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:grid-cols-[minmax(0,0.85fr)_minmax(0,1.2fr)_minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1.05fr)]">
             {tabs.map((t, i) => {
               const on = pick === t.k
@@ -446,7 +446,7 @@ function Neighborhood() {
             onOpen={() => navigate('/report/comps')}
             openLabel="Explore comparable homes"
             legend={null}
-            className="isolate h-[420px] rounded-[24px] border-[#e3e7ef] @min-[860px]/sales:h-[600px]"
+            className="isolate h-[420px] rounded-[20px] border-[#e3e7ef] @min-[860px]/sales:h-[600px]"
           />
           <div className="relative z-10 mt-3 grid grid-cols-2 overflow-visible rounded-[20px] border border-white/60 bg-white/85 p-1.5 shadow-[0_12px_40px_rgba(16,24,40,0.16)] backdrop-blur-md @min-[620px]/sales:grid-cols-3 @min-[860px]/sales:absolute @min-[860px]/sales:inset-x-4 @min-[860px]/sales:bottom-4 @min-[860px]/sales:right-[68px] @min-[860px]/sales:mt-0 @min-[860px]/sales:grid-cols-5">
             {tabs.map((t) => {
@@ -481,7 +481,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && (NB_GRID === 2 || NB_GRID === 3) ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
+          <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[20px] p-8', NB_PAT === 2 && (NB_GRID === 2 || NB_GRID === 3) ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
@@ -523,7 +523,7 @@ function Neighborhood() {
               </div>
             </div>
           </div>
-          {map('rounded-[24px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[500px]')}
+          {map('rounded-[20px] @min-[860px]/sales:h-auto @min-[860px]/sales:min-h-[500px]')}
         </div>
         {note}
       </div>
@@ -1120,7 +1120,7 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
   const c = CARDS[k]
   if (OPP_ROW === 2)
     return (
-      <button onClick={open} className="group relative isolate flex min-h-[84px] w-full items-center gap-5 overflow-hidden rounded-2xl bg-[#1b2a52] px-5 hover:bg-[#24386b] py-2.5 lg:[@media(max-height:859px)]:min-h-[72px] text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50">
+      <button onClick={open} className="group relative isolate flex min-h-[84px] w-full items-center gap-5 overflow-hidden rounded-[20px] bg-[#1b2a52] px-5 hover:bg-[#24386b] py-2.5 lg:[@media(max-height:859px)]:min-h-[72px] text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/50">
         <span className="absolute inset-0 -z-10 [&_img]:object-[center_60%]">{c.art}</span>
         <span className="pointer-events-none absolute inset-0 z-[500] bg-[linear-gradient(90deg,rgba(12,17,33,0.9)_0%,rgba(12,17,33,0.62)_40%,rgba(12,17,33,0.18)_100%)]" />
         <span className="relative z-[510] flex min-w-0 flex-1 flex-col">
@@ -1143,7 +1143,7 @@ function OppRow({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_ROW === 3)
     return (
-      <button onClick={open} className="group flex min-h-[84px] w-full items-stretch lg:[@media(max-height:859px)]:min-h-[72px] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] hover:border-[#c9d0dc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+      <button onClick={open} className="group flex min-h-[84px] w-full items-stretch lg:[@media(max-height:859px)]:min-h-[72px] overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white text-left transition-[border-color,box-shadow] hover:border-[#c9d0dc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
         <span className="relative w-[120px] shrink-0 overflow-hidden @min-[640px]:w-[200px]">
           <span className="absolute inset-0">{c.art}</span>
         </span>
@@ -1225,7 +1225,7 @@ function OppList({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => v
   const rows = OPP_NAV.map((o) => <OppRow key={o.k} k={o.k} open={() => open(o.k)} />)
   if (OPP_ROW === 1)
     return (
-      <div className="overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(27,42,82,0.04)]">
+      <div className="overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white shadow-[0_1px_2px_rgba(27,42,82,0.04)]">
         <div className="flex items-center gap-2.5 border-b border-[#e6efed] bg-[linear-gradient(90deg,#eef7f5_0%,#f6faf9_60%,#ffffff_100%)] px-4 py-2.5 lg:[@media(max-height:859px)]:py-2">
           <Sparkles className="size-4 shrink-0 text-[var(--green)]" strokeWidth={1.75} />
           <span className="text-[14px] leading-5 text-[#1b2a52]">
@@ -1260,8 +1260,8 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
   const c = CARDS[k]
   const meta = META[k]
   return (
-    <div className={cn('group flex rounded-[28px] bg-white p-2.5 h-full ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
-      <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[20px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
+    <div className={cn('group flex rounded-[20px] bg-white p-2.5 h-full ring-1 ring-[#e9ecf2] hover:ring-[#c9d0dc] transition-shadow duration-300', wide ? 'flex-row items-stretch gap-2' : 'flex-col')}>
+      <button onClick={open} aria-label={n.cta} className={cn('relative shrink-0 overflow-hidden rounded-[12px]', wide ? 'aspect-[4/3] w-[46%]' : 'aspect-[4/3] w-full')}>
         <span className="absolute inset-0">{c.art}</span>
         {/* lot-based options are marked eligible; the renovation card says there is room to improve */}
         <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-1 rounded-full bg-white/70 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52] ring-1 ring-inset ring-white/60 backdrop-blur-md backdrop-saturate-150">
@@ -1309,7 +1309,7 @@ function TravelCard({ k, open, wide, four }: { k: OppKey; open: () => void; wide
 function ReviveAside() {
   const [call, setCall] = useState(false)
   return (
-    <aside className="flex flex-col gap-6 self-start rounded-[28px] bg-[#f3f5f9] p-6 @min-[900px]:sticky @min-[900px]:top-28">
+    <aside className="flex flex-col gap-6 self-start rounded-[20px] bg-[#f3f5f9] p-6 @min-[900px]:sticky @min-[900px]:top-28">
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#8f94a1]">With Revive</span>
         <h3 className="text-[20px] font-medium leading-7 text-[#1b2a52]">One team takes it from plan to finish</h3>
@@ -1395,7 +1395,7 @@ function OppStack({ open }: { open: (k: OppKey) => void }) {
         const isOn = k === on
         if (light)
           return (
-            <div key={k} className={cn('relative isolate overflow-hidden rounded-2xl border bg-white transition-[height,border-color,box-shadow] duration-500 ease-out', isOn ? 'h-[214px] border-[#d5dae4] shadow-[0_12px_32px_rgba(27,42,82,0.10)] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] border-[#e3e7ef] lg:[@media(max-height:859px)]:h-[50px] hover:border-[#c9d0dc]')}>
+            <div key={k} className={cn('relative isolate overflow-hidden rounded-[20px] border bg-white transition-[height,border-color,box-shadow] duration-500 ease-out', isOn ? 'h-[214px] border-[#d5dae4] shadow-[0_12px_32px_rgba(27,42,82,0.10)] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] border-[#e3e7ef] lg:[@media(max-height:859px)]:h-[50px] hover:border-[#c9d0dc]')}>
               <span className="absolute inset-y-0 left-0 w-[46%] overflow-hidden">
                 <span className="absolute inset-x-0 top-1/2 h-[252px] -translate-y-1/2">{c.art}</span>
               </span>
@@ -1421,7 +1421,7 @@ function OppStack({ open }: { open: (k: OppKey) => void }) {
             </div>
           )
         return (
-          <div key={k} className={cn('relative isolate overflow-hidden rounded-2xl bg-[#1b2a52] transition-[height] duration-500 ease-out', isOn ? 'h-[214px] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] lg:[@media(max-height:859px)]:h-[50px]')}>
+          <div key={k} className={cn('relative isolate overflow-hidden rounded-[20px] bg-[#1b2a52] transition-[height] duration-500 ease-out', isOn ? 'h-[214px] lg:[@media(max-height:859px)]:h-[186px]' : 'h-[52px] lg:[@media(max-height:859px)]:h-[50px]')}>
             <span className="absolute inset-x-0 top-1/2 -z-10 h-[252px] -translate-y-1/2">{c.art}</span>
             <span className={cn('pointer-events-none absolute inset-0 z-[500] transition-[background] duration-500', isOn ? 'bg-[linear-gradient(0deg,rgba(12,17,33,0.88)_0%,rgba(12,17,33,0.35)_55%,rgba(12,17,33,0.05)_100%)]' : 'bg-[linear-gradient(90deg,rgba(12,17,33,0.86)_0%,rgba(12,17,33,0.6)_60%,rgba(12,17,33,0.35)_100%)]')} />
             {!isOn && (
@@ -1466,7 +1466,7 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
         {OPP_NAV.map(({ k, title }) => {
           const isOn = k === on
           return (
-            <button key={k} onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)} onClick={() => open(k)} className={cn('group flex items-center gap-3 rounded-2xl border px-4 text-left transition-colors', isOn ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc]')}>
+            <button key={k} onMouseEnter={() => setOn(k)} onFocus={() => setOn(k)} onClick={() => open(k)} className={cn('group flex items-center gap-3 rounded-[20px] border px-4 text-left transition-colors', isOn ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc]')}>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={cn('text-[15px] leading-5', isOn ? 'text-[#aebbdc]' : 'text-[#5b5f6e]')}>{title}</span>
                 <span className={cn('text-[22px] font-medium leading-8 tabular-nums', isOn ? 'text-white' : 'text-[#1b2a52]')}>{CARDS[k].metric}</span>
@@ -1476,7 +1476,7 @@ function OppPreview({ open, on, setOn }: { open: (k: OppKey) => void; on: OppKey
           )
         })}
       </div>
-      <div className="relative isolate overflow-hidden rounded-[22px] bg-[#1b2a52]">
+      <div className="relative isolate overflow-hidden rounded-[20px] bg-[#1b2a52]">
         {OPP_NAV.map(({ k }) => (
           <span key={k} className={cn('absolute inset-0 transition-opacity duration-500', k === on ? 'z-[1] opacity-100' : 'opacity-0')}>{CARDS[k].art}</span>
         ))}
@@ -1616,7 +1616,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     '[background-image:linear-gradient(to_right,rgba(62,98,182,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.16)_1px,transparent_1px)] bg-[size:28px_28px] bg-[position:-1px_-1px]'
   if (GOAL_BAND === 7)
     return (
-      <div className="relative isolate mt-2 overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] px-7 py-7 @min-[640px]:px-9">
+      <div className="relative isolate mt-2 overflow-hidden rounded-[20px] bg-[var(--brand-primary-subtle)] px-7 py-7 @min-[640px]:px-9">
         <div aria-hidden className={cn('pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(45%_90%_at_100%_0%,black_0%,transparent_100%)]', grid)} />
         <span className="flex flex-col gap-1">
           <span className="text-[22px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
@@ -1636,7 +1636,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     )
   if (GOAL_BAND === 8)
     return (
-      <div className="mt-2 grid overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] @min-[760px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-2 grid overflow-hidden rounded-[20px] bg-[var(--brand-primary-subtle)] @min-[760px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="relative hidden @min-[760px]:block">
           <img src={HOME.photos[0].src} alt="" className="absolute inset-0 size-full object-cover" />
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgba(240,243,250,0)_45%,#f0f3fa_100%)]" />
@@ -1646,7 +1646,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
             <span className="text-[22px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
             <span className="text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
           </span>
-          <span className="flex flex-col divide-y divide-[#e6ebf5] overflow-hidden rounded-2xl bg-white">
+          <span className="flex flex-col divide-y divide-[#e6ebf5] overflow-hidden rounded-[20px] bg-white">
             {ROUTES.map((r) => (
               <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-14 items-center justify-between gap-3 px-5 text-left text-[15.5px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f7f9fd]">
                 {r.label}
@@ -1659,7 +1659,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     )
   if (GOAL_BAND === 9)
     return (
-      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-[#f6f8fb] bg-[radial-gradient(70%_100%_at_50%_0%,#eef2fa_0%,#f6f8fb_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
+      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[20px] bg-[#f6f8fb] bg-[radial-gradient(70%_100%_at_50%_0%,#eef2fa_0%,#f6f8fb_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
         {/* a square grid at the top centre, fading out in an ellipse before the edges and the buttons */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:44px_44px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.11)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.11)_1px,transparent_1px)] [mask-image:radial-gradient(50%_62%_at_50%_24%,black_0%,transparent_100%)]" />
         <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
@@ -1713,7 +1713,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     return (
       <div className="mt-2 flex flex-col gap-4 rounded-[20px] bg-[linear-gradient(135deg,#f0f3fa_0%,#f6f8fc_100%)] px-6 py-5 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-8">
         <span className="shrink-0 @min-[960px]:w-[250px]">{quietHead}</span>
-        <span className="grid flex-1 grid-cols-1 divide-y divide-[#e6ebf5] overflow-hidden rounded-2xl bg-white @min-[640px]:grid-cols-3 @min-[640px]:divide-x @min-[640px]:divide-y-0">
+        <span className="grid flex-1 grid-cols-1 divide-y divide-[#e6ebf5] overflow-hidden rounded-[20px] bg-white @min-[640px]:grid-cols-3 @min-[640px]:divide-x @min-[640px]:divide-y-0">
           {ROUTES.map((r) => (
             <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-14 items-center justify-between gap-3 whitespace-nowrap px-5 text-left text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f7f9fd]">
               {r.label}
@@ -1731,7 +1731,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
   )
   if (GOAL_BAND === 2)
     return (
-      <div className="mt-2 flex flex-col gap-5 rounded-[24px] border border-[#e3e7ef] bg-white p-6 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-8">
+      <div className="mt-2 flex flex-col gap-5 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-8">
         <span className="flex shrink-0 items-start gap-4 @min-[960px]:w-[380px]">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--brand-primary-subtle)]">
             <Spark className="size-5" />
@@ -1740,7 +1740,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
         </span>
         <span className="grid flex-1 grid-cols-1 gap-2.5 @min-[640px]:grid-cols-3">
           {ROUTES.map((r) => (
-            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-[#f4f6f9] px-5 py-3.5 text-left transition-colors hover:bg-[#eaeef5]">
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex min-h-[72px] items-center justify-between gap-3 rounded-[20px] bg-[#f4f6f9] px-5 py-3.5 text-left transition-colors hover:bg-[#eaeef5]">
               <span className="text-[15px] font-medium leading-[22px] text-[#1b2a52]">{r.label}</span>
               <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" />
             </button>
@@ -1757,7 +1757,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
         </span>
         <span className="grid grid-cols-1 gap-4 @min-[760px]:grid-cols-3">
           {ROUTES.map((r, i) => (
-            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex flex-col rounded-[24px] bg-white p-6 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex flex-col rounded-[20px] bg-white p-6 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
               <span className="text-[13px] tabular-nums text-[#8f94a1]">0{i + 1}</span>
               <span className="mt-3 text-[18px] font-medium leading-7 text-[#1b2a52]">{r.label}</span>
               <span className="text-[14px] leading-[22px] text-[#8f94a1]">{r.line}</span>
@@ -1776,7 +1776,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
       </div>
     )
   return (
-    <div className="mt-2 flex flex-col gap-5 rounded-[24px] bg-[var(--brand-primary-subtle)] p-6 @min-[640px]:p-7">
+    <div className="mt-2 flex flex-col gap-5 rounded-[20px] bg-[var(--brand-primary-subtle)] p-6 @min-[640px]:p-7">
       <span className="flex items-start gap-3.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
           <Spark className="size-[18px]" />
@@ -1785,7 +1785,7 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
       </span>
       <span className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
         {ROUTES.map((r) => (
-          <button key={r.g} onClick={() => onGoal(r.g)} className="group flex items-center justify-between gap-3 rounded-2xl border border-[#dfe5f2] bg-white px-5 py-4 text-left transition-colors hover:border-[#9fb0d6]">
+          <button key={r.g} onClick={() => onGoal(r.g)} className="group flex items-center justify-between gap-3 rounded-[20px] border border-[#dfe5f2] bg-white px-5 py-4 text-left transition-colors hover:border-[#9fb0d6]">
             <span className="flex min-w-0 flex-col">
               <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{r.label}</span>
               <span className="text-[13.5px] leading-5 text-[#8f94a1]">
@@ -1872,7 +1872,7 @@ function Head({ dark }: { dark?: boolean }) {
 function NotFit({ k, open, dark }: { k: OppKey; open: () => void; dark?: boolean }) {
   const n = OPP_NAV.find((o) => o.k === k)!
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-dashed px-5 py-4', dark ? 'border-white/20' : 'border-[#d5dae4]')}>
+    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[20px] border border-dashed px-5 py-4', dark ? 'border-white/20' : 'border-[#d5dae4]')}>
       <ScoreRing score={fitOf(k).score} size={44} off dark={dark} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn('text-[12px] font-medium uppercase tracking-[0.06em]', dark ? 'text-white/55' : 'text-[#8f94a1]')}>Not a fit for your lot</span>
@@ -1904,8 +1904,8 @@ function OppBest({ open }: { open: (k: OppKey) => void }) {
   const [top, ...rest] = GOOD
   const n = top
   return (
-    <div className="flex flex-col gap-3 rounded-[28px] bg-[#f0f3fa] p-3">
-      <div className="grid grid-cols-1 gap-2 rounded-[22px] bg-white p-2.5 shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] @min-[760px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="flex flex-col gap-3 rounded-[20px] bg-[#f0f3fa] p-3">
+      <div className="grid grid-cols-1 gap-2 rounded-[20px] bg-white p-2.5 shadow-[0_1px_2px_rgba(27,42,82,0.06),0_12px_32px_rgba(27,42,82,0.08)] @min-[760px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <button onClick={() => open(n.k)} aria-label={n.cta} className="group relative aspect-[16/10] overflow-hidden rounded-[16px]">
           <span className="absolute inset-0">{CARDS[n.k].art}</span>
         </button>
@@ -1956,7 +1956,7 @@ function OppBest({ open }: { open: (k: OppKey) => void }) {
 /* 2: the cards on a navy band, ranked, each wearing its score; a poor fit stays in the row, greyed, with the reason */
 function OppBand({ open }: { open: (k: OppKey) => void }) {
   return (
-    <div className="flex flex-col gap-6 rounded-[32px] bg-[#1b2a52] p-6 @min-[760px]:p-8">
+    <div className="flex flex-col gap-6 rounded-[20px] bg-[#1b2a52] p-6 @min-[760px]:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Head dark />
         <span className="flex items-center gap-2 text-[13px] text-white/60">
@@ -1968,7 +1968,7 @@ function OppBand({ open }: { open: (k: OppKey) => void }) {
           const f = fitOf(o.k)
           const ok = fits(o.k)
           return (
-            <div key={o.k} className={cn('group flex flex-col rounded-[24px] p-2.5', ok ? 'bg-white' : 'border border-white/15 bg-white/[0.04]')}>
+            <div key={o.k} className={cn('group flex flex-col rounded-[20px] p-2.5', ok ? 'bg-white' : 'border border-white/15 bg-white/[0.04]')}>
               <button onClick={() => open(o.k)} aria-label={o.cta} className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
                 <span className={cn('absolute inset-0', !ok && 'opacity-40 grayscale')}>{CARDS[o.k].art}</span>
                 <span className="absolute left-2.5 top-2.5 z-[520] flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 shadow-[0_1px_4px_rgba(12,17,33,0.18)]">
@@ -2004,8 +2004,8 @@ function OppMeter({ open }: { open: (k: OppKey) => void }) {
   const MARK = 60
   const best = GOOD[0]
   return (
-    <div className="grid grid-cols-1 gap-3 rounded-[28px] bg-[#f0f3fa] p-3 @min-[900px]:grid-cols-[300px_minmax(0,1fr)]">
-      <div className="flex flex-col justify-between gap-8 rounded-[22px] bg-[#1b2a52] p-6 text-white">
+    <div className="grid grid-cols-1 gap-3 rounded-[20px] bg-[#f0f3fa] p-3 @min-[900px]:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="flex flex-col justify-between gap-8 rounded-[20px] bg-[#1b2a52] p-6 text-white">
         <div className="flex flex-col gap-2">
           <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-white/55">Opportunities that fit</span>
           <span className="text-[56px] font-medium leading-[60px] tracking-[-0.03em]">
@@ -2025,7 +2025,7 @@ function OppMeter({ open }: { open: (k: OppKey) => void }) {
           </button>
         </div>
       </div>
-      <div className="flex flex-col rounded-[22px] bg-white px-2 py-2">
+      <div className="flex flex-col rounded-[20px] bg-white px-2 py-2">
         {RANKED.map((o, i) => {
           const f = fitOf(o.k)
           const ok = fits(o.k)
@@ -2033,7 +2033,7 @@ function OppMeter({ open }: { open: (k: OppKey) => void }) {
             <button
               key={o.k}
               onClick={() => open(o.k)}
-              className={cn('group grid grid-cols-[64px_minmax(0,1fr)_28px] items-center gap-4 rounded-2xl p-3 text-left transition-colors hover:bg-[#f7f8fa] @min-[700px]:grid-cols-[72px_minmax(0,1.1fr)_minmax(0,1fr)_28px]', i > 0 && 'border-t border-[#eef0f5]')}
+              className={cn('group grid grid-cols-[64px_minmax(0,1fr)_28px] items-center gap-4 rounded-[20px] p-3 text-left transition-colors hover:bg-[#f7f8fa] @min-[700px]:grid-cols-[72px_minmax(0,1.1fr)_minmax(0,1fr)_28px]', i > 0 && 'border-t border-[#eef0f5]')}
             >
               <span className={cn('relative size-16 overflow-hidden rounded-xl @min-[700px]:size-[72px]', !ok && 'opacity-50 grayscale')}>
                 <span className="absolute inset-0">{CARDS[o.k].art}</span>
@@ -2146,7 +2146,7 @@ function ScoreTip() {
 /** The first card: the score as a ring, centred, with what it means beneath. */
 function ScoreCard() {
   return (
-    <div className="relative isolate flex h-full min-h-[380px] flex-col overflow-hidden rounded-[32px] bg-[radial-gradient(110%_85%_at_50%_0%,#e7f3f0_0%,#f3f8f7_45%,#ffffff_100%)] ring-1 ring-[#e9ecf2]">
+    <div className="relative isolate flex h-full min-h-[380px] flex-col overflow-hidden rounded-[20px] bg-[radial-gradient(110%_85%_at_50%_0%,#e7f3f0_0%,#f3f8f7_45%,#ffffff_100%)] ring-1 ring-[#e9ecf2]">
       {/* faint grid lines, as in the closing block, fading out from the top */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(5,128,113,0.09)_1px,transparent_1px),linear-gradient(to_bottom,rgba(5,128,113,0.09)_1px,transparent_1px)] [mask-image:radial-gradient(90%_70%_at_50%_0%,black_0%,transparent_100%)]" />
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -2162,7 +2162,7 @@ function ScoreCard() {
 
 function StrategyCard({ onPlan }: { onPlan?: () => void }) {
   return (
-    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-[var(--brand-primary-subtle)] p-7">
+    <div className="flex h-full min-h-[380px] flex-col rounded-[20px] bg-[var(--brand-primary-subtle)] p-7">
       <span className="grid size-11 place-items-center rounded-full bg-white">
         <Spark className="size-5" />
       </span>
@@ -2216,8 +2216,8 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
   )
   if (OPP_CARD === 8)
     return (
-      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
-        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+      <button onClick={open} className="group flex h-full flex-col rounded-[20px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[20px]">
           <span className="absolute inset-0">{art}</span>
         </span>
         <span className="flex flex-1 flex-col px-4 pb-4 pt-4">
@@ -2234,7 +2234,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 9)
     return (
-      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+      <button onClick={open} className="group flex h-full flex-col rounded-[20px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
         {/* the name, its line and the two figures first, then the photo with the way in */}
         <span className="flex flex-col px-4 pb-4 pt-4">
           <span className="text-[18px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
@@ -2248,7 +2248,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
             ))}
           </span>
         </span>
-        <span className="relative mt-auto aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+        <span className="relative mt-auto aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[20px]">
           <span className="absolute inset-0">{art}</span>
           <span className="absolute bottom-3 right-3 flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-3.5 text-[13.5px] font-medium text-[#1b2a52]">
             {n.cta} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -2258,8 +2258,8 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 10)
     return (
-      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
-        <span className="relative isolate min-h-[240px] w-full flex-1 overflow-hidden rounded-[22px]">
+      <button onClick={open} className="group flex h-full flex-col rounded-[20px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative isolate min-h-[240px] w-full flex-1 overflow-hidden rounded-[20px]">
           <span className="absolute inset-0 -z-20">{art}</span>
           {/* a long eased fade, many stops so it has no visible edge */}
           <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[linear-gradient(to_top,rgba(10,17,36,0.82)_0%,rgba(10,17,36,0.66)_18%,rgba(10,17,36,0.46)_36%,rgba(10,17,36,0.26)_55%,rgba(10,17,36,0.11)_74%,rgba(10,17,36,0.03)_88%,rgba(10,17,36,0)_100%)]" />
@@ -2278,8 +2278,8 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 7)
     return (
-      <div className="group flex h-full flex-col rounded-[32px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
-        <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[24px]">
+      <div className="group flex h-full flex-col rounded-[20px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[20px]">
           <span className="absolute inset-0 -z-20">{art}</span>
           {/* frosted glass at the foot of the photo: a blur that fades in from above, with a soft dark tint, so the
               words read clearly over any picture */}
@@ -2308,7 +2308,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 4)
     return (
-      <button onClick={open} className="group flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-white text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+      <button onClick={open} className="group flex h-full min-h-[380px] flex-col overflow-hidden rounded-[20px] bg-white text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
         <span className="relative min-h-[180px] w-full flex-1 overflow-hidden">
           <span className="absolute inset-0">{art}</span>
           {k !== 'improve' && <Eligible />}
@@ -2325,7 +2325,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 5)
     return (
-      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[20px] p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
         <span className="absolute inset-0 -z-10">{art}</span>
         {k !== 'improve' && <Eligible />}
         <span className="flex flex-col rounded-[20px] bg-white px-5 pb-4 pt-4">
@@ -2340,7 +2340,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 6)
     return (
-      <button onClick={open} className="group flex h-full min-h-[380px] flex-col rounded-[28px] bg-white p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+      <button onClick={open} className="group flex h-full min-h-[380px] flex-col rounded-[20px] bg-white p-2.5 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
         <span className="flex flex-col px-4 pb-4 pt-4">
           <span className="flex items-start justify-between gap-3">
             <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
@@ -2357,7 +2357,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 2)
     return (
-      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[28px] text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
+      <button onClick={open} className="group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-[20px] text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
         <span className="absolute inset-0 -z-20">{art}</span>
         <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(13,22,46,0.92)_0%,rgba(13,22,46,0.6)_42%,rgba(13,22,46,0)_72%)]" />
         {k !== 'improve' && <Eligible />}
@@ -2382,15 +2382,15 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   if (OPP_CARD === 3)
     return (
-      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-[#f5f7fa] p-2 text-left ring-1 ring-transparent transition-shadow hover:ring-[#d5dbe5]">
-        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+      <button onClick={open} className="group flex h-full flex-col rounded-[20px] bg-[#f5f7fa] p-2 text-left ring-1 ring-transparent transition-shadow hover:ring-[#d5dbe5]">
+        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[20px]">
           <span className="absolute inset-0">{art}</span>
           {k !== 'improve' && <Eligible />}
         </span>
         <span className="flex flex-1 flex-col px-4 pb-4 pt-5">
           <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
           <span className="mt-1 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
-          <span className="mt-4 grid grid-cols-2 divide-x divide-[#eef0f4] rounded-2xl bg-white py-3">
+          <span className="mt-4 grid grid-cols-2 divide-x divide-[#eef0f4] rounded-[20px] bg-white py-3">
             {facts.map(([v, l]) => (
               <span key={l} className="flex min-w-0 flex-col px-3.5">
                 <span className="truncate text-[15px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
@@ -2409,7 +2409,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
     )
   return (
     <button onClick={open} className="group flex h-full flex-col text-left">
-      <span className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[24px] ring-1 ring-[#e9ecf2] transition-shadow group-hover:ring-[#9aa3b5]">
+      <span className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[20px] ring-1 ring-[#e9ecf2] transition-shadow group-hover:ring-[#9aa3b5]">
         <span className="absolute inset-0">{art}</span>
         {k !== 'improve' && <Eligible />}
       </span>

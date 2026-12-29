@@ -129,7 +129,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // 1: the message and the button share a header row; the points run across the full width beneath, one column each
   if (LOOK === 1)
     return (
-      <div className="relative isolate flex flex-col gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10">
+      <div className="relative isolate flex flex-col gap-10 overflow-hidden rounded-[20px] bg-[#1b2a52] p-6 text-white @min-[640px]:p-10">
         {watermark("-bottom-20 -left-10 h-[320px] opacity-[0.05]")}
         <div className="flex flex-col gap-6 @min-[960px]:flex-row @min-[960px]:items-end @min-[960px]:justify-between @min-[960px]:gap-16">
           <div className="flex max-w-[640px] flex-col gap-4">
@@ -153,7 +153,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // 2: the left half is the home itself, the message laid over its photo; the points sit beside it
   if (LOOK === 2)
     return (
-      <div className="grid grid-cols-1 overflow-hidden rounded-3xl bg-[#1b2a52] text-white @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[20px] bg-[#1b2a52] text-white @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative isolate flex min-h-[360px] flex-col justify-end gap-6 p-6 @min-[640px]:p-10">
           <img src={hero} alt="" aria-hidden="true" className="absolute inset-0 -z-20 size-full object-cover" />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(27,42,82,0.15)_0%,rgba(27,42,82,0.7)_45%,#1b2a52_100%)]" />
@@ -174,7 +174,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // on the right, all over a faint grid of lines that fades out from the middle
   if (LOOK === 4)
     return (
-      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[32px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-20 @min-[960px]:p-14">
+      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[20px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-20 @min-[960px]:p-14">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
@@ -216,7 +216,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
   // 3: the message, centred, beside the points as a grid of quiet tiles, so both halves carry the same weight
   if (LOOK === 3)
     return (
-      <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
+      <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-[20px] bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[960px]:gap-12">
         <div className="relative flex flex-col gap-14 @min-[960px]:justify-between @min-[960px]:pb-16">
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-white/55">{copy.eyebrow}</span>
@@ -242,7 +242,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
     )
 
   return (
-    <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-3xl bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[960px]:gap-16">
+    <div className="relative isolate grid grid-cols-1 gap-10 overflow-hidden rounded-[20px] bg-[#1b2a52] p-6 text-white @min-[640px]:p-10 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[960px]:gap-16">
       {/* the Revive mark as a faint watermark, bleeding off the corner under the message */}
       <img
         src={mark}
