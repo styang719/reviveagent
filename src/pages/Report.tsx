@@ -244,7 +244,7 @@ function LeftSummary({ selected, active, go, onPhotos, photoCount = HOME.photoCo
   const thumb = scrolled || !!options
   return (
     // before the reader scrolls, the panel sits below the logo row, so it is that much shorter to keep the agent card in view
-    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', options ? 'lg:top-[124px] lg:h-[calc(100dvh-148px)] lg:[@media(max-height:859px)]:top-[108px] lg:[@media(max-height:859px)]:h-[calc(100dvh-132px)]' : scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
+    <aside className={cn('flex flex-col gap-5 pb-4 lg:sticky lg:top-6',options && 'lg:gap-4 lg:[@media(max-height:859px)]:gap-3', ' lg:pb-1 lg:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden', options ? 'lg:overflow-hidden' : 'lg:overflow-y-auto', options ? 'lg:top-[124px] lg:h-[calc(100dvh-164px)] lg:[@media(max-height:859px)]:top-[108px] lg:[@media(max-height:859px)]:h-[calc(100dvh-148px)]' : scrolled ? 'lg:h-[calc(100dvh-72px)]' : 'lg:h-[calc(100dvh-140px)]')}>
       {/* once the reader scrolls, the photo becomes a thumbnail beside the address, to make room for the section list;
           with the options in the panel, it starts that way */}
       {options ? (
@@ -1099,41 +1099,25 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group relative mt-1 rounded-[20px] p-px text-left lg:[@media(max-height:939px)]:rounded-2xl lg:[@media(max-height:859px)]:mt-0"
-      style={{ backgroundImage: 'linear-gradient(135deg, #cdb8fb, #9fc0fa)' }}
+      className="group mt-1 flex items-start gap-3 rounded-2xl bg-[#f1f4fa] py-4 pl-[18px] pr-4 text-left transition-colors hover:bg-[#e9eef8] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:py-2.5"
     >
-      <span
-        className="flex items-center rounded-[19px] py-4 pl-[18px] pr-3.5 lg:[@media(max-height:939px)]:rounded-[15px] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:py-2.5"
-        style={{ backgroundImage: 'linear-gradient(135deg, #f6f2ff 0%, #eef4ff 100%)' }}
-      >
-        {/* a plain sparkle drawn in the AI gradient, no disc behind it */}
-        <svg width="0" height="0" className="absolute" aria-hidden>
-          <defs>
-            <linearGradient id="plan-ai" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="14%" stopColor="#ba99f7" />
-              <stop offset="85%" stopColor="#1369eb" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <Sparkles className="size-5 shrink-0" stroke="url(#plan-ai)" strokeWidth={1.75} aria-hidden />
-        <span className="ml-3.5 flex min-w-0 flex-1 flex-col">
-          {plan && sc ? (
-            <>
-              <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
-              <span className="truncate text-[14px] font-semibold leading-5 text-[#1b2a52]">{planName(plan.mix)}</span>
-              <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
-                <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="whitespace-nowrap text-[14px] font-medium leading-5 tracking-[-0.005em] text-[#1b2a52]">Explore recommended strategy</span>
-              <span className="mt-0.5 whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Tailor it to your goals.</span>
-            </>
-          )}
-        </span>
-        <ArrowRight className="ml-2 size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        {plan && sc ? (
+          <>
+            <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
+            <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{planName(plan.mix)}</span>
+            <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
+              <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="whitespace-nowrap text-[15px] font-medium leading-6 text-[#1b2a52]">Find your strategy</span>
+            <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Explore plans tailored to your goals.</span>
+          </>
+        )}
       </span>
+      <ArrowRight className="mt-1 size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
     </button>
   )
 }
