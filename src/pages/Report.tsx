@@ -28,7 +28,7 @@ import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
 import { PropertyOverview } from '@/components/report/PropertyOverview'
 import { ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
-import { PlanMarks, START, planName, score, type PlanState } from '@/data/recommendedPlan'
+import { PlanMarks, START, planName, recommend, score, type Goal, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
 import { ADU_SIZES, LOT_FT, aduEstimate, splitEstimate } from '@/data/lotPlan'
@@ -1593,6 +1593,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   // the recommended plan is a page of its own in the same frame: the report stays the record, the plan is what to do
   const planView = LOOK === 7 && variant === 'c' && params.get('plan') === '1'
   const openPlan = () => setParams((p) => (p.set('plan', '1'), p))
+  // a goal chosen on the overview opens the plan on that route
+  const openGoal = (g: Goal) => {
+    setPlanState((s) => ({ goal: g, when: s.when, mix: recommend(g, s.when) }))
+    openPlan()
+  }
   const closePlan = () =>
     setParams((p) => {
       p.delete('plan')
@@ -1703,7 +1708,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {look === 7 && OVERVIEW && page === 'overview' ? (
               // the closing block keeps the overview's own section rhythm, not the page's wider gap
               <div className="flex flex-col gap-14 lg:[@media(max-height:859px)]:gap-10">
-                <PropertyOverview open={setPage} onPlan={openPlan} />
+                <PropertyOverview open={setPage} onPlan={openPlan} onGoal={openGoal} />
                 <section className="@container pb-24 lg:pb-1"><ReadyNote overview /></section>
               </div>
             ) : detail ? (

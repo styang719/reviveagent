@@ -14,6 +14,7 @@ import { ADDED, ARV, AS_IS } from '@/data/renovation'
 import { BIG_COMPS, COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { ADU_FACTS, ADU_FT, AREA, SPLIT_FACTS, SPLIT_YEAR, DOM, MID_COMPS, MIN_GROUP, RECORDS, SALE_TO_LIST } from '@/data/neighborhood'
+import { recommend, score, type Goal } from '@/data/recommendedPlan'
 import { cn } from '@/lib/utils'
 
 // Page 0 of the report: the neighbourhood's sales, the property today, and the four things it could become, each
@@ -1583,6 +1584,107 @@ function PlanBand({ onClick }: { onClick: () => void }) {
     </div>
   )
 }
+
+/* ---------- choose a path: the three routes into the recommended plan ---------- */
+
+/** How the goal picker under the opportunities looks, picked at build time while we compare: 1 a pale blue panel with
+ *  three white choices; 2 a white strip with the question on the left and three choices on the right; 3 three
+ *  numbered route cards under a small heading, each with what that route could bring. 0 keeps the plan band. */
+const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 1)
+const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
+/** Each route, what it is for, and what our pick for it could bring. */
+const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string }[] = (() => {
+  const sell = score(recommend('sell', 12), 'sell')
+  const rent = score(recommend('rent', 12), 'rent')
+  const live = recommend('live', 12)
+  return [
+    { g: 'sell', label: 'Maximize property value', line: 'Get the most when you sell', fig: `+${short(sell.value)}`, figLabel: 'Est. added value' },
+    { g: 'rent', label: 'Generate rental income', line: 'Rent it out, with room to add a unit', fig: `${usd(rent.rent)}/mo`, figLabel: 'Est. rent' },
+    { g: 'live', label: 'Improve everyday living', line: 'Make the home work better for you', fig: live.adu ? 'Kitchen, baths + ADU' : 'Kitchen and baths', figLabel: 'Our pick' },
+  ]
+})()
+
+function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
+  const head = (
+    <span className="flex flex-col gap-1">
+      <span className="text-[20px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">What matters most to you?</span>
+      <span className="text-[15px] leading-6 text-[#5b5f6e]">Pick a goal and we’ll build a plan around it, one you can adjust as you go.</span>
+    </span>
+  )
+  if (GOAL_BAND === 2)
+    return (
+      <div className="mt-2 flex flex-col gap-5 rounded-[24px] border border-[#e3e7ef] bg-white p-6 @min-[960px]:flex-row @min-[960px]:items-center @min-[960px]:gap-8">
+        <span className="flex shrink-0 items-start gap-4 @min-[960px]:w-[380px]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--brand-primary-subtle)]">
+            <Spark className="size-5" />
+          </span>
+          {head}
+        </span>
+        <span className="grid flex-1 grid-cols-1 gap-2.5 @min-[640px]:grid-cols-3">
+          {ROUTES.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex items-center justify-between gap-3 rounded-2xl bg-[#f4f6f9] px-4 py-3.5 text-left transition-colors hover:bg-[#eaeef5]">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">{r.label}</span>
+                <span className="text-[13px] leading-5 text-[#8f94a1]">{r.line}</span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" />
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  if (GOAL_BAND === 3)
+    return (
+      <div className="mt-6 flex flex-col gap-5">
+        <span className="flex items-start gap-3">
+          <Spark className="mt-1 size-5 shrink-0" />
+          {head}
+        </span>
+        <span className="grid grid-cols-1 gap-4 @min-[760px]:grid-cols-3">
+          {ROUTES.map((r, i) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex flex-col rounded-[24px] bg-white p-6 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+              <span className="text-[13px] tabular-nums text-[#8f94a1]">0{i + 1}</span>
+              <span className="mt-3 text-[18px] font-medium leading-7 text-[#1b2a52]">{r.label}</span>
+              <span className="text-[14px] leading-[22px] text-[#8f94a1]">{r.line}</span>
+              <span className="mt-5 flex items-end justify-between gap-3 border-t border-[#eef0f4] pt-4">
+                <span className="flex flex-col">
+                  <span className="text-[20px] font-light leading-7 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{r.fig}</span>
+                  <span className="text-[12.5px] leading-4 text-[#8f94a1]">{r.figLabel}</span>
+                </span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#e3e7ef] text-[#1b2a52] transition-colors group-hover:border-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white">
+                  <ArrowRight className="size-4" />
+                </span>
+              </span>
+            </button>
+          ))}
+        </span>
+      </div>
+    )
+  return (
+    <div className="mt-2 flex flex-col gap-5 rounded-[24px] bg-[var(--brand-primary-subtle)] p-6 @min-[640px]:p-7">
+      <span className="flex items-start gap-3.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+          <Spark className="size-[18px]" />
+        </span>
+        {head}
+      </span>
+      <span className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
+        {ROUTES.map((r) => (
+          <button key={r.g} onClick={() => onGoal(r.g)} className="group flex items-center justify-between gap-3 rounded-2xl border border-[#dfe5f2] bg-white px-5 py-4 text-left transition-colors hover:border-[#9fb0d6]">
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[16px] font-medium leading-6 text-[#1b2a52]">{r.label}</span>
+              <span className="text-[13.5px] leading-5 text-[#8f94a1]">
+                <span className="font-medium text-[#1b2a52]">{r.fig}</span> {r.figLabel.toLowerCase()}
+              </span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" />
+          </button>
+        ))}
+      </span>
+    </div>
+  )
+}
+
 /* ---------- the opportunities, scored (three looks while we compare) ---------- */
 
 /** 1 a best match on top with the rest ranked under it, 2 scored cards on a navy band, 3 a fit meter beside a summary.
@@ -2227,7 +2329,7 @@ function OppGrid({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => v
 
 /* ---------- the page ---------- */
 
-export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; onPlan?: () => void }) {
+export function PropertyOverview({ open, onPlan, onGoal }: { open: (k: OppKey) => void; onPlan?: () => void; onGoal?: (g: Goal) => void }) {
   // the property in one line of facts, then the opportunities front and centre, then the sales behind them
   return (
     <div className="@container flex flex-col gap-16 lg:[@media(max-height:859px)]:gap-12">
@@ -2248,7 +2350,7 @@ export function PropertyOverview({ open, onPlan }: { open: (k: OppKey) => void; 
             <OppList open={open} onPlan={onPlan} />
           </>
         )}
-        {onPlan && OPP_ROW !== 11 && <PlanBand onClick={onPlan} />}
+        {OPP_ROW !== 11 && (GOAL_BAND && onGoal ? <GoalBand onGoal={onGoal} /> : onPlan && <PlanBand onClick={onPlan} />)}
       </section>
 
       <section className="flex flex-col gap-4">
