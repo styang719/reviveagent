@@ -1989,7 +1989,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
         <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[24px]">
           <span className="absolute inset-0 -z-20">{art}</span>
           {k !== 'improve' && (
-            <span className="absolute right-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
+            <span className="absolute left-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
               <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
               Eligible
             </span>
