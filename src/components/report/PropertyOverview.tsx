@@ -2,6 +2,7 @@ import { ArrowRight, Banknote, Check, ChevronDown, ChevronRight, Columns2, Gauge
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, type MapComp } from '@/components/property/MapPhotos'
+import gridLines from '@/assets/help/grid-lines.svg'
 import topo from '@/assets/patterns/topo.svg'
 import parcels from '@/assets/patterns/parcels.svg'
 import { LotPreview } from '@/components/report/LandMap'
@@ -277,17 +278,33 @@ function ConditionTip({ mark = 1 }: { mark?: number }) {
 /** The faint pattern behind the neighborhood finding, picked at build time while we compare: 1 topographic contour
  *  lines, 2 a fine dot grid, 3 a parcel map of blocks and lots. Each fades out before it reaches the figures. */
 const NB_PAT = Number(import.meta.env.VITE_NB_PAT ?? 2)
+const NB_GRID = Number(import.meta.env.VITE_NB_GRID ?? 1)
 function NbPattern() {
   const fade = '[mask-image:radial-gradient(110%_75%_at_100%_0%,black_0%,transparent_75%)]'
-  // fine grid lines, as in the closing block, gather at the panel's rounded edges and clear away behind the words, so
-  // the grid itself draws the frame
-  if (NB_PAT === 2)
+  // grid lines like the closing block's, in one of three treatments (NB_GRID): 1 a white panel with a faint edge and
+  // a small patch of grid in the top right corner only; 2 a pale blue panel with white grid lines over all of it,
+  // fading toward the bottom; 3 a pale blue panel with the closing block's own uneven grid, fading from the top right
+  if (NB_PAT === 2) {
+    if (NB_GRID === 3)
+      return (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 [mask-position:right_top] [mask-repeat:no-repeat] [mask-size:880px_754px]"
+          style={{ backgroundImage: 'radial-gradient(100% 85% at 100% 0%, rgba(62,98,182,0.35) 0%, rgba(62,98,182,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
+        />
+      )
     return (
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[size:40px_40px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(62,98,182,0.2)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.2)_1px,transparent_1px)] [mask-image:radial-gradient(75%_70%_at_50%_50%,transparent_30%,black_95%)]"
+        className={cn(
+          'pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:-1px_-1px]',
+          NB_GRID === 2
+            ? '[background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_90%)]'
+            : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%)]',
+        )}
       />
     )
+  }
   return (
     <div
       aria-hidden
@@ -460,7 +477,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 ? 'border border-[#eef1f6] bg-white' : 'border border-[#e3e7ef] bg-white'))}>
+          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && NB_GRID !== 1 ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
