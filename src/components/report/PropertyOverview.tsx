@@ -301,7 +301,7 @@ function NbPattern() {
         className={cn(
           'pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[size:32px_32px] bg-[position:-1px_-1px]',
           NB_GRID === 4
-            ? 'bg-[size:14px_14px] bg-[position:0_0] [background-image:radial-gradient(circle,rgba(62,98,182,0.42)_1.2px,transparent_1.7px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]'
+            ? 'bg-[size:14px_14px] bg-[position:0_0] [background-image:radial-gradient(circle,rgba(62,98,182,0.32)_1.2px,transparent_1.7px)] [mask-image:radial-gradient(55%_40%_at_100%_0%,black_0%,transparent_100%)]'
             : NB_GRID === 2
             ? '[background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_90%)]'
             : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]',
