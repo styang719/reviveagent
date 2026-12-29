@@ -324,7 +324,7 @@ export function HomeFinances() {
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
               onClick={() => setOpen(true)}
-              className="group flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
+              className="group flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
             >
               View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>

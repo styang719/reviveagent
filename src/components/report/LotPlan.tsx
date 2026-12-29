@@ -870,7 +870,7 @@ function Values() {
           </li>
         ))}
       </ul>
-      <button onClick={() => setCall(true)} className="flex h-11 items-center justify-center rounded-xl bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
+      <button onClick={() => setCall(true)} className="flex h-11 items-center justify-center rounded-full bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#24386b]">
         Discuss my land
       </button>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}

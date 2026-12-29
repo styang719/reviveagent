@@ -125,7 +125,7 @@ export function ChatHelp({ raised }: { raised?: boolean } = {}) {
                   {m.text}
                 </p>
                 {m.cta && (
-                  <button onClick={() => setCall(true)} className="flex h-9 items-center gap-1.5 rounded-lg bg-[#1b2a52] px-3.5 text-[13px] font-medium text-white hover:bg-[#25376a]">
+                  <button onClick={() => setCall(true)} className="flex h-9 items-center gap-1.5 rounded-full bg-[#1b2a52] px-3.5 text-[13px] font-medium text-white hover:bg-[#25376a]">
                     <CalendarClock className="size-4" /> Book a call with Michelle
                   </button>
                 )}
@@ -167,7 +167,7 @@ export function ChatHelp({ raised }: { raised?: boolean } = {}) {
               type="submit"
               aria-label="Send"
               disabled={!draft.trim()}
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#1b2a52] text-white transition-opacity disabled:opacity-30"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[#1b2a52] text-white transition-opacity disabled:opacity-30"
             >
               <ArrowUp className="size-4" />
             </button>

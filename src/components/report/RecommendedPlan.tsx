@@ -456,7 +456,7 @@ function Sheet({ state, mix, rec, mine, ours, custom, set, pickGoal, pickWhen }:
 
       <div className="flex flex-col gap-3 rounded-b-3xl bg-[#f6f8fc] px-6 py-6">
         <p className="text-[14px] leading-[22px] text-[#5b5f6e]">{state.goal === 'sell' ? 'Revive manages design, permits and building, and can cover the cost until you sell.' : 'Revive manages design, permits and building with vetted local teams.'}</p>
-        <button onClick={() => setCall(true)} className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1b2a52] text-[16px] font-medium text-white transition-colors hover:bg-[#24366a]">
+        <button onClick={() => setCall(true)} className="group flex h-12 items-center justify-center gap-2 rounded-full bg-[#1b2a52] text-[16px] font-medium text-white transition-colors hover:bg-[#24366a]">
           Discuss this plan <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>
         <span className="text-center text-[12px] text-[#8f94a1]">Sample estimates. Final figures follow a site visit.</span>

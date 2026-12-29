@@ -117,7 +117,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
     <div className={row ? 'flex flex-col items-start gap-3 @min-[960px]:items-end' : 'flex flex-col gap-3'}>
       <button
         onClick={talk}
-        className="group flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7] @min-[960px]:[.items-end>&]:self-end"
+        className="group flex h-11 items-center gap-2 self-start rounded-full bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7] @min-[960px]:[.items-end>&]:self-end"
       >
         {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
@@ -189,7 +189,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
             </div>
           </div>
           <div className="flex flex-col items-start gap-3">
-            <button onClick={talk} className="group flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
+            <button onClick={talk} className="group flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
               {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <span className="text-[13px] text-white/55">{copy.note}</span>
@@ -259,7 +259,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overvi
           <div className="flex flex-col gap-3">
             <button
               onClick={talk}
-              className="group flex h-11 items-center gap-2 self-start rounded-xl bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
+              className="group flex h-11 items-center gap-2 self-start rounded-full bg-white px-5 text-[15px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]"
             >
               {copy.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>

@@ -296,7 +296,7 @@ function Neighbors({ room }: { room: PlanRoom }) {
                 </div>
                 <button
                   onClick={() => setOpen(i)}
-                  className="group flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+                  className="group flex h-11 items-center justify-center gap-2 rounded-full text-[15px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
                 >
                   Compare in detail <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
@@ -580,7 +580,7 @@ function Sheet({ room, open }: { room: PlanRoom; open: (r: Room) => void }) {
         <p className="text-[14px] leading-[22px] text-[#5b5f6e]">Revive manages design, permits and construction with vetted local teams, and can cover the cost until you sell.</p>
         <button
           onClick={() => setCall(true)}
-          className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-white text-[16px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
+          className="group flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[16px] font-medium text-[#1b2a52] ring-1 ring-inset ring-[#cfd6e4] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]"
         >
           Explore this opportunity <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </button>

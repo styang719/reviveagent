@@ -79,7 +79,7 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
             return p
           })
         }
-        className="group mt-auto flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch"
+        className="group mt-auto flex h-10 items-center justify-center gap-1.5 self-start rounded-full border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch"
       >
         {o.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
@@ -214,7 +214,7 @@ function Guidelines({ open }: { open: () => void }) {
           <p>Worth checking: whether the Hillside Overlay or any HOA rules apply. The city confirms what applies at permitting.</p>
           <button
             onClick={open}
-            className="group mt-2 flex h-10 items-center gap-1.5 self-start rounded-lg border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch max-[480px]:justify-center"
+            className="group mt-2 flex h-10 items-center gap-1.5 self-start rounded-full border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch max-[480px]:justify-center"
           >
             See full build guidelines <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </button>

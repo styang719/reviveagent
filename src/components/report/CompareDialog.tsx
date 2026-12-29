@@ -172,7 +172,7 @@ export function CompareDialog({ comps, initialTab = 'all', title = 'Compare with
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
                 className={cn(
-                  'h-9 flex-1 shrink-0 whitespace-nowrap rounded-lg px-4 text-[14px] font-medium transition-colors',
+                  'h-9 flex-1 shrink-0 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors',
                   tab === k ? 'bg-white text-[var(--ink)] shadow-[0_1px_3px_rgba(16,24,40,0.12)]' : 'text-[#5b5f6e] hover:text-[var(--ink)]',
                 )}
               >
@@ -217,14 +217,14 @@ export function CompareDialog({ comps, initialTab = 'all', title = 'Compare with
         <div className="flex items-center justify-end gap-3 border-t border-[#eef0f4] px-6 py-4">
           {estimate && <span className="mr-auto hidden text-[13px] text-[#5b5f6e] sm:inline">{on ? 'This comp is in your estimate.' : 'This comp is not in your estimate.'}</span>}
           <div className="flex gap-2">
-            <button onClick={onClose} className="h-10 rounded-lg border border-[#d8dadf] px-4 text-[14px] font-medium transition-colors hover:bg-[var(--line-soft)]">
+            <button onClick={onClose} className="h-10 rounded-full border border-[#d8dadf] px-4 text-[14px] font-medium transition-colors hover:bg-[var(--line-soft)]">
               Close
             </button>
             {estimate && (
               <button
                 onClick={() => estimate.toggle(c)}
                 className={cn(
-                  'flex h-10 items-center gap-1.5 rounded-lg px-4 text-[14px] font-medium transition-colors',
+                  'flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition-colors',
                   on ? 'border border-[#d8dadf] text-[var(--ink)] hover:bg-[var(--line-soft)]' : 'bg-[#1b2a52] text-white hover:bg-[#24386b]',
                 )}
               >
