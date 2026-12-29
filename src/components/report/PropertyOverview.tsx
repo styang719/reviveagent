@@ -1874,7 +1874,7 @@ const OPP_SCORE = 82
  *  holding an inset photo with an Explore pill at its foot, the name, a line and the figures below; 8 gallery: a clean
  *  photo, the name with a quiet arrow, a line, and the figures under a hairline; 9 number-led: the main figure large
  *  under the photo, the name above it; 10 the name on the photo over a long, smooth, eased dark fade. */
-const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 8)
+const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 9)
 
 /** The score as a thin ring: a pale track and the teal share of it, the number light and large in the middle. */
 function OppRing({ value, size = 200 }: { value: number; size?: number }) {
@@ -2021,7 +2021,7 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
         <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
           <span className="absolute inset-0">{art}</span>
           <span className="absolute bottom-3 right-3 flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-3.5 text-[13.5px] font-medium text-[#1b2a52]">
-            Explore <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            {n.cta} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </span>
         <span className="flex flex-1 flex-col px-4 pb-4 pt-4">
