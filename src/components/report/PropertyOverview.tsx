@@ -1870,8 +1870,9 @@ const OPP_SCORE = 82
 /** The look of the four opportunity cards, picked at build time while we compare: 1 editorial, no frame, the photo
  *  carries the edge; 2 the photo fills the card with the words over a dark fade; 3 a soft grey panel with an inset
  *  photo and a round arrow; at the size of 2, with the words on white: 4 photo on top and the words below; 5 the photo
- *  fills the card under a white panel at the bottom; 6 the words on top and the photo below them. */
-const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 4)
+ *  fills the card under a white panel at the bottom; 6 the words on top and the photo below them; 7 a white card
+ *  holding an inset photo with the name and an Explore pill over a short fade at its foot, the figures below. */
+const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 7)
 
 /** The score as a ring: a pale track and the teal share of it, the number in the middle. */
 function OppRing({ value, size = 128 }: { value: number; size?: number }) {
@@ -1881,7 +1882,7 @@ function OppRing({ value, size = 128 }: { value: number; size?: number }) {
   return (
     <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#d3e8e3" strokeWidth={w} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e3efec" strokeWidth={w} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#058071" strokeWidth={w} strokeLinecap="round" strokeDasharray={`${(c * value) / 100} ${c}`} />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
@@ -1892,19 +1893,50 @@ function OppRing({ value, size = 128 }: { value: number; size?: number }) {
   )
 }
 
-/** The first card: the score, and the section's own title, so the section needs no heading above the cards. */
+/** What the score means, on hover or focus of the small i beside its label. */
+function ScoreTip() {
+  const bands: [string, string, boolean][] = [['80–100', 'High potential', true], ['60–79', 'Moderate potential', false], ['0–59', 'Limited potential', false]]
+  return (
+    <span className="group/tip relative inline-flex">
+      <span tabIndex={0} role="img" aria-label="About the opportunity score" className="grid size-4 place-items-center rounded-full text-[#8f94a1] outline-none hover:text-[#1b2a52] focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40">
+        <Info className="size-3.5" />
+      </span>
+      <span
+        role="tooltip"
+        className="pointer-events-none invisible absolute bottom-full left-1/2 z-30 mb-2 flex w-[288px] -translate-x-1/2 flex-col gap-3 rounded-xl bg-white p-4 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
+      >
+        <span className="text-[13px] leading-5 text-[#5b5f6e]">
+          How well your property suits adding value, from 0 to 100. It weighs your lot’s size and zoning, what nearby homes sold for, and your home’s condition.
+        </span>
+        <span className="flex flex-col">
+          {bands.map(([range, word, on]) => (
+            <span key={range} className={cn('flex items-center justify-between rounded-lg px-2 py-1.5 text-[13px] leading-5', on && 'bg-[#eef6f4]')}>
+              <span className={cn('font-medium', on ? 'text-[#058071]' : 'text-[#1b2a52]')}>{word}</span>
+              <span className="tabular-nums text-[#8f94a1]">{range}</span>
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  )
+}
+
+/** The first card: the section's own title on top, so the section needs no heading above the cards, then the score
+ *  as a ring in the middle with what it means beneath. */
 function ScoreCard() {
   return (
-    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-[#eef6f4] p-7">
-      <div className="flex items-center gap-5">
-        <OppRing value={OPP_SCORE} />
-        <span className="flex flex-col gap-1">
-          <span className="whitespace-nowrap text-[15px] leading-5 text-[#5b5f6e]">Opportunity score</span>
-          <span className="text-[18px] font-medium leading-6 text-[#058071]">High potential</span>
+    <div className="flex h-full min-h-[380px] flex-col rounded-[28px] bg-white p-7 ring-1 ring-[#e9ecf2]">
+      <h2 className="text-[22px] font-medium leading-[30px] tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
+      <p className="mt-1.5 text-[14px] leading-[22px] text-[#8f94a1]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 pt-6">
+        <OppRing value={OPP_SCORE} size={140} />
+        <span className="flex flex-col items-center">
+          <span className="text-[17px] font-medium leading-6 text-[#058071]">High potential</span>
+          <span className="flex items-center gap-1.5 text-[14px] leading-5 text-[#5b5f6e]">
+            Opportunity score <ScoreTip />
+          </span>
         </span>
       </div>
-      <h2 className="mt-auto pt-8 text-[24px] font-medium leading-8 tracking-[-0.01em] text-[#1b2a52]">{OPP_NAV.length} opportunities identified for your property</h2>
-      <p className="mt-2 text-[15px] leading-6 text-[#5b5f6e]">Based on your home’s condition, neighborhood sales, and land capacity.</p>
     </div>
   )
 }
@@ -1953,6 +1985,38 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
       <ArrowRight className="size-4" />
     </span>
   )
+  if (OPP_CARD === 7)
+    return (
+      <div className="group flex h-full flex-col rounded-[32px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative isolate min-h-[250px] w-full flex-1 overflow-hidden rounded-[24px]">
+          <span className="absolute inset-0 -z-20">{art}</span>
+          <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[42%] bg-[linear-gradient(to_top,rgba(13,22,46,0.8)_0%,rgba(13,22,46,0.4)_55%,rgba(13,22,46,0)_100%)]" />
+          {k !== 'improve' && (
+            <span className="absolute right-3 top-3 z-[520] flex items-center gap-1 rounded-full bg-white/95 py-1 pl-1.5 pr-2.5 text-[12px] font-semibold leading-4 text-[#1b2a52]">
+              <Check className="size-3.5 text-[var(--green)]" strokeWidth={2.5} />
+              Eligible
+            </span>
+          )}
+          <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+            <span className="flex min-w-0 flex-col text-white">
+              <span className="text-[18px] font-medium leading-6 tracking-[-0.01em]">{n.title}</span>
+            </span>
+            <button onClick={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#eef1f7]">
+              Explore <ArrowRight className="size-4" />
+            </button>
+          </span>
+        </span>
+        <span className="px-4 pt-4 text-[14px] leading-[22px] text-[#5b5f6e]">{sub}</span>
+        <span className="grid grid-cols-2 gap-4 px-4 pb-3 pt-3">
+          {facts.map(([v, l]) => (
+            <span key={l} className="flex min-w-0 flex-col">
+              <span className="whitespace-nowrap text-[17px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
+              <span className="text-[13px] leading-5 text-[#8f94a1]">{l}</span>
+            </span>
+          ))}
+        </span>
+      </div>
+    )
   if (OPP_CARD === 4)
     return (
       <button onClick={open} className="group flex h-full min-h-[380px] flex-col overflow-hidden rounded-[28px] bg-white text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#9aa3b5]">
