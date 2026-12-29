@@ -1597,7 +1597,7 @@ function PlanBand({ onClick }: { onClick: () => void }) {
  *  6 a pale blue panel with one white bar split three ways; more presence, still under the cards: 7 the slim panel with
  *  the neighborhood panel's corner grid; 8 a photo of the home fading into the panel, the goals as a list beside it;
  *  9 a centred panel with a soft glow and the goals in a row. 0 keeps the plan band. */
-const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 7)
+const GOAL_BAND = Number(import.meta.env.VITE_GOAL_BAND ?? 9)
 const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`)
 /** Each route, what it is for, and what our pick for it could bring. */
 const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: string }[] = (() => {
@@ -1610,6 +1610,25 @@ const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: str
     { g: 'live', label: 'Improve everyday living', line: 'Make the home work better for you', fig: live.adu ? 'Kitchen, baths + ADU' : 'Kitchen and baths', figLabel: 'Our pick' },
   ]
 })()
+
+/** Fine lines that flow in from both edges and meet in the middle, the opportunities coming together into one plan.
+ *  They fade out before the centre so the question and the goals stay clear. */
+const CONVERGE_Y = [8, 22, 36, 50, 64, 78, 92]
+function Converge() {
+  return (
+    <svg aria-hidden viewBox="0 0 1000 300" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 size-full [mask-image:radial-gradient(34%_70%_at_50%_50%,transparent_0%,transparent_45%,black_100%)]">
+      {CONVERGE_Y.map((y) => {
+        const yy = y * 3
+        return (
+          <g key={y} fill="none" stroke="#3e62b6" strokeOpacity={0.2} strokeWidth={1} vectorEffect="non-scaling-stroke">
+            <path d={`M0 ${yy} C 260 ${yy}, 340 150, 500 150`} vectorEffect="non-scaling-stroke" />
+            <path d={`M1000 ${yy} C 740 ${yy}, 660 150, 500 150`} vectorEffect="non-scaling-stroke" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
 
 function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
   const grid =
@@ -1659,9 +1678,8 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     )
   if (GOAL_BAND === 9)
     return (
-      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-white px-6 py-10 text-center ring-1 ring-[#e9ecf2]">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_50%_0%,#e6ecfa_0%,rgba(230,236,250,0)_100%)]" />
-        <div aria-hidden className={cn('pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(50%_80%_at_50%_0%,black_0%,transparent_100%)]', grid)} />
+      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] px-6 py-11 text-center">
+        <Converge />
         <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
         <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
         <span className="mt-7 flex flex-wrap justify-center gap-3">
