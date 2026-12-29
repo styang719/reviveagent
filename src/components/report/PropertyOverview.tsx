@@ -458,7 +458,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[var(--brand-primary-subtle)] p-8')}>
+          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] border border-[#e3e7ef] bg-white p-8')}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
