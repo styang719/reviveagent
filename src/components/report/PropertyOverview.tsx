@@ -1611,38 +1611,6 @@ const ROUTES: { g: Goal; label: string; line: string; fig: string; figLabel: str
   ]
 })()
 
-/** Blueprint linework behind the goal picker: a few straight lines at right angles with the odd stepped corner, gathered
- *  in the outer corners (most at top left, some at bottom right, a small mark at top right) and fading toward the
- *  middle, so the question and the goals sit on a clean panel. 1px Revive Blue at 8%, drawn at its real size. */
-const BP = { stroke: '#3e62b6', strokeOpacity: 0.08, strokeWidth: 1, fill: 'none', shapeRendering: 'crispEdges' as const }
-function Blueprint() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <svg width="380" height="230" className="absolute left-0 top-0 [mask-image:linear-gradient(135deg,black_35%,transparent_80%)]">
-        <g {...BP}>
-          <path d="M0 28.5H320M0 92.5H196M56.5 0V214M152.5 0V132" />
-          <path d="M0 160.5H104.5V196.5H236" />
-          <path d="M152.5 132.5H260V60" />
-          <path d="M50 92.5H63M56.5 86V99M146 28.5H159M152.5 22V35" />
-        </g>
-      </svg>
-      <svg width="150" height="96" className="absolute right-0 top-0 [mask-image:linear-gradient(225deg,black_30%,transparent_85%)]">
-        <g {...BP}>
-          <path d="M96.5 0V72M30 40.5H150" />
-          <path d="M90 40.5H103M96.5 34V47" />
-        </g>
-      </svg>
-      <svg width="440" height="200" className="absolute bottom-0 right-0 [mask-image:linear-gradient(315deg,black_35%,transparent_80%)]">
-        <g {...BP}>
-          <path d="M110 172.5H440M250 116.5H440M384.5 30V200M300.5 90V200" />
-          <path d="M190 200V150.5H300.5V96.5H384.5V64.5H440" />
-          <path d="M378 116.5H391M384.5 110V123M294 172.5H307M300.5 166V179" />
-        </g>
-      </svg>
-    </div>
-  )
-}
-
 function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
   const grid =
     '[background-image:linear-gradient(to_right,rgba(62,98,182,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.16)_1px,transparent_1px)] bg-[size:28px_28px] bg-[position:-1px_-1px]'
@@ -1691,8 +1659,9 @@ function GoalBand({ onGoal }: { onGoal: (g: Goal) => void }) {
     )
   if (GOAL_BAND === 9)
     return (
-      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-[var(--brand-primary-subtle)] px-6 py-11 text-center">
-        <Blueprint />
+      <div className="relative isolate mt-2 flex flex-col items-center overflow-hidden rounded-[24px] bg-white bg-[radial-gradient(70%_100%_at_50%_0%,#f1f4fb_0%,#f8fafd_45%,#ffffff_100%)] px-6 py-11 text-center ring-1 ring-[#edf0f5]">
+        {/* a square grid at the top centre, fading out in an ellipse before the edges and the buttons */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[size:32px_32px] bg-[position:center_top] [background-image:linear-gradient(to_right,rgba(62,98,182,0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.14)_1px,transparent_1px)] [mask-image:radial-gradient(36%_48%_at_50%_24%,black_0%,transparent_100%)]" />
         <span className="text-[24px] font-medium leading-8 tracking-[-0.015em] text-[#1b2a52]">What matters most to you?</span>
         <span className="mt-1.5 text-[15px] leading-6 text-[#5b5f6e]">Choose a goal and we’ll shape a plan around it.</span>
         <span className="mt-7 flex flex-wrap justify-center gap-3">
