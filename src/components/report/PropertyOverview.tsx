@@ -279,7 +279,8 @@ function ConditionTip({ mark = 1 }: { mark?: number }) {
 /** The faint pattern behind the neighborhood finding, picked at build time while we compare: 1 topographic contour
  *  lines, 2 a fine dot grid, 3 a parcel map of blocks and lots. Each fades out before it reaches the figures. */
 const NB_PAT = Number(import.meta.env.VITE_NB_PAT ?? 2)
-const NB_GRID = Number(import.meta.env.VITE_NB_GRID ?? 1)
+/** 4 swaps the corner grid lines for a corner patch of fine dots, on the same white panel. */
+const NB_GRID = Number(import.meta.env.VITE_NB_GRID ?? 4)
 function NbPattern() {
   const fade = '[mask-image:radial-gradient(110%_75%_at_100%_0%,black_0%,transparent_75%)]'
   // grid lines like the closing block's, in one of three treatments (NB_GRID): 1 a white panel with a faint edge and
@@ -299,7 +300,9 @@ function NbPattern() {
         aria-hidden
         className={cn(
           'pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-[size:32px_32px] bg-[position:-1px_-1px]',
-          NB_GRID === 2
+          NB_GRID === 4
+            ? 'bg-[size:14px_14px] bg-[position:0_0] [background-image:radial-gradient(circle,rgba(62,98,182,0.42)_1.2px,transparent_1.7px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]'
+            : NB_GRID === 2
             ? '[background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black_0%,black_35%,transparent_90%)]'
             : '[background-image:linear-gradient(to_right,rgba(62,98,182,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(62,98,182,0.18)_1px,transparent_1px)] [mask-image:radial-gradient(60%_45%_at_100%_0%,black_0%,transparent_100%),radial-gradient(45%_30%_at_0%_100%,black_0%,transparent_100%)]',
         )}
@@ -478,7 +481,7 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && NB_GRID !== 1 ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
+          <div className={cn('relative isolate z-10 flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : cn('rounded-[24px] p-8', NB_PAT === 2 && (NB_GRID === 2 || NB_GRID === 3) ? 'bg-[var(--brand-primary-subtle)]' : 'border border-[#e3e7ef] bg-white'))}>
             {!NB_BARE && <NbPattern />}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
