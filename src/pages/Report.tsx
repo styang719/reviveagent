@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, LandPlot, LayoutGrid, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -203,7 +203,8 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   // into one line, with the button beside the name, to save height
   if (row)
     return (
-      <div className="flex flex-col gap-4 border-t border-[#e6e9ef] pt-5 lg:[@media(max-height:859px)]:flex-row lg:[@media(max-height:859px)]:items-center lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:859px)]:pt-4">
+      // with the goal shortcuts above it the panel is taller, so the card folds a step sooner, below 960px
+      <div className={cn('flex flex-col gap-4 border-t border-[#e6e9ef] pt-5 lg:[@media(max-height:859px)]:flex-row lg:[@media(max-height:859px)]:items-center lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:859px)]:pt-4', INVITE >= 10 && 'lg:[@media(max-height:959px)]:flex-row lg:[@media(max-height:959px)]:items-center lg:[@media(max-height:959px)]:gap-3 lg:[@media(max-height:959px)]:pt-4')}>
         <span className="flex min-w-0 flex-1 items-center gap-3">
           <span className="relative shrink-0">
             <img src={avatar} alt="" className="size-11 rounded-full bg-[#f0f0fb] object-cover object-top lg:[@media(max-height:859px)]:size-10" />
@@ -216,10 +217,10 @@ function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
         </span>
         <button
           onClick={() => setCall(true)}
-          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5"
+          className={cn('group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] border border-[#cfd6e3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:px-3.5', INVITE >= 10 && 'lg:[@media(max-height:959px)]:h-9 lg:[@media(max-height:959px)]:px-3.5')}
         >
-          <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
-          <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
+          <span className={cn('lg:[@media(max-height:859px)]:hidden', INVITE >= 10 && 'lg:[@media(max-height:959px)]:hidden')}>Discuss your home</span>
+          <span className={cn('hidden lg:[@media(max-height:859px)]:inline', INVITE >= 10 && 'lg:[@media(max-height:959px)]:inline')}>Discuss</span>
           <ChevronRight className="size-4 text-[#8f94a1] transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white" strokeWidth={2} aria-hidden />
         </button>
         {INVITE === 9 && openPlan && (
@@ -1108,6 +1109,62 @@ function PanelOptions({ tab, setTab, onPlan }: { tab: CTab; setTab: (t: CTab) =>
 const PlanSummary = createContext<PlanState | null>(null)
 /** opens the plan page; read by the agent card when the strategy link sits under it (INVITE 9) */
 const OpenPlan = createContext<(() => void) | null>(null)
+/** opens the plan page set to a goal; read by the goal shortcuts under the opportunity tiles (INVITE 10–12) */
+const OpenGoal = createContext<((g: Goal) => void) | null>(null)
+const GOALS: { g: Goal; label: string; short: string; icon: typeof TrendingUp }[] = [
+  { g: 'sell', label: 'Maximize value', short: 'Sell', icon: TrendingUp },
+  { g: 'rent', label: 'Rental income', short: 'Rent', icon: KeyRound },
+  { g: 'live', label: 'Better living', short: 'Live', icon: Sofa },
+]
+/** The goal shortcuts: the three goals from "What matters most to you?", one tap from the panel.
+ *  10 pills under a small heading, 11 three square buttons with the icon over the word, 12 a list in one box. */
+function GoalShortcuts() {
+  const onGoal = useContext(OpenGoal)
+  if (!onGoal) return null
+  const head = <span className="px-1 text-[13px] font-medium leading-5 text-[#8f94a1]">Plan around your goal</span>
+  if (INVITE === 11)
+    return (
+      <div className="mt-2 flex flex-col gap-2.5 lg:[@media(max-height:859px)]:mt-0">
+        {head}
+        <div className="grid grid-cols-3 gap-2">
+          {GOALS.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex flex-col items-center gap-1.5 rounded-[12px] border border-[#e3e7ef] bg-white py-3 text-[13.5px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] hover:bg-[#1b2a52] hover:text-white">
+              <r.icon className="size-[18px] text-[#3e62b6] transition-colors group-hover:text-white" strokeWidth={1.75} aria-hidden />
+              {r.short}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  if (INVITE === 12)
+    return (
+      <div className="mt-1 flex flex-col gap-2 lg:[@media(max-height:859px)]:mt-0">
+        {head}
+        <div className="flex flex-col divide-y divide-[#eef0f4] overflow-hidden rounded-2xl border border-[#e3e7ef] bg-white">
+          {GOALS.map((r) => (
+            <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-10 items-center gap-3 px-[11px] text-left text-[14.5px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f6f8fb] lg:[@media(max-height:859px)]:h-10">
+              <r.icon className="size-[18px] shrink-0 text-[#3e62b6]" strokeWidth={1.75} aria-hidden />
+              <span className="flex-1">{r.label}</span>
+              <ChevronRight className="size-4 text-[#a3a8b4] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  return (
+    <div className="mt-2 flex flex-col gap-2.5 lg:[@media(max-height:859px)]:mt-0">
+      {head}
+      <div className="flex flex-wrap gap-2">
+        {GOALS.map((r) => (
+          <button key={r.g} onClick={() => onGoal(r.g)} className="group flex h-10 items-center gap-2 rounded-full bg-white pl-3.5 pr-4 text-[14px] font-medium text-[#1b2a52] ring-1 ring-[#dfe5f2] transition-colors hover:bg-[#1b2a52] hover:text-white hover:ring-[#1b2a52]">
+            <r.icon className="size-4 text-[#3e62b6] transition-colors group-hover:text-white" strokeWidth={1.75} aria-hidden />
+            {r.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 /** How the strategy invite under the opportunity tiles looks, picked at build time while we compare: 1 a full-width tile
  *  in the tiles' own style, so it reads as the last of the set; 2 a white row with a navy round button; 3 a pale blue
@@ -1337,6 +1394,7 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
         ))}
       </nav>
       {INVITE < 7 && <PlanInvite onClick={onPlan} />}
+      {INVITE >= 10 && <GoalShortcuts />}
     </div>
   )
 }
@@ -1444,6 +1502,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
         )}
       </nav>
       {INVITE < 7 && <PlanInvite onClick={onPlan} />}
+      {INVITE >= 10 && <GoalShortcuts />}
     </div>
   )
 }
@@ -1531,6 +1590,7 @@ function StepNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
         </ol>
       </nav>
       {INVITE < 7 && <PlanInvite onClick={onPlan} />}
+      {INVITE >= 10 && <GoalShortcuts />}
     </div>
   )
 }
@@ -1764,6 +1824,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     <PlanMarks.Provider value={PLAN_MARKS && look === 7 ? planState.mix : null}>
     <PlanSummary.Provider value={PLAN_MARKS && look === 7 ? planState : null}>
     <OpenPlan.Provider value={openPlan}>
+    <OpenGoal.Provider value={openGoal}>
     {PLAN_MARKS && <AiDefs />}
     <div className="flex h-dvh flex-col overflow-hidden bg-white print:block print:h-auto print:overflow-visible font-sans text-[var(--ink)]">
       {lot ? (
@@ -1891,6 +1952,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       {photos !== false && <Lightbox photos={HOME.photos} start={photos} onClose={() => setPhotos(false)} />}
       <ChatHelp raised={planView} />
     </div>
+    </OpenGoal.Provider>
     </OpenPlan.Provider>
     </PlanSummary.Provider>
     </PlanMarks.Provider>
