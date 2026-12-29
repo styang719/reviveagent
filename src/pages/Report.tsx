@@ -198,21 +198,28 @@ function Sizes({ tight }: { tight?: boolean }) {
 /** The agent behind the report: a face, a role and a meeting with her. Questions go to Revive AI, bottom right. */
 function AgentCard({ tight, row }: { tight?: boolean; row?: boolean }) {
   const [call, setCall] = useState(false)
-  // row: one line, with the button beside the name, to save height
+  // row: the face, name and role on one line, the button on its own line under them. On short screens it folds back
+  // into one line, with the button beside the name, to save height
   if (row)
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-3">
-        <span className="relative shrink-0">
-          <img src={avatar} alt="" className="size-10 rounded-full bg-[#f0f0fb] object-cover object-top" />
-          <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#22c55e]" />
+      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--brand-primary-border-subtle)] bg-white p-4 lg:[@media(max-height:859px)]:flex-row lg:[@media(max-height:859px)]:items-center lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:859px)]:p-3">
+        <span className="flex min-w-0 flex-1 items-center gap-3">
+          <span className="relative shrink-0">
+            <img src={avatar} alt="" className="size-11 rounded-full bg-[#f0f0fb] object-cover object-top lg:[@media(max-height:859px)]:size-10" />
+            <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-white bg-[#22c55e]" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
+            <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Real Estate Expert</span>
+          </span>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[15px] font-medium leading-5 text-[#1b2a52]">Michelle Phillips</span>
-          <span className="truncate text-[13px] leading-5 text-[#5b5f6e]">Real Estate Expert</span>
-        </span>
-        <button onClick={() => setCall(true)} className="flex h-9 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]">
-          Discuss
-          <ArrowRight className="size-4" strokeWidth={2} aria-hidden />
+        <button
+          onClick={() => setCall(true)}
+          className="group flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#f1f4fa] px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#e6ebf5] lg:[@media(max-height:859px)]:h-9 lg:[@media(max-height:859px)]:bg-transparent lg:[@media(max-height:859px)]:px-2"
+        >
+          <span className="lg:[@media(max-height:859px)]:hidden">Discuss your home</span>
+          <span className="hidden lg:[@media(max-height:859px)]:inline">Discuss</span>
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
         </button>
         {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
       </div>
@@ -1099,25 +1106,30 @@ function PlanInvite({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="group mt-1 flex items-start gap-3 rounded-2xl border border-[#d9e0ec] bg-white py-4 pl-[18px] pr-4 text-left transition-colors hover:border-[#b9c5db] hover:bg-[#f7f9fc] lg:[@media(max-height:939px)]:py-3 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:py-2.5"
+      className="group mt-1 flex flex-col items-start px-1 py-2 text-left lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:py-1"
     >
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-0 flex-col">
         {plan && sc ? (
           <>
             <span className="text-[12px] leading-4 text-[#5b5f6e] lg:[@media(max-height:859px)]:hidden">Your plan</span>
-            <span className="truncate text-[15px] font-medium leading-6 text-[#1b2a52]">{planName(plan.mix)}</span>
+            <span className="flex items-center gap-1.5 text-[15px] font-medium leading-6 text-[#3e62b6] group-hover:text-[#1b2a52]">
+              <span className="truncate">{planName(plan.mix)}</span>
+              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+            </span>
             <span className="whitespace-nowrap text-[13px] leading-5 text-[#5b5f6e] tabular-nums lg:[@media(max-height:699px)]:hidden">
               <span className="font-medium text-[var(--green)]">×{sc.roi.toFixed(2)}</span> return · {short(sc.cost)} investment
             </span>
           </>
         ) : (
           <>
-            <span className="whitespace-nowrap text-[15px] font-medium leading-6 text-[#1b2a52]">Find your strategy</span>
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium leading-6 text-[#3e62b6] transition-colors group-hover:text-[#1b2a52]">
+              Find your strategy
+              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+            </span>
             <span className="mt-0.5 whitespace-nowrap text-[13.5px] leading-5 text-[#5b5f6e] lg:[@media(max-height:699px)]:hidden">Explore plans tailored to your goals.</span>
           </>
         )}
       </span>
-      <ArrowRight className="mt-1 size-4 shrink-0 text-[#1b2a52] transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
     </button>
   )
 }
