@@ -1871,8 +1871,10 @@ const OPP_SCORE = 82
  *  carries the edge; 2 the photo fills the card with the words over a dark fade; 3 a soft grey panel with an inset
  *  photo and a round arrow; at the size of 2, with the words on white: 4 photo on top and the words below; 5 the photo
  *  fills the card under a white panel at the bottom; 6 the words on top and the photo below them; 7 a white card
- *  holding an inset photo with an Explore pill at its foot, the name, a line and the figures below. */
-const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 7)
+ *  holding an inset photo with an Explore pill at its foot, the name, a line and the figures below; 8 gallery: a clean
+ *  photo, the name with a quiet arrow, a line, and the figures under a hairline; 9 number-led: the main figure large
+ *  under the photo, the name above it; 10 the name on the photo over a long, smooth, eased dark fade. */
+const OPP_CARD = Number(import.meta.env.VITE_OPP_CARD ?? 8)
 
 /** The score as a thin ring: a pale track and the teal share of it, the number light and large in the middle. */
 function OppRing({ value, size = 200 }: { value: number; size?: number }) {
@@ -1985,6 +1987,76 @@ function OppCard({ k, open }: { k: OppKey; open: () => void }) {
       <ArrowRight className="size-4" />
     </span>
   )
+  const plainFacts = (
+    <span className="grid grid-cols-2 gap-4 border-t border-[#eef0f4] pt-3.5">
+      {facts.map(([v, l]) => (
+        <span key={l} className="flex min-w-0 flex-col">
+          <span className="truncate text-[15px] font-medium leading-6 tabular-nums text-[#1b2a52]">{v}</span>
+          <span className="text-[12.5px] leading-4 text-[#8f94a1]">{l}</span>
+        </span>
+      ))}
+    </span>
+  )
+  if (OPP_CARD === 8)
+    return (
+      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+          <span className="absolute inset-0">{art}</span>
+        </span>
+        <span className="flex flex-1 flex-col px-4 pb-4 pt-4">
+          <span className="flex items-center justify-between gap-3">
+            <span className="text-[18px] font-medium leading-7 tracking-[-0.01em] text-[#1b2a52]">{n.title}</span>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full border border-[#e3e7ef] text-[#1b2a52] transition-colors group-hover:border-[#1b2a52] group-hover:bg-[#1b2a52] group-hover:text-white">
+              <ArrowRight className="size-3.5" />
+            </span>
+          </span>
+          <span className="mt-0.5 text-[14px] leading-[22px] text-[#8f94a1]">{sub}</span>
+          <span className="mt-auto pt-4">{plainFacts}</span>
+        </span>
+      </button>
+    )
+  if (OPP_CARD === 9)
+    return (
+      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-[22px]">
+          <span className="absolute inset-0">{art}</span>
+          <span className="absolute bottom-3 right-3 flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-3.5 text-[13.5px] font-medium text-[#1b2a52]">
+            Explore <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </span>
+        <span className="flex flex-1 flex-col px-4 pb-4 pt-4">
+          <span className="text-[15px] font-medium leading-6 text-[#1b2a52]">{n.title}</span>
+          <span className="mt-3 flex items-baseline gap-2">
+            <span className="text-[30px] font-light leading-9 tracking-[-0.02em] tabular-nums text-[#1b2a52]">{facts[0][0]}</span>
+            <span className="text-[13px] leading-5 text-[#8f94a1]">{facts[0][1]}</span>
+          </span>
+          <span className="mt-auto flex items-center justify-between gap-3 border-t border-[#eef0f4] pt-3 text-[13px] leading-5">
+            <span className="text-[#8f94a1]">{facts[1][1]}</span>
+            <span className="font-medium tabular-nums text-[#1b2a52]">{facts[1][0]}</span>
+          </span>
+        </span>
+      </button>
+    )
+  if (OPP_CARD === 10)
+    return (
+      <button onClick={open} className="group flex h-full flex-col rounded-[28px] bg-white p-2 text-left ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
+        <span className="relative isolate min-h-[240px] w-full flex-1 overflow-hidden rounded-[22px]">
+          <span className="absolute inset-0 -z-20">{art}</span>
+          {/* a long eased fade, many stops so it has no visible edge */}
+          <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[linear-gradient(to_top,rgba(10,17,36,0.82)_0%,rgba(10,17,36,0.66)_18%,rgba(10,17,36,0.46)_36%,rgba(10,17,36,0.26)_55%,rgba(10,17,36,0.11)_74%,rgba(10,17,36,0.03)_88%,rgba(10,17,36,0)_100%)]" />
+          <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+            <span className="flex min-w-0 flex-col text-white">
+              <span className="text-[19px] font-medium leading-7 tracking-[-0.01em]">{n.title}</span>
+              <span className="mt-0.5 text-[13.5px] leading-5 text-white/80">{sub}</span>
+            </span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52] transition-transform group-hover:translate-x-0.5">
+              <ArrowRight className="size-4" />
+            </span>
+          </span>
+        </span>
+        <span className="px-3 pb-2 pt-3.5">{plainFacts}</span>
+      </button>
+    )
   if (OPP_CARD === 7)
     return (
       <div className="group flex h-full flex-col rounded-[32px] bg-white p-2.5 ring-1 ring-[#e9ecf2] transition-shadow hover:ring-[#c9d0dc]">
