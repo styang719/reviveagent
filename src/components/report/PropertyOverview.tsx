@@ -435,7 +435,14 @@ function Neighborhood() {
       <div className="@container/sales flex flex-col gap-6">
         {head}
         <div className="grid grid-cols-1 gap-3 @min-[860px]/sales:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-          <div className={cn('flex flex-col gap-9', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[#f4f6f9] p-8')}>
+          <div className={cn('relative isolate flex flex-col gap-9 overflow-hidden', NB_BARE ? 'py-6 pr-8' : 'rounded-[24px] bg-[#f4f6f9] p-8')}>
+            {/* a faint grid of lines, echoing the closing block, fading out from the top right */}
+            {!NB_BARE && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 -z-10 bg-[size:40px_40px] bg-[position:-1px_-1px] [background-image:linear-gradient(to_right,rgba(27,42,82,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(27,42,82,0.07)_1px,transparent_1px)] [mask-image:radial-gradient(120%_90%_at_100%_0%,black_0%,transparent_70%)]"
+              />
+            )}
             <div className="flex flex-col gap-5">
               <span className="relative z-20 flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.06em] text-[#5b5f6e]">
                 <span className="tabular-nums">{String(i + 1).padStart(2, '0')}</span>
