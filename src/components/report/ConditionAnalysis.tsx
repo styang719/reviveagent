@@ -55,6 +55,12 @@ export function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: n
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
 // outOf: the number reads as a score out of that many (8/10) rather than a percentage, and the ring fills to match
+// the ring's colours: blue where it starts, green where it ends, as on the call-to-action button
+const RING_FROM = [0x3e, 0x62, 0xb6]
+const RING_TO = [0x14, 0xb3, 0x96]
+const SLICES = 72
+const mix = (t: number) => `rgb(${RING_FROM.map((v, i) => Math.round(v + (RING_TO[i] - v) * t)).join(' ')})`
+
 export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, outOf, shown }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number; shown?: [string, string] }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
@@ -66,6 +72,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
   )
   const tipId = `ring-tip-${value}`
   const gid = `ring-fill-${useId().replace(/:/g, '')}`
+  const fill = Math.min(outOf ? (value / outOf) * 100 : value, 100) / 100
   // the fill waits until the ring is well in view, so the reader sees it happen
   const box = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
@@ -85,28 +92,40 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
     >
       <div ref={box} className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
-          <defs>
-            {/* every ring, on every page, fills with the same green-to-blue over a light gray track, so the sections read as one
-                report; the svg is turned a quarter, so this runs green at the top to blue at the bottom on screen */}
-            <linearGradient id={gid} x1="1" y1="0" x2="0" y2="1">
-              <stop offset="10%" stopColor="#0b9b7e" />
-              <stop offset="90%" stopColor="#3e62b6" />
-            </linearGradient>
-          </defs>
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eceff4" strokeWidth={stroke} />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={r}
-            fill="none"
-            stroke={`url(#${gid})`}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - Math.min(outOf ? (value / outOf) * 100 : value, 100) / 100)}
-            className="rp-ring"
-            style={{ ['--rp-c' as string]: c, ...play }}
-          />
+          {/* every ring, on every page, fills with the report's call-to-action gradient, blue to green, over a light gray track,
+              so the sections read as one report. The gradient follows the arc, so a short ring shows both colours too: thin
+              slices of the ring, each a step from blue to green, shown through the filling arc as a mask */}
+          <defs>
+            <mask id={gid} maskUnits="userSpaceOnUse" x={0} y={0} width={size} height={size}>
+              <circle
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                stroke="white"
+                strokeWidth={stroke}
+                strokeLinecap="round"
+                strokeDasharray={c}
+                strokeDashoffset={c * (1 - fill)}
+                className="rp-ring"
+                style={{ ['--rp-c' as string]: c, ...play }}
+              />
+            </mask>
+          </defs>
+          <g mask={`url(#${gid})`}>
+            {Array.from({ length: SLICES }, (_, n) => {
+              const a0 = (n / SLICES) * 2 * Math.PI
+              const a1 = ((n + 1.6) / SLICES) * 2 * Math.PI
+              const mid = (n + 0.5) / SLICES
+              // past the arc's end the colour holds at green, except the last stretch before the top, which is the round cap
+              // at the start and stays blue
+              const t = mid <= fill ? mid / Math.max(fill, 0.01) : mid < fill + (1 - fill) / 2 ? 1 : 0
+              const x = (a: number) => size / 2 + r * Math.cos(a)
+              const y = (a: number) => size / 2 + r * Math.sin(a)
+              return <path key={n} d={`M ${x(a0)} ${y(a0)} A ${r} ${r} 0 0 1 ${x(a1)} ${y(a1)}`} fill="none" stroke={mix(t)} strokeWidth={stroke + 2} />
+            })}
+          </g>
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && !shown && 'pl-2')}>
           <span className={cn('flex', shown ? 'flex-col items-center' : 'items-start', inside && 'pl-2')}>
