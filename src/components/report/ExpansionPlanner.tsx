@@ -152,14 +152,10 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
 
       {/* what it costs */}
       <span className="mt-5 flex items-baseline justify-between gap-3 border-t border-[#eef1f6] pt-4">
-        {c.ft ? (
-          <span className="flex items-baseline gap-1.5">
-            <span className="text-[14px] text-[#5b5f6e]">From</span>
-            <span className="text-[22px] font-semibold tabular-nums text-[#1b2a52]">{money(e.cost)}</span>
-          </span>
-        ) : (
-          <span className="flex h-[33px] items-center text-[14px] text-[#8f94a1]">Not included</span>
-        )}
+        <span className="flex items-baseline gap-1.5">
+          <span className="text-[14px] text-[#5b5f6e]">From</span>
+          <span className="text-[22px] font-semibold tabular-nums text-[#1b2a52]">{c.ft ? money(e.cost) : '$0'}</span>
+        </span>
         <span className="text-[13px] tabular-nums text-[#8f94a1]">${rate}/ft²</span>
       </span>
     </div>
@@ -186,6 +182,7 @@ function TotalCard({ b }: { b: B }) {
       {/* what you gain */}
       <span className="text-[14px] font-medium text-[#1b2a52]">Est. net gain</span>
       <span className={cn('mt-1 text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', items.length ? 'text-[var(--green)]' : 'text-[#a3a8b4]')}>{items.length ? signed(value - cost) : '$0'}</span>
+      <span className="text-[13px] text-[#5b5f6e]">after build costs</span>
 
       {/* how it adds up */}
       <span className="mt-4 flex flex-col gap-1.5 border-t border-[#e3e7ef] pt-4">
