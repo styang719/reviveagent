@@ -14,6 +14,13 @@ const UPFRONT = 300_000 // paid out before the work starts
 const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at the sale
 
 type Plan = 'asis' | 'improve' | 'cash'
+/** what is sold instead of the improved home: the expand page's plan, its sale price and build cost */
+export type FinanceBase = { sale: number; work: number }
+const EXPAND_TEXT: Record<Plan, [string, string]> = {
+  improve: ['Expand & maximize sale value', 'Add the space, paid for at closing, and sell for more.'],
+  cash: ['Cash upfront, sell for more', 'Access equity upfront, build the addition, and receive the remaining proceeds at sale.'],
+  asis: ['Sell as-is', 'Sell without adding space.'],
+}
 const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
   { k: 'improve', title: 'Improve & maximize sale value', text: 'Increase your home’s value with improvements paid for at closing.', when: 'Sold in about 5–6 months' },
   { k: 'cash', title: 'Cash upfront, sell for more', text: 'Access equity upfront, improve your home, and receive the remaining proceeds at sale.', when: `${short(UPFRONT)} before the work starts` },
@@ -21,9 +28,9 @@ const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
 ]
 
 /** The figures for one plan: the sale price, what comes off it, and what is left. */
-function figures(plan: Plan, mortgage: number) {
-  const sale = plan === 'asis' ? AS_IS : ARV
-  const work = plan === 'asis' ? 0 : COST
+function figures(plan: Plan, mortgage: number, base?: FinanceBase) {
+  const sale = plan === 'asis' ? AS_IS : (base?.sale ?? ARV)
+  const work = plan === 'asis' ? 0 : (base?.work ?? COST)
   const selling = sale * SELLING
   const fee = plan === 'cash' ? UPFRONT * UPFRONT_FEE : 0
   const pocket = Math.max(0, sale - mortgage - work - selling - fee)
@@ -199,15 +206,17 @@ function Sub({ label, value, teal, red }: { label: string; value: string; teal?:
   )
 }
 
-export function HomeFinances() {
+export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [mortgage, setMortgage] = useState(675_000)
   const [draft, setDraft] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<Part | null>(null)
   const [plan, setPlan] = useState<Plan>('improve')
 
-  const f = figures(plan, mortgage)
-  const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage)])) as Record<Plan, ReturnType<typeof figures>>
+  const f = figures(plan, mortgage, base)
+  const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
+  const title = (p: Plan) => (base ? EXPAND_TEXT[p][0] : PLANS.find((x) => x.k === p)!.title)
+  const noun = base ? 'expansion' : 'improvements'
   const more = f.pocket - all.asis.pocket
   const costs = f.work + f.selling + f.fee
 
@@ -216,7 +225,7 @@ export function HomeFinances() {
     <div className="flex @min-[880px]:pr-10">
       <Donut
         key={plan}
-        title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
+        title={plan === 'asis' ? 'Sale price as-is' : `Sale price after ${noun}`}
         price={f.sale}
         pill={plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. maximized sale` : `+${short(more)} vs. selling as-is`}
         loss={plan === 'asis'}
@@ -257,7 +266,7 @@ export function HomeFinances() {
               <span aria-hidden className={cn('mt-1 grid size-4 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#b9c1d0] bg-white')}>
                 <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
               </span>
-              <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+              <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{title(p.k)}</span>
             </span>
             <span className="flex flex-wrap items-baseline gap-x-1.5 pl-[26px] text-[13px] text-[#8f94a1]">
               <span className="whitespace-nowrap">Est. in your pocket</span>
@@ -274,7 +283,7 @@ export function HomeFinances() {
       <div className="mt-2 overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white">
       {plans}
       <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6 @min-[560px]:pl-[50px] @min-[880px]:pb-8 @min-[880px]:pl-[50px] @min-[880px]:pr-8">
-      <p className="text-[15px] leading-6 text-[#5b5f6e]">{PLANS.find((p) => p.k === plan)!.text}</p>
+      <p className="text-[15px] leading-6 text-[#5b5f6e]">{base ? EXPAND_TEXT[plan][1] : PLANS.find((p) => p.k === plan)!.text}</p>
       {/* the breakdown's divider sits under the third tab's left edge, and its text lines up with that tab's title.
           The card is the panel plus its 50px left and 32px right padding, so a third of it is (100% + 82px) / 3. */}
       <div className="grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%+82px)/3-32px)] @min-[880px]:gap-0">
@@ -282,7 +291,7 @@ export function HomeFinances() {
         {/* the breakdown on its own soft panel, read top to bottom like a statement */}
         <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-[37px]">
           <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
-          <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
+          <Row label={plan === 'asis' ? 'Home value as-is' : `Home value after ${noun}`} value={fmt(f.sale)} strong />
           <Row
             dot="mortgage"
             label={<label htmlFor="mortgage">Mortgage payoff</label>}
@@ -307,7 +316,7 @@ export function HomeFinances() {
             }
           />
           <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
-            {f.work > 0 && <Sub label="Improvements" value={`−${fmt(f.work)}`} />}
+            {f.work > 0 && <Sub label={base ? 'Expansion' : 'Improvements'} value={`−${fmt(f.work)}`} />}
             <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(f.selling)}`} />
             {f.fee > 0 && <Sub label={`Cost of early cash (${UPFRONT_FEE * 100}%)`} value={`−${fmt(f.fee)}`} />}
           </Row>

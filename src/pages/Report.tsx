@@ -27,6 +27,7 @@ import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
 import { PropertyOverview } from '@/components/report/PropertyOverview'
+import { ExpansionPlan, estimate, financeBase, type Choice, type PlanItem } from '@/data/expansion'
 import { ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
 import { PlanMarks, START, planName, recommend, score, type Goal, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
@@ -1691,6 +1692,16 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
   const [plan, setPlan] = useState<Plan>({ sell: null, budget: null })
   const [planOpen, setPlanOpen] = useState(false)
   const [planState, setPlanState] = useState<PlanState>(START)
+  // the expand page's plan: the additions picked in its calculator, which its Home finances sells
+  const [expItems, setExpItems] = useState<PlanItem[]>([])
+  const expansion = useMemo(
+    () => ({
+      items: expItems,
+      add: (c: Choice) => setExpItems((xs) => [...xs, { ...c, ...estimate(c), id: Date.now() }]),
+      remove: (id: number) => setExpItems((xs) => xs.filter((x) => x.id !== id)),
+    }),
+    [expItems],
+  )
   const [active, setActive] = useState<SectionId>('condition')
   const [scrolled, setScrolled] = useState(false)
   const [photos, setPhotos] = useState<false | number>(false)
@@ -1821,6 +1832,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     })
 
   return (
+    <ExpansionPlan.Provider value={expansion}>
     <PlanMarks.Provider value={PLAN_MARKS && look === 7 ? planState.mix : null}>
     <PlanSummary.Provider value={PLAN_MARKS && look === 7 ? planState : null}>
     <OpenPlan.Provider value={openPlan}>
@@ -1936,13 +1948,32 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                 <Comps onMap={openComps} />
               </section>
             )}
-            {!(tabbed && tab === 'land') && (
+            {(!(tabbed && tab === 'land') || (OVERVIEW && page === 'expand')) && (
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[20px] font-medium leading-7">Home finances</h2>
-                <p className="text-[14px] leading-5 text-[#5b5f6e]">Compare what you could take home, depending on what matters most to you.</p>
+                <p className="text-[14px] leading-5 text-[#5b5f6e]">
+                  {OVERVIEW && page === 'expand' ? 'What you could take home with your expansion plan, depending on what matters most to you.' : 'Compare what you could take home, depending on what matters most to you.'}
+                </p>
               </div>
-              <HomeFinances />
+              {OVERVIEW && page === 'expand' ? (
+                expItems.length ? (
+                  <HomeFinances base={financeBase(expItems)} />
+                ) : (
+                  // nothing to sell with yet: point back up to the calculator
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#e3e7ef] bg-white px-6 py-6 @min-[560px]:px-8">
+                    <span className="flex flex-col gap-1">
+                      <span className="text-[16px] font-medium text-[#1b2a52]">Add an expansion to your plan</span>
+                      <span className="text-[14px] text-[#5b5f6e]">Your sale price, costs and what you could take home will show here.</span>
+                    </span>
+                    <a href="#build" className="flex h-10 items-center rounded-[12px] border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52]">
+                      Plan your expansion
+                    </a>
+                  </div>
+                )
+              ) : (
+                <HomeFinances />
+              )}
             </section>
             )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
@@ -1973,6 +2004,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
     </OpenPlan.Provider>
     </PlanSummary.Provider>
     </PlanMarks.Provider>
+    </ExpansionPlan.Provider>
   )
 }
 

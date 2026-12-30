@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
 import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
+import { ExpansionPlanner } from '@/components/report/ExpansionPlanner'
 import LAND from '@/data/landLot.json'
 import { ALLOWED, OPEN } from '@/data/scores'
 import { HOME_FACTS } from '@/data/reportHome'
@@ -183,14 +184,19 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
 
       <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
         <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'What can you build on this land'}</h3>
-        <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
-          {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
-            <Option key={o.title} o={o} />
-          ))}
-          <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
-            <HelpPanel title="One team brings your vision to life" items={LAND_HELP} />
+        {/* the expand page plans its additions here; the ADU and lot split pages keep their one option */}
+        {focus ? (
+          <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
+            {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
+              <Option key={o.title} o={o} />
+            ))}
+            <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
+              <HelpPanel title="One team brings your vision to life" items={LAND_HELP} />
+            </div>
           </div>
-        </div>
+        ) : (
+          <ExpansionPlanner aside={<HelpPanel title="One team brings your vision to life" items={LAND_HELP} />} />
+        )}
       </div>
 
     </div>
