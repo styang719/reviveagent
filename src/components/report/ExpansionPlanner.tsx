@@ -174,21 +174,20 @@ function KindCards({ b }: { b: B }) {
             role="radio"
             aria-checked={on}
             onClick={() => b.pick(k.k)}
-            className={cn('flex flex-1 flex-col gap-2 rounded-[20px] border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
+            className={cn('flex aspect-square flex-col gap-2 rounded-[20px] border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
           >
             <span className="flex items-start justify-between gap-3">
-              <img src={ICON[k.k]} alt="" className="-my-1 -ml-1 size-[76px] object-contain" />
+              <img src={ICON[k.k]} alt="" className="-my-2 -ml-2 size-[120px] object-contain" />
               {n > 0 && (
                 <span className="flex items-center gap-1 text-[13px] font-medium text-[var(--green)]">
                   <Check className="size-3.5" strokeWidth={2.5} /> {n === 1 ? 'In plan' : `${n} in plan`}
                 </span>
               )}
             </span>
-            <span className="flex flex-col gap-0.5">
+            <span className="mt-auto flex flex-col gap-0.5">
               <span className="text-[16px] font-medium text-[#1b2a52]">{k.title}</span>
               <span className="text-[14px] leading-5 text-[#5b5f6e]">{k.line}</span>
             </span>
-            <span className="mt-auto text-[13px] tabular-nums text-[#8f94a1]">From ${(k.subs[0].cost ?? k.cost).standard}/ft²</span>
           </button>
         )
       })}
