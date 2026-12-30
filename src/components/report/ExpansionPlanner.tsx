@@ -111,7 +111,7 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
   const pct = cap ? (Math.min(c.ft, cap) / cap) * 100 : 0
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
-    <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', 'border-[#e3e7ef] hover:border-[#c9d0dc]')}>
+    <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 border-[#e3e7ef]')}>
       <HouseBuild k={k} shown={shown} delay={i * 220} />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
