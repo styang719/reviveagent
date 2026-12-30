@@ -1,8 +1,11 @@
 import { ArrowRight, Check, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { BreakdownDialog, ROI } from '@/components/report/ValueBreakdown'
+import { BreakdownDialog, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
 import { ARV, AS_IS, COST } from '@/data/renovation'
+import improveIcon from '@/assets/finance/improve.png'
+import cashIcon from '@/assets/finance/cash.png'
+import asisIcon from '@/assets/finance/asis.png'
 
 // What the owner could take home, by what matters most to them: selling as it is, improving first to sell
 // higher, or improving with part of the equity paid out before the sale. Sample estimates; the mortgage can be edited.
@@ -14,6 +17,7 @@ const UPFRONT = 300_000 // paid out before the work starts
 const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at the sale
 
 type Plan = 'asis' | 'improve' | 'cash'
+const PLAN_ICON: Record<Plan, string> = { improve: improveIcon, cash: cashIcon, asis: asisIcon }
 /** what is sold instead of the improved home: the expand page's plan, its sale price and build cost */
 export type FinanceBase = { sale: number; work: number }
 const EXPAND_TEXT: Record<Plan, [string, string]> = {
@@ -54,7 +58,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, loss, active, setActive, head }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void; head?: ReactNode }) {
+function Donut({ parts, title, price, pill, loss, active, setActive, head, compact }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void; head?: ReactNode; compact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -94,8 +98,8 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head }: { p
         </div>
       )}
 
-      <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8">
-        <div className="relative mx-auto w-full max-w-[420px]">
+      <div className={cn('grid flex-1 grid-cols-1 items-center gap-6 py-6', !compact && '@min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[520px]/donut:gap-8 @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12')}>
+        <div className={cn('relative mx-auto w-full', compact ? 'max-w-[300px]' : 'max-w-[420px]')}>
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
             {arcs.map((a, i) => (
               <circle
@@ -135,7 +139,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head }: { p
         </div>
 
         {/* the legend as rows, each with its amount and a bar for its share */}
-        <ul className="flex flex-col gap-1.5">
+        <ul className={compact ? 'grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-1.5' : 'flex flex-col gap-1.5'}>
           {parts.map((p) => (
             <li key={p.key}>
               <button
@@ -151,7 +155,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head }: { p
                   active && active !== p.key && 'opacity-50',
                 )}
               >
-                <span className="flex items-baseline justify-between gap-3">
+                <span className={cn('flex gap-3', compact ? 'flex-col items-start gap-1' : 'items-baseline justify-between')}>
                   <span className="flex items-center gap-2 whitespace-nowrap text-[14px] text-[#5b5f6e]">
                     <span className="size-2.5 shrink-0 rounded-full" style={{ background: SLICES[p.key].color }} />
                     {name(p)}
@@ -185,7 +189,7 @@ function Row({ label, value, dot, strong, teal, children }: { label: ReactNode; 
     <div
       onMouseEnter={dot && (() => setActive(dot))}
       onMouseLeave={dot && (() => setActive(null))}
-      className={cn('flex flex-col gap-2 rounded-xl px-3 py-3 transition-colors', dot && active === dot && 'bg-[#f3f5f9]')}
+      className={cn('flex flex-col gap-2 rounded-xl px-3 py-3 transition-colors', dot && active === dot && 'bg-[#1b2a52]/[0.04]')}
     >
       <div className="flex items-center justify-between gap-4">
         <span className={cn('flex items-center gap-2 text-[14px]', strong ? 'font-semibold text-[#1b2a52]' : 'text-[#5b5f6e]')}>
@@ -215,6 +219,16 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [active, setActive] = useState<Part | null>(null)
   const [plan, setPlan] = useState<Plan>('improve')
   const [cardLook, setCardLook] = useState(1) // the prototype's three ways to show the chosen plan
+  // option 3 sizes its square plan cards so the three together are as tall as the sheet beside them
+  const sheet = useRef<HTMLDivElement>(null)
+  const [side, setSide] = useState(0)
+  useEffect(() => {
+    const el = sheet.current
+    if (!el || cardLook !== 3) return setSide(0)
+    const ro = new ResizeObserver(() => setSide(window.innerWidth >= 1024 ? Math.max(150, (el.offsetHeight - 24) / 3) : 0))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [cardLook, plan])
 
   const f = figures(plan, mortgage, base)
   const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
@@ -252,10 +266,8 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
       setActive(null)
     }
     // three ways to show the chosen plan, picked above the section while we compare
-    const icon = (size: string) => (
-      // a place for the plan's icon, to come
-      <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-2xl border border-dashed border-[#c9d0dc] bg-white text-[11px] text-[#a3a8b4]', size)}>Icon</span>
-    )
+    // each plan's glass house: rising (improve), with cash (cash upfront), with a price tag (sell as-is)
+    const icon = (k: Plan, size: string) => <img src={PLAN_ICON[k]} alt="" aria-hidden className={cn('shrink-0 object-contain', size)} />
     const pocket = (k: Plan, on: boolean) => (
       <span className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] text-[#8f94a1]">
         Est. in your pocket
@@ -264,14 +276,22 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     )
     const cards =
       cardLook === 3 ? (
-        // 3: a list down the left, the chosen one on a soft grey, the others plain
-        <div role="radiogroup" aria-label="What matters most to you" className="flex flex-col gap-2">
+        // 3: the plans stacked down the left as square cards, together as tall as the sheet on the right; the chosen one on
+        // a soft grey with a fine edge, the others white
+        <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-3 gap-3 @min-[880px]:flex @min-[880px]:flex-col">
           {PLANS.map((p) => {
             const on = plan === p.k
             return (
-              <button key={p.k} role="radio" aria-checked={on} onClick={() => choose(p.k)} className={cn('flex items-center gap-3 rounded-2xl p-3 text-left transition-colors duration-200', on ? 'bg-[#f3f5f9]' : 'hover:bg-[#f8f9fb]')}>
-                {icon('size-12')}
-                <span className="flex min-w-0 flex-col gap-0.5">
+              <button
+                key={p.k}
+                role="radio"
+                aria-checked={on}
+                onClick={() => choose(p.k)}
+                style={side ? { width: side, height: side } : undefined}
+                className={cn('flex aspect-square flex-col justify-between rounded-[20px] border p-4 text-left transition-colors duration-200', on ? 'border-[#c9d0dc] bg-[#f3f5f9]' : 'border-[#e3e7ef] bg-white hover:bg-[#fafbfd]')}
+              >
+                {icon(p.k, 'size-16')}
+                <span className="flex flex-col gap-1">
                   <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
                   {pocket(p.k, on)}
                 </span>
@@ -298,7 +318,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
                       on ? 'border-[#e3e7ef] bg-white shadow-[0_8px_24px_-8px_rgba(27,42,82,0.18)]' : 'border-[#eef0f4] bg-[#fafbfd] hover:border-[#dfe3ea]',
                 )}
               >
-                {icon('size-14')}
+                {icon(p.k, 'size-16')}
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="flex items-center gap-2">
                     {cardLook === 1 && (
@@ -337,50 +357,45 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         active={active}
         setActive={setActive}
         head={<p className="text-pretty text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
+        compact={cardLook === 3}
       />
     </div>
     )
     // right: how long and what it returns on a soft panel, then the breakdown read top to bottom like a statement
     const right = (
-    <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-[25px]">
-      <div className="mx-3 mb-4 flex flex-col divide-y divide-[#e1e5ed] rounded-2xl bg-[#f3f5f9] px-4">
-        {[
-          ['Est. timeline', plan === 'asis' ? '1–2 months' : '5–6 months', false],
-          plan === 'cash' ? ['Cash before the work', short(UPFRONT), true] : plan === 'asis' ? ['Improvements', 'None', false] : ['Return on improvements', `${ROI}%`, true],
-        ].map(([k, v, teal]) => (
-          <div key={k as string} className="flex items-baseline justify-between gap-4 py-3.5">
-            <span className="whitespace-nowrap text-[14px] leading-5 text-[#5b5f6e]">{k}</span>
-            <span className={cn('shrink-0 whitespace-nowrap text-[20px] font-semibold tabular-nums', teal ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{v}</span>
-          </div>
-        ))}
+      <div ref={sheet} className="flex flex-col rounded-[20px] bg-[#f3f5f9] px-3 py-5">
+        <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
+        <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
+        <Row dot="mortgage" label={<label htmlFor="mortgage">Mortgage payoff</label>} value={mortgageInput} />
+        <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
+          {f.work > 0 && <Sub label="Improvements" value={`−${fmt(f.work)}`} />}
+          <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(f.selling)}`} />
+          {f.fee > 0 && <Sub label={`Cost of early cash (${UPFRONT_FEE * 100}%)`} value={`−${fmt(f.fee)}`} />}
+        </Row>
+        <Row dot="pocket" label="In your pocket" value={fmt(f.pocket)} strong teal>
+          {plan === 'cash' && (
+            <>
+              <Sub label="Before the work starts" value={fmt(f.upfront)} teal />
+              <Sub label="At the sale" value={fmt(f.later)} />
+            </>
+          )}
+          {plan !== 'asis' && <Sub label="More than selling as-is" value={`+${fmt(more)}`} teal />}
+          {plan !== 'asis' && <Sub label="Return on improvements" value={`${ROI}%`} teal />}
+          {plan === 'asis' && <Sub label="Less than a maximized sale" value={`−${fmt(all.improve.pocket - f.pocket)}`} red />}
+        </Row>
+        <Row label="Est. timeline" value={plan === 'asis' ? '1–2 months' : '5–6 months'} strong>
+          {plan !== 'asis' && <Sub label="Improvements" value={TIMELINE} />}
+          <Sub label="Listing and sale" value="1–2 months" />
+        </Row>
+        <div className="mt-auto flex flex-col items-start gap-3 px-3 pt-5">
+          <button
+            onClick={() => setOpen(true)}
+            className="group flex h-10 items-center justify-center gap-1.5 rounded-[12px] border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f8f9fb]"
+          >
+            View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </div>
-      <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
-      <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
-      <Row dot="mortgage" label={<label htmlFor="mortgage">Mortgage payoff</label>} value={mortgageInput} />
-      <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
-        {f.work > 0 && <Sub label="Improvements" value={`−${fmt(f.work)}`} />}
-        <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(f.selling)}`} />
-        {f.fee > 0 && <Sub label={`Cost of early cash (${UPFRONT_FEE * 100}%)`} value={`−${fmt(f.fee)}`} />}
-      </Row>
-      <Row dot="pocket" label="In your pocket" value={fmt(f.pocket)} strong teal>
-        {plan === 'cash' && (
-          <>
-            <Sub label="Before the work starts" value={fmt(f.upfront)} teal />
-            <Sub label="At the sale" value={fmt(f.later)} />
-          </>
-        )}
-        {plan !== 'asis' && <Sub label="More than selling as-is" value={`+${fmt(more)}`} teal />}
-        {plan === 'asis' && <Sub label="Less than a maximized sale" value={`−${fmt(all.improve.pocket - f.pocket)}`} red />}
-      </Row>
-      <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
-        <button
-          onClick={() => setOpen(true)}
-          className="group flex h-10 items-center justify-center gap-1.5 rounded-[12px] border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
-        >
-          View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </button>
-      </div>
-    </div>
     )
     return (
       <Active.Provider value={{ active, setActive }}>
@@ -396,10 +411,9 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
           </span>
         </div>
         {cardLook === 3 ? (
-          <div className="mt-2 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[240px_minmax(0,1fr)_330px] @min-[880px]:gap-6">
+          <div className="mt-2 grid grid-cols-1 gap-6 @min-[880px]:grid-cols-[auto_minmax(0,1fr)_340px] @min-[880px]:items-start">
             {cards}
-            {/* the ring kept smaller here, so the middle column doesn't run taller than the breakdown */}
-            <div className="mx-auto w-full max-w-[360px]">{donut}</div>
+            {donut}
             {right}
           </div>
         ) : (
