@@ -95,3 +95,11 @@ export const HOME_FACTS = {
     },
   ],
 } as const
+
+/** The expand page's map: every nearby sale tagged with its size, green (as the map's ARV colour) when it is more
+ *  than a tenth larger than this home, grey when it is about the same or smaller. */
+const NOW_FT = Number(HOME_FACTS.sqft.replace(/,/g, ''))
+// four similar-size sales spread around the home, so the size tags stay clear of each other
+const SIMILAR = new Set(['41 Alameda Ter', '775 Ridgecrest Rd', '118 Laurel Ave', '310 Oakview Way'])
+export const SIZE_COMPS: MapComp[] = [...COMPS.filter((c) => SIMILAR.has(c.address)), ...BIG_COMPS].map((c) => ({ ...c, tag: `${c.sqft} ft²`, kind: Number(c.sqft.replace(/,/g, '')) > NOW_FT * 1.1 ? 'arv' : 'asis' }))
+export const LARGER_COUNT = SIZE_COMPS.filter((c) => c.kind === 'arv').length

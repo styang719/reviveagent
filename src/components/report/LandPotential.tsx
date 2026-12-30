@@ -169,7 +169,7 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
         />
       </div>
 
-      {map && <LandMap comps={!focus} />}
+      {map && <LandMap />}
 
       <Guidelines
         focus={focus}

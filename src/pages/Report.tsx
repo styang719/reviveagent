@@ -21,7 +21,7 @@ import aduBefore from '@/assets/report/adu-before.webp'
 import aduAfter from '@/assets/report/adu-after.webp'
 import renoBefore from '@/assets/report/reno-before.webp'
 import renoAfter from '@/assets/report/reno-after.webp'
-import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
+import { COMPS, HOME, HOME_FACTS, LARGER_COUNT, SIZE_COMPS } from '@/data/reportHome'
 import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
@@ -1873,8 +1873,25 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             <section id="overview" className={cn('@container flex scroll-mt-6 flex-col', variant === 'c' ? 'gap-6' : 'gap-4')}>
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
               {look >= 1 && look <= 3 && <CardTabs tab={ctab} setTab={setCTab} />}
-              {tabbed && tab === 'land' ? (
-                <LandMap key={`${ctab}-${page}`} comps={OVERVIEW && page === 'expand'} />
+              {/* the expand page uses the comps map, each sale tagged with its size instead of its price */}
+              {tabbed && tab === 'land' && !(OVERVIEW && page === 'expand') ? (
+                <LandMap key={`${ctab}-${page}`} />
+              ) : OVERVIEW && page === 'expand' ? (
+                <CompsMap
+                  home={HOME}
+                  comps={SIZE_COMPS}
+                  onOpen={openComps}
+                  legend={
+                    <>
+                      <span className="flex items-center gap-1.5">
+                        <span className="size-2.5 rounded-full bg-[var(--green)]" /> Larger homes ({LARGER_COUNT})
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="size-2.5 rounded-full bg-[#8f94a1]" /> Similar or smaller ({SIZE_COMPS.length - LARGER_COUNT})
+                      </span>
+                    </>
+                  }
+                />
               ) : (
                 <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               )}
