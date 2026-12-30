@@ -109,10 +109,10 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
           />
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && !shown && 'pl-2')}>
-          <span className={cn('flex', shown ? 'flex-col items-center' : 'items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
-            {/* shown puts a figure in the middle in place of the percent, with its unit on a line below */}
-            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[40px]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
-            <span className={cn('font-light leading-none', !shown && 'ml-0.5', outOf && 'mt-[13px]', shown ? 'mt-1.5 text-[16px]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
+          <span className={cn('flex', shown ? 'relative' : 'items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
+            {/* shown puts a figure in the middle in place of the percent, sized as the figures beside the ring, with its unit 16px below */}
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[32px] tracking-[-0.01em]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
+            <span className={cn('font-light leading-none', !shown && 'ml-0.5', outOf && 'mt-[13px]', shown ? 'absolute left-1/2 top-full mt-4 -translate-x-1/2 text-[16px] text-[var(--ink)]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
