@@ -1,14 +1,14 @@
-import { ArrowDown, Check, ChevronDown, Minus, Plus, X } from 'lucide-react'
-import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { ArrowDown, Check, Minus, Plus, X } from 'lucide-react'
+import { type ReactNode, useContext, useState } from 'react'
 import { ExpansionPlan, KINDS, NOW_FT, ROOMS, ROOM_LEFT, estimate, kindOf, roomsText, totals, type Choice, type Finish, type Kind, type RoomKey } from '@/data/expansion'
 import { cn } from '@/lib/utils'
+import iconConvert from '@/assets/expand/convert.png'
+import iconOut from '@/assets/expand/out.png'
+import iconUp from '@/assets/expand/up.png'
 
-// The expand page's calculator: pick a way to add space, shape it, read what it costs and adds, and add it to the
-// plan. Three ways of laying it out while we compare (VITE_EXP_LOOK):
-//   1 a sentence to complete, each choice an underlined word, and the result written out as a sum
-//   2 a quiet list of the three ways, rooms counted with steppers, and the estimate as an itemised statement
-//   3 text tabs, a bar of the floor area the zoning allows, compact selects, and the result as three large figures
-const LOOK = Number(import.meta.env.VITE_EXP_LOOK ?? 1)
+// The expand page's calculator: pick one of three ways to add space (small cards with an icon), shape it in the
+// middle, and read its cost and value in the sheet beside it; then add it to the plan. The plan can hold several,
+// and Home finances below sells the home with all of them.
 
 const money = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3).toLocaleString('en-US')}K`)
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`
@@ -96,36 +96,6 @@ function AddButton({ b, className }: { b: B; className?: string }) {
 }
 const fullNote = `Your plan already uses all ${ft(ROOM_LEFT)} the zoning allows. Convert a garage, attic or basement, or remove an idea from your plan.`
 
-/** a floating menu under its trigger that closes on a click outside or Escape */
-function usePop() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const down = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', down)
-    document.addEventListener('keydown', key)
-    return () => {
-      document.removeEventListener('mousedown', down)
-      document.removeEventListener('keydown', key)
-    }
-  }, [open])
-  return { open, setOpen, ref }
-}
-const POP = 'absolute left-0 top-full z-40 mt-2 min-w-[260px] rounded-[16px] border border-[#e3e7ef] bg-white p-1.5 text-left text-[15px] font-normal leading-6 tracking-normal text-[var(--ink)] shadow-[0_12px_32px_rgba(16,24,40,0.12)]'
-
-/** one line in a menu: a check when chosen, the label, and a quiet note on the right */
-function Opt({ on, onClick, label, note }: { on: boolean; onClick: () => void; label: ReactNode; note?: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className={cn('flex w-full items-center gap-3 whitespace-nowrap rounded-[10px] px-3 py-2.5 text-left transition-colors hover:bg-[#f3f5f9]', on && 'bg-[#f0f3fa]')}>
-      <span className="grid size-4 shrink-0 place-items-center">{on && <Check className="size-4 text-[#1b2a52]" strokeWidth={2.5} />}</span>
-      <span className={cn('flex-1', on && 'font-medium text-[#1b2a52]')}>{label}</span>
-      {note && <span className="pl-4 text-[13px] tabular-nums text-[#8f94a1]">{note}</span>}
-    </button>
-  )
-}
-
 /** the size as a slider with its range, inside a menu or on the page */
 function SizeSlider({ b }: { b: B }) {
   return (
@@ -145,157 +115,6 @@ function SizeSlider({ b }: { b: B }) {
         <span>{ft(MIN_FT)}</span>
         <span>{ft(b.cap)}</span>
       </span>
-    </div>
-  )
-}
-
-/* ------------------------------------------------------------------ 1: a sentence to complete */
-
-/** an underlined word in the sentence that opens its choices */
-function Word({ label, children }: { label: string; children: (close: () => void) => ReactNode }) {
-  const p = usePop()
-  return (
-    <span ref={p.ref} className="relative inline-block">
-      <button
-        type="button"
-        aria-expanded={p.open}
-        onClick={() => p.setOpen(!p.open)}
-        className={cn('inline-flex items-baseline gap-1 border-b-2 text-[#3e62b6] transition-colors', p.open ? 'border-[#3e62b6]' : 'border-[#3e62b6]/30 hover:border-[#3e62b6]')}
-      >
-        {label}
-        <ChevronDown className={cn('size-4 self-center transition-transform', p.open && 'rotate-180')} strokeWidth={2.25} />
-      </button>
-      {p.open && <div className={POP}>{children(() => p.setOpen(false))}</div>}
-    </span>
-  )
-}
-
-function Sentence({ b }: { b: B }) {
-  const { c, info } = b
-  const sub = info.subs.find((s) => s.k === c.sub)!
-  const rooms = roomsText(c.rooms, true) || 'living space'
-  const words = {
-    rooms: (
-      <Word label={rooms}>
-        {() => info.rooms.map((r) => <Opt key={r} on={c.rooms.includes(r)} onClick={() => b.toggleRoom(r)} label={ROOMS[r].label} note={`~${ft(ROOMS[r].ft)}`} />)}
-      </Word>
-    ),
-    sub: (
-      <Word label={sub.phrase}>
-        {(close) =>
-          info.subs.map((s) => (
-            <Opt
-              key={s.k}
-              on={c.sub === s.k}
-              onClick={() => {
-                b.setSub(s.k)
-                close()
-              }}
-              label={s.label}
-              note={s.note}
-            />
-          ))
-        }
-      </Word>
-    ),
-    size: (
-      <Word label={ft(b.size)}>
-        {() => (
-          <div className="flex w-[300px] flex-col gap-3 p-3">
-            <span className="text-[14px] text-[#5b5f6e]">{info.addsArea ? `${ft(Math.max(0, ROOM_LEFT - b.used))} left under zoning` : 'Inside the home, no extra floor area'}</span>
-            <SizeSlider b={b} />
-          </div>
-        )}
-      </Word>
-    ),
-    finish: (
-      <Word label={FINISH[c.finish].label.toLowerCase()}>
-        {(close) =>
-          (['standard', 'premium'] as Finish[]).map((f) => (
-            <Opt
-              key={f}
-              on={c.finish === f}
-              onClick={() => {
-                b.set({ finish: f })
-                close()
-              }}
-              label={FINISH[f].label}
-              note={FINISH[f].note}
-            />
-          ))
-        }
-      </Word>
-    ),
-  }
-  return (
-    <p className="max-w-[820px] text-[26px] font-light leading-[48px] tracking-[-0.01em] text-[var(--ink)] @min-[720px]:text-[30px] @min-[720px]:leading-[56px]">
-      {info.k === 'convert' ? (
-        <>
-          Turn {words.sub} into a {words.rooms}, about {words.size}, with {words.finish} finishes.
-        </>
-      ) : (
-        <>
-          Add a {words.rooms} {words.sub}, about {words.size}, with {words.finish} finishes.
-        </>
-      )}
-    </p>
-  )
-}
-
-function LookSentence({ b }: { b: B }) {
-  const { shown } = b
-  return (
-    <div className="flex flex-col gap-10 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[720px]:p-10">
-      {/* the three ways, as one quiet segmented control */}
-      <div role="radiogroup" aria-label="Ways to expand" className="grid grid-cols-3 gap-1 rounded-[14px] bg-[#f3f5f9] p-1">
-        {KINDS.map((k) => {
-          const on = b.c.kind === k.k
-          return (
-            <button
-              key={k.k}
-              role="radio"
-              aria-checked={on}
-              onClick={() => b.pick(k.k)}
-              className={cn('flex flex-col items-center gap-0.5 rounded-[10px] px-3 py-2.5 text-center transition-[background-color,box-shadow] @min-[720px]:py-3', on ? 'bg-white shadow-[0_1px_3px_rgba(16,24,40,0.1)]' : 'hover:bg-white/60')}
-            >
-              <span className={cn('text-[15px] font-medium', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{k.title}</span>
-              <span className="hidden text-[13px] text-[#8f94a1] @min-[720px]:block">{k.line}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <Sentence b={b} />
-
-      {b.full && !b.added ? (
-        <p className="text-[15px] leading-6 text-[#5b5f6e]">{fullNote}</p>
-      ) : (
-        // the result as a sum: what it adds, less what it costs, and what that leaves
-        <div className="flex flex-wrap items-end justify-between gap-8 border-t border-[#e3e7ef] pt-8">
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
-            {(
-              [
-                ['Est. added value', signed(shown.e.value)],
-                ['Est. build cost', `−${money(shown.e.cost)}`],
-              ] as [string, string][]
-            ).map(([label, v]) => (
-              <span key={label} className="flex flex-col gap-1">
-                <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums text-[var(--ink)]">{v}</span>
-                <span className="text-[14px] text-[#5b5f6e]">{label}</span>
-              </span>
-            ))}
-            <span className="pb-7 text-[28px] font-light leading-none text-[#a3a8b4]">=</span>
-            <span className="flex flex-col gap-1">
-              <span className="text-[32px] font-medium leading-9 tracking-[-0.01em] tabular-nums text-[var(--green)]">{signed(shown.e.net)}</span>
-              <span className="text-[14px] text-[#5b5f6e]">Est. net value gain</span>
-            </span>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <AddButton b={b} />
-            <span className="text-[13px] tabular-nums text-[#8f94a1]">Home grows to {ft(shown.from + shown.size)}</span>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
@@ -336,39 +155,109 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
   )
 }
 
-function LookStatement({ b }: { b: B }) {
-  const { c, info, shown } = b
+
+/* ------------------------------------------------------------------ the three ways, as small cards with an icon */
+
+/** the three ways' glass house icons */
+const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
+
+function KindCards({ b }: { b: B }) {
+  const count = (k: Kind) => b.plan.items.filter((i) => i.kind === k).length
+  return (
+    <div role="radiogroup" aria-label="Ways to expand" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[960px]:grid-cols-1">
+      {KINDS.map((k) => {
+        const on = b.c.kind === k.k
+        const n = count(k.k)
+        return (
+          <button
+            key={k.k}
+            role="radio"
+            aria-checked={on}
+            onClick={() => b.pick(k.k)}
+            className={cn('flex flex-1 flex-col gap-2 rounded-[20px] border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
+          >
+            <span className="flex items-start justify-between gap-3">
+              <img src={ICON[k.k]} alt="" className="-my-1 -ml-1 size-[76px] object-contain" />
+              {n > 0 && (
+                <span className="flex items-center gap-1 text-[13px] font-medium text-[var(--green)]">
+                  <Check className="size-3.5" strokeWidth={2.5} /> {n === 1 ? 'In plan' : `${n} in plan`}
+                </span>
+              )}
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-[16px] font-medium text-[#1b2a52]">{k.title}</span>
+              <span className="text-[14px] leading-5 text-[#5b5f6e]">{k.line}</span>
+            </span>
+            <span className="mt-auto text-[13px] tabular-nums text-[#8f94a1]">From ${(k.subs[0].cost ?? k.cost).standard}/ft²</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** the cost and value, read like a statement in a sheet beside the choices */
+function Sheet({ b }: { b: B }) {
+  const { c, shown } = b
   const count = (r: RoomKey) => c.rooms.filter((x) => x === r).length
   // each room's share of the build, in proportion to its size
   const lines = [...new Set(c.rooms)].map((r) => {
     const share = (ROOMS[r].ft * count(r)) / Math.max(1, sumFt(c.rooms))
-    const size = Math.round(b.size * share)
+    const size = Math.round(shown.size * share)
     return { r, n: count(r), ft: size, cost: estimate({ ...c, rooms: [r], ft: size }).cost }
   })
   const row = 'flex items-baseline justify-between gap-4'
   return (
-    <div className="grid grid-cols-1 overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white @min-[880px]:grid-cols-[250px_minmax(0,1fr)_320px]">
-      {/* the three ways as a quiet list */}
-      <div role="radiogroup" aria-label="Ways to expand" className="flex flex-col gap-1 border-b border-[#e3e7ef] p-3 @min-[880px]:border-b-0 @min-[880px]:border-r">
-        {KINDS.map((k) => {
-          const on = c.kind === k.k
-          return (
-            <button key={k.k} role="radio" aria-checked={on} onClick={() => b.pick(k.k)} className={cn('flex items-start gap-3 rounded-[14px] px-4 py-4 text-left transition-colors', on ? 'bg-[#f0f3fa]' : 'hover:bg-[#f6f8fc]')}>
-              <span aria-hidden className={cn('mt-1 grid size-4 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#b9c1d0] bg-white')}>
-                <span className={cn('size-1.5 rounded-full bg-white', on ? 'opacity-100' : 'opacity-0')} />
+    <div className="flex flex-col gap-5 rounded-[20px] bg-[#f3f5f9] p-6">
+      <span className="text-[16px] font-semibold text-[#1b2a52]">Your estimate</span>
+      {b.full && !b.added ? (
+        <p className="text-[15px] leading-6 text-[#5b5f6e]">{fullNote}</p>
+      ) : (
+        <>
+          <div className="flex flex-col gap-2.5 text-[14px]">
+            <span className="text-[13px] font-medium text-[#8f94a1]">Build cost</span>
+            {lines.map((l) => (
+              <span key={l.r} className={row}>
+                <span className="text-[#5b5f6e]">
+                  {l.n > 1 ? `${l.n} × ` : ''}
+                  {ROOMS[l.r].label} · {ft(l.ft)}
+                </span>
+                <span className="tabular-nums text-[#3d4256]">{money(l.cost)}</span>
               </span>
-              <span className="flex flex-col gap-0.5">
-                <span className={cn('text-[15px] leading-6', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#3d4256]')}>{k.title}</span>
-                <span className="text-[13px] leading-5 text-[#5b5f6e]">{k.line}</span>
-                <span className="pt-1 text-[13px] tabular-nums text-[#8f94a1]">From ${(k.subs[0].cost ?? k.cost).standard}/ft²</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
+            ))}
+            <span className={cn(row, 'border-t border-[#e3e7ef] pt-2.5')}>
+              <span className="font-medium text-[#1b2a52]">Est. build cost</span>
+              <span className="font-semibold tabular-nums text-[#1b2a52]">{money(shown.e.cost)}</span>
+            </span>
+            <span className={row}>
+              <span className="font-medium text-[#1b2a52]">Est. added value</span>
+              <span className="font-semibold tabular-nums text-[var(--green)]">{signed(shown.e.value)}</span>
+            </span>
+          </div>
+          <div className="flex flex-col gap-1 rounded-[14px] bg-white px-5 py-4">
+            <span className="text-[14px] text-[#5b5f6e]">Est. net value gain</span>
+            <span className="text-[28px] font-semibold leading-9 tabular-nums text-[var(--green)]">{signed(shown.e.net)}</span>
+            <span className="text-[13px] tabular-nums text-[#8f94a1]">
+              Home grows from {ft(shown.from)} to {ft(shown.from + shown.size)}
+            </span>
+          </div>
+        </>
+      )}
+      <AddButton b={b} className="mt-auto" />
+      <p className="text-[12px] leading-[18px] text-[#8f94a1]">Estimated from building costs and larger homes that sold nearby. Final figures come with your design.</p>
+    </div>
+  )
+}
 
-      {/* what goes in it */}
-      <div className="flex flex-col gap-8 p-6 @min-[720px]:p-8">
+function LookCards({ b }: { b: B }) {
+  const { c, info } = b
+  const count = (r: RoomKey) => c.rooms.filter((x) => x === r).length
+  return (
+    <div className="grid grid-cols-1 gap-4 @min-[960px]:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <KindCards b={b} />
+
+      {/* shape it */}
+      <div className="flex flex-col gap-7 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[720px]:p-7">
         <div className="flex flex-col gap-3">
           <span className="text-[15px] font-semibold text-[#1b2a52]">{info.ask}</span>
           <Seg value={c.sub} options={info.subs.map((s) => ({ k: s.k, label: s.label }))} onChange={b.setSub} />
@@ -376,15 +265,17 @@ function LookStatement({ b }: { b: B }) {
         </div>
         <div className="flex flex-col">
           <span className="pb-1 text-[15px] font-semibold text-[#1b2a52]">Rooms</span>
-          {info.rooms.map((r) => (
-            <div key={r} className="flex items-center justify-between gap-4 border-b border-[#eef1f6] py-3 last:border-b-0">
-              <span className="flex flex-col">
-                <span className="text-[15px] text-[var(--ink)]">{ROOMS[r].label}</span>
-                <span className="text-[13px] tabular-nums text-[#8f94a1]">About {ft(ROOMS[r].ft)}</span>
-              </span>
-              <Stepper n={count(r)} label={ROOMS[r].label.toLowerCase()} onMinus={() => b.step(r, -1)} onPlus={() => b.step(r, 1)} />
-            </div>
-          ))}
+          <div className="flex flex-col">
+            {info.rooms.map((r) => (
+              <div key={r} className="flex items-center justify-between gap-4 border-b border-[#eef1f6] py-2.5 last:border-b-0">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[15px] text-[var(--ink)]">{ROOMS[r].label}</span>
+                  <span className="text-[13px] tabular-nums text-[#8f94a1]">~{ft(ROOMS[r].ft)}</span>
+                </span>
+                <Stepper n={count(r)} label={ROOMS[r].label.toLowerCase()} onMinus={() => b.step(r, -1)} onPlus={() => b.step(r, 1)} />
+              </div>
+            ))}
+          </div>
         </div>
         <div className="flex flex-col gap-3">
           <span className="flex items-baseline justify-between gap-3">
@@ -392,208 +283,16 @@ function LookStatement({ b }: { b: B }) {
             <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{ft(b.size)}</span>
           </span>
           <SizeSlider b={b} />
+          <span className="text-[13px] text-[#8f94a1]">{info.addsArea ? `${ft(Math.max(0, ROOM_LEFT - b.used))} left under zoning` : 'Inside the home, so it uses no extra floor area'}</span>
         </div>
         <div className="flex flex-col gap-3">
           <span className="text-[15px] font-semibold text-[#1b2a52]">Finish</span>
           <Seg value={c.finish} options={(['standard', 'premium'] as Finish[]).map((f) => ({ k: f, label: FINISH[f].label }))} onChange={(f) => b.set({ finish: f })} />
+          <span className="text-[13px] text-[#8f94a1]">{FINISH[c.finish].note}</span>
         </div>
       </div>
 
-      {/* the estimate, read like a statement */}
-      <div className="flex flex-col gap-4 border-t border-[#e3e7ef] bg-[#f6f8fc] p-6 @min-[720px]:p-8 @min-[880px]:border-l @min-[880px]:border-t-0">
-        <span className="text-[15px] font-semibold text-[#1b2a52]">Your estimate</span>
-        {b.full && !b.added ? (
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">{fullNote}</p>
-        ) : (
-          <>
-            <div className="flex flex-col gap-2.5 text-[14px]">
-              {lines.map((l) => (
-                <span key={l.r} className={row}>
-                  <span className="text-[#5b5f6e]">
-                    {l.n > 1 ? `${l.n} × ` : ''}
-                    {ROOMS[l.r].label} · {ft(l.ft)}
-                  </span>
-                  <span className="tabular-nums text-[#3d4256]">{money(l.cost)}</span>
-                </span>
-              ))}
-              <span className={cn(row, 'border-t border-[#e3e7ef] pt-2.5')}>
-                <span className="font-medium text-[#1b2a52]">Est. build cost</span>
-                <span className="font-semibold tabular-nums text-[#1b2a52]">{money(shown.e.cost)}</span>
-              </span>
-              <span className={row}>
-                <span className="font-medium text-[#1b2a52]">Est. added value</span>
-                <span className="font-semibold tabular-nums text-[var(--green)]">{signed(shown.e.value)}</span>
-              </span>
-            </div>
-            <div className="mt-2 flex flex-col gap-1 rounded-[14px] bg-white px-5 py-4">
-              <span className="text-[14px] text-[#5b5f6e]">Est. net value gain</span>
-              <span className="text-[32px] font-semibold leading-10 tabular-nums text-[var(--green)]">{signed(shown.e.net)}</span>
-              <span className="text-[13px] tabular-nums text-[#8f94a1]">
-                {ft(shown.from)} → {ft(shown.from + shown.size)}
-              </span>
-            </div>
-          </>
-        )}
-        <AddButton b={b} className="mt-auto" />
-      </div>
-    </div>
-  )
-}
-
-/* ------------------------------------------------------------------ 3: tabs, the floor-area bar and large figures */
-
-/** a labelled select that opens a menu, for the compact row of choices */
-function Select({ label, value, children, wide }: { label: string; value: string; children: (close: () => void) => ReactNode; wide?: boolean }) {
-  const p = usePop()
-  return (
-    <span ref={p.ref} className="relative flex min-w-0 flex-col">
-      <button
-        type="button"
-        aria-expanded={p.open}
-        onClick={() => p.setOpen(!p.open)}
-        className={cn('flex h-full min-w-0 items-center justify-between gap-3 rounded-[12px] border bg-white px-4 py-2.5 text-left transition-colors', p.open ? 'border-[#1b2a52]' : 'border-[#d5dae3] hover:border-[#1b2a52]')}
-      >
-        <span className="flex min-w-0 flex-col">
-          <span className="text-[12px] text-[#8f94a1]">{label}</span>
-          <span className="truncate text-[15px] font-medium text-[#1b2a52]">{value}</span>
-        </span>
-        <ChevronDown className={cn('size-4 shrink-0 text-[#8f94a1] transition-transform', p.open && 'rotate-180')} />
-      </button>
-      {p.open && <div className={cn(POP, wide && 'w-[320px]')}>{children(() => p.setOpen(false))}</div>}
-    </span>
-  )
-}
-
-/** the floor area the zoning allows, as one bar: the home today, what is planned, this idea, and what is left */
-function AreaBar({ b }: { b: B }) {
-  const mine = b.info.addsArea && !(b.full && !b.added) ? b.shown.size : 0
-  const before = b.added ? b.used - mine : b.used
-  const parts = [
-    { k: 'home', label: 'Your home', v: NOW_FT, cls: 'bg-[#c9d0dc]' },
-    { k: 'plan', label: 'In your plan', v: before, cls: 'bg-[#8fa6d8]' },
-    { k: 'this', label: 'This addition', v: mine, cls: 'bg-[#1b2a52]' },
-    { k: 'left', label: 'Room left', v: Math.max(0, ROOM_LEFT - before - mine), cls: 'bg-[#e9edf4]' },
-  ].filter((p) => p.v > 0)
-  return (
-    <div className="flex flex-col gap-3">
-      <span className="flex items-baseline justify-between gap-3 text-[14px]">
-        <span className="font-medium text-[#1b2a52]">Floor area the zoning allows</span>
-        <span className="tabular-nums text-[#5b5f6e]">{ft(NOW_FT + ROOM_LEFT)}</span>
-      </span>
-      <span className="flex h-3 gap-[3px]">
-        {parts.map((p) => (
-          <span key={p.k} className={cn('h-full transition-[flex-grow] duration-500 first:rounded-l-full last:rounded-r-full', p.cls)} style={{ flexGrow: p.v, flexBasis: 0 }} />
-        ))}
-      </span>
-      <span className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[#5b5f6e]">
-        {parts.map((p) => (
-          <span key={p.k} className="flex items-center gap-1.5">
-            <span className={cn('size-2.5 rounded-full', p.cls)} />
-            {p.label} <span className="tabular-nums text-[#8f94a1]">{ft(p.v)}</span>
-          </span>
-        ))}
-        {!b.info.addsArea && <span className="text-[#8f94a1]">A conversion stays inside the home, so it uses none of this.</span>}
-      </span>
-    </div>
-  )
-}
-
-function LookFigures({ b }: { b: B }) {
-  const { c, info, shown } = b
-  const sub = info.subs.find((s) => s.k === c.sub)!
-  return (
-    <div className="flex flex-col rounded-[20px] border border-[#e3e7ef] bg-white">
-      {/* the three ways as text tabs */}
-      <div role="tablist" aria-label="Ways to expand" className="flex gap-10 overflow-x-auto border-b border-[#e3e7ef] px-6 @min-[720px]:px-10">
-        {KINDS.map((k) => {
-          const on = c.kind === k.k
-          return (
-            <button
-              key={k.k}
-              role="tab"
-              aria-selected={on}
-              onClick={() => b.pick(k.k)}
-              className={cn('-mb-px flex flex-col gap-0.5 whitespace-nowrap border-b-2 pb-4 pt-6 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-transparent hover:border-[#c9d0dc]')}
-            >
-              <span className={cn('text-[16px] font-medium', on ? 'text-[#1b2a52]' : 'text-[#5b5f6e]')}>{k.title}</span>
-              <span className="text-[13px] text-[#8f94a1]">{k.line}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="flex flex-col gap-8 p-6 @min-[720px]:p-10">
-        <AreaBar b={b} />
-
-        {/* the choices in one compact row */}
-        <div className="grid grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-[1.25fr_1.4fr_0.9fr_0.9fr]">
-          <Select label={info.k === 'convert' ? 'Space' : info.k === 'up' ? 'How much' : 'Where'} value={sub.label}>
-            {(close) =>
-              info.subs.map((s) => (
-                <Opt
-                  key={s.k}
-                  on={c.sub === s.k}
-                  onClick={() => {
-                    b.setSub(s.k)
-                    close()
-                  }}
-                  label={s.label}
-                  note={info.k === 'convert' ? ft(s.max) : undefined}
-                />
-              ))
-            }
-          </Select>
-          <Select label="Rooms" value={(roomsText(c.rooms, true) || 'Choose rooms').replace(/^./, (x) => x.toUpperCase())}>
-            {() => info.rooms.map((r) => <Opt key={r} on={c.rooms.includes(r)} onClick={() => b.toggleRoom(r)} label={ROOMS[r].label} note={`~${ft(ROOMS[r].ft)}`} />)}
-          </Select>
-          <Select label="Size" value={ft(b.size)} wide>
-            {() => (
-              <div className="flex flex-col gap-3 p-3">
-                <span className="text-[14px] text-[#5b5f6e]">{info.addsArea ? `${ft(Math.max(0, ROOM_LEFT - b.used))} left under zoning` : 'Inside the home, no extra floor area'}</span>
-                <SizeSlider b={b} />
-              </div>
-            )}
-          </Select>
-          <Select label="Finish" value={FINISH[c.finish].label}>
-            {(close) =>
-              (['standard', 'premium'] as Finish[]).map((f) => (
-                <Opt
-                  key={f}
-                  on={c.finish === f}
-                  onClick={() => {
-                    b.set({ finish: f })
-                    close()
-                  }}
-                  label={FINISH[f].label}
-                  note={FINISH[f].note}
-                />
-              ))
-            }
-          </Select>
-        </div>
-
-        {/* the result as three large figures, the report's own way of showing numbers */}
-        {b.full && !b.added ? (
-          <p className="text-[15px] leading-6 text-[#5b5f6e]">{fullNote}</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 border-t border-[#e3e7ef] pt-8 @min-[720px]:grid-cols-[repeat(3,minmax(0,1fr))_auto] @min-[720px]:items-end @min-[720px]:gap-0">
-            {(
-              [
-                ['Est. build cost', money(shown.e.cost), `$${Math.round(shown.e.cost / shown.size).toLocaleString('en-US')} per ft²`, 'text-[var(--ink)]'],
-                ['Est. added value', signed(shown.e.value), `${(shown.e.value / Math.max(1, shown.e.cost)).toFixed(2)}× the cost`, 'text-[var(--ink)]'],
-                ['Est. net value gain', signed(shown.e.net), `Home grows to ${ft(shown.from + shown.size)}`, 'text-[var(--green)]'],
-              ] as [string, string, string, string][]
-            ).map(([label, v, note, tone], i) => (
-              <span key={label} className={cn('flex flex-col @min-[720px]:pr-8', i > 0 && '@min-[720px]:border-l @min-[720px]:border-[#e3e7ef] @min-[720px]:pl-8')}>
-                <span className={cn('text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums', tone)}>{v}</span>
-                <span className="mt-3 text-[16px] font-semibold">{label}</span>
-                <span className="mt-0.5 text-[14px] text-[#5b5f6e]">{note}</span>
-              </span>
-            ))}
-            <AddButton b={b} />
-          </div>
-        )}
-      </div>
+      <Sheet b={b} />
     </div>
   )
 }
@@ -604,7 +303,7 @@ export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
   const b = useBuilder()
   return (
     <div className="flex flex-col gap-4">
-      {LOOK === 2 ? <LookStatement b={b} /> : LOOK === 3 ? <LookFigures b={b} /> : <LookSentence b={b} />}
+      <LookCards b={b} />
       {/* the plan so far, with the help panel beside it */}
       <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_340px] @min-[880px]:items-start">
         <PlanList />
