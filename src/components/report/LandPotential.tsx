@@ -270,7 +270,7 @@ function Guidelines({ open, focus }: { open: () => void; focus?: 'adu' | 'split'
   const b = 'font-semibold text-[var(--ink)]'
   return (
     <div id="guidelines" className="flex scroll-mt-6 flex-col gap-4 pt-6">
-      <h3 className="text-[20px] font-medium leading-7">{focus ? 'Build guidelines' : 'Expansion guidelines'}</h3>
+      <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'ADU guidelines' : focus ? 'Build guidelines' : 'Expansion guidelines'}</h3>
       {/* a light grey card, so the summary sits on the page rather than floating */}
       <div className="flex flex-col gap-4 rounded-[20px] bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
         <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
@@ -279,7 +279,18 @@ function Guidelines({ open, focus }: { open: () => void; focus?: 'adu' | 'split'
         {/* the summary reads as prose, set off by a quiet rule on the left */}
         <div className="ml-2 flex flex-col gap-4 border-l-2 border-[#d9deea] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
           {/* the expand page keeps to what limits an addition: size, height, where it can go and what review it needs */}
-          {focus ? (
+          {focus === 'adu' ? (
+            // the ADU page keeps to the rules for a backyard home: its size, height, where it can sit, and what the state guarantees
+            <>
+              <p>
+                Your backyard can take a detached <span className={b}>ADU up to 1,200 ft²</span>, up to <span className={b}>16 ft</span> tall and kept <span className={b}>4 ft</span> from the side and rear lot lines.
+              </p>
+              <p>
+                State law guarantees an ADU of at least <span className={b}>800 ft²</span>, and you can add a <span className={b}>junior ADU up to 500 ft²</span> inside your home. No extra parking is needed this close to transit.
+              </p>
+              <p>Worth checking: whether the Hillside Overlay or any HOA rules apply. The city confirms what applies at permitting.</p>
+            </>
+          ) : focus ? (
             <>
             <p>
               Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
