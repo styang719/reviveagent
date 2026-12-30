@@ -1,7 +1,7 @@
-import { ArrowRight, Pencil } from 'lucide-react'
+import { ArrowRight, Check, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { BreakdownDialog, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
+import { BreakdownDialog, ROI } from '@/components/report/ValueBreakdown'
 import { ARV, AS_IS, COST } from '@/data/renovation'
 
 // What the owner could take home, by what matters most to them: selling as it is, improving first to sell
@@ -20,12 +20,6 @@ const EXPAND_TEXT: Record<Plan, [string, string]> = {
   improve: ['Expand & maximize sale value', 'Add the space, paid for at closing, and sell for more.'],
   cash: ['Cash upfront, sell for more', 'Access equity upfront, build the addition, and receive the remaining proceeds at sale.'],
   asis: ['Sell as-is', 'Sell without adding space.'],
-}
-// the plan cards' one-line summaries
-const PLAN_LINE: Record<Plan, string> = {
-  improve: 'Improve first, pay at closing',
-  cash: 'Get cash now, improve, then sell',
-  asis: 'Sell the home as it is today',
 }
 const PLANS: { k: Plan; title: string; text: string; when: string }[] = [
   { k: 'improve', title: 'Improve & maximize sale value', text: 'Increase your home’s value with improvements paid for at closing.', when: 'Sold in about 5–6 months' },
@@ -220,6 +214,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<Part | null>(null)
   const [plan, setPlan] = useState<Plan>('improve')
+  const [cardLook, setCardLook] = useState(1) // the prototype's three ways to show the chosen plan
 
   const f = figures(plan, mortgage, base)
   const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
@@ -252,117 +247,170 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   // the improve page lays out like the expansion planner did: the three plans as cards on top, then the ring on the
   // left beside a grey sheet that adds it all up on the right, with how long it takes and what the work returns
   if (!base) {
-    const rule = 'border-t border-[#e1e5ed] pt-5'
-    const line = (label: ReactNode, value: ReactNode, cls?: string) => (
-      <span className={cn('flex items-baseline justify-between gap-3', cls)}>
-        <span className="text-[#5b5f6e]">{label}</span>
-        <span className="whitespace-nowrap tabular-nums text-[#3d4256]">{value}</span>
+    const choose = (k: Plan) => {
+      setPlan(k)
+      setActive(null)
+    }
+    // three ways to show the chosen plan, picked above the section while we compare
+    const icon = (size: string) => (
+      // a place for the plan's icon, to come
+      <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-2xl border border-dashed border-[#c9d0dc] bg-white text-[11px] text-[#a3a8b4]', size)}>Icon</span>
+    )
+    const pocket = (k: Plan, on: boolean) => (
+      <span className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] text-[#8f94a1]">
+        Est. in your pocket
+        <span className={cn('text-[15px] font-semibold tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[k].pocket)}</span>
       </span>
+    )
+    const cards =
+      cardLook === 3 ? (
+        // 3: a list down the left, the chosen one on a soft grey, the others plain
+        <div role="radiogroup" aria-label="What matters most to you" className="flex flex-col gap-2">
+          {PLANS.map((p) => {
+            const on = plan === p.k
+            return (
+              <button key={p.k} role="radio" aria-checked={on} onClick={() => choose(p.k)} className={cn('flex items-center gap-3 rounded-2xl p-3 text-left transition-colors duration-200', on ? 'bg-[#f3f5f9]' : 'hover:bg-[#f8f9fb]')}>
+                {icon('size-12')}
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                  {pocket(p.k, on)}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
+          {PLANS.map((p) => {
+            const on = plan === p.k
+            return (
+              <button
+                key={p.k}
+                role="radio"
+                aria-checked={on}
+                onClick={() => choose(p.k)}
+                className={cn(
+                  'relative flex items-center gap-4 rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-200',
+                  cardLook === 1
+                    ? // 1: like the tabs it replaces, a radio on each; the chosen card is white with a fine edge, the others sit back on grey
+                      on ? 'border-[#c9d0dc] bg-white' : 'border-transparent bg-[#f6f8fc] hover:bg-[#eef1f6]'
+                    : // 2: the chosen card lifts on a soft shadow with a check; the others stay flat
+                      on ? 'border-[#e3e7ef] bg-white shadow-[0_8px_24px_-8px_rgba(27,42,82,0.18)]' : 'border-[#eef0f4] bg-[#fafbfd] hover:border-[#dfe3ea]',
+                )}
+              >
+                {icon('size-14')}
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="flex items-center gap-2">
+                    {cardLook === 1 && (
+                      <span aria-hidden className={cn('grid size-4 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#b9c1d0] bg-white')}>
+                        <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+                      </span>
+                    )}
+                    <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                  </span>
+                  {pocket(p.k, on)}
+                </span>
+                {cardLook === 2 && on && (
+                  <span aria-hidden className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-[var(--green)] text-white">
+                    <Check className="size-3" strokeWidth={3} />
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+      )
+    // left: the plan in a sentence, then the sale price split into what you keep, the costs and the mortgage
+    const donut = (
+    <div className="flex @min-[880px]:pr-8">
+      <Donut
+        key={plan}
+        title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
+        price={f.sale}
+        pill={plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. maximized sale` : `+${short(more)} vs. selling as-is`}
+        loss={plan === 'asis'}
+        parts={[
+          ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
+          { key: 'costs', value: costs },
+          { key: 'mortgage', value: mortgage },
+        ]}
+        active={active}
+        setActive={setActive}
+        head={<p className="text-pretty text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
+      />
+    </div>
+    )
+    // right: how long and what it returns on a soft panel, then the breakdown read top to bottom like a statement
+    const right = (
+    <div className="-mx-3 flex flex-col @min-[880px]:mx-0 @min-[880px]:border-l @min-[880px]:border-[#e3e7ef] @min-[880px]:pl-[25px]">
+      <div className="mx-3 mb-4 flex flex-col divide-y divide-[#e1e5ed] rounded-2xl bg-[#f3f5f9] px-4">
+        {[
+          ['Est. timeline', plan === 'asis' ? '1–2 months' : '5–6 months', false],
+          plan === 'cash' ? ['Cash before the work', short(UPFRONT), true] : plan === 'asis' ? ['Improvements', 'None', false] : ['Return on improvements', `${ROI}%`, true],
+        ].map(([k, v, teal]) => (
+          <div key={k as string} className="flex items-baseline justify-between gap-4 py-3.5">
+            <span className="whitespace-nowrap text-[14px] leading-5 text-[#5b5f6e]">{k}</span>
+            <span className={cn('shrink-0 whitespace-nowrap text-[20px] font-semibold tabular-nums', teal ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
+      <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
+      <Row dot="mortgage" label={<label htmlFor="mortgage">Mortgage payoff</label>} value={mortgageInput} />
+      <Row dot="costs" label="Estimated costs" value={`−${fmt(costs)}`}>
+        {f.work > 0 && <Sub label="Improvements" value={`−${fmt(f.work)}`} />}
+        <Sub label={`Selling expenses (${SELLING * 100}%)`} value={`−${fmt(f.selling)}`} />
+        {f.fee > 0 && <Sub label={`Cost of early cash (${UPFRONT_FEE * 100}%)`} value={`−${fmt(f.fee)}`} />}
+      </Row>
+      <Row dot="pocket" label="In your pocket" value={fmt(f.pocket)} strong teal>
+        {plan === 'cash' && (
+          <>
+            <Sub label="Before the work starts" value={fmt(f.upfront)} teal />
+            <Sub label="At the sale" value={fmt(f.later)} />
+          </>
+        )}
+        {plan !== 'asis' && <Sub label="More than selling as-is" value={`+${fmt(more)}`} teal />}
+        {plan === 'asis' && <Sub label="Less than a maximized sale" value={`−${fmt(all.improve.pocket - f.pocket)}`} red />}
+      </Row>
+      <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
+        <button
+          onClick={() => setOpen(true)}
+          className="group flex h-10 items-center justify-center gap-1.5 rounded-[12px] border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9]"
+        >
+          View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </button>
+      </div>
+    </div>
     )
     return (
       <Active.Provider value={{ active, setActive }}>
-        <div className="mt-2 flex flex-col gap-4">
-          <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
-            {PLANS.map((p) => {
-              const on = plan === p.k
-              return (
-                <button
-                  key={p.k}
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => {
-                    setPlan(p.k)
-                    setActive(null)
-                  }}
-                  className={cn(
-                    'flex items-center gap-4 rounded-[20px] border py-4 pl-4 pr-5 text-left transition-[border-color,background-color,box-shadow] duration-200',
-                    on ? 'border-[#3e62b6] bg-[#f3f6fd] shadow-[inset_0_0_0_1px_#3e62b6]' : 'border-[#e3e7ef] bg-white hover:border-[#b9c1d0] hover:bg-[#fafbfd]',
-                  )}
-                >
-                  {/* a place for the plan's icon, to come */}
-                  <span aria-hidden className="grid size-[72px] shrink-0 place-items-center rounded-2xl border border-dashed border-[#c9d0dc] bg-[#f6f8fc] text-[11px] text-[#a3a8b4]">
-                    Icon
-                  </span>
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className={cn('text-[16px] text-[#1b2a52]', on ? 'font-semibold' : 'font-medium')}>{p.title}</span>
-                    <span className="text-[14px] leading-5 text-[#5b5f6e]">{PLAN_LINE[p.k]}</span>
-                    <span className="flex flex-wrap items-baseline gap-x-1.5 pt-1 text-[13px] text-[#8f94a1]">
-                      Est. in your pocket
-                      <span className={cn('text-[15px] font-semibold tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[p.k].pocket)}</span>
-                    </span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_340px] @min-[880px]:items-start @min-[880px]:gap-4">
-            {/* left: the plan in a sentence, then the sale price split into what you keep, the costs and the mortgage */}
-            <div className="flex @min-[880px]:pr-6">
-              <Donut
-                key={plan}
-                title={plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}
-                price={f.sale}
-                pill={plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. maximized sale` : `+${short(more)} vs. selling as-is`}
-                loss={plan === 'asis'}
-                parts={[
-                  ...(plan === 'cash' ? [{ key: 'upfront' as const, value: f.upfront }, { key: 'pocket' as const, value: f.later, label: 'At the sale' }] : [{ key: 'pocket' as const, value: f.pocket }]),
-                  { key: 'costs', value: costs },
-                  { key: 'mortgage', value: mortgage },
-                ]}
-                active={active}
-                setActive={setActive}
-                head={
-                  <div className="flex flex-col gap-4">
-                    <span className="flex flex-col gap-1">
-                      <span className="text-[15px] font-semibold text-[#1b2a52]">What you could take home</span>
-                      <span className="text-[13px] text-[#8f94a1]">{PLANS.find((x) => x.k === plan)!.text}</span>
-                    </span>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="text-[13px] text-[#5b5f6e]">{plan === 'asis' ? 'Sale price as-is' : 'Sale price after improvements'}</span>
-                      <span className="text-[40px] font-light leading-[44px] tracking-[-0.01em] tabular-nums text-[var(--ink)]">{fmt(f.sale)}</span>
-                    </span>
-                  </div>
-                }
-              />
-            </div>
-
-            {/* right: the sheet, read top to bottom */}
-            <div className="flex flex-col gap-5 rounded-[20px] bg-[#f3f5f9] p-6">
-              <span className="text-[16px] font-semibold text-[#1b2a52]">Your finances</span>
-              <div className="flex flex-col gap-1">
-                <span className="text-[14px] text-[#5b5f6e]">Est. in your pocket</span>
-                <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums text-[var(--green)]">{fmt(f.pocket)}</span>
-                <span className={cn('text-[13px] tabular-nums', plan === 'asis' ? 'text-[#b42318]' : 'text-[#5b5f6e]')}>
-                  {plan === 'asis' ? `−${fmt(all.improve.pocket - f.pocket)} vs. a maximized sale` : `+${fmt(more)} more than selling as-is`}
-                </span>
-                {plan === 'cash' && <span className="text-[13px] tabular-nums text-[#5b5f6e]">{short(f.upfront)} before the work starts, {short(f.later)} at the sale</span>}
-              </div>
-              <div className={cn('flex flex-col gap-1', rule)}>
-                <span className="text-[14px] text-[#5b5f6e]">Est. timeline</span>
-                <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums text-[var(--ink)]">{plan === 'asis' ? '1–2 months' : '5–6 months'}</span>
-                <span className="text-[13px] tabular-nums text-[#5b5f6e]">{plan === 'asis' ? 'Listing and sale' : `${TIMELINE} to improve, 1–2 months to sell`}</span>
-              </div>
-              <div className={cn('flex flex-col gap-2.5 text-[14px]', rule)}>
-                {line(plan === 'asis' ? 'Home value as-is' : 'Home value after improvements', fmt(f.sale), 'font-medium')}
-                <span className="flex items-center justify-between gap-3">
-                  <label htmlFor="mortgage" className="text-[#5b5f6e]">Mortgage payoff</label>
-                  {mortgageInput}
-                </span>
-                {f.work > 0 && line('Improvements', `−${fmt(f.work)}`)}
-                {line(`Selling expenses (${SELLING * 100}%)`, `−${fmt(f.selling)}`)}
-                {f.fee > 0 && line(`Cost of early cash (${UPFRONT_FEE * 100}%)`, `−${fmt(f.fee)}`)}
-              </div>
-              <div className={cn('flex items-baseline justify-between gap-3', rule)}>
-                <span className="text-[14px] font-medium text-[#1b2a52]">{plan === 'asis' ? 'Improvements' : 'Est. return on improvements'}</span>
-                <span className={cn('text-[18px] font-semibold tabular-nums', plan === 'asis' ? 'text-[#1b2a52]' : 'text-[var(--green)]')}>{plan === 'asis' ? 'None' : `${ROI}%`}</span>
-              </div>
-              <button onClick={() => setOpen(true)} className="flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[#1b2a52] text-[15px] font-medium text-white transition-colors hover:bg-[#2a3c6b]">
-                View seller net sheet <ArrowRight className="size-4" />
+        {/* prototype only: switch between the three card styles being compared */}
+        <div className="-mb-2 flex items-center justify-end gap-2 text-[13px] text-[#8f94a1]">
+          Card option
+          <span className="flex rounded-full bg-[#f3f5f9] p-0.5">
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setCardLook(n)} aria-pressed={cardLook === n} className={cn('grid size-7 place-items-center rounded-full text-[13px] font-medium transition-colors', cardLook === n ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#8f94a1] hover:text-[#1b2a52]')}>
+                {n}
               </button>
+            ))}
+          </span>
+        </div>
+        {cardLook === 3 ? (
+          <div className="mt-2 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[240px_minmax(0,1fr)_330px] @min-[880px]:gap-6">
+            {cards}
+            {/* the ring kept smaller here, so the middle column doesn't run taller than the breakdown */}
+            <div className="mx-auto w-full max-w-[360px]">{donut}</div>
+            {right}
+          </div>
+        ) : (
+          <div className="mt-2 flex flex-col gap-4">
+            {cards}
+            <div className="mt-6 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%-24px)/3)] @min-[880px]:gap-3">
+              {donut}
+              {right}
             </div>
           </div>
-        </div>
+        )}
         {open && <BreakdownDialog onClose={() => setOpen(false)} />}
       </Active.Provider>
     )
