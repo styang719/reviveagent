@@ -223,7 +223,7 @@ function TotalCard({ b }: { b: B }) {
         onClick={() => setCall(true)}
         className="flex h-11 items-center justify-center rounded-[12px] bg-[#1b2a52] text-[14px] font-medium text-white transition-colors hover:bg-[#2a3c6b]"
       >
-        Discover your plan
+        Discuss your plan
       </button>
       <span className="mt-2 text-center text-[12px] text-[#8f94a1]">No cost. No commitment.</span>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
