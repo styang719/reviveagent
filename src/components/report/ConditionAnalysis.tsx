@@ -320,8 +320,8 @@ export function ConditionAnalysis({ values, head }: { values?: boolean; head?: {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[22px] font-medium leading-8">{head ? head.head : values ? 'Value potential from home improvements' : 'Home condition analysis'}</h2>
-        <p className="text-[14px] leading-5 text-[#5b5f6e]">
+        <h2 className={head ? 'text-[26px] font-medium leading-9 text-[#1b2a52]' : 'text-[22px] font-medium leading-8'}>{head ? head.head : values ? 'Value potential from home improvements' : 'Home condition analysis'}</h2>
+        <p className={head ? 'text-[15px] leading-6 text-[#5b5f6e]' : 'text-[14px] leading-5 text-[#5b5f6e]'}>
           {head ? head.sub : <>
           Based on AI analysis of {HOME.photoCount} property photos and 8 comparable home sales nearby.</>}
         </p>
