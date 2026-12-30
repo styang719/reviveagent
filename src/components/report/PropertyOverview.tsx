@@ -7,7 +7,7 @@ import topo from '@/assets/patterns/topo.svg'
 import parcels from '@/assets/patterns/parcels.svg'
 import { LotPreview } from '@/components/report/LandMap'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
-import { Dots } from '@/components/report/ConditionAnalysis'
+import { ConditionScale, Dots, SCALE_CARD } from '@/components/report/ConditionAnalysis'
 import { OnlineSourcesLink } from '@/components/report/ValueBreakdown'
 import { ADU_COMPS, ADU_MAX, EXTRA, LIVING, OPP_NAV, PER_LOT, SPLIT_COMPS, type OppKey } from '@/data/overview'
 import { ADDED, ARV, AS_IS } from '@/data/renovation'
@@ -247,30 +247,14 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
  *  icon; clicking the icon doesn't choose the insight. */
 /** `mark` picks the grade to highlight in the list (your home's, unless another is given). */
 function ConditionTip({ mark = 1 }: { mark?: number }) {
-  const you = 1
-  const best = 3
+  // the same condition scale card as on the improvements page, with the price per ft² each grade sells for nearby
   return (
     <span className="group/tip relative inline-flex" onClick={(e) => e.stopPropagation()}>
       <span tabIndex={0} role="img" aria-label="About the condition scale" className={cn('grid size-4 place-items-center rounded-full outline-none', 'text-[#8f94a1] hover:text-[#1b2a52]', 'focus-visible:ring-2 focus-visible:ring-[var(--blue)]/40')}>
         <Info className="size-3.5" />
       </span>
-      <span
-        role="tooltip"
-        className="pointer-events-none invisible absolute left-1/2 top-full z-30 mt-2 w-[272px] font-normal normal-case tracking-normal -translate-x-1/2 rounded-xl bg-white p-3 text-left opacity-0 shadow-[0_8px_24px_rgba(16,24,40,0.14),0_0_0_1px_rgba(16,24,40,0.06)] transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
-      >
-        {BY_CONDITION.map((b, i) => (
-          <span key={b.word} className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5', i === mark && 'bg-[#eef1f7]')}>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn('flex items-center gap-1.5 text-[13px] font-medium leading-5', i === best ? 'text-[#058071]' : 'text-[#1b2a52]')}>
-                {b.word}
-                {i === you && <span className="rounded-full bg-[#1b2a52] px-1.5 text-[10px] font-medium leading-4 text-white">Your home</span>}
-                {i === best && <span className="text-[11px] font-normal leading-4">Sells best</span>}
-              </span>
-              <span className="text-[11.5px] leading-4 text-[#8f94a1]">{b.means}</span>
-            </span>
-            <span className={cn('shrink-0 text-[13px] font-medium tabular-nums leading-5', i === best ? 'text-[#058071]' : 'text-[#1b2a52]')}>{ftText(b.ft)}</span>
-          </span>
-        ))}
+      <span role="tooltip" className={cn(SCALE_CARD, 'left-1/2 w-[384px] -translate-x-1/2 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100')}>
+        <ConditionScale mark={mark + 1} figure={(n) => ftText(BY_CONDITION[n - 1].ft)} />
       </span>
     </span>
   )

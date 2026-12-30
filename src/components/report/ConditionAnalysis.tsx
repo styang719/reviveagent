@@ -156,43 +156,54 @@ function RingCard({ id, details }: { id: string; details: RingDetails }) {
 // what each step of the condition scale means, so the grade can be read on its own
 const SCALE_NOTES = ['Needs major repairs or replacement', 'Livable but dated, with worn finishes', 'Well kept, with some updates', 'Updated and move-in ready', 'Fully renovated or new, with high-end finishes']
 
-/** The condition as a soft pill (word, dots and an info mark); hover or focus shows the five-step scale with this grade marked. */
-export function ConditionBadge({ level, tone, who, bare }: { level: number; tone: 'navy' | 'teal'; who: string; bare?: boolean }) {
+/** The five-step condition scale, the same card wherever a condition can be explained: each grade with its dots and
+ *  what it means, your home and the grade that sells best named, the grade in question tinted, and an optional figure
+ *  per grade on the right. */
+export function ConditionScale({ mark, figure }: { mark?: number; figure?: (level: number) => ReactNode }) {
+  return (
+    <>
+      <span className="block text-[15px] font-semibold leading-6 text-[#1b2a52]">Condition scale</span>
+      <p className="mt-1 text-[14px] leading-[21px] text-[#5b5f6e]">Rated from your photos and the homes that sold nearby.</p>
+      <ul className="mt-3 flex flex-col gap-0.5">
+        {[5, 4, 3, 2, 1].map((n) => {
+          const best = n === 4
+          return (
+            <li key={n} className={cn('flex items-start gap-3 rounded-xl px-2.5 py-2', n === mark && 'bg-[#f3f5f9]')}>
+              <span className="mt-1.5">
+                <Dots level={n} tone={best ? 'teal' : 'navy'} size={7} />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium leading-5 text-[var(--ink)]">
+                  {SCALE[n - 1]}
+                  {n === 2 && <span className="text-[12px] font-medium text-[#1b2a52]">· Your home</span>}
+                  {best && <span className="text-[12px] font-medium text-[#0b6b5f]">· Sells best nearby</span>}
+                </span>
+                <span className="text-[13px] leading-5 text-[#5b5f6e]">{SCALE_NOTES[n - 1]}</span>
+              </span>
+              {figure && <span className="shrink-0 text-[13px] font-medium leading-5 tabular-nums text-[#1b2a52]">{figure(n)}</span>}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+/** The card the scale sits in; the caller adds where it sits and the hover classes for its own group. */
+export const SCALE_CARD = 'pointer-events-none invisible absolute top-full z-30 mt-2 w-[340px] rounded-[20px] border border-[#e3e7ef] bg-white p-5 text-left font-normal normal-case tracking-normal opacity-0 shadow-[0_12px_32px_rgba(16,24,40,0.12)] transition-[opacity,visibility] duration-200'
+
+/** The condition as plain text (word, dots and an info mark); hover or focus shows the condition scale. */
+export function ConditionBadge({ level, tone, bare }: { level: number; tone: 'navy' | 'teal'; who?: string; bare?: boolean }) {
   const id = useId()
   return (
     <span className="group/cond relative inline-flex">
-      <button type="button" aria-describedby={id} className={cn('flex items-center gap-2.5 rounded-full py-1.5 pl-3.5 pr-3 transition-colors', tone === 'navy' ? 'bg-[#f0f2f7] hover:bg-[#e8ecf3]' : 'bg-[#e4f3f0] hover:bg-[#d8eeea]')}>
+      <button type="button" aria-describedby={id} className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30">
         {!bare && <span className="text-[14px] text-[#5b5f6e]">Condition</span>}
         <span className={cn('text-[17px] font-semibold leading-6', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[#0b6b5f]')}>{SCALE[level - 1]}</span>
-        <Dots level={level} tone={tone} size={9} off="bg-white" />
+        <Dots level={level} tone={tone} size={9} />
         <Info className="size-4 text-[#8f94a1] transition-colors group-hover/cond:text-[var(--blue)]" aria-hidden />
       </button>
-      <div
-        id={id}
-        role="tooltip"
-        className="pointer-events-none invisible absolute left-0 top-full z-30 mt-2 w-[320px] translate-y-1 rounded-2xl border border-[#e3e7ef] bg-white p-5 text-left opacity-0 shadow-[0_12px_32px_rgba(16,24,40,0.12)] transition-[opacity,transform,visibility] duration-200 group-hover/cond:visible group-hover/cond:translate-y-0 group-hover/cond:opacity-100 group-focus-within/cond:visible group-focus-within/cond:translate-y-0 group-focus-within/cond:opacity-100"
-      >
-        <span className="block text-[15px] font-semibold leading-6 text-[#1b2a52]">Condition scale</span>
-        <p className="mt-1 text-[14px] leading-[21px] text-[#5b5f6e]">Rated from your photos and the homes that sold nearby.</p>
-        <ul className="mt-3 flex flex-col gap-0.5">
-          {[5, 4, 3, 2, 1].map((n) => {
-            const on = n === level
-            return (
-              <li key={n} className={cn('flex items-start gap-3 rounded-xl px-2.5 py-2', on && (tone === 'navy' ? 'bg-[#f0f2f7]' : 'bg-[#e4f3f0]'))}>
-                <span className="mt-1.5">
-                  <Dots level={n} tone={on ? tone : 'navy'} size={7} />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-2 text-[14px] font-medium leading-5 text-[var(--ink)]">
-                    {SCALE[n - 1]}
-                    {on && <span className={cn('text-[12px] font-medium', tone === 'navy' ? 'text-[#1b2a52]' : 'text-[#0b6b5f]')}>· {who}</span>}
-                  </span>
-                  <span className="text-[13px] leading-5 text-[#5b5f6e]">{SCALE_NOTES[n - 1]}</span>
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+      <div id={id} role="tooltip" className={cn(SCALE_CARD, 'left-0 group-hover/cond:visible group-hover/cond:opacity-100 group-focus-within/cond:visible group-focus-within/cond:opacity-100')}>
+        <ConditionScale mark={level} />
       </div>
     </span>
   )
