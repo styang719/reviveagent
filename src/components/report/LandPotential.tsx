@@ -121,6 +121,35 @@ function Size({ value, title, text, to, link }: { value: number; title: string; 
 // version C opens the land analysis from its ADU or lot split card, so only that option is offered to customize
 export function LandPotential({ map = true, focus, head }: { map?: boolean; focus?: 'adu' | 'split'; head?: { head: string; sub: string } }) {
   const [, setParams] = useSearchParams()
+  const guidelines = (
+    <Guidelines
+      focus={focus}
+      open={() =>
+        setParams((p) => {
+          p.set('lot', 'rules')
+          return p
+        })
+      }
+    />
+  )
+  const build = (
+    <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
+      <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'Explore expansion potential'}</h3>
+      {/* the expand page plans its additions here; the ADU and lot split pages keep their one option */}
+      {focus ? (
+        <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
+          {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
+            <Option key={o.title} o={o} />
+          ))}
+          <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
+            <HelpPanel title="One team brings your vision to life" items={LAND_HELP} />
+          </div>
+        </div>
+      ) : (
+        <ExpansionPlanner />
+      )}
+    </div>
+  )
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
@@ -172,32 +201,18 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
 
       {map && <LandMap />}
 
-      <Guidelines
-        focus={focus}
-        open={() =>
-          setParams((p) => {
-            p.set('lot', 'rules')
-            return p
-          })
-        }
-      />
-
-      <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
-        <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'Explore expansion potential'}</h3>
-        {/* the expand page plans its additions here; the ADU and lot split pages keep their one option */}
-        {focus ? (
-          <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
-            {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
-              <Option key={o.title} o={o} />
-            ))}
-            <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
-              <HelpPanel title="One team brings your vision to life" items={LAND_HELP} />
-            </div>
-          </div>
-        ) : (
-          <ExpansionPlanner />
-        )}
-      </div>
+      {/* the expand page opens on its calculator, then the rules behind it; the ADU and lot split pages lead with the rules */}
+      {focus ? (
+        <>
+          {guidelines}
+          {build}
+        </>
+      ) : (
+        <>
+          {build}
+          {guidelines}
+        </>
+      )}
 
     </div>
   )

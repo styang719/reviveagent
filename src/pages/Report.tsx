@@ -28,7 +28,7 @@ import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
 import { PropertyOverview } from '@/components/report/PropertyOverview'
 import { ExpansionPlan, estimate, financeBase, type Choice, type PlanItem } from '@/data/expansion'
-import { ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
+import { ADU_MAP_COMPS, ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
 import { PlanMarks, START, planName, recommend, score, type Goal, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
@@ -1887,8 +1887,19 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
               {look >= 1 && look <= 3 && <CardTabs tab={ctab} setTab={setCTab} />}
               {/* the expand page uses the comps map, each sale tagged with its size instead of its price */}
-              {tabbed && tab === 'land' && !(OVERVIEW && page === 'expand') ? (
+              {tabbed && tab === 'land' && !(OVERVIEW && (page === 'expand' || page === 'adu')) ? (
                 <LandMap key={`${ctab}-${page}`} />
+              ) : OVERVIEW && page === 'adu' ? (
+                // the ADU page: homes nearby that sold with an ADU, each tagged with the ADU's size
+                <CompsMap
+                  home={HOME}
+                  comps={ADU_MAP_COMPS}
+                  legend={
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-2.5 rounded-full bg-[var(--green)]" /> Sold with an ADU ({ADU_MAP_COMPS.length})
+                    </span>
+                  }
+                />
               ) : OVERVIEW && page === 'expand' ? (
                 <CompsMap
                   home={HOME}
