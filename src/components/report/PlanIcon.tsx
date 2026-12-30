@@ -31,7 +31,7 @@ export function PlanIcon({ kind, play, className }: { kind: PlanKind; play: bool
       )}
       {kind === 'cash' &&
         [201, 188, 175].map((y, i) => (
-          <g key={y} className="rv-plan-bill" style={{ animationDelay: `${i * 130}ms` }}>
+          <g key={y} className="rv-plan-bill" style={{ animationDelay: `${150 + i * 260}ms` }}>
             <image href={bill} x="147" y={y} width="139" height="79.668" />
           </g>
         ))}

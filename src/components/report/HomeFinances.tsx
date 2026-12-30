@@ -280,7 +280,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         <span
           aria-hidden
           style={{ transform: `translateX(${at * 100}%)` }}
-          className="pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-12px)/3)] rounded-[20px] border-2 border-[#3e62b6] bg-white transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] @min-[640px]:block"
+          className="pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-12px)/3)] rounded-[20px] border-2 border-[#3e62b6] bg-white transition-transform duration-500 ease-[cubic-bezier(0.4,0.1,0.2,1)] @min-[640px]:block"
         />
         {PLANS.map((p, n) => {
           const on = plan === p.k
