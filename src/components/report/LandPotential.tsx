@@ -110,8 +110,8 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[22px] font-medium leading-8">Land potential analysis</h2>
-        <p className="text-[14px] leading-5 text-[#5b5f6e]">Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</p>
+        <h2 className="text-[22px] font-medium leading-8">{focus ? 'Land potential analysis' : 'Home expansion potential'}</h2>
+        <p className="text-[14px] leading-5 text-[#5b5f6e]">{focus ? <>Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</> : 'Based on your lot size, existing home size, and zoning requirements.'}</p>
       </div>
 
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
