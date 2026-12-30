@@ -1,4 +1,4 @@
-import { ArrowRight, Info } from 'lucide-react'
+import { ArrowRight, Check, Info } from 'lucide-react'
 import { type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
@@ -25,7 +25,7 @@ const BEST_PER_FT = dollars(ARV_COMPS.reduce((s, c) => s + (parseFloat(c.price.r
 // what an area needs, from how far it sits below the condition that sells best nearby
 const need = (gap: number) => (gap <= 0 ? 'ready' : gap === 1 ? 'refresh' : 'reno')
 const NEED = {
-  ready: { label: 'Market ready', cls: 'bg-[var(--green)] text-white', dot: 'bg-white' },
+  ready: { label: 'Market ready', cls: 'bg-white text-[var(--green)]', dot: '' },
   refresh: { label: 'Light refresh', cls: 'bg-white text-[#3e62b6]', dot: 'bg-[#3e62b6]' },
   reno: { label: 'Renovation', cls: 'bg-white text-[#a8641a]', dot: 'bg-[#d08a2e]' },
 } as const
@@ -254,7 +254,7 @@ const BEST_COND = { title: 'Sells best nearby', valueTitle: 'After renovation va
 // what the updates return on what they cost: the gain in value beyond their cost, as a share of the cost
 const ROI = Math.round(((ADDED - COST) / COST) * 100)
 const ROI_DETAILS: RingDetails = {
-  title: `Return on investment · ${ROI}%`,
+  title: `Est. return on investment · ${ROI}%`,
   text: 'How much the updates could add to your home’s value beyond what they cost, as a share of the cost.',
   rows: [
     ['Cost of the updates', dollars(COST)],
@@ -376,8 +376,9 @@ export function ConditionAnalysis({ values }: { values?: boolean }) {
               >
                 <div className="relative aspect-video overflow-hidden">
                   <img src={a.photo} alt={`Your ${a.name.toLowerCase()}`} className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-                  <span className={cn('absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium shadow-sm', NEED[need(gap)].cls)}>
-                    <span className={cn('size-1.5 rounded-full', NEED[need(gap)].dot)} />
+                  {/* every badge is white with the word in its colour; only "Market ready" carries a mark, a check */}
+                  <span className={cn('absolute left-3 top-3 flex items-center gap-1 rounded-full py-1 text-[12px] font-medium shadow-sm', need(gap) === 'ready' ? 'pl-2 pr-2.5' : 'px-2.5', NEED[need(gap)].cls)}>
+                    {need(gap) === 'ready' && <Check className="size-3.5" strokeWidth={2.5} aria-hidden />}
                     {NEED[need(gap)].label}
                   </span>
                   {marks?.rooms.includes(a.name as 'Kitchen') && <PlanMark className="absolute right-3 top-3" />}
