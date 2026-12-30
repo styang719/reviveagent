@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Pencil } from 'lucide-react'
+import { ArrowRight, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { BreakdownDialog, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
@@ -218,17 +218,6 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<Part | null>(null)
   const [plan, setPlan] = useState<Plan>('improve')
-  const [cardLook, setCardLook] = useState(1) // the prototype's three ways to show the chosen plan
-  // option 3 sizes its square plan cards so the three together are as tall as the sheet beside them
-  const sheet = useRef<HTMLDivElement>(null)
-  const [side, setSide] = useState(0)
-  useEffect(() => {
-    const el = sheet.current
-    if (!el || cardLook !== 3) return setSide(0)
-    const ro = new ResizeObserver(() => setSide(window.innerWidth >= 1024 ? Math.max(150, (el.offsetHeight - 24) / 3) : 0))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [cardLook, plan])
 
   const f = figures(plan, mortgage, base)
   const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
@@ -274,72 +263,40 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         <span className={cn('text-[15px] font-semibold tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[k].pocket)}</span>
       </span>
     )
-    const cards =
-      cardLook === 3 ? (
-        // 3: the plans stacked down the left as square cards, together as tall as the sheet on the right; the chosen one on
-        // a soft grey with a fine edge, the others white
-        <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-3 gap-3 @min-[880px]:flex @min-[880px]:flex-col">
-          {PLANS.map((p) => {
-            const on = plan === p.k
-            return (
-              <button
-                key={p.k}
-                role="radio"
-                aria-checked={on}
-                onClick={() => choose(p.k)}
-                style={side ? { width: side, height: side } : undefined}
-                className={cn('flex aspect-square flex-col justify-between rounded-[20px] border p-4 text-left transition-colors duration-200', on ? 'border-[#c9d0dc] bg-[#f3f5f9]' : 'border-[#e3e7ef] bg-white hover:bg-[#fafbfd]')}
-              >
-                {icon(p.k, 'size-16')}
-                <span className="flex flex-col gap-1">
+    // the plans side by side; the chosen card comes forward in white on a fine blue edge with a filled radio, the others
+    // sit back on grey
+    const cards = (
+      <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
+        {PLANS.map((p) => {
+          const on = plan === p.k
+          return (
+            <button
+              key={p.k}
+              role="radio"
+              aria-checked={on}
+              onClick={() => choose(p.k)}
+              className={cn(
+                'flex items-center gap-4 rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-200',
+                on
+                  ? 'border-[#3e62b6] bg-white shadow-[0_6px_20px_-10px_rgba(62,98,182,0.45)]'
+                  : 'border-transparent bg-[#f6f8fc] hover:border-[#dfe3ea] hover:bg-[#f1f4f9]',
+              )}
+            >
+              {icon(p.k, 'size-16')}
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className={cn('grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#3e62b6] bg-[#3e62b6]' : 'border-[#b9c1d0] bg-white')}>
+                    <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
+                  </span>
                   <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
-                  {pocket(p.k, on)}
                 </span>
-              </button>
-            )
-          })}
-        </div>
-      ) : (
-        <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
-          {PLANS.map((p) => {
-            const on = plan === p.k
-            return (
-              <button
-                key={p.k}
-                role="radio"
-                aria-checked={on}
-                onClick={() => choose(p.k)}
-                className={cn(
-                  'relative flex items-center gap-4 rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-200',
-                  cardLook === 1
-                    ? // 1: like the tabs it replaces, a radio on each; the chosen card is white with a fine edge, the others sit back on grey
-                      on ? 'border-[#c9d0dc] bg-white' : 'border-transparent bg-[#f6f8fc] hover:bg-[#eef1f6]'
-                    : // 2: the chosen card lifts on a soft shadow with a check; the others stay flat
-                      on ? 'border-[#e3e7ef] bg-white shadow-[0_8px_24px_-8px_rgba(27,42,82,0.18)]' : 'border-[#eef0f4] bg-[#fafbfd] hover:border-[#dfe3ea]',
-                )}
-              >
-                {icon(p.k, 'size-16')}
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="flex items-center gap-2">
-                    {cardLook === 1 && (
-                      <span aria-hidden className={cn('grid size-4 shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#1b2a52] bg-[#1b2a52]' : 'border-[#b9c1d0] bg-white')}>
-                        <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
-                      </span>
-                    )}
-                    <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
-                  </span>
-                  {pocket(p.k, on)}
-                </span>
-                {cardLook === 2 && on && (
-                  <span aria-hidden className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-[var(--green)] text-white">
-                    <Check className="size-3" strokeWidth={3} />
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-      )
+                {pocket(p.k, on)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    )
     // left: the plan in a sentence, then the sale price split into what you keep, the costs and the mortgage
     const donut = (
     <div className="flex @min-[880px]:pr-8">
@@ -357,13 +314,12 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         active={active}
         setActive={setActive}
         head={<p className="text-pretty text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
-        compact={cardLook === 3}
       />
     </div>
     )
     // right: how long and what it returns on a soft panel, then the breakdown read top to bottom like a statement
     const right = (
-      <div ref={sheet} className="flex flex-col rounded-[20px] bg-[#f3f5f9] px-3 py-5">
+      <div className="flex flex-col rounded-[20px] bg-[#f3f5f9] px-3 py-5">
         <span className="px-3 pb-1 text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">Financial breakdown</span>
         <Row label={plan === 'asis' ? 'Home value as-is' : 'Home value after improvements'} value={fmt(f.sale)} strong />
         <Row dot="mortgage" label={<label htmlFor="mortgage">Mortgage payoff</label>} value={mortgageInput} />
@@ -399,32 +355,13 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     )
     return (
       <Active.Provider value={{ active, setActive }}>
-        {/* prototype only: switch between the three card styles being compared */}
-        <div className="-mb-2 flex items-center justify-end gap-2 text-[13px] text-[#8f94a1]">
-          Card option
-          <span className="flex rounded-full bg-[#f3f5f9] p-0.5">
-            {[1, 2, 3].map((n) => (
-              <button key={n} onClick={() => setCardLook(n)} aria-pressed={cardLook === n} className={cn('grid size-7 place-items-center rounded-full text-[13px] font-medium transition-colors', cardLook === n ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#8f94a1] hover:text-[#1b2a52]')}>
-                {n}
-              </button>
-            ))}
-          </span>
-        </div>
-        {cardLook === 3 ? (
-          <div className="mt-2 grid grid-cols-1 gap-6 @min-[880px]:grid-cols-[auto_minmax(0,1fr)_340px] @min-[880px]:items-start">
-            {cards}
+        <div className="mt-2 flex flex-col gap-4">
+          {cards}
+          <div className="mt-6 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%-24px)/3)] @min-[880px]:gap-3">
             {donut}
             {right}
           </div>
-        ) : (
-          <div className="mt-2 flex flex-col gap-4">
-            {cards}
-            <div className="mt-6 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%-24px)/3)] @min-[880px]:gap-3">
-              {donut}
-              {right}
-            </div>
-          </div>
-        )}
+        </div>
         {open && <BreakdownDialog onClose={() => setOpen(false)} />}
       </Active.Provider>
     )
