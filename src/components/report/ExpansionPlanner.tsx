@@ -161,10 +161,24 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
 /** the three ways' glass house icons */
 const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
 
+// how a card shows it is chosen, while we compare (VITE_CARD_SEL): 1 a light blue fill with a check badge, 2 a blue ring
+// with a soft lift (the others' icons a little muted), 3 a radio in the corner over a soft blue wash
+const SEL = Number(import.meta.env.VITE_CARD_SEL ?? 1)
+// VITE_CARD_TOP: the cards in a row above the choices, picture beside the words, instead of a column on the left
+const TOP = import.meta.env.VITE_CARD_TOP === '1'
+const CARD_SEL: Record<number, { on: string; off: string }> = {
+  1: { on: 'border-[#3e62b6] bg-[#f3f6fd]', off: 'border-[#e3e7ef] bg-white hover:border-[#b9c1d0] hover:bg-[#fafbfd]' },
+  2: {
+    on: 'border-[#3e62b6] bg-white shadow-[0_0_0_1px_#3e62b6,0_10px_28px_rgba(62,98,182,0.16)]',
+    off: 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc] hover:shadow-[0_6px_20px_rgba(16,24,40,0.07)]',
+  },
+  3: { on: 'border-[#9fb3e3] bg-[linear-gradient(160deg,#eaf0fd_0%,#ffffff_70%)]', off: 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc] hover:bg-[#fafbfd]' },
+}
+
 function KindCards({ b }: { b: B }) {
   const count = (k: Kind) => b.plan.items.filter((i) => i.kind === k).length
   return (
-    <div role="radiogroup" aria-label="Ways to expand" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[960px]:flex @min-[960px]:flex-col @min-[960px]:justify-between">
+    <div role="radiogroup" aria-label="Ways to expand" className={cn('grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3', !TOP && '@min-[960px]:flex @min-[960px]:h-full @min-[960px]:flex-col @min-[960px]:justify-between')}>
       {KINDS.map((k) => {
         const on = b.c.kind === k.k
         const n = count(k.k)
@@ -174,19 +188,40 @@ function KindCards({ b }: { b: B }) {
             role="radio"
             aria-checked={on}
             onClick={() => b.pick(k.k)}
-            className={cn('flex aspect-square flex-col gap-2 rounded-[20px] border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
+            className={cn(
+              'group relative flex rounded-[20px] border text-left transition-[border-color,background-color,box-shadow] duration-200',
+              TOP ? 'items-center gap-4 py-4 pl-3 pr-10' : 'aspect-square flex-col gap-2 p-5',
+              CARD_SEL[SEL][on ? 'on' : 'off'],
+            )}
           >
-            <span className="flex items-start justify-between gap-3">
-              <img src={ICON[k.k]} alt="" className="-my-3 -ml-3 size-[150px] object-contain" />
+            {/* the chosen mark: a check badge (1), none beyond the ring (2), or a radio (3) */}
+            {SEL === 1 && on && (
+              <span className={cn('absolute right-4 grid size-6 place-items-center rounded-full bg-[#3e62b6] text-white', TOP ? 'top-1/2 -translate-y-1/2' : 'top-4')}>
+                <Check className="size-3.5" strokeWidth={3} />
+              </span>
+            )}
+            {SEL === 3 && (
+              <span className={cn('absolute right-4 grid size-5 place-items-center rounded-full border-[1.5px] bg-white transition-colors', TOP ? 'top-1/2 -translate-y-1/2' : 'top-4', on ? 'border-[#3e62b6]' : 'border-[#c9d0dc] group-hover:border-[#8f94a1]')}>
+                <span className={cn('size-2.5 rounded-full bg-[#3e62b6] transition-transform duration-200', on ? 'scale-100' : 'scale-0')} />
+              </span>
+            )}
+            <img
+              src={ICON[k.k]}
+              alt=""
+              className={cn(
+                'shrink-0 object-contain transition-[transform,filter,opacity] duration-300 group-hover:scale-[1.04]',
+                TOP ? '-my-3 size-[104px]' : '-my-3 -ml-3 size-[150px]',
+                SEL === 2 && !on && 'opacity-75 saturate-[0.6] group-hover:opacity-100 group-hover:saturate-100',
+              )}
+            />
+            <span className={cn('flex min-w-0 flex-col gap-0.5', !TOP && 'mt-auto')}>
+              <span className={cn('text-[16px] text-[#1b2a52]', on ? 'font-semibold' : 'font-medium')}>{k.title}</span>
+              <span className="text-[14px] leading-5 text-[#5b5f6e]">{k.line}</span>
               {n > 0 && (
-                <span className="flex items-center gap-1 text-[13px] font-medium text-[var(--green)]">
-                  <Check className="size-3.5" strokeWidth={2.5} /> {n === 1 ? 'In plan' : `${n} in plan`}
+                <span className="flex items-center gap-1 pt-1 text-[13px] font-medium text-[var(--green)]">
+                  <Check className="size-3.5" strokeWidth={2.5} /> {n === 1 ? 'In your plan' : `${n} in your plan`}
                 </span>
               )}
-            </span>
-            <span className="mt-auto flex flex-col gap-0.5">
-              <span className="text-[16px] font-medium text-[#1b2a52]">{k.title}</span>
-              <span className="text-[14px] leading-5 text-[#5b5f6e]">{k.line}</span>
             </span>
           </button>
         )
@@ -252,8 +287,10 @@ function LookCards({ b }: { b: B }) {
   const { c, info } = b
   const count = (r: RoomKey) => c.rooms.filter((x) => x === r).length
   return (
-    <div className="grid grid-cols-1 gap-4 @min-[960px]:grid-cols-[261px_minmax(0,1fr)_300px]">
-      <KindCards b={b} />
+    <div className={cn('grid grid-cols-1 gap-4', TOP ? '@min-[880px]:grid-cols-[minmax(0,1fr)_340px]' : '@min-[960px]:grid-cols-[261px_minmax(0,1fr)_300px]')}>
+      <div className={cn(TOP && '@min-[880px]:col-span-2')}>
+        <KindCards b={b} />
+      </div>
 
       {/* shape it */}
       <div className="flex flex-col gap-7 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[720px]:p-7">
