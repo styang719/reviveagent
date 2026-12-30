@@ -111,7 +111,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
-            <span className={cn('ml-0.5 font-light leading-none', outOf && 'self-end pb-1 text-[#5b5f6e]', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
+            <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
@@ -265,7 +265,7 @@ const POTENTIAL_DETAILS: RingDetails = {
     ['Est. return on investment', `${ROI}%`],
   ],
 }
-/** The renovation potential score on a ring, with the cost of the updates under it. Hover or focus shows the figures behind it. */
+/** The renovation potential score on a ring. Hover or focus shows the figures behind it. */
 function RoiFigure() {
   return (
     <div className="flex w-full max-w-[260px] flex-col items-center gap-4 @min-[820px]:justify-end">
@@ -280,10 +280,6 @@ function RoiFigure() {
           </>
         }
       />
-      <div className="flex w-full items-baseline justify-center gap-2 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5">
-        <span className="text-[#5b5f6e]">Est. investment</span>
-        <span className="font-semibold tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
-      </div>
     </div>
   )
 }
