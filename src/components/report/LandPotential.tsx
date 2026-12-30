@@ -171,6 +171,7 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
       {map && <LandMap />}
 
       <Guidelines
+        focus={focus}
         open={() =>
           setParams((p) => {
             p.set('lot', 'rules')
@@ -215,27 +216,44 @@ function Bill({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 /** Build guidelines in brief, written as a short summary: the zone and its limits, what state law adds, what to check, and the way into the full rules. */
-function Guidelines({ open }: { open: () => void }) {
+function Guidelines({ open, focus }: { open: () => void; focus?: 'adu' | 'split' }) {
   const b = 'font-semibold text-[var(--ink)]'
   return (
     <div id="guidelines" className="flex scroll-mt-6 flex-col gap-4 pt-6">
       <h3 className="text-[18px] font-medium leading-7">Build guidelines</h3>
       {/* a light grey card, so the summary sits on the page rather than floating */}
-      <div className="flex flex-col gap-4 rounded-3xl bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
+      <div className="flex flex-col gap-4 rounded-[20px] bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
         <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
           <Sparkles className="size-[18px] text-[#8d8cf2]" strokeWidth={2} /> Summary
         </span>
         {/* the summary reads as prose, set off by a quiet rule on the left */}
         <div className="ml-2 flex flex-col gap-4 border-l-2 border-[#d9deea] pl-6 text-[15px] leading-7 text-[#5b5f6e]">
-          <p>
-            Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
-            <span className={b}>28 ft</span> in height, kept <span className={b}>20 ft</span> from the front, <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.
-          </p>
-          <p>
-            State law adds more. You can build a detached <span className={b}>ADU up to 1,200 ft²</span> and a junior ADU inside the home, and <Bill href={BILLS.sb9}>SB 9</Bill> lets you{' '}
-            <span className={b}>split the lot in two</span>. <Bill href={BILLS.sb79}>SB 79</Bill> may allow more homes on lots near Caltrain.
-          </p>
-          <p>Worth checking: whether the Hillside Overlay or any HOA rules apply. The city confirms what applies at permitting.</p>
+          {/* the expand page keeps to what limits an addition: size, height, where it can go and what review it needs */}
+          {focus ? (
+            <>
+            <p>
+              Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. A home here can reach <span className={b}>5,175 ft²</span> of floor area and{' '}
+              <span className={b}>28 ft</span> in height, kept <span className={b}>20 ft</span> from the front, <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.
+            </p>
+            <p>
+              State law adds more. You can build a detached <span className={b}>ADU up to 1,200 ft²</span> and a junior ADU inside the home, and <Bill href={BILLS.sb9}>SB 9</Bill> lets you{' '}
+              <span className={b}>split the lot in two</span>. <Bill href={BILLS.sb79}>SB 79</Bill> may allow more homes on lots near Caltrain.
+            </p>
+            <p>Worth checking: whether the Hillside Overlay or any HOA rules apply. The city confirms what applies at permitting.</p>
+            </>
+          ) : (
+            <>
+              <p>
+                Your lot is zoned <span className={b}>RS-3</span>, San Carlos’s single-family, low-density district. Your home can grow to <span className={b}>5,175 ft²</span> of floor area,{' '}
+                <span className={b}>{fmt(ALLOWED - NOW)} ft²</span> more than today.
+              </p>
+              <p>
+                An addition can go up as well as out: the limit is <span className={b}>28 ft</span> in height, about two stories. It must stay <span className={b}>20 ft</span> from the front,{' '}
+                <span className={b}>10 ft</span> from the sides and <span className={b}>20 ft</span> from the rear.
+              </p>
+              <p>Worth checking: a large addition or second story may need design review, and the Hillside Overlay or HOA rules may apply. The city confirms what applies at permitting.</p>
+            </>
+          )}
           <button
             onClick={open}
             className="group mt-2 flex h-10 items-center gap-1.5 self-start rounded-[12px] border border-[#d5dae3] bg-white px-4 text-[14px] font-medium text-[#1b2a52] transition-colors hover:bg-[#f3f5f9] max-[480px]:self-stretch max-[480px]:justify-center"
