@@ -50,8 +50,9 @@ function useBuilder() {
 type B = ReturnType<typeof useBuilder>
 
 /**
- * Each card's house shows the home as it is until that way has a size; then what it adds is built on: the wing grows out
- * to the side, the upper floor rises as the low roof gives way, or the converted room fills with colour. Two pictures,
+ * The first time the cards come into view, each house starts as the home as it is and then what its way adds is built
+ * on, and stays: the wing grows out to the side, the upper floor rises as the low roof gives way, or the converted room
+ * fills with colour. Two pictures,
  * the house before and after, drawn on top of each other.
  */
 const BUILD: Record<Kind, { from: string; to: string }> = {
@@ -105,7 +106,7 @@ function Radio({ on, onClick, children }: { on: boolean; onClick: () => void; ch
   )
 }
 
-function WayCard({ b, k, i, shown, settled, preview }: { b: B; k: Kind; i: number; shown: boolean; settled: boolean; preview: boolean }) {
+function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown: boolean; settled: boolean }) {
   const info = kindOf(k)
   const c = b.drafts[k]
   const cap = Math.max(0, b.capFor(k))
@@ -114,7 +115,7 @@ function WayCard({ b, k, i, shown, settled, preview }: { b: B; k: Kind; i: numbe
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
     <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 border-[#e3e7ef]')}>
-      <HouseBuild k={k} shown={shown} built={shown && (c.ft > 0 || preview)} delay={settled ? 0 : i * 220} lead={settled ? 0 : 500} />
+      <HouseBuild k={k} shown={shown} built={shown} delay={settled ? 0 : i * 220} lead={settled ? 0 : 500} />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
 
@@ -236,8 +237,6 @@ export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   const [settled, setSettled] = useState(false)
-  // on the way in every house shows what it could become, then a way that isn't in the total goes back to the home as it is
-  const [preview, setPreview] = useState(true)
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -256,17 +255,13 @@ export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
     if (!shown) return
     // once played, moving a slider should follow the hand with no lag
     const t = setTimeout(() => setSettled(true), 1600)
-    const back = setTimeout(() => setPreview(false), 3400)
-    return () => {
-      clearTimeout(t)
-      clearTimeout(back)
-    }
+    return () => clearTimeout(t)
   }, [shown])
   return (
     <div ref={ref} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-4">
         {KINDS.map((k) => (
-          <WayCard key={k.k} b={b} k={k.k} i={KINDS.indexOf(k)} shown={shown} settled={settled} preview={preview} />
+          <WayCard key={k.k} b={b} k={k.k} i={KINDS.indexOf(k)} shown={shown} settled={settled} />
         ))}
         <TotalCard b={b} />
       </div>
