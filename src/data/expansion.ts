@@ -146,4 +146,4 @@ export const financeBase = (items: PlanItem[]) => {
   return { sale: AS_IS + t.value, work: t.cost }
 }
 
-export const ExpansionPlan = createContext<{ items: PlanItem[]; add: (c: Choice) => void; remove: (id: number) => void } | null>(null)
+export const ExpansionPlan = createContext<{ items: PlanItem[]; add: (c: Choice) => void; remove: (id: number) => void; replace: (items: PlanItem[]) => void } | null>(null)

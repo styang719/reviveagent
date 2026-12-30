@@ -1699,6 +1699,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
       items: expItems,
       add: (c: Choice) => setExpItems((xs) => [...xs, { ...c, ...estimate(c), id: Date.now() }]),
       remove: (id: number) => setExpItems((xs) => xs.filter((x) => x.id !== id)),
+      replace: setExpItems,
     }),
     [expItems],
   )
