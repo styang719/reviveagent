@@ -182,10 +182,7 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
       />
 
       <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'What can you build on this land'}</h3>
-          <p className="text-[14px] leading-5 text-[#5b5f6e]">Your {fmt(LOT)} ft² lot offers up to 1,200 ft² of potential buildable area, with nearby land values around $1,350 per ft².</p>
-        </div>
+        <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'What can you build on this land'}</h3>
         <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
           {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
             <Option key={o.title} o={o} />
