@@ -218,6 +218,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   // the plan icons play once when the cards scroll into view, and again on the card just chosen
   const cardsRef = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
+  const [selLook, setSelLook] = useState(1) // prototype only: three ways to mark the chosen plan
   const [burst, setBurst] = useState<{ k: Plan | null; n: number }>({ k: null, n: 0 })
   useEffect(() => {
     const el = cardsRef.current
@@ -280,8 +281,16 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         <span
           aria-hidden
           style={{ transform: `translateX(${at * 100}%)` }}
-          className="pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-12px)/3)] rounded-[20px] border-2 border-[#3e62b6] bg-white transition-transform duration-500 ease-[cubic-bezier(0.4,0.1,0.2,1)] @min-[640px]:block"
-        />
+          className={cn(
+            'pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-12px)/3)] overflow-hidden rounded-[20px] transition-transform duration-500 ease-[cubic-bezier(0.4,0.1,0.2,1)] @min-[640px]:block',
+            // 1: a plain white card lifted on a soft shadow   2: white with a blue bar along its foot   3: a light blue tint, no edge
+            selLook === 1 && 'bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_6px_16px_-6px_rgba(27,42,82,0.16)]',
+            selLook === 2 && 'bg-white ring-1 ring-[#e3e7ef]',
+            selLook === 3 && 'bg-[#e6edfa]',
+          )}
+        >
+          {selLook === 2 && <span className="absolute bottom-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-[#3e62b6]" />}
+        </span>
         {PLANS.map((p, n) => {
           const on = plan === p.k
           // a divider on the left of a plan when neither it nor the one before is chosen
@@ -293,15 +302,15 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
               aria-checked={on}
               onClick={() => choose(p.k)}
               className={cn(
-                'relative flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-colors duration-200',
-                on ? 'border-[#3e62b6] bg-white @min-[640px]:border-transparent @min-[640px]:bg-transparent' : 'border-transparent hover:bg-white/60',
+                'relative flex items-center gap-4 rounded-[20px] p-[18px] text-left transition-colors duration-200',
+                on ? 'bg-white shadow-sm @min-[640px]:bg-transparent @min-[640px]:shadow-none' : 'hover:bg-white/60',
               )}
             >
               <span aria-hidden className={cn('absolute -left-px top-1/2 hidden h-12 w-px -translate-y-1/2 bg-[#dfe3ea] transition-opacity', rule && '@min-[640px]:block')} />
               {/* a new key on the chosen card plays its icon again */}
               <PlanIcon key={burst.k === p.k ? burst.n : 0} kind={p.k} play={seen} className="size-16" />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className={cn('text-[15px] leading-5 transition-colors', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                <span className={cn('text-[15px] leading-5 transition-colors', on ? cn('font-semibold', selLook === 3 ? 'text-[#2d4f9e]' : 'text-[#1b2a52]') : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
                 {pocket(p.k, on)}
               </span>
             </button>
@@ -367,6 +376,17 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     )
     return (
       <Active.Provider value={{ active, setActive }}>
+        {/* prototype only: compare the three ways to mark the chosen plan */}
+        <div className="-mb-2 flex items-center justify-end gap-2 text-[13px] text-[#8f94a1]">
+          Selected style
+          <span className="flex rounded-full bg-[#f3f5f9] p-0.5">
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setSelLook(n)} aria-pressed={selLook === n} className={cn('grid size-7 place-items-center rounded-full text-[13px] font-medium transition-colors', selLook === n ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#8f94a1] hover:text-[#1b2a52]')}>
+                {n}
+              </button>
+            ))}
+          </span>
+        </div>
         <div className="mt-2 flex flex-col gap-4">
           {cards}
           <div className="mt-6 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%-24px)/3)] @min-[880px]:gap-3">
