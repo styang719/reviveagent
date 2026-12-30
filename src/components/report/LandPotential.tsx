@@ -8,6 +8,7 @@ import { ExpansionPlanner } from '@/components/report/ExpansionPlanner'
 import LAND from '@/data/landLot.json'
 import { ALLOWED, OPEN } from '@/data/scores'
 import { HOME_FACTS } from '@/data/reportHome'
+import { ADU_SIZES } from '@/data/lotPlan'
 import { cn } from '@/lib/utils'
 import { PlanMark } from '@/components/report/RecommendedPlan'
 import { PlanMarks } from '@/data/recommendedPlan'
@@ -102,23 +103,39 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
 }
 
 /** A floor area as a big light number with its unit, a bold title, one line under it and a link to comps. */
-function Size({ value, title, text, to, link }: { value: number; title: string; text: string; to: string; link: string }) {
+// a figure is a size in ft² unless it says otherwise; its link opens a page, or scrolls to a section further down
+function Size({ value, figure, unit = 'ft²', title, text, to, scrollTo, link }: { value?: number; figure?: string; unit?: string; title: string; text: string; to?: string; scrollTo?: string; link: string }) {
+  const linkClass = 'group flex items-center gap-1.5 self-start pt-10 text-[15px] font-medium text-[var(--blue)]'
+  const label = (
+    <>
+      {link} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+    </>
+  )
   return (
     <div className="flex min-w-0 flex-col">
       <span className="flex items-baseline gap-1">
-        <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums">{fmt(value)}</span>
-        <span className="text-[16px]">ft²</span>
+        <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums">{figure ?? fmt(value ?? 0)}</span>
+        <span className="text-[16px]">{unit}</span>
       </span>
       <span className="mt-4 text-[17px] font-semibold leading-6">{title}</span>
       <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
-      <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
-        {link} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
+      {to ? (
+        <Link to={to} className={linkClass}>
+          {label}
+        </Link>
+      ) : (
+        <button type="button" onClick={() => scrollTo && document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className={linkClass}>
+          {label}
+        </button>
+      )}
     </div>
   )
 }
 
 // version C opens the land analysis from its ADU or lot split card, so only that option is offered to customize
+// the largest ADU the backyard and the city allow
+const BIGGEST_ADU = ADU_SIZES[ADU_SIZES.length - 1]
+
 export function LandPotential({ map = true, focus, head }: { map?: boolean; focus?: 'adu' | 'split'; head?: { head: string; sub: string } }) {
   const [, setParams] = useSearchParams()
   const guidelines = (
@@ -183,20 +200,43 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
           />
         </div>
         <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
-        <Size
-          value={NOW}
-          title="Your home today"
-          link="See similar-size homes"
-          text={`${HOME_FACTS.beds} bed, ${HOME_FACTS.baths} bath · ${HOME_FACTS.lot} ft² lot`}
-          to="/report/comps?size=current"
-        />
-        <Size
-          value={ALLOWED}
-          title="Est. maximum floor area"
-          link="See larger homes"
-          text={`Up to ${Math.round(((ALLOWED - NOW) / NOW) * 100)}% more space than your home today.`}
-          to="/report/comps?size=expanded"
-        />
+        {focus === 'adu' ? (
+          // the ADU page: the largest backyard home the city allows, and what it could rent for nearby
+          <>
+            <Size
+              value={BIGGEST_ADU.ft}
+              title="Largest ADU allowed"
+              link="See ADU guidelines"
+              text={`Detached, up to ${BIGGEST_ADU.beds} bedrooms and ${BIGGEST_ADU.baths} baths in your backyard.`}
+              scrollTo="guidelines"
+            />
+            <Size
+              figure={`$${fmt(BIGGEST_ADU.rent)}`}
+              unit="/mo"
+              title="Est. monthly rent"
+              link="Customize your ADU"
+              text={`For a ${BIGGEST_ADU.beds}-bedroom ADU, based on rentals nearby.`}
+              scrollTo="build"
+            />
+          </>
+        ) : (
+          <>
+            <Size
+              value={NOW}
+              title="Your home today"
+              link="See similar-size homes"
+              text={`${HOME_FACTS.beds} bed, ${HOME_FACTS.baths} bath · ${HOME_FACTS.lot} ft² lot`}
+              to="/report/comps?size=current"
+            />
+            <Size
+              value={ALLOWED}
+              title="Est. maximum floor area"
+              link="See larger homes"
+              text={`Up to ${Math.round(((ALLOWED - NOW) / NOW) * 100)}% more space than your home today.`}
+              to="/report/comps?size=expanded"
+            />
+          </>
+        )}
       </div>
 
       {map && <LandMap />}
@@ -239,7 +279,7 @@ function Guidelines({ open, focus }: { open: () => void; focus?: 'adu' | 'split'
   const b = 'font-semibold text-[var(--ink)]'
   return (
     <div id="guidelines" className="flex scroll-mt-6 flex-col gap-4 pt-6">
-      <h3 className="text-[20px] font-medium leading-7">Build guidelines</h3>
+      <h3 className="text-[20px] font-medium leading-7">{focus ? 'Build guidelines' : 'Expansion guidelines'}</h3>
       {/* a light grey card, so the summary sits on the page rather than floating */}
       <div className="flex flex-col gap-4 rounded-[20px] bg-[#f3f5f9] p-6 @min-[720px]:px-8 @min-[720px]:py-7">
         <span className="flex items-center gap-2 text-[15px] font-medium text-[#1b2a52]">
