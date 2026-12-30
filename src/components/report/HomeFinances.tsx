@@ -1,7 +1,7 @@
 import { ArrowRight, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { BreakdownDialog, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
+import { BreakdownDialog, ROI } from '@/components/report/ValueBreakdown'
 import { ARV, AS_IS, COST } from '@/data/renovation'
 
 // What the owner could take home, by what matters most to them: selling as it is, improving first to sell
@@ -54,7 +54,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, loss, active, setActive }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void }) {
+function Donut({ parts, title, price, pill, loss, active, setActive, head }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void; head?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -85,12 +85,14 @@ function Donut({ parts, title, price, pill, loss, active, setActive }: { parts: 
   return (
     // the headline figure, then the ring with its legend; no frame of its own, it sits straight in the plan card
     <div ref={ref} className="@container/donut flex h-full w-full flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
-          <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
+      {head ?? (
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#8f94a1]">{title}</span>
+            <span className="text-[30px] font-semibold leading-9 tabular-nums text-[#1b2a52]">{fmt(price)}</span>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid flex-1 grid-cols-1 items-center gap-6 py-6 @min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12 @min-[520px]/donut:gap-8">
         <div className="relative mx-auto w-full max-w-[420px]">
@@ -220,6 +222,27 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const more = f.pocket - all.asis.pocket
   const costs = f.work + f.selling + f.fee
 
+  // the improve page's left side leads with the plan's promise in one line, then the three figures that answer
+  // "how much, how long, is it worth it"; selling as-is keeps the same three cells so the card holds its height
+  const stats: [string, string, boolean?][] = [
+    [plan === 'asis' ? 'Sale price as-is' : 'Sale price', fmt(f.sale)],
+    ['Est. timeline', plan === 'asis' ? '1–2 months' : '5–6 months'],
+    plan === 'cash' ? ['Cash before the work', short(UPFRONT), true] : plan === 'asis' ? ['Improvements', 'None'] : ['Return on improvements', `${ROI}%`, true],
+  ]
+  const head = base ? undefined : (
+    <div className="flex flex-col gap-5">
+      <p className="text-pretty text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((p) => p.k === plan)!.text}</p>
+      <dl className="grid grid-cols-1 gap-4 rounded-2xl bg-[#f3f5f9] px-5 py-4 @min-[560px]:grid-cols-3 @min-[560px]:gap-0 @min-[560px]:divide-x @min-[560px]:divide-[#e1e5ed]">
+        {stats.map(([k, v, teal], i) => (
+          <div key={k} className={cn('flex flex-col gap-1', i > 0 && '@min-[560px]:pl-5', i < 2 && '@min-[560px]:pr-5')}>
+            <dt className="text-[13px] leading-5 text-[#5b5f6e]">{k}</dt>
+            <dd className={cn('text-[22px] font-semibold leading-8 tabular-nums', teal ? 'text-[var(--green)]' : 'text-[#1b2a52]')}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+
   // the ring is centred on the sale price its slices split
   const summary = (
     <div className="flex @min-[880px]:pr-10">
@@ -236,6 +259,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         ]}
         active={active}
         setActive={setActive}
+        head={head}
       />
     </div>
   )
@@ -283,7 +307,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
       <div className="mt-2 overflow-hidden rounded-[20px] border border-[#e3e7ef] bg-white">
       {plans}
       <div id="plan-panel" role="tabpanel" className="flex flex-col gap-5 p-4 @min-[480px]:p-6 @min-[560px]:pl-[50px] @min-[880px]:pb-8 @min-[880px]:pl-[50px] @min-[880px]:pr-8">
-      <p className="text-[15px] leading-6 text-[#5b5f6e]">{base ? EXPAND_TEXT[plan][1] : PLANS.find((p) => p.k === plan)!.text}</p>
+      {base && <p className="text-[15px] leading-6 text-[#5b5f6e]">{EXPAND_TEXT[plan][1]}</p>}
       {/* the breakdown's divider sits under the third tab's left edge, and its text lines up with that tab's title.
           The card is the panel plus its 50px left and 32px right padding, so a third of it is (100% + 82px) / 3. */}
       <div className="grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%+82px)/3-32px)] @min-[880px]:gap-0">
@@ -328,16 +352,8 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
               </>
             )}
             {plan !== 'asis' && <Sub label="More than selling as-is" value={`+${fmt(more)}`} teal />}
-            {plan !== 'asis' && !base && <Sub label="Return on improvements" value={`${ROI}%`} teal />}
             {plan === 'asis' && <Sub label="Less than a maximized sale" value={`−${fmt(all.improve.pocket - f.pocket)}`} red />}
           </Row>
-          {/* how long until the money arrives: the whole sale, and within it the work */}
-          {!base && (
-            <Row label="Est. timeline" value={plan === 'asis' ? '1–2 months' : '5–6 months'} strong>
-              {plan !== 'asis' && <Sub label="Improvements" value={TIMELINE} />}
-              <Sub label="Listing and sale" value="1–2 months" />
-            </Row>
-          )}
           <div className="mt-auto flex flex-col items-start gap-3 px-3 pb-2 pt-5">
             <button
               onClick={() => setOpen(true)}
