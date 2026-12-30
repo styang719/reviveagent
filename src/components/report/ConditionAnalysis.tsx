@@ -329,10 +329,11 @@ export function ConditionAnalysis({ values, head }: { values?: boolean; head?: {
 
       <ScoreRow values={values} />
 
-      <div className="flex flex-col gap-4 pt-4">
+      {/* the same distance as between the page's other sections */}
+      <div className="flex flex-col gap-4 pt-10 lg:pt-14">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h3 className="text-[22px] font-medium leading-8">{values ? 'Where improvements can add value' : 'Condition by area'}</h3>
+            <h3 className="text-[20px] font-medium leading-7">{values ? 'Where improvements can add value' : 'Condition by area'}</h3>
             <p className="text-[14px] leading-5 text-[#5b5f6e]">{values ? 'Explore your home’s condition by area and identify improvements that could help unlock its potential.' : 'Open an area to see where the opportunity lies and what it costs.'}</p>
           </div>
         </div>
