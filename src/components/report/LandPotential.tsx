@@ -241,18 +241,8 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
 
       {map && <LandMap />}
 
-      {/* the expand page opens on its calculator, then the rules behind it; the ADU and lot split pages lead with the rules */}
-      {focus ? (
-        <>
-          {guidelines}
-          {build}
-        </>
-      ) : (
-        <>
-          {build}
-          {guidelines}
-        </>
-      )}
+      {guidelines}
+      {build}
 
     </div>
   )
