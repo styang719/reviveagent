@@ -29,7 +29,7 @@ export const ROOMS: Record<RoomKey, { label: string; ft: number; cost: number; v
   kitchen: { label: 'Larger kitchen', ft: 180, cost: 1.8, value: 1.2 },
 }
 
-type Sub = { k: string; label: string; note: string; max: number; cost?: Record<Finish, number> }
+type Sub = { k: string; label: string; note: string; max: number; cost?: Record<Finish, number>; phrase: string }
 export type KindInfo = {
   k: Kind
   title: string
@@ -56,8 +56,8 @@ export const KINDS: KindInfo[] = [
     photo: outward,
     ask: 'Where would it go?',
     subs: [
-      { k: 'rear', label: 'Rear addition', note: 'Into the back yard, out of sight from the street', max: ROOM_LEFT },
-      { k: 'side', label: 'Side addition', note: 'Along the side, within the 10 ft setback', max: 600 },
+      { k: 'rear', label: 'Rear addition', phrase: 'as a rear addition', note: 'Into the back yard, out of sight from the street', max: ROOM_LEFT },
+      { k: 'side', label: 'Side addition', phrase: 'as a side addition', note: 'Along the side, within the 10 ft setback', max: 600 },
     ],
     rooms: ['suite', 'bed', 'bath', 'family', 'office', 'kitchen'],
     start: ['suite'],
@@ -72,8 +72,8 @@ export const KINDS: KindInfo[] = [
     photo: upward,
     ask: 'How much would you add?',
     subs: [
-      { k: 'part', label: 'Over part of the home', note: 'Above the garage or one wing', max: 900 },
-      { k: 'full', label: 'Full second story', note: 'Up to the 28 ft height limit', max: ROOM_LEFT },
+      { k: 'part', label: 'Over part of the home', phrase: 'over part of the home', note: 'Above the garage or one wing', max: 900 },
+      { k: 'full', label: 'Full second story', phrase: 'as a full second story', note: 'Up to the 28 ft height limit', max: ROOM_LEFT },
     ],
     rooms: ['suite', 'bed', 'bath', 'family', 'office'],
     start: ['bed', 'bath'],
@@ -88,9 +88,9 @@ export const KINDS: KindInfo[] = [
     photo: convert,
     ask: 'Which space?',
     subs: [
-      { k: 'garage', label: 'Garage', note: 'About 450 ft², two cars', max: 450, cost: { standard: 300, premium: 420 } },
-      { k: 'attic', label: 'Attic', note: 'About 320 ft² with standing height', max: 320, cost: { standard: 380, premium: 500 } },
-      { k: 'basement', label: 'Basement', note: 'About 600 ft², needs egress windows', max: 600, cost: { standard: 420, premium: 560 } },
+      { k: 'garage', label: 'Garage', phrase: 'the garage', note: 'About 450 ft², two cars', max: 450, cost: { standard: 300, premium: 420 } },
+      { k: 'attic', label: 'Attic', phrase: 'the attic', note: 'About 320 ft² with standing height', max: 320, cost: { standard: 380, premium: 500 } },
+      { k: 'basement', label: 'Basement', phrase: 'the basement', note: 'About 600 ft², needs egress windows', max: 600, cost: { standard: 420, premium: 560 } },
     ],
     rooms: ['bed', 'bath', 'family', 'office'],
     start: ['family'],
@@ -122,6 +122,17 @@ export function estimate(c: Choice) {
   const cost = round(c.ft * (sub.cost ?? info.cost)[c.finish] * w.cost)
   const value = round(c.ft * VALUE_FT * w.value * info.value * (c.finish === 'premium' ? 1.06 : 1))
   return { cost, value, net: value - cost }
+}
+
+/** the rooms in words: "primary suite", "2 bedrooms and a bathroom" */
+export function roomsText(rooms: RoomKey[], lower = false) {
+  const counts = new Map<RoomKey, number>()
+  rooms.forEach((r) => counts.set(r, (counts.get(r) ?? 0) + 1))
+  const parts = [...counts].map(([r, n]) => {
+    const l = lower ? ROOMS[r].label.toLowerCase() : ROOMS[r].label
+    return n > 1 ? `${n} ${l}s` : l
+  })
+  return parts.length < 2 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
 }
 
 export const totals = (items: PlanItem[]) => {
