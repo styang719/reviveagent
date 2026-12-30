@@ -1418,7 +1418,7 @@ const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property 
  *  3 no overview tile: a heading over the tiles, and a back link to the overview from each opportunity */
 const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 3)
 const TILE_ON = 'border-[#1b2a52] bg-[#1b2a52]'
-const TILE_OFF = 'border-transparent bg-[#f4f6f9] hover:border-[#1b2a52] hover:bg-[#1b2a52]'
+const TILE_OFF = 'border-transparent bg-[#f0f3fa] hover:border-[#1b2a52] hover:bg-[#1b2a52]'
 
 function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
