@@ -1979,7 +1979,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             </section>
             )}
             <section id="projects" className="@container flex scroll-mt-6 flex-col gap-16 pb-24 lg:gap-24">
-              <ReadyNote steps={tabbed ? tab : undefined} />
+              <ReadyNote steps={OVERVIEW && page === 'expand' ? 'expand' : tabbed ? tab : undefined} />
             </section>
               </>
             )}

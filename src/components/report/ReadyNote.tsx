@@ -34,7 +34,7 @@ const OVERVIEW_NOTE = {
 type Step = { title: string; text: string }
 
 // version B: each tab closes with the road ahead for that kind of project, the team's part written into each step
-const PATHS: Record<'home' | 'land', { title: string; intro: string; cta: string; steps: Step[] }> = {
+const PATHS: Record<'home' | 'land' | 'expand', { title: string; intro: string; cta: string; steps: Step[] }> = {
   home: {
     title: 'Your next steps to improve your home',
     intro: 'Here is what happens next, and how our team takes the work off your hands at every step.',
@@ -55,6 +55,18 @@ const PATHS: Record<'home' | 'land', { title: string; intro: string; cta: string
       { title: 'Design and permit', text: 'We survey, design the plan and take it through city approval.' },
       { title: 'Choose how to pay', text: 'Pay as you go, or defer the cost until the unit rents or sells.' },
       { title: 'Build and finish', text: 'One team builds it, ready to rent, sell or live in.' },
+    ],
+  },
+  // the expand page closes on what Revive does for you, in place of a separate panel
+  expand: {
+    title: 'One team brings your vision to life',
+    intro: 'From the first sketch to the final walkthrough, we take the work of your expansion off your hands.',
+    cta: 'Discuss your plan',
+    steps: [
+      { title: 'Design', text: 'Plans sized to your lot and the city’s rules.' },
+      { title: 'Permit and build', text: 'Surveys, permits and construction, all handled.' },
+      { title: 'Pay at completion', text: 'No upfront cost. Pay once the build is done.' },
+      { title: 'One point of contact', text: 'Your agent keeps you updated from start to finish.' },
     ],
   },
 }
@@ -90,12 +102,12 @@ function Timeline({ steps, icons }: { steps: Step[]; icons?: LucideIcon[] }) {
 
 /** A quiet close to the report, the same block on every page: the message and a way to talk on the left, with the
  *  Revive mark faint beneath it; on the right, what happens next or how the team helps. */
-export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land'; overview?: boolean }) {
+export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land' | 'expand'; overview?: boolean }) {
   const talk = () => window.dispatchEvent(new Event('revive:help'))
   const copy = overview
     ? { ...OVERVIEW_NOTE, eyebrow: 'How we can help', steps: OVERVIEW_NOTE.points, icons: [Compass, Ruler, HardHat, Wallet] }
     : steps
-      ? { ...PATHS[steps], note: 'No cost and no commitment.', eyebrow: 'What happens next', icons: undefined }
+      ? { ...PATHS[steps], note: steps === 'expand' ? 'No cost. No commitment.' : 'No cost and no commitment.', eyebrow: steps === 'expand' ? 'How we help' : 'What happens next', icons: undefined }
       : {
           title: 'Explore your next steps',
           intro: 'Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.',
