@@ -188,7 +188,7 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
             <Option key={o.title} o={o} />
           ))}
           <div className={cn(!focus && '@min-[640px]:col-span-2 @min-[880px]:col-span-1')}>
-            <HelpPanel title="One team builds it from plan to finish" items={LAND_HELP} />
+            <HelpPanel title="One team brings your vision to life" items={LAND_HELP} />
           </div>
         </div>
       </div>
