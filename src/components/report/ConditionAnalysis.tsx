@@ -111,7 +111,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
-            <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
+            <span className={cn('ml-0.5 font-light leading-none', outOf && 'mt-[13px]', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
