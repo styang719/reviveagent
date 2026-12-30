@@ -59,14 +59,14 @@ const PATHS: Record<'home' | 'land' | 'expand', { title: string; intro: string; 
   },
   // the expand page closes on what Revive does for you, in place of a separate panel
   expand: {
-    title: 'One team brings your vision to life',
-    intro: 'From the first sketch to the final walkthrough, we take the work of your expansion off your hands.',
-    cta: 'Discuss your plan',
+    title: 'More room for the life you want',
+    intro: 'Revive helps you plan, design, build and fund your expansion, with expert guidance every step of the way.',
+    cta: 'Let’s talk about your expansion',
     steps: [
-      { title: 'Design', text: 'Plans sized to your lot and the city’s rules.' },
-      { title: 'Permit and build', text: 'Surveys, permits and construction, all handled.' },
-      { title: 'Pay at completion', text: 'No upfront cost. Pay once the build is done.' },
-      { title: 'One point of contact', text: 'Your agent keeps you updated from start to finish.' },
+      { title: 'Explore your options', text: 'Understand what’s possible for your home, your goals and your budget.' },
+      { title: 'Design & permitting', text: 'Create a plan tailored to your home and manage the approval process.' },
+      { title: 'Construction management', text: 'One dedicated team coordinates contractors and manages your build.' },
+      { title: 'Flexible funding', text: 'Pay as you go or explore options to defer payment until completion.' },
     ],
   },
 }
@@ -107,7 +107,7 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land' | 'expa
   const copy = overview
     ? { ...OVERVIEW_NOTE, eyebrow: 'How we can help', steps: OVERVIEW_NOTE.points, icons: [Compass, Ruler, HardHat, Wallet] }
     : steps
-      ? { ...PATHS[steps], note: steps === 'expand' ? 'No cost. No commitment.' : 'No cost and no commitment.', eyebrow: steps === 'expand' ? 'How we help' : 'What happens next', icons: undefined }
+      ? { ...PATHS[steps], note: steps === 'expand' ? 'No cost. No commitment.' : 'No cost and no commitment.', eyebrow: steps === 'expand' ? 'How we can help' : 'What happens next', icons: undefined }
       : {
           title: 'Explore your next steps',
           intro: 'Have questions about your property’s potential? Your agent can help you understand your options and what it would take to bring them to life.',
@@ -186,13 +186,13 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land' | 'expa
   // on the right, all over a faint grid of lines that fades out from the middle
   if (LOOK === 4)
     return (
-      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[20px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-2 @min-[960px]:items-center @min-[960px]:gap-20 @min-[960px]:p-14">
+      <div className="relative isolate grid grid-cols-1 gap-12 overflow-hidden rounded-[20px] bg-[#1b2a52] p-8 text-white @min-[640px]:p-12 @min-[960px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] @min-[960px]:items-center @min-[960px]:gap-14 @min-[960px]:p-14">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 [mask-position:center] [mask-repeat:no-repeat] [mask-size:1462.5px_1253.78px]"
           style={{ backgroundImage: 'radial-gradient(50% 50% at 50% 50%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 100%)', maskImage: `url("${gridLines}")`, WebkitMaskImage: `url("${gridLines}")` }}
         />
-        <div className="flex min-w-0 flex-col gap-8 @min-[960px]:pr-20">
+        <div className="flex min-w-0 flex-col gap-8">
           <div className="flex flex-col gap-1.5">
             <img src={logo} alt="" aria-hidden width={32} height={32} className="relative -top-2 size-8" />
             <div className="flex flex-col gap-2">
@@ -209,8 +209,8 @@ export function ReadyNote({ steps, overview }: { steps?: 'home' | 'land' | 'expa
         </div>
         {/* what the team covers, as a checklist in two columns */}
         <div className="flex flex-col gap-5">
-          <p className="text-[15px] font-medium leading-6 text-[#f0f3fa]">{copy.eyebrow}:</p>
-          <ul className="grid grid-cols-1 gap-x-10 gap-y-6 @min-[640px]:grid-cols-2">
+          <p className="text-[15px] font-medium leading-6 text-[#f0f3fa]">{copy.eyebrow}{steps === 'expand' ? '' : ':'}</p>
+          <ul className="grid grid-cols-1 gap-x-8 gap-y-6 @min-[640px]:grid-cols-2">
             {copy.steps.map((p) => (
               <li key={p.title} className="flex gap-4">
                 <img src={check} alt="" aria-hidden width={16} height={16} className="mt-1 size-4 shrink-0" />
