@@ -8,9 +8,9 @@ import tag from '@/assets/finance/glass-tag.png'
 export type PlanKind = 'improve' | 'cash' | 'asis'
 
 /**
- * The plan cards' glass houses, laid out as in the design's SVGs (320 × 320). Until `play` turns on only the house shows;
- * then its companion comes in once: the growth arrow draws itself up and to the right, three bills drop onto a stack, the
- * price tag swings in on its hole. Remount it (a new key) to play it again. Without motion, everything simply shows.
+ * The plan cards' glass houses, laid out as in the design's SVGs (320 × 320), shown whole. With `play` the companion comes
+ * in once as it mounts: the growth arrow draws itself up and to the right, three bills drop onto a stack, the price tag
+ * swings in on its hole. Remount it (a new key) to play it again. Without motion, nothing moves.
  */
 export function PlanIcon({ kind, play, className }: { kind: PlanKind; play: boolean; className?: string }) {
   const id = useId().replace(/:/g, '')
