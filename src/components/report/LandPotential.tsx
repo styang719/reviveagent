@@ -195,7 +195,7 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
             </div>
           </div>
         ) : (
-          <ExpansionPlanner />
+          <ExpansionPlanner aside={<HelpPanel title="One team brings your vision to life" items={LAND_HELP} row />} />
         )}
       </div>
 

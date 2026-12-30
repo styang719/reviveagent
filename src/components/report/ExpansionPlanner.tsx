@@ -265,7 +265,7 @@ export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
         ))}
         <TotalCard b={b} />
       </div>
-      {aside}
+      {aside && <div className="@container mt-12">{aside}</div>}
     </div>
   )
 }

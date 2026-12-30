@@ -155,10 +155,13 @@ export function HelpPanel({
   items = HELP,
   cta,
   secondary,
+  row,
 }: {
   title?: string
   items?: HelpItem[]
   cta?: string
+  /** the steps side by side, with no button: for a page whose own call to action sits just above */
+  row?: boolean
   /** a quieter second action under the main one */
   secondary?: { label: string; onClick: () => void }
 }) {
@@ -167,7 +170,7 @@ export function HelpPanel({
     <div className="flex h-full flex-col rounded-2xl bg-[#f3f5f9] p-6 @min-[700px]:p-7">
       <span className="text-[20px] font-medium leading-7 text-[#1b2a52]">{title}</span>
       {/* the steps spread to fill the panel, so it never ends in an empty gap */}
-      <ul className="my-6 flex flex-1 flex-col justify-evenly gap-5">
+      <ul className={cn('flex', row ? 'mt-5 flex-col gap-5 @min-[700px]:grid @min-[700px]:grid-cols-3 @min-[700px]:gap-6' : 'my-6 flex-1 flex-col justify-evenly gap-5')}>
         {items.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#1b2a52]">
@@ -180,7 +183,7 @@ export function HelpPanel({
           </li>
         ))}
       </ul>
-      <Cta onClick={() => setCall(true)} label={cta} className="mt-auto self-stretch" />
+      {!row && <Cta onClick={() => setCall(true)} label={cta} className="mt-auto self-stretch" />}
       {secondary && (
         <button
           onClick={secondary.onClick}

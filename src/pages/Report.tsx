@@ -1949,7 +1949,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
                 <Comps onMap={openComps} />
               </section>
             )}
-            {(!(tabbed && tab === 'land') || (OVERVIEW && page === 'expand')) && (
+            {/* the expand page ends on what Revive does for you, set under its calculator, not on Home finances */}
+            {!(tabbed && tab === 'land') && !(OVERVIEW && page === 'expand') && (
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[20px] font-medium leading-7">Home finances</h2>
