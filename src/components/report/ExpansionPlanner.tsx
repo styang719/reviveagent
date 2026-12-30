@@ -181,37 +181,37 @@ function TotalCard({ b }: { b: B }) {
   const over = area > ROOM_LEFT
   const row = 'flex items-baseline justify-between gap-3 text-[14px]'
   return (
-    <div className="flex flex-col rounded-[20px] bg-[#1b2a52] p-5 text-white">
+    <div className="flex flex-col rounded-[20px] bg-[#f3f5f9] p-5">
       {/* what you gain */}
-      <span className="text-[14px] font-medium text-white/85">Est. net gain</span>
-      <span className={cn('mt-1 text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', items.length ? 'text-[#4fd1b0]' : 'text-white/40')}>{items.length ? signed(value - cost) : '$0'}</span>
-      <span className="text-[13px] text-white/60">after build costs</span>
+      <span className="text-[14px] font-medium text-[#1b2a52]">Est. net gain</span>
+      <span className={cn('mt-1 text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', items.length ? 'text-[var(--green)]' : 'text-[#a3a8b4]')}>{items.length ? signed(value - cost) : '$0'}</span>
+      <span className="text-[13px] text-[#5b5f6e]">after build costs</span>
 
       {/* how it adds up */}
-      <span className="mt-4 flex flex-col gap-1.5 border-t border-white/12 pt-4">
+      <span className="mt-4 flex flex-col gap-1.5 border-t border-[#e3e7ef] pt-4">
         <span className={row}>
-          <span className="text-white/65">Added value</span>
-          <span className="font-medium tabular-nums text-white">{signed(value)}</span>
+          <span className="text-[#5b5f6e]">Added value</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{signed(value)}</span>
         </span>
         <span className={row}>
-          <span className="text-white/65">Build cost</span>
-          <span className="font-medium tabular-nums text-white">{cost ? `−${money(cost)}` : '$0'}</span>
+          <span className="text-[#5b5f6e]">Build cost</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{cost ? `−${money(cost)}` : '$0'}</span>
         </span>
       </span>
 
       {/* what you get */}
-      <span className="mt-4 flex flex-col border-t border-white/12 pt-4">
+      <span className="mt-4 flex flex-col border-t border-[#e3e7ef] pt-4">
         <span className={row}>
-          <span className="text-white/65">Home size</span>
-          <span className="font-medium tabular-nums text-white">
+          <span className="text-[#5b5f6e]">Home size</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">
             {NOW_FT.toLocaleString('en-US')} → {ft(NOW_FT + added)}
           </span>
         </span>
         {/* the share of the zoning limit that building outward and upward use */}
-        <span className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/15">
-          <span className={cn('block h-full rounded-full transition-[width,background-color] duration-500', over ? 'bg-[#ff8a7a]' : 'bg-[linear-gradient(90deg,#6f8fdc,#4fd1b0)]')} style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
+        <span className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#e3e7ef]">
+          <span className={cn('block h-full rounded-full transition-[width,background-color] duration-500', over ? 'bg-[#b42318]' : 'bg-[#1b2a52]')} style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
         </span>
-        <span className={cn('mt-1.5 text-[12px] tabular-nums', over ? 'font-medium text-[#ff8a7a]' : 'text-white/55')}>
+        <span className={cn('mt-1.5 text-[12px] tabular-nums', over ? 'font-medium text-[#b42318]' : 'text-[#8f94a1]')}>
           {over ? `${ft(area - ROOM_LEFT)} over the zoning limit` : `${area.toLocaleString('en-US')} of ${ft(ROOM_LEFT)} zoning limit used`}
         </span>
       </span>
@@ -221,11 +221,11 @@ function TotalCard({ b }: { b: B }) {
       <button
         type="button"
         onClick={() => setCall(true)}
-        className="flex h-11 items-center justify-center rounded-[12px] bg-[linear-gradient(103deg,#3e62b6_0%,#14b396_100%)] text-[14px] font-medium text-white transition-[filter] hover:brightness-110"
+        className="flex h-11 items-center justify-center rounded-[12px] bg-[#1b2a52] text-[14px] font-medium text-white transition-colors hover:bg-[#2a3c6b]"
       >
         Discover your plan
       </button>
-      <span className="mt-2 text-center text-[12px] text-white/55">A free call with our design team</span>
+      <span className="mt-2 text-center text-[12px] text-[#8f94a1]">A free call with our design team</span>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
