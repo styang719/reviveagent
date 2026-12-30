@@ -276,21 +276,20 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
               aria-checked={on}
               onClick={() => choose(p.k)}
               className={cn(
-                'flex items-center gap-4 rounded-[20px] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-200',
-                on
-                  ? 'border-[#3e62b6] bg-white shadow-[0_6px_20px_-10px_rgba(62,98,182,0.45)]'
-                  : 'border-transparent bg-[#f6f8fc] hover:border-[#dfe3ea] hover:bg-[#f1f4f9]',
+                'flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-[border-color,background-color] duration-200',
+                on ? 'border-[#3e62b6] bg-white' : 'border-transparent bg-[#f6f8fc] hover:border-[#dfe3ea] hover:bg-[#f1f4f9]',
               )}
             >
               {icon(p.k, 'size-16')}
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className="flex items-center gap-2">
-                  <span aria-hidden className={cn('grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#3e62b6] bg-[#3e62b6]' : 'border-[#b9c1d0] bg-white')}>
-                    <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
-                  </span>
-                  <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+              {/* the radio sits beside the text, so the title and the pocket line share one left edge */}
+              <span className="flex min-w-0 items-start gap-2">
+                <span aria-hidden className={cn('mt-px grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#3e62b6] bg-[#3e62b6]' : 'border-[#b9c1d0] bg-white')}>
+                  <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
                 </span>
-                {pocket(p.k, on)}
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                  {pocket(p.k, on)}
+                </span>
               </span>
             </button>
           )
