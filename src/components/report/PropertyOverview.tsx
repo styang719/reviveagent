@@ -242,6 +242,29 @@ function asMapComp(s: Sale, card: Card | undefined): MapComp {
   }
 }
 
+/** The ADU page's map: the home page map on its ADU finding. Only the homes nearby that added an ADU, each tagged with
+ *  the ADU's size, and the same legend and card as there. */
+export function AduNearbyMap() {
+  const navigate = useNavigate()
+  const card = insights().find((c) => c.k === 'adu')!
+  const comps = SALES.filter(card.match).map((s) => asMapComp(s, card))
+  return (
+    <CompsMap
+      home={HOME}
+      comps={comps}
+      lots
+      onOpen={() => navigate('/report/comps')}
+      openLabel="Explore comparable homes"
+      legend={
+        <>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#1b2a52]" /> This home</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#058071]" /> {card.shown}</span>
+        </>
+      }
+    />
+  )
+}
+
 /** The condition scale behind "Best-selling condition": each grade with what it means and what homes in it sold for per
  *  ft² nearby, your home's grade marked, the best-selling one in teal. Opens on hover or keyboard focus of the info
  *  icon; clicking the icon doesn't choose the insight. */

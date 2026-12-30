@@ -26,9 +26,9 @@ import { ALLOWED } from '@/data/scores'
 import { PLAN } from '@/data/improvePlan'
 import { RoomPlan } from '@/components/report/RoomPlan'
 import { AiDefs, RecommendedPlan } from '@/components/report/RecommendedPlan'
-import { PropertyOverview } from '@/components/report/PropertyOverview'
+import { AduNearbyMap, PropertyOverview } from '@/components/report/PropertyOverview'
 import { ExpansionPlan, estimate, financeBase, type Choice, type PlanItem } from '@/data/expansion'
-import { ADU_MAP_COMPS, ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
+import { ADU_MAX, EXTRA, OPP_NAV, type OppKey as OvOpp, type OvKey } from '@/data/overview'
 import { PlanMarks, START, planName, recommend, score, type Goal, type PlanState } from '@/data/recommendedPlan'
 import { LotPlan, type LotKind } from '@/components/report/LotPlan'
 import { ADDED, COST } from '@/data/renovation'
@@ -1890,16 +1890,8 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               {tabbed && tab === 'land' && !(OVERVIEW && (page === 'expand' || page === 'adu')) ? (
                 <LandMap key={`${ctab}-${page}`} />
               ) : OVERVIEW && page === 'adu' ? (
-                // the ADU page: homes nearby that sold with an ADU, each tagged with the ADU's size
-                <CompsMap
-                  home={HOME}
-                  comps={ADU_MAP_COMPS}
-                  legend={
-                    <span className="flex items-center gap-1.5">
-                      <span className="size-2.5 rounded-full bg-[var(--green)]" /> Sold with an ADU ({ADU_MAP_COMPS.length})
-                    </span>
-                  }
-                />
+                // the ADU page: the home page map on its ADU finding, homes nearby that added an ADU
+                <AduNearbyMap />
               ) : OVERVIEW && page === 'expand' ? (
                 <CompsMap
                   home={HOME}

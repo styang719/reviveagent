@@ -38,18 +38,6 @@ export const ADU_COMPS: MapComp[] = [
   { address: '1440 Cordilleras Ave', price: '$4.79M', sold: 'Nov 12', beds: 4, baths: 3.5, sqft: '3,560', distMi: 0.85, bearing: 160, condition: 'Excellent', photo: farmhouse },
   { address: '9 Coronet Ct', price: '$3.96M', sold: 'Aug 19', beds: 3, baths: 2.5, sqft: '2,880', distMi: 0.65, bearing: 295, condition: 'Good', photo: cottage },
 ]
-/** The ADU page's map: the same sales, each tagged with the size of its ADU (illustrative, like the sales). */
-const ADU_FT: Record<string, number> = {
-  '41 Arbor Ln': 750,
-  '1207 Cedar St': 620,
-  '88 Vista Ct': 1000,
-  '512 Hillcrest Dr': 480,
-  '27 Wakefield Dr': 800,
-  '1440 Cordilleras Ave': 1150,
-  '9 Coronet Ct': 550,
-}
-export const ADU_MAP_COMPS: MapComp[] = ADU_COMPS.map((c) => ({ ...c, kind: 'arv', tag: `${fmt(ADU_FT[c.address])} ft² ADU` }))
-
 export const SPLIT_COMPS: MapComp[] = [
   { address: '230 Oak Hill Rd', price: '$2.35M', sold: 'Jun 14', beds: 0, baths: 0, sqft: '5,100', distMi: 0.7, bearing: 70, condition: 'Good', photo: mediterranean },
   { address: '76 Ridgeview Way', price: '$2.18M', sold: 'Sep 30', beds: 0, baths: 0, sqft: '4,900', distMi: 0.9, bearing: 200, condition: 'Good', photo: twoStory },
