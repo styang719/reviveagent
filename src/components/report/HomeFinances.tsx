@@ -281,7 +281,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     // the plans side by side; the chosen card comes forward in white on a blue edge, the others
     // sit back on grey
     // one grey track holding the three plans, like a segmented control: a white card on a soft shadow slides to the
-    // chosen plan, a small gap keeps each plan's hover apart from it, and thin dividers sit between the plans not chosen
+    // chosen plan, and a small gap keeps each plan's hover apart from it
     const at = PLANS.findIndex((x) => x.k === plan)
     const cards = (
       <div role="radiogroup" aria-label="What matters most to you" className="relative grid grid-cols-1 gap-1.5 rounded-[24px] bg-[#f3f5f9] p-1.5 @min-[640px]:grid-cols-3">
@@ -290,10 +290,8 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
           style={{ transform: `translateX(calc(${at} * (100% + 6px)))` }}
           className="pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-24px)/3)] rounded-[20px] bg-white shadow-[0_1px_2px_rgba(27,42,82,0.06),0_6px_16px_-6px_rgba(27,42,82,0.16)] transition-transform duration-500 ease-[cubic-bezier(0.4,0.1,0.2,1)] @min-[640px]:block"
         />
-        {PLANS.map((p, n) => {
+        {PLANS.map((p) => {
           const on = plan === p.k
-          // a divider on the left of a plan when neither it nor the one before is chosen
-          const rule = n > 0 && !on && at !== n - 1
           return (
             <button
               key={p.k}
@@ -305,7 +303,6 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
                 on ? 'bg-white shadow-sm @min-[640px]:bg-transparent @min-[640px]:shadow-none' : 'hover:bg-white/50',
               )}
             >
-              <span aria-hidden className={cn('absolute -left-[3.5px] top-1/2 hidden h-12 w-px -translate-y-1/2 bg-[#dfe3ea] transition-opacity', rule && '@min-[640px]:block')} />
               {/* a new key on the chosen card plays its icon again */}
               <PlanIcon key={burst.k === p.k ? burst.n : 0} kind={p.k} play={burst.k === p.k} className="size-16" />
               <span className="flex min-w-0 flex-col gap-1">
