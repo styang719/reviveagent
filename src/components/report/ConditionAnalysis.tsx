@@ -108,11 +108,11 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
             style={{ ['--rp-c' as string]: c, ...play }}
           />
         </svg>
-        <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
-          <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
-            {/* shown puts a figure and its unit in the middle in place of the percent, sized down to sit inside the ring */}
-            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[34px]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
-            <span className={cn('ml-0.5 font-light leading-none', outOf && 'mt-[13px]', shown ? 'mt-[2px] text-[16px]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
+        <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && !shown && 'pl-2')}>
+          <span className={cn('flex', shown ? 'flex-col items-center' : 'items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
+            {/* shown puts a figure in the middle in place of the percent, with its unit on a line below */}
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[40px]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
+            <span className={cn('font-light leading-none', !shown && 'ml-0.5', outOf && 'mt-[13px]', shown ? 'mt-1.5 text-[16px]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
@@ -314,15 +314,16 @@ function ScoreRow({ values }: { values?: boolean }) {
 }
 
 // values: lead with the home's value today and after renovation (when the left panel no longer shows them)
-export function ConditionAnalysis({ values }: { values?: boolean }) {
+export function ConditionAnalysis({ values, head }: { values?: boolean; head?: { head: string; sub: string } }) {
   const [, setParams] = useSearchParams()
   const marks = useContext(PlanMarks)
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[22px] font-medium leading-8">{values ? 'Value potential from home improvements' : 'Home condition analysis'}</h2>
+        <h2 className="text-[22px] font-medium leading-8">{head ? head.head : values ? 'Value potential from home improvements' : 'Home condition analysis'}</h2>
         <p className="text-[14px] leading-5 text-[#5b5f6e]">
-          Based on AI analysis of {HOME.photoCount} property photos and 8 comparable home sales nearby.
+          {head ? head.sub : <>
+          Based on AI analysis of {HOME.photoCount} property photos and 8 comparable home sales nearby.</>}
         </p>
       </div>
 

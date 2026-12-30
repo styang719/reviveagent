@@ -1852,7 +1852,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
           <div className={cn('@container relative flex min-w-0 flex-col gap-16 lg:gap-24', look === 5 && 'mt-[76px] rounded-[20px] border border-[#dfe3ec] bg-white p-5 shadow-[0_1px_2px_rgba(27,42,82,0.04)] @min-[720px]:p-8')}>
             {look === 5 && <FolderTabs tab={ctab} setTab={setCTab} />}
             {OVERVIEW && OVNAV === 2 && <PageTabs page={page} go={setPage} />}
-            {look >= 7 && !(OVERVIEW && page === 'overview') && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
+            {look >= 7 && !OVERVIEW && <OptionHead tab={ctab} over={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} action={look === 7 && PLAN_LOOK === 5 ? <PlanPill onClick={openPlan} /> : undefined} />}
             {look === 6 && <SwitchBand tab={ctab} setTab={setCTab} />}
             {look === 7 && OVERVIEW && page === 'overview' ? (
               // the closing block keeps the overview's own section rhythm, not the page's wider gap
@@ -1900,11 +1900,11 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {tabbed ? (
               tab === 'land' ? (
                 <section id="land" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <LandPotential map={false} focus={OVERVIEW ? (page === 'adu' || page === 'split' ? page : undefined) : variant === 'c' && (ctab === 'adu' || ctab === 'split') ? ctab : undefined} />
+                  <LandPotential map={false} head={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} focus={OVERVIEW ? (page === 'adu' || page === 'split' ? page : undefined) : variant === 'c' && (ctab === 'adu' || ctab === 'split') ? ctab : undefined} />
                 </section>
               ) : (
                 <section id="condition" className="@container -mt-6 scroll-mt-6 lg:-mt-12">
-                  <ConditionAnalysis values={look >= 7} />
+                  <ConditionAnalysis values={look >= 7} head={OVERVIEW ? OPP_NAV.find((o) => o.k === page) : undefined} />
                 </section>
               )
             ) : (

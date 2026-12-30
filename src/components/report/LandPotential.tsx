@@ -118,13 +118,13 @@ function Size({ value, title, text, to, link }: { value: number; title: string; 
 }
 
 // version C opens the land analysis from its ADU or lot split card, so only that option is offered to customize
-export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'adu' | 'split' }) {
+export function LandPotential({ map = true, focus, head }: { map?: boolean; focus?: 'adu' | 'split'; head?: { head: string; sub: string } }) {
   const [, setParams] = useSearchParams()
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[22px] font-medium leading-8">{focus ? 'Land potential analysis' : 'Home expansion potential'}</h2>
-        <p className="text-[14px] leading-5 text-[#5b5f6e]">{focus ? <>Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</> : 'Based on your lot size, existing home size, and zoning requirements.'}</p>
+        <h2 className="text-[22px] font-medium leading-8">{head ? head.head : focus ? 'Land potential analysis' : 'Home expansion potential'}</h2>
+        <p className="text-[14px] leading-5 text-[#5b5f6e]">{head ? head.sub : focus ? <>Based on the {fmt(LOT)} ft² lot, its zoning and larger homes that sold nearby.</> : 'Based on your lot size, existing home size, and zoning requirements.'}</p>
       </div>
 
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
