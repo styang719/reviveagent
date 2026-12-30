@@ -55,7 +55,7 @@ export function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: n
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
 // outOf: the number reads as a score out of that many (8/10) rather than a percentage, and the ring fills to match
-export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai, outOf, shown }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number; shown?: [string, string] }) {
+export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, outOf, shown }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number; shown?: [string, string] }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -65,6 +65,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
     </>
   )
   const tipId = `ring-tip-${value}`
+  const gid = `ring-fill-${useId().replace(/:/g, '')}`
   // the fill waits until the ring is well in view, so the reader sees it happen
   const box = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
@@ -84,22 +85,21 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
     >
       <div ref={box} className={cn('relative transition-transform duration-300', details && 'group-hover/ring:scale-[1.03] group-focus-visible/ring:scale-[1.03]')} style={{ width: size, height: size }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90">
-          {ai && (
-            <defs>
-              {/* the svg is turned a quarter, so this runs lavender at the top to blue at the bottom on screen */}
-              <linearGradient id={`ring-ai-${value}`} x1="1" y1="0" x2="0" y2="1">
-                <stop offset="14%" stopColor="#ba99f7" />
-                <stop offset="85%" stopColor="#1369eb" />
-              </linearGradient>
-            </defs>
-          )}
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ai ? '#ebe8fb' : '#d3ece7'} strokeWidth={stroke} />
+          <defs>
+            {/* every ring, on every page, fills with the same green-to-blue over a light gray track, so the sections read as one
+                report; the svg is turned a quarter, so this runs green at the top to blue at the bottom on screen */}
+            <linearGradient id={gid} x1="1" y1="0" x2="0" y2="1">
+              <stop offset="10%" stopColor="#0b9b7e" />
+              <stop offset="90%" stopColor="#3e62b6" />
+            </linearGradient>
+          </defs>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eceff4" strokeWidth={stroke} />
           <circle
             cx={size / 2}
             cy={size / 2}
             r={r}
             fill="none"
-            stroke={ai ? `url(#ring-ai-${value})` : '#058071'}
+            stroke={`url(#${gid})`}
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
@@ -109,7 +109,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
           />
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && !shown && 'pl-2')}>
-          <span className={cn('flex', shown ? 'flex-col items-center' : 'items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
+          <span className={cn('flex', shown ? 'flex-col items-center' : 'items-start', inside && 'pl-2')}>
             {/* shown puts a figure in the middle in place of the percent, sized as the figures beside the ring, with its unit just below, the two centred together */}
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[32px] tracking-[-0.01em]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
             <span className={cn('font-light leading-none', !shown && 'ml-0.5', outOf && 'mt-[13px]', shown ? '-mt-1 text-[16px] text-[#8f94a1]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
