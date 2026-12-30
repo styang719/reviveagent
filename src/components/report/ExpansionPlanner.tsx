@@ -164,10 +164,10 @@ const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConv
 // how a card shows it is chosen, while we compare (VITE_CARD_SEL): 1 a light blue fill with a check badge, 2 a blue ring
 // with a soft lift (the others' icons a little muted), 3 a radio in the corner over a soft blue wash
 const SEL = Number(import.meta.env.VITE_CARD_SEL ?? 1)
-// VITE_CARD_TOP: the cards in a row above the choices, picture beside the words, instead of a column on the left
-const TOP = import.meta.env.VITE_CARD_TOP === '1'
+// VITE_CARD_TOP (on unless '0'): the cards in a row above the choices, picture beside the words, instead of a column on the left
+const TOP = import.meta.env.VITE_CARD_TOP !== '0'
 const CARD_SEL: Record<number, { on: string; off: string }> = {
-  1: { on: 'border-[#3e62b6] bg-[#f3f6fd]', off: 'border-[#e3e7ef] bg-white hover:border-[#b9c1d0] hover:bg-[#fafbfd]' },
+  1: { on: 'border-[#3e62b6] bg-[#f3f6fd] shadow-[inset_0_0_0_1px_#3e62b6]', off: 'border-[#e3e7ef] bg-white hover:border-[#b9c1d0] hover:bg-[#fafbfd]' },
   2: {
     on: 'border-[#3e62b6] bg-white shadow-[0_0_0_1px_#3e62b6,0_10px_28px_rgba(62,98,182,0.16)]',
     off: 'border-[#e3e7ef] bg-white hover:border-[#c9d0dc] hover:shadow-[0_6px_20px_rgba(16,24,40,0.07)]',
@@ -190,16 +190,11 @@ function KindCards({ b }: { b: B }) {
             onClick={() => b.pick(k.k)}
             className={cn(
               'group relative flex rounded-[20px] border text-left transition-[border-color,background-color,box-shadow] duration-200',
-              TOP ? 'items-center gap-4 py-4 pl-3 pr-10' : 'aspect-square flex-col gap-2 p-5',
+              TOP ? cn('items-center gap-4 py-4 pl-3', SEL === 3 ? 'pr-10' : 'pr-5') : 'aspect-square flex-col gap-2 p-5',
               CARD_SEL[SEL][on ? 'on' : 'off'],
             )}
           >
-            {/* the chosen mark: a check badge (1), none beyond the ring (2), or a radio (3) */}
-            {SEL === 1 && on && (
-              <span className={cn('absolute right-4 grid size-6 place-items-center rounded-full bg-[#3e62b6] text-white', TOP ? 'top-1/2 -translate-y-1/2' : 'top-4')}>
-                <Check className="size-3.5" strokeWidth={3} />
-              </span>
-            )}
+            {/* the chosen mark: the thicker blue edge (1), a ring with a lift (2), or a radio (3) */}
             {SEL === 3 && (
               <span className={cn('absolute right-4 grid size-5 place-items-center rounded-full border-[1.5px] bg-white transition-colors', TOP ? 'top-1/2 -translate-y-1/2' : 'top-4', on ? 'border-[#3e62b6]' : 'border-[#c9d0dc] group-hover:border-[#8f94a1]')}>
                 <span className={cn('size-2.5 rounded-full bg-[#3e62b6] transition-transform duration-200', on ? 'scale-100' : 'scale-0')} />
@@ -293,7 +288,7 @@ function LookCards({ b }: { b: B }) {
       </div>
 
       {/* shape it */}
-      <div className="flex flex-col gap-7 rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[720px]:p-7">
+      <div className={cn('flex flex-col gap-7', TOP ? 'pt-4 @min-[880px]:pr-6' : 'rounded-[20px] border border-[#e3e7ef] bg-white p-6 @min-[720px]:p-7')}>
         <div className="flex flex-col gap-3">
           <span className="text-[15px] font-semibold text-[#1b2a52]">{info.ask}</span>
           <Seg value={c.sub} options={info.subs.map((s) => ({ k: s.k, label: s.label }))} onChange={b.setSub} />
