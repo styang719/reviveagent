@@ -43,7 +43,7 @@ export const BIG_COMPS: MapComp[] = [
   { address: '18 Brittan Heights', kind: 'arv', price: '$7.12M', sold: 'Oct 12', beds: 5, baths: 4.5, sqft: '5,240', distMi: 0.5, bearing: 70, condition: 'Excellent', photo: spanish },
   { address: '604 Club Dr', kind: 'arv', price: '$6.78M', sold: 'Sep 3', beds: 5, baths: 4, sqft: '5,060', distMi: 0.7, bearing: 300, condition: 'Excellent', photo: comp1 },
   { address: '2215 Melendy Dr', kind: 'arv', price: '$6.45M', sold: 'Aug 22', beds: 5, baths: 4, sqft: '4,980', distMi: 0.8, bearing: 185, condition: 'Great', photo: craftsman },
-  { address: '97 Crestview Ct', kind: 'arv', price: '$7.36M', sold: 'Nov 6', beds: 6, baths: 5, sqft: '5,410', distMi: 0.3, bearing: 20, condition: 'Excellent', photo: colonial },
+  { address: '97 Crestview Ct', kind: 'arv', price: '$7.36M', sold: 'Nov 6', beds: 6, baths: 5, sqft: '5,410', distMi: 0.32, bearing: 352, condition: 'Excellent', photo: colonial },
   { address: '330 Wessex Way', kind: 'arv', price: '$6.92M', sold: 'Jul 30', beds: 5, baths: 4.5, sqft: '5,180', distMi: 0.65, bearing: 235, condition: 'Great', photo: ranch },
 ]
 

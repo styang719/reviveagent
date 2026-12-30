@@ -1874,7 +1874,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
               {/* each tab opens on the map that fits it: the lot in version B's land tab, the comps everywhere else */}
               {look >= 1 && look <= 3 && <CardTabs tab={ctab} setTab={setCTab} />}
               {tabbed && tab === 'land' ? (
-                <LandMap key={ctab} />
+                <LandMap key={`${ctab}-${page}`} comps={OVERVIEW && page === 'expand'} />
               ) : (
                 <CompsMap home={HOME} comps={COMPS} onOpen={openComps} />
               )}

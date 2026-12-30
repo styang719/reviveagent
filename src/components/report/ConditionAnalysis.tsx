@@ -55,7 +55,7 @@ export function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: n
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
 // outOf: the number reads as a score out of that many (8/10) rather than a percentage, and the ring fills to match
-export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai, outOf }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number }) {
+export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai, outOf, shown }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number; shown?: [string, string] }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -110,8 +110,9 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
         </svg>
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
-            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
-            <span className={cn('ml-0.5 font-light leading-none', outOf && 'mt-[13px]', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
+            {/* shown puts a figure and its unit in the middle in place of the percent, sized down to sit inside the ring */}
+            <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', shown ? 'text-[34px]' : inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{shown ? shown[0] : value}</span>
+            <span className={cn('ml-0.5 font-light leading-none', outOf && 'mt-[13px]', shown ? 'mt-[2px] text-[16px]' : inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{shown ? shown[1] : outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>

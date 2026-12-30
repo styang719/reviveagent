@@ -134,6 +134,7 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
           <ScoreRing
             ai={!!focus}
             value={focus ? OPEN : ROOM}
+            shown={focus ? undefined : [`+${fmt(ALLOWED - NOW)}`, 'ft²']}
             size={176}
             details={focus ? OPEN_DETAILS : ROOM_DETAILS}
             label={
@@ -168,7 +169,7 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
         />
       </div>
 
-      {map && <LandMap />}
+      {map && <LandMap comps={!focus} />}
 
       <Guidelines
         focus={focus}
