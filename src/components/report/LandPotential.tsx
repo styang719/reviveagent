@@ -105,14 +105,15 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
 /** A floor area as a big light number with its unit, a bold title, one line under it and a link to comps. */
 // a figure is a size in ft² unless it says otherwise; its link opens a page, or scrolls to a section further down
 function Size({ value, figure, unit = 'ft²', title, text, to, scrollTo, link }: { value?: number; figure?: string; unit?: string; title: string; text: string; to?: string; scrollTo?: string; link: string }) {
-  const linkClass = 'group flex items-center gap-1.5 self-start pt-10 text-[15px] font-medium text-[var(--blue)]'
+  const linkClass = 'group flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]'
   const label = (
     <>
       {link} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
     </>
   )
+  // centred against the divider beside the ring
   return (
-    <div className="flex min-w-0 flex-col">
+    <div className="flex min-w-0 flex-col @min-[820px]:self-center">
       <span className="flex items-baseline gap-1">
         <span className="text-[32px] font-light leading-9 tracking-[-0.01em] tabular-nums">{figure ?? fmt(value ?? 0)}</span>
         <span className="text-[16px]">{unit}</span>
