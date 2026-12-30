@@ -184,12 +184,8 @@ function TotalCard({ b }: { b: B }) {
   return (
     <div className="flex flex-col rounded-[20px] bg-[#f3f5f9] p-5">
       {/* what you gain */}
-      <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[14px] font-medium text-[#1b2a52]">Est. net gain</span>
-        <span className="text-[12px] tabular-nums text-[#8f94a1]">{items.length} of 3 ways</span>
-      </span>
+      <span className="text-[14px] font-medium text-[#1b2a52]">Est. net gain</span>
       <span className={cn('mt-1 text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', items.length ? 'text-[var(--green)]' : 'text-[#a3a8b4]')}>{items.length ? signed(value - cost) : '$0'}</span>
-      <span className="text-[13px] text-[#5b5f6e]">after build costs</span>
 
       {/* how it adds up */}
       <span className="mt-4 flex flex-col gap-1.5 border-t border-[#e3e7ef] pt-4">
