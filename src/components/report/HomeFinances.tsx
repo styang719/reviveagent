@@ -306,7 +306,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         ]}
         active={active}
         setActive={setActive}
-        head={<p className="text-pretty text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
+        head={<p className="max-w-[420px] text-balance text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
       />
     </div>
     )
