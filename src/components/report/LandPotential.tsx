@@ -208,7 +208,7 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
               value={BIGGEST_ADU.ft}
               title="Largest ADU allowed"
               link="See ADU guidelines"
-              text={`Detached, up to ${BIGGEST_ADU.beds} bedrooms and ${BIGGEST_ADU.baths} baths in your backyard.`}
+              text={`Detached, up to ${BIGGEST_ADU.beds} bedrooms and ${BIGGEST_ADU.baths} baths.`}
               scrollTo="guidelines"
             />
             <Size
