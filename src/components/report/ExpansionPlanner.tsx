@@ -2,6 +2,9 @@ import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { ExpansionPlan, KINDS, NOW_FT, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem } from '@/data/expansion'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { cn } from '@/lib/utils'
+import baseConvert from '@/assets/expand/convert-base.png'
+import baseOut from '@/assets/expand/out-base.png'
+import baseUp from '@/assets/expand/up-base.png'
 import iconConvert from '@/assets/expand/convert.png'
 import iconOut from '@/assets/expand/out.png'
 import iconUp from '@/assets/expand/up.png'
@@ -14,6 +17,7 @@ const money = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` :
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`
 const ft = (n: number) => `${n.toLocaleString('en-US')} ft²`
 const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
+const BASE: Record<Kind, string> = { out: baseOut, up: baseUp, convert: baseConvert }
 
 /** each way's starting size: building outward is filled in, as the way with the most to gain on this lot (up to the
  * whole zoning limit at the best net per ft² of the two additions); the other two start out of the total */
@@ -46,45 +50,43 @@ function useBuilder() {
 type B = ReturnType<typeof useBuilder>
 
 /**
- * The house builds itself the first time the cards come into view: the home as it is appears first, then what this
- * way adds — a wing slides out to the side, a floor rises on top, or the converted room fills with colour. One picture,
- * drawn twice and clipped into the two parts; once played, both parts together are the whole picture.
+ * Each card's house shows the home as it is until that way has a size; then what it adds is built on: the wing grows out
+ * to the side, the upper floor rises as the low roof gives way, or the converted room fills with colour. Two pictures,
+ * the house before and after, drawn on top of each other.
  */
-const PARTS: Record<Kind, { base: string; addFrom: string; addTo: string; muted?: boolean }> = {
-  // the wing on the right, from the left of the main house's wall
-  out: { base: 'polygon(0 0, 100% 0, 100% 50.5%, 51.5% 50.5%, 51.5% 100%, 0 100%)', addFrom: 'inset(50.5% 48.5% 0 51.5%)', addTo: 'inset(50.5% 0 0 51.5%)' },
-  // the upper floor and roof, above the first floor's ceiling
-  up: { base: 'inset(52% 0 0 0)', addFrom: 'inset(52% 0 48% 0)', addTo: 'inset(0 0 48% 0)' },
-  // the converted room, filling from the floor up, while the rest of the house stays as it is
-  convert: { base: 'inset(0)', addFrom: 'inset(86% 19% 14% 44%)', addTo: 'inset(50% 19% 14% 44%)', muted: true },
+const BUILD: Record<Kind, { from: string; to: string }> = {
+  // the wing grows out from the main house's wall
+  out: { from: 'inset(0 46% 0 0)', to: 'inset(0 0 0 0)' },
+  // the upper floor rises from the first floor's ceiling
+  up: { from: 'inset(56% 0 0 0)', to: 'inset(0 0 0 0)' },
+  // the room fills where it stands
+  convert: { from: 'inset(0 0 0 0)', to: 'inset(0 0 0 0)' },
 }
-function HouseBuild({ k, shown, delay }: { k: Kind; shown: boolean; delay: number }) {
-  const part = PARTS[k]
+function HouseBuild({ k, shown, built, delay, lead }: { k: Kind; shown: boolean; built: boolean; delay: number; lead: number }) {
   const ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+  const b = BUILD[k]
   return (
-    <span aria-hidden className="relative mx-auto -mb-1 block size-[96px]">
-      {/* the home as it is */}
+    <span
+      aria-hidden
+      className="relative mx-auto -mb-1 block size-[96px] motion-reduce:!transition-none"
+      style={{ opacity: shown ? 1 : 0, transform: shown ? 'none' : 'translateY(6px)', transition: `opacity 500ms ${ease} ${delay}ms, transform 500ms ${ease} ${delay}ms` }}
+    >
+      {/* the home as it is; building upward lifts its roof away */}
       <img
-        src={ICON[k]}
+        src={BASE[k]}
         alt=""
         className="absolute inset-0 size-full object-contain motion-reduce:!transition-none"
-        style={{
-          clipPath: part.base,
-          opacity: shown ? 1 : 0,
-          transform: shown ? 'none' : 'translateY(6px)',
-          filter: part.muted && shown ? 'none' : part.muted ? 'saturate(0.15)' : 'none',
-          transition: `opacity 500ms ${ease} ${delay}ms, transform 500ms ${ease} ${delay}ms, filter 600ms ease ${delay + 1500}ms`,
-        }}
+        style={{ opacity: built && k === 'up' ? 0 : 1, transition: `opacity 700ms ease ${built ? delay + lead + 150 : 0}ms` }}
       />
-      {/* what this way adds */}
+      {/* the home with this way's addition */}
       <img
         src={ICON[k]}
         alt=""
         className="absolute inset-0 size-full object-contain motion-reduce:!transition-none"
         style={{
-          clipPath: shown ? part.addTo : part.addFrom,
-          opacity: shown ? 1 : 0,
-          transition: `clip-path 900ms ${ease} ${delay + 550}ms, opacity 200ms linear ${delay + 550}ms`,
+          opacity: built ? 1 : 0,
+          clipPath: built ? b.to : b.from,
+          transition: `opacity ${k === 'convert' ? 800 : 500}ms ease ${built ? delay + lead : 0}ms, clip-path 900ms ${ease} ${built ? delay + lead : 0}ms`,
         }}
       />
     </span>
@@ -112,7 +114,7 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
     <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 border-[#e3e7ef]')}>
-      <HouseBuild k={k} shown={shown} delay={i * 220} />
+      <HouseBuild k={k} shown={shown} built={shown && c.ft > 0} delay={settled ? 0 : i * 220} lead={settled ? 0 : 500} />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
 
