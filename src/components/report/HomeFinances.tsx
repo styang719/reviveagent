@@ -272,10 +272,20 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     )
     // the plans side by side; the chosen card comes forward in white on a blue edge, the others
     // sit back on grey
+    // one grey track holding the three plans, like a segmented control: a white card with a blue edge slides to the
+    // chosen plan, and thin dividers sit between the plans that aren't chosen
+    const at = PLANS.findIndex((x) => x.k === plan)
     const cards = (
-      <div ref={cardsRef} role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
-        {PLANS.map((p) => {
+      <div ref={cardsRef} role="radiogroup" aria-label="What matters most to you" className="relative grid grid-cols-1 gap-1 rounded-[24px] bg-[#f3f5f9] p-1.5 @min-[640px]:grid-cols-3 @min-[640px]:gap-0">
+        <span
+          aria-hidden
+          style={{ transform: `translateX(${at * 100}%)` }}
+          className="pointer-events-none absolute inset-y-1.5 left-1.5 hidden w-[calc((100%-12px)/3)] rounded-[20px] border-2 border-[#3e62b6] bg-white transition-transform duration-300 ease-[cubic-bezier(0.3,0.7,0.2,1)] @min-[640px]:block"
+        />
+        {PLANS.map((p, n) => {
           const on = plan === p.k
+          // a divider on the left of a plan when neither it nor the one before is chosen
+          const rule = n > 0 && !on && at !== n - 1
           return (
             <button
               key={p.k}
@@ -283,14 +293,15 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
               aria-checked={on}
               onClick={() => choose(p.k)}
               className={cn(
-                'flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-[border-color,background-color] duration-200',
-                on ? 'border-[#3e62b6] bg-white' : 'border-transparent bg-[#f6f8fc] hover:border-[#dfe3ea] hover:bg-[#f1f4f9]',
+                'relative flex items-center gap-4 rounded-[20px] border-2 p-4 text-left transition-colors duration-200',
+                on ? 'border-[#3e62b6] bg-white @min-[640px]:border-transparent @min-[640px]:bg-transparent' : 'border-transparent hover:bg-white/60',
               )}
             >
+              <span aria-hidden className={cn('absolute -left-px top-1/2 hidden h-12 w-px -translate-y-1/2 bg-[#dfe3ea] transition-opacity', rule && '@min-[640px]:block')} />
               {/* a new key on the chosen card plays its icon again */}
               <PlanIcon key={burst.k === p.k ? burst.n : 0} kind={p.k} play={seen} className="size-16" />
               <span className="flex min-w-0 flex-col gap-1">
-                <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                <span className={cn('text-[15px] leading-5 transition-colors', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
                 {pocket(p.k, on)}
               </span>
             </button>
