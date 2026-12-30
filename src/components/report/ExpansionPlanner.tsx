@@ -1,5 +1,5 @@
 import { ArrowDown } from 'lucide-react'
-import { type ReactNode, useContext, useEffect, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { ExpansionPlan, KINDS, NOW_FT, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem } from '@/data/expansion'
 import { cn } from '@/lib/utils'
 import iconConvert from '@/assets/expand/convert.png'
@@ -56,15 +56,21 @@ function Radio({ on, onClick, children }: { on: boolean; onClick: () => void; ch
   )
 }
 
-function WayCard({ b, k }: { b: B; k: Kind }) {
+function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown: boolean; settled: boolean }) {
   const info = kindOf(k)
   const c = b.drafts[k]
   const cap = Math.max(0, b.capFor(k))
   const e = estimate(c)
+  const pct = cap ? (Math.min(c.ft, cap) / cap) * 100 : 0
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
     <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', c.ft ? 'border-[#e3e7ef] hover:border-[#c9d0dc]' : 'border-dashed border-[#d5dae3]')}>
-      <img src={ICON[k]} alt="" className="mx-auto -mb-1 size-[96px] object-contain" />
+      <img
+        src={ICON[k]}
+        alt=""
+        style={{ transitionDelay: settled ? '0ms' : `${i * 160}ms` }}
+        className={cn('mx-auto -mb-1 size-[96px] origin-bottom object-contain transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none', shown ? 'scale-100 opacity-100' : 'scale-[0.6] opacity-0')}
+      />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
 
@@ -73,16 +79,25 @@ function WayCard({ b, k }: { b: B; k: Kind }) {
         <span className="text-[#5b5f6e]">{info.addsArea ? 'Added space' : 'Area to convert'}</span>
         <span className="font-semibold tabular-nums text-[#1b2a52]">{ft(c.ft)}</span>
       </span>
-      <input
-        type="range"
-        aria-label={`${info.title} size`}
-        min={0}
-        max={cap}
-        step={10}
-        value={Math.min(c.ft, cap)}
-        onChange={(ev) => b.set(k, { ft: Math.min(cap, Number(ev.target.value)) })}
-        className="mt-2.5 h-1.5 w-full cursor-pointer accent-[#1b2a52]"
-      />
+      {/* a plain track with no outline: a light rail, the filled part in navy, and a round thumb */}
+      <span className="relative mt-2.5 flex h-5 items-center">
+        <span className="absolute inset-x-0 h-1.5 rounded-full bg-[#e6e9f0]" />
+        <span
+          className={cn('absolute left-0 h-1.5 rounded-full bg-[#1b2a52]', !settled && 'transition-[width] duration-[900ms] ease-out motion-reduce:transition-none')}
+          style={{ width: shown ? `calc(${pct}% + ${9 - pct * 0.18}px)` : '0px', transitionDelay: settled ? undefined : `${200 + i * 160}ms` }}
+        />
+        <input
+          type="range"
+          aria-label={`${info.title} size`}
+          min={0}
+          max={cap}
+          step={10}
+          value={Math.min(c.ft, cap)}
+          onChange={(ev) => b.set(k, { ft: Math.min(cap, Number(ev.target.value)) })}
+          style={{ transitionDelay: settled ? undefined : `${800 + i * 160}ms` }}
+          className={cn('relative h-5 w-full cursor-pointer appearance-none bg-transparent transition-opacity duration-300 motion-reduce:transition-none', shown ? 'opacity-100' : 'opacity-0', ' focus-visible:outline-none [&::-moz-range-thumb]:size-[18px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#1b2a52] [&::-moz-range-thumb]:shadow-[0_1px_4px_rgba(16,24,40,0.3)] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:size-[18px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#1b2a52] [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(16,24,40,0.3)] focus-visible:[&::-webkit-slider-thumb]:ring-2 focus-visible:[&::-webkit-slider-thumb]:ring-[#3e62b6]/40')}
+        />
+      </span>
 
       {/* which finish */}
       <span role="radiogroup" aria-label={`${info.title} finish`} className="mt-5 flex items-center gap-5">
@@ -157,11 +172,35 @@ function TotalCard({ b }: { b: B }) {
 
 export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
   const b = useBuilder()
+  // the first time the cards scroll into view, each house grows in and its slider fills to its size, one card after another
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        setShown(true)
+        io.disconnect()
+      },
+      { threshold: 0.35 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (!shown) return
+    // once played, moving a slider should follow the hand with no lag
+    const t = setTimeout(() => setSettled(true), 1600)
+    return () => clearTimeout(t)
+  }, [shown])
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={ref} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[960px]:grid-cols-4">
         {KINDS.map((k) => (
-          <WayCard key={k.k} b={b} k={k.k} />
+          <WayCard key={k.k} b={b} k={k.k} i={KINDS.indexOf(k)} shown={shown} settled={settled} />
         ))}
         <TotalCard b={b} />
       </div>
