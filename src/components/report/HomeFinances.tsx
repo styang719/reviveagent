@@ -263,7 +263,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         <span className={cn('text-[15px] font-semibold tabular-nums', on ? 'text-[var(--green)]' : 'text-[#3d4256]')}>{short(all[k].pocket)}</span>
       </span>
     )
-    // the plans side by side; the chosen card comes forward in white on a fine blue edge with a filled radio, the others
+    // the plans side by side; the chosen card comes forward in white on a blue edge, the others
     // sit back on grey
     const cards = (
       <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
@@ -281,15 +281,9 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
               )}
             >
               {icon(p.k, 'size-16')}
-              {/* the radio sits beside the text, so the title and the pocket line share one left edge */}
-              <span className="flex min-w-0 items-start gap-2">
-                <span aria-hidden className={cn('mt-px grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', on ? 'border-[#3e62b6] bg-[#3e62b6]' : 'border-[#b9c1d0] bg-white')}>
-                  <span className={cn('size-1.5 rounded-full bg-white transition-opacity', on ? 'opacity-100' : 'opacity-0')} />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
-                  {pocket(p.k, on)}
-                </span>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
+                {pocket(p.k, on)}
               </span>
             </button>
           )
