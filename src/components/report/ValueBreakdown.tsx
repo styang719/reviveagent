@@ -215,7 +215,7 @@ export function ValueStrip() {
     <>
       <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
-          <h3 className="text-[18px] font-medium leading-7">How to get to the best-selling condition</h3>
+          <h3 className="text-[22px] font-medium leading-8">How to get to the best-selling condition</h3>
           <p className="text-[14px] leading-5 text-[#5b5f6e]">Estimated from renovation costs and recent sales nearby.</p>
         </div>
         <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-3">
