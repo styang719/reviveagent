@@ -225,7 +225,7 @@ function TotalCard({ b }: { b: B }) {
       >
         Discover your plan
       </button>
-      <span className="mt-2 text-center text-[12px] text-[#8f94a1]">A free call with our design team</span>
+      <span className="mt-2 text-center text-[12px] text-[#8f94a1]">No cost. No commitment.</span>
       {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
