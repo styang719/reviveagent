@@ -102,7 +102,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head, compa
         </div>
       )}
 
-      <div className={cn('grid flex-1 grid-cols-1 items-center gap-6 py-6', !compact && '@min-[520px]/donut:grid-cols-[minmax(0,320px)_minmax(0,1fr)] @min-[520px]/donut:gap-8 @min-[760px]/donut:grid-cols-[minmax(0,420px)_minmax(0,1fr)] @min-[760px]/donut:gap-12')}>
+      <div className={cn('grid flex-1 grid-cols-1 items-center gap-6 py-6', !compact && '@min-[520px]/donut:grid-cols-[minmax(0,1fr)_210px] @min-[520px]/donut:gap-8 @min-[760px]/donut:grid-cols-[minmax(0,1fr)_230px] @min-[760px]/donut:gap-10')}>
         <div className={cn('relative mx-auto w-full', compact ? 'max-w-[300px]' : 'max-w-[420px]')}>
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block w-full -rotate-90" onMouseLeave={() => setActive(null)}>
             {arcs.map((a, i) => (
