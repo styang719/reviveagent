@@ -1,4 +1,4 @@
-import { ArrowDown, ChevronDown } from 'lucide-react'
+import { ArrowDown } from 'lucide-react'
 import { type ReactNode, useContext, useEffect, useState } from 'react'
 import { ExpansionPlan, KINDS, NOW_FT, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem } from '@/data/expansion'
 import { cn } from '@/lib/utils'
@@ -6,56 +6,31 @@ import iconConvert from '@/assets/expand/convert.png'
 import iconOut from '@/assets/expand/out.png'
 import iconUp from '@/assets/expand/up.png'
 
-// The expand page's calculator, kept simple: three cards, one per way to add space, each with a project, a size and a
-// finish, and a fourth card that adds them up. Every way with a size above zero counts; Home finances below sells the
-// home with all of them.
+// The expand page's calculator, kept simple: three cards, one per way to add space, each with a size and a finish,
+// and a fourth card that adds them up. Every way with a size above zero counts; Home finances below sells the home
+// with all of them.
 
 const money = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3).toLocaleString('en-US')}K`)
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`
 const ft = (n: number) => `${n.toLocaleString('en-US')} ft²`
 const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
 
-/** the projects each way offers, with a typical size; a conversion also names the space it uses */
-const PROJECTS: Record<Kind, { label: string; ft: number; sub?: string }[]> = {
-  out: [
-    { label: 'Larger living room', ft: 300 },
-    { label: 'Primary suite', ft: 450 },
-    { label: 'Bedroom and bath', ft: 310 },
-    { label: 'Family room', ft: 350 },
-    { label: 'Bigger kitchen', ft: 180 },
-  ],
-  up: [
-    { label: 'Primary suite', ft: 450 },
-    { label: '2 bedrooms and bath', ft: 530 },
-    { label: 'Home office', ft: 160 },
-    { label: 'Full second story', ft: 965 },
-  ],
-  convert: [
-    { label: 'Garage to office', ft: 200, sub: 'garage' },
-    { label: 'Garage to living space', ft: 400, sub: 'garage' },
-    { label: 'Attic bedroom', ft: 320, sub: 'attic' },
-    { label: 'Basement family room', ft: 600, sub: 'basement' },
-  ],
-}
-const START: Record<Kind, number> = { out: 0, up: 0, convert: 0 }
+/** each way's starting size */
+const START_FT: Record<Kind, number> = { out: 300, up: 450, convert: 200 }
 
 /** the three ways' set-ups, and the plan they make: every way with a size above zero */
 function useBuilder() {
   const plan = useContext(ExpansionPlan)!
-  const [project, setProject] = useState<Record<Kind, number>>(START)
   const [drafts, setDrafts] = useState<Record<Kind, Choice>>(() => {
     const d = {} as Record<Kind, Choice>
-    for (const k of KINDS) {
-      const p = PROJECTS[k.k][0]
-      d[k.k] = { kind: k.k, sub: p.sub ?? k.subs[0].k, rooms: [], ft: p.ft, finish: 'standard' }
-    }
+    for (const k of KINDS) d[k.k] = { kind: k.k, sub: k.subs[0].k, rooms: [], ft: START_FT[k.k], finish: 'standard' }
     return d
   })
-  // the most a way can add: outward and upward share what the zoning allows, a conversion is limited by its space
+  // each slider has its own fixed range, so moving one never moves another: outward or upward up to the whole zoning
+  // limit, a conversion up to the space it uses; the total card says when outward and upward together go over
   const capFor = (k: Kind) => {
     const info = kindOf(k)
-    if (!info.addsArea) return (info.subs.find((s) => s.k === drafts[k].sub) ?? info.subs[0]).max
-    return ROOM_LEFT - KINDS.filter((x) => x.k !== k && x.addsArea).reduce((s, x) => s + drafts[x.k].ft, 0)
+    return info.addsArea ? ROOM_LEFT : (info.subs.find((s) => s.k === drafts[k].sub) ?? info.subs[0]).max
   }
   const items: PlanItem[] = KINDS.filter((k) => drafts[k.k].ft > 0).map((k, i) => ({ ...drafts[k.k], ...estimate(drafts[k.k]), id: i + 1 }))
   // the plan feeds Home finances below
@@ -65,14 +40,7 @@ function useBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
   const set = (k: Kind, p: Partial<Choice>) => setDrafts((d) => ({ ...d, [k]: { ...d[k], ...p } }))
-  const pickProject = (k: Kind, i: number) => {
-    const p = PROJECTS[k][i]
-    setProject((x) => ({ ...x, [k]: i }))
-    const info = kindOf(k)
-    const room = info.addsArea ? ROOM_LEFT - KINDS.filter((x) => x.k !== k && x.addsArea).reduce((s, x) => s + drafts[x.k].ft, 0) : p.ft
-    set(k, { sub: p.sub ?? drafts[k].sub, ft: Math.max(0, Math.min(p.ft, room)) })
-  }
-  return { drafts, project, items, capFor, set, pickProject }
+  return { drafts, items, capFor, set }
 }
 type B = ReturnType<typeof useBuilder>
 
@@ -98,26 +66,10 @@ function WayCard({ b, k }: { b: B; k: Kind }) {
     <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', c.ft ? 'border-[#e3e7ef] hover:border-[#c9d0dc]' : 'border-dashed border-[#d5dae3]')}>
       <img src={ICON[k]} alt="" className="mx-auto -mb-1 size-[96px] object-contain" />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
-
-      {/* what to build */}
-      <span className="relative mt-4">
-        <select
-          aria-label={`${info.title} project`}
-          value={b.project[k]}
-          onChange={(ev) => b.pickProject(k, Number(ev.target.value))}
-          className="h-11 w-full cursor-pointer appearance-none rounded-[12px] border border-[#d5dae3] bg-white pl-3.5 pr-9 text-[14px] font-medium text-[#1b2a52] transition-colors hover:border-[#1b2a52] focus:border-[#1b2a52] focus:outline-none"
-        >
-          {PROJECTS[k].map((p, i) => (
-            <option key={p.label} value={i}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#5b5f6e]" />
-      </span>
+      <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
 
       {/* how big */}
-      <span className="mt-5 flex items-baseline justify-between gap-3 text-[14px]">
+      <span className="mt-6 flex items-baseline justify-between gap-3 text-[14px]">
         <span className="text-[#5b5f6e]">{info.addsArea ? 'Added space' : 'Area to convert'}</span>
         <span className="font-semibold tabular-nums text-[#1b2a52]">{ft(c.ft)}</span>
       </span>
@@ -160,6 +112,8 @@ function TotalCard({ b }: { b: B }) {
   const area = items.filter((i) => kindOf(i.kind).addsArea).reduce((s, i) => s + i.ft, 0)
   const cost = items.reduce((s, i) => s + i.cost, 0)
   const value = items.reduce((s, i) => s + i.value, 0)
+  // outward and upward share the zoning limit
+  const over = area > ROOM_LEFT
   const row = 'flex items-baseline justify-between gap-3 text-[14px]'
   return (
     <div className="flex flex-col rounded-[20px] bg-[#f3f5f9] p-5">
@@ -171,10 +125,10 @@ function TotalCard({ b }: { b: B }) {
       </span>
       {/* the share of the zoning limit that building outward and upward use */}
       <span className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#e3e7ef]">
-        <span className="block h-full rounded-full bg-[#1b2a52] transition-[width] duration-500" style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
+        <span className={cn('block h-full rounded-full transition-[width,background-color] duration-500', over ? 'bg-[#b42318]' : 'bg-[#1b2a52]')} style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
       </span>
-      <span className="mt-1.5 text-[12px] tabular-nums text-[#8f94a1]">
-        {area.toLocaleString('en-US')} of {ft(ROOM_LEFT)} zoning limit used
+      <span className={cn('mt-1.5 text-[12px] tabular-nums', over ? 'font-medium text-[#b42318]' : 'text-[#8f94a1]')}>
+        {over ? `${ft(area - ROOM_LEFT)} over the ${ft(ROOM_LEFT)} zoning limit` : `${area.toLocaleString('en-US')} of ${ft(ROOM_LEFT)} zoning limit used`}
       </span>
       <span className="mt-4 flex flex-col gap-1.5 border-t border-[#e3e7ef] pt-4">
         <span className={row}>
