@@ -18,7 +18,6 @@ const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConv
 /** each way's starting size: building outward is filled in, as the way with the most to gain on this lot (up to the
  * whole zoning limit at the best net per ft² of the two additions); the other two start out of the total */
 const START_FT: Record<Kind, number> = { out: 450, up: 0, convert: 0 }
-const BEST: Kind = 'out'
 
 /** the three ways' set-ups, and the plan they make: every way with a size above zero */
 function useBuilder() {
@@ -112,12 +111,7 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
   const pct = cap ? (Math.min(c.ft, cap) / cap) * 100 : 0
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
-    <div className={cn('relative flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', c.ft ? 'border-[#e3e7ef] hover:border-[#c9d0dc]' : 'border-dashed border-[#d5dae3]')}>
-      {k === BEST && (
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#cfe7da] bg-[#eef8f2] px-2.5 py-[3px] text-[12px] font-medium text-[var(--green)]">
-          Highest potential gain
-        </span>
-      )}
+    <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', 'border-[#e3e7ef] hover:border-[#c9d0dc]')}>
       <HouseBuild k={k} shown={shown} delay={i * 220} />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
