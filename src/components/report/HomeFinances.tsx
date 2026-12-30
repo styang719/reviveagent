@@ -22,7 +22,7 @@ const EXPAND_TEXT: Record<Plan, [string, string]> = {
   cash: ['Cash upfront, sell for more', 'Access equity upfront, build the addition, and receive the remaining proceeds at sale.'],
   asis: ['Sell as-is', 'Sell without adding space.'],
 }
-// header option 1: how each plan works, in one plain line
+// how each plan works, in one plain line under its name
 const HOW: Record<Plan, string> = {
   improve: 'Improve the home first, and pay for the work at closing, from the sale.',
   cash: `Get ${short(UPFRONT)} before the work starts, and the rest when it sells.`,
@@ -224,7 +224,6 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [plan, setPlan] = useState<Plan>('improve')
   // nothing here moves on scroll: the plan's icon and the ring play only when a plan is clicked
   const [burst, setBurst] = useState<{ k: Plan | null; n: number }>({ k: null, n: 0 })
-  const [headLook, setHeadLook] = useState(1) // prototype only: three ways to head the plan's breakdown
 
   const f = figures(plan, mortgage, base)
   const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
@@ -325,32 +324,12 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         active={active}
         setActive={setActive}
         instant={burst.n === 0}
+        // the plan's name, with one plain line on how it works
         head={
-          headLook === 1 ? (
-            // 1: the plan's name, with one plain line on how it works
-            <div className="flex flex-col gap-1">
-              <span className="text-[20px] font-semibold leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.title}</span>
-              <span className="text-[15px] leading-6 text-[#5b5f6e]">{HOW[plan]}</span>
-            </div>
-          ) : headLook === 2 ? (
-            // 2: the sale price leads, with what it means against the other way
-            <div className="flex flex-col gap-1">
-              <span className="text-[14px] text-[#5b5f6e]">{plan === 'asis' ? 'Est. sale price as-is' : 'Est. sale price after improvements'}</span>
-              <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[32px] font-light leading-10 tracking-[-0.01em] tabular-nums text-[#1b2a52]">{fmt(f.sale)}</span>
-                <span className={cn('text-[14px] font-medium tabular-nums', plan === 'asis' ? 'text-[#b42318]' : 'text-[var(--green)]')}>
-                  {plan === 'asis' ? `−${short(all.improve.pocket - f.pocket)} vs. a maximized sale` : `+${short(more)} vs. selling as-is`}
-                </span>
-              </span>
-            </div>
-          ) : (
-            // 3: one plain sentence with its numbers picked out
-            <p className="max-w-[520px] text-balance text-[20px] leading-8 text-[#5b5f6e]">
-              {plan === 'improve' && <>Improve now, pay at closing, and take home an est. <b className="font-semibold text-[var(--green)]">{short(f.pocket)}</b>.</>}
-              {plan === 'cash' && <>Get <b className="font-semibold text-[#1b2a52]">{short(UPFRONT)}</b> before the work starts and take home an est. <b className="font-semibold text-[var(--green)]">{short(f.pocket)}</b> in all.</>}
-              {plan === 'asis' && <>Sell today with no work done and take home an est. <b className="font-semibold text-[#1b2a52]">{short(f.pocket)}</b>.</>}
-            </p>
-          )
+          <div className="flex flex-col gap-1">
+            <span className="text-[20px] font-semibold leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.title}</span>
+            <span className="text-[15px] leading-6 text-[#5b5f6e]">{HOW[plan]}</span>
+          </div>
         }
       />
     </div>
@@ -393,17 +372,6 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     )
     return (
       <Active.Provider value={{ active, setActive }}>
-        {/* prototype only: compare the three headers */}
-        <div className="-mb-2 flex items-center justify-end gap-2 text-[13px] text-[#8f94a1]">
-          Header option
-          <span className="flex rounded-full bg-[#f3f5f9] p-0.5">
-            {[1, 2, 3].map((n) => (
-              <button key={n} onClick={() => setHeadLook(n)} aria-pressed={headLook === n} className={cn('grid size-7 place-items-center rounded-full text-[13px] font-medium transition-colors', headLook === n ? 'bg-white text-[#1b2a52] shadow-sm' : 'text-[#8f94a1] hover:text-[#1b2a52]')}>
-                {n}
-              </button>
-            ))}
-          </span>
-        </div>
         <div className="mt-2 flex flex-col gap-4">
           {cards}
           <div className="mt-6 grid grid-cols-1 gap-8 @min-[880px]:grid-cols-[minmax(0,1fr)_calc((100%-24px)/3)] @min-[880px]:gap-3">
