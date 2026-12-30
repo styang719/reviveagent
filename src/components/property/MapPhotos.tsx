@@ -107,6 +107,39 @@ function compIcon(c: MapComp, on: boolean) {
   })
 }
 
+/** The map's layers, the same on every map: a Map / Satellite switch, and lot lines on or off. */
+export function MapLayersSwitch({ satellite, setSatellite, lotLines, setLotLines }: { satellite: boolean; setSatellite: (v: boolean) => void; lotLines: boolean; setLotLines: (v: boolean) => void }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
+        {(['Map', 'Satellite'] as const).map((k) => {
+          const on = (k === 'Satellite') === satellite
+          return (
+            <button
+              key={k}
+              aria-pressed={on}
+              onClick={() => setSatellite(k === 'Satellite')}
+              className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
+            >
+              {k}
+            </button>
+          )
+        })}
+      </div>
+      <button
+        onClick={() => setLotLines(!lotLines)}
+        aria-pressed={lotLines}
+        className={cn(
+          'flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-[13px] font-medium shadow-sm transition-colors',
+          lotLines ? 'border-[var(--brand-primary-border)] text-[var(--blue)]' : 'border-[var(--line)] text-[var(--ink)] hover:bg-[var(--line-soft)]',
+        )}
+      >
+        <Layers className="size-4" /> Lot lines
+      </button>
+    </div>
+  )
+}
+
 /** Wheel zoom only once the map has been clicked, so scrolling the page never gets stuck in the map. */
 export function WheelOnFocus() {
   const map = useMap()
@@ -494,7 +527,7 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
             <TileLayer key="grey-close" url={STREETS.close} minZoom={17} maxNativeZoom={19} maxZoom={20} className="mp-greyed" />
           </>
         )}
-        {lotLines && <LotLines satellite={satellite} apn={home.apn} minZoom={lots ? 13 : undefined} />}
+        {lotLines && <LotLines satellite={satellite} apn={home.apn} minZoom={simple ? 13 : undefined} />}
         {lotLines &&
           outline?.map((on, i) => {
             if (!on || !pts[i]) return null
@@ -533,56 +566,12 @@ function MapView({ home, comps, simple, onOpen, muted, hl, focus, legend, cards 
         {open !== null && comps[open] && <AnchoredCard key={open} c={comps[open]} at={pts[open]} onClose={() => setOpen(null)} />}
       </MapContainer>
 
-      {/* top left on the overview map: the plain map or the parcel boundaries */}
-      {lots && lotView === undefined && (
-        <div className="absolute left-3 top-3 z-[500] flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
-          {(['Map', 'Lot lines'] as const).map((k) => {
-            const on = (k === 'Lot lines') === lotLines
-            return (
-              <button
-                key={k}
-                aria-pressed={on}
-                onClick={() => {
-                  // lot lines read best on the satellite view, as on the ADU page
-                  setLotLines(k === 'Lot lines')
-                  setSatellite(k === 'Lot lines')
-                }}
-                className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
-              >
-                {k}
-              </button>
-            )
-          })}
+      {/* top left: map style and lot lines, the same switch on every map */}
+      {lotView === undefined && (
+        <div className="absolute left-3 top-3 z-[500]">
+          <MapLayersSwitch satellite={satellite} setSatellite={setSatellite} lotLines={lotLines} setLotLines={setLotLines} />
         </div>
       )}
-
-      {/* top left: map style and lot lines */}
-      {!simple && (<div className="pointer-events-none absolute left-3 top-3 z-[500] flex items-center gap-2">
-        <div className="pointer-events-auto flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
-          {(['Map', 'Satellite'] as const).map((k) => {
-            const on = (k === 'Satellite') === satellite
-            return (
-              <button
-                key={k}
-                onClick={() => setSatellite(k === 'Satellite')}
-                className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
-              >
-                {k}
-              </button>
-            )
-          })}
-        </div>
-        <button
-          onClick={() => setLotLines((v) => !v)}
-          aria-pressed={lotLines}
-          className={cn(
-            'pointer-events-auto flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-[13px] font-medium shadow-sm transition-colors',
-            lotLines ? 'border-[var(--brand-primary-border)] text-[var(--blue)]' : 'border-[var(--line)] text-[var(--ink)] hover:bg-[var(--line-soft)]',
-          )}
-        >
-          <Layers className="size-4" /> Lot lines
-        </button>
-      </div>)}
 
       {/* bottom left: legend */}
       {simple && legend === null ? null : simple && legend ? (

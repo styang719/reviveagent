@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { AlertTriangle, ArrowLeft, ArrowUpFromLine, CalendarClock, Car, Check, ChevronRight, Columns2, Crosshair, DoorOpen, FileCheck2, Home, HousePlus, Minus, PencilRuler, Plus, RotateCw, Ruler, ScrollText, Undo2, Warehouse } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { CircleMarker, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
-import { LotLines, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, type Pack } from '@/components/property/MapPhotos'
+import { LotLines, MapLayersSwitch, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, type Pack } from '@/components/property/MapPhotos'
 import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import LAND from '@/data/landLot.json'
 import { ADU_SIZES, FINISHES, LOT_FT, SETBACKS, SPLIT_USES, aduEstimate, splitEstimate, type AduSize, type Finish, type SplitUse } from '@/data/lotPlan'
@@ -136,6 +136,7 @@ function Legend({ items, satellite }: { items: [string, string][]; satellite: bo
 
 function LotMap({ kind, size, pos, setPos, share, children }: { kind: 'adu' | 'split'; size: AduSize; pos: AduPos; setPos: (p: AduPos) => void; share: number; children?: React.ReactNode }) {
   const [satellite, setSatellite] = useState(true)
+  const [lotLines, setLotLines] = useState(true)
   const [pack, setPack] = useState<Pack | null>(null)
   const [drag, setDrag] = useState<Pt | null>(null)
   useEffect(() => {
@@ -178,7 +179,7 @@ function LotMap({ kind, size, pos, setPos, share, children }: { kind: 'adu' | 's
         ) : (
           <TileLayer key="grey" url={STREETS.close} maxNativeZoom={19} maxZoom={22} className="mp-greyed" attribution={STREETS.attribution} />
         )}
-        <LotLines satellite={satellite} />
+        {lotLines && <LotLines satellite={satellite} />}
         {kind === 'adu' ? (
           <>
             <Polygon positions={OPEN.map(toLL)} interactive={false} pathOptions={{ color: teal, weight: 1.5, dashArray: '5 5', fillColor: teal, fillOpacity: 0.14 }} />
@@ -251,16 +252,8 @@ function LotMap({ kind, size, pos, setPos, share, children }: { kind: 'adu' | 's
         <Zoom />
       </MapContainer>
 
-      <div className="absolute left-3 top-3 z-[500] flex rounded-full border border-[#e3e7ef] bg-white p-0.5 shadow-sm">
-        {(['Map', 'Satellite'] as const).map((k) => (
-          <button
-            key={k}
-            onClick={() => setSatellite(k === 'Satellite')}
-            className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', (k === 'Satellite') === satellite ? 'bg-[#1b2a52] text-white' : 'text-[#1b2a52] hover:bg-[#f3f5f9]')}
-          >
-            {k}
-          </button>
-        ))}
+      <div className="absolute left-3 top-3 z-[500]">
+        <MapLayersSwitch satellite={satellite} setSatellite={setSatellite} lotLines={lotLines} setLotLines={setLotLines} />
       </div>
       {kind === 'adu' && (
         <div className="absolute right-3 top-3 z-[500] flex items-center gap-0.5 rounded-full border border-[#e3e7ef] bg-white p-0.5 shadow-sm">

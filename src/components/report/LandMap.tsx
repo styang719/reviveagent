@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { Crosshair, Minus, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { CircleMarker, GeoJSON, MapContainer, Rectangle, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { LotLines, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, WheelOnFocus, type Pack } from '@/components/property/MapPhotos'
+import { LotLines, MapLayersSwitch, PACK, PackLayers, SAT_LABELS, SATELLITE, STREETS, WheelOnFocus, type Pack } from '@/components/property/MapPhotos'
 import LAND from '@/data/landLot.json'
 import { HOME, HOME_FACTS } from '@/data/reportHome'
 import { cn } from '@/lib/utils'
@@ -19,24 +19,13 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 // the lot's two side lengths in feet, each placed just outside its side
 const SIDES = LAND.sides as { at: [number, number]; ft: number }[]
 
-function Controls({ satellite, setSatellite }: { satellite: boolean; setSatellite: (v: boolean) => void }) {
+function Controls({ satellite, setSatellite, lotLines, setLotLines }: { satellite: boolean; setSatellite: (v: boolean) => void; lotLines: boolean; setLotLines: (v: boolean) => void }) {
   const map = useMap()
   const btn = 'grid size-9 place-items-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--line-soft)]'
   return (
     <>
-      <div className="absolute left-3 top-3 z-[500] flex rounded-full border border-[var(--line)] bg-white p-0.5 shadow-sm">
-        {(['Map', 'Satellite'] as const).map((k) => {
-          const on = (k === 'Satellite') === satellite
-          return (
-            <button
-              key={k}
-              onClick={() => setSatellite(k === 'Satellite')}
-              className={cn('rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors', on ? 'bg-[var(--navy)] text-white' : 'text-[var(--ink)] hover:bg-[var(--line-soft)]')}
-            >
-              {k}
-            </button>
-          )
-        })}
+      <div className="absolute left-3 top-3 z-[500]">
+        <MapLayersSwitch satellite={satellite} setSatellite={setSatellite} lotLines={lotLines} setLotLines={setLotLines} />
       </div>
       <div className="absolute bottom-3 right-3 z-[500] flex flex-col gap-2">
         <button aria-label="Zoom in" className={btn} onClick={() => map.zoomIn()}>
@@ -58,6 +47,7 @@ type Part = 'open' | 'house' | 'lot' | null
 export function LandMap() {
   const [satellite, setSatellite] = useState(true) // opens on the satellite view
   const [hover, setHover] = useState<Part>(null)
+  const [lotLines, setLotLines] = useState(true)
   const [pack, setPack] = useState<Pack | null>(null)
   useEffect(() => {
     if (PACK) fetch(`${PACK}map-pack.json`).then((r) => r.json()).then(setPack, () => {})
@@ -92,7 +82,7 @@ export function LandMap() {
         )}
         {/* a soft wash over the street map so the lot reads first */}
         {!satellite && <Rectangle bounds={lotBounds.pad(40)} interactive={false} pathOptions={{ stroke: false, fillColor: '#f6f7fa', fillOpacity: 0.55 }} />}
-        <LotLines satellite={satellite} />
+        {lotLines && <LotLines satellite={satellite} />}
         <GeoJSON
           key={`nb-${satellite}`}
           data={neighbours}
@@ -137,7 +127,7 @@ export function LandMap() {
             </Tooltip>
           </CircleMarker>
         ))}
-        <Controls satellite={satellite} setSatellite={setSatellite} />
+        <Controls satellite={satellite} setSatellite={setSatellite} lotLines={lotLines} setLotLines={setLotLines} />
       </MapContainer>
 
     </div>
