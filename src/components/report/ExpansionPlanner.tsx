@@ -1,73 +1,49 @@
-import { ArrowDown, Check, Minus, Plus } from 'lucide-react'
+import { ArrowDown, Check } from 'lucide-react'
 import { type ReactNode, useContext, useEffect, useState } from 'react'
-import { ExpansionPlan, KINDS, NOW_FT, ROOMS, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem, type RoomKey } from '@/data/expansion'
+import { ExpansionPlan, KINDS, NOW_FT, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem } from '@/data/expansion'
 import { cn } from '@/lib/utils'
 import iconConvert from '@/assets/expand/convert.png'
 import iconOut from '@/assets/expand/out.png'
 import iconUp from '@/assets/expand/up.png'
 
-// The expand page's calculator. Each of the three ways to add space keeps its own set-up: pick a card to shape it,
-// and adding rooms puts it in the plan. The sheet on the right adds up every way in the plan, and Home finances
-// below sells the home with all of them.
+// The expand page's calculator, kept simple: each of the three ways to add space has a size and a finish. Any way
+// with a size above zero is in the plan; the sheet on the right adds them all up, and Home finances below sells the
+// home with all of them.
 
 const money = (n: number) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3).toLocaleString('en-US')}K`)
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`
 const ft = (n: number) => `${n.toLocaleString('en-US')} ft²`
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
-const MIN_FT = 100
 const FINISH: Record<Finish, { label: string; note: string }> = {
   standard: { label: 'Standard', note: 'Quality builder-grade finishes' },
   premium: { label: 'Premium', note: 'Designer finishes that add more value' },
 }
 const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
-const sumFt = (rooms: RoomKey[]) => rooms.reduce((s, r) => s + ROOMS[r].ft, 0)
-const subOf = (c: Choice) => kindOf(c.kind).subs.find((s) => s.k === c.sub) ?? kindOf(c.kind).subs[0]
 
-/** the three ways' set-ups, and the plan they make: every way with at least one room */
+/** the most a conversion can take: the largest space inside the home that could become living space */
+const CONVERT_MAX = 600
+
+/** the three ways' set-ups, and the plan they make: every way with a size above zero */
 function useBuilder() {
   const plan = useContext(ExpansionPlan)!
   const [drafts, setDrafts] = useState<Record<Kind, Choice>>(() => {
     const d = {} as Record<Kind, Choice>
-    for (const k of KINDS) d[k.k] = { kind: k.k, sub: k.subs[0].k, rooms: k.k === 'out' ? k.start : [], ft: k.addsArea ? (k.k === 'out' ? sumFt(k.start) : MIN_FT) : k.subs[0].max, finish: 'standard' }
+    for (const k of KINDS) d[k.k] = { kind: k.k, sub: k.subs[0].k, rooms: [], ft: k.k === 'out' ? 450 : 0, finish: 'standard' }
     return d
   })
   const [kind, setKind] = useState<Kind>('out')
-  const inPlan = (k: Kind) => drafts[k].rooms.length > 0
-  // the floor area the zoning still allows a way: what is left after the other outward or upward ways in the plan
-  const capFor = (c: Choice) => {
-    const info = kindOf(c.kind)
-    if (!info.addsArea) return subOf(c).max
-    const others = KINDS.filter((k) => k.k !== c.kind && k.addsArea && inPlan(k.k)).reduce((s, k) => s + drafts[k.k].ft, 0)
-    return Math.max(MIN_FT, Math.min(subOf(c).max, ROOM_LEFT - others))
-  }
-  const sized = (c: Choice): Choice => ({ ...c, ft: clamp(c.ft, MIN_FT, capFor(c)) })
-  const items: PlanItem[] = KINDS.filter((k) => inPlan(k.k)).map((k, i) => {
-    const c = sized(drafts[k.k])
-    return { ...c, ...estimate(c), id: i + 1 }
-  })
+  // the most a way can add: outward and upward share what the zoning allows, a conversion is limited by the space inside
+  const capFor = (k: Kind) =>
+    kindOf(k).addsArea ? ROOM_LEFT - KINDS.filter((x) => x.k !== k && x.addsArea).reduce((s, x) => s + drafts[x.k].ft, 0) : CONVERT_MAX
+  const items: PlanItem[] = KINDS.filter((k) => drafts[k.k].ft > 0).map((k, i) => ({ ...drafts[k.k], ...estimate(drafts[k.k]), id: i + 1 }))
   // the plan feeds Home finances below
   const key = JSON.stringify(items)
   useEffect(() => {
     plan.replace(items)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-
-  const c = sized(drafts[kind])
-  const info = kindOf(kind)
-  const cap = capFor(drafts[kind])
+  const c = drafts[kind]
   const set = (p: Partial<Choice>) => setDrafts((d) => ({ ...d, [kind]: { ...d[kind], ...p } }))
-  // adding a room sizes the space to fit the rooms; the size can still be changed after
-  const setRooms = (rooms: RoomKey[]) => set({ rooms, ft: rooms.length && info.addsArea ? clamp(sumFt(rooms), MIN_FT, cap) : c.ft })
-  const step = (r: RoomKey, d: 1 | -1) => {
-    if (d > 0) return setRooms([...c.rooms, r])
-    const i = c.rooms.lastIndexOf(r)
-    if (i >= 0) setRooms(c.rooms.filter((_, j) => j !== i))
-  }
-  const setSub = (sub: string) => {
-    const s = info.subs.find((x) => x.k === sub)!
-    set({ sub, ft: sub === 'full' ? s.max : info.addsArea ? c.ft : s.max })
-  }
-  return { drafts, items, kind, setKind, inPlan, c, info, cap, set, step, setSub, sized }
+  return { items, kind, setKind, c, info: kindOf(kind), cap: capFor(kind), set }
 }
 type B = ReturnType<typeof useBuilder>
 
@@ -78,33 +54,18 @@ function SizeSlider({ b }: { b: B }) {
       <input
         type="range"
         aria-label="Added floor area"
-        min={MIN_FT}
+        min={0}
         max={b.cap}
         step={10}
         value={b.c.ft}
-        onChange={(ev) => b.set({ ft: Number(ev.target.value) })}
+        onChange={(ev) => b.set({ ft: Math.min(b.cap, Number(ev.target.value)) })}
         className="h-1.5 w-full cursor-pointer accent-[#1b2a52]"
       />
       <span className="flex justify-between text-[13px] tabular-nums text-[#8f94a1]">
-        <span>{ft(MIN_FT)}</span>
+        <span>{ft(0)}</span>
         <span>{ft(b.cap)}</span>
       </span>
     </div>
-  )
-}
-
-function Stepper({ n, onMinus, onPlus, label }: { n: number; onMinus: () => void; onPlus: () => void; label: string }) {
-  const btn = 'grid size-8 place-items-center rounded-full border border-[#d5dae3] text-[#1b2a52] transition-colors hover:border-[#1b2a52] disabled:border-[#eef1f6] disabled:text-[#c9d0dc]'
-  return (
-    <span className="flex items-center gap-3">
-      <button type="button" aria-label={`One fewer ${label}`} onClick={onMinus} disabled={n === 0} className={btn}>
-        <Minus className="size-3.5" strokeWidth={2.25} />
-      </button>
-      <span className={cn('w-4 text-center text-[16px] font-medium tabular-nums', n ? 'text-[#1b2a52]' : 'text-[#a3a8b4]')}>{n}</span>
-      <button type="button" aria-label={`One more ${label}`} onClick={onPlus} className={btn}>
-        <Plus className="size-3.5" strokeWidth={2.25} />
-      </button>
-    </span>
   )
 }
 
@@ -207,7 +168,7 @@ function Sheet({ b }: { b: B }) {
             {items.map((i) => (
               <span key={i.kind} className="flex items-baseline justify-between gap-3 text-[13px] leading-[18px]">
                 <span className="flex flex-col">
-                  <span className="font-medium text-[#1b2a52]">{subOf(i).label}</span>
+                  <span className="font-medium text-[#1b2a52]">{kindOf(i.kind).title}</span>
                   <span className="tabular-nums text-[#5b5f6e]">
                     {ft(i.ft)} × ${Math.round(i.cost / i.ft).toLocaleString('en-US')}/ft²
                   </span>
@@ -217,7 +178,7 @@ function Sheet({ b }: { b: B }) {
             ))}
           </span>
         ) : (
-          <span className="text-[13px] text-[#8f94a1]">Add rooms to any of the three ways to build your plan.</span>
+          <span className="text-[13px] text-[#8f94a1]">Set a size for any of the three ways to build your plan.</span>
         )}
       </div>
       <div className={cn('flex flex-col gap-2 text-[14px]', rule)}>
@@ -244,46 +205,48 @@ function Sheet({ b }: { b: B }) {
 export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
   const b = useBuilder()
   const { c, info } = b
-  const count = (r: RoomKey) => c.rooms.filter((x) => x === r).length
+  const e = estimate(c)
   return (
     <div className="flex flex-col gap-4">
       <KindCards b={b} />
-      <div className="grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_340px]">
-        {/* shape the chosen way */}
-        <div className="flex flex-col gap-7 pt-4 @min-[880px]:pr-6">
-          <div className="flex flex-col gap-3">
-            <span className="text-[15px] font-semibold text-[#1b2a52]">{info.ask}</span>
-            <Seg value={c.sub} options={info.subs.map((s) => ({ k: s.k, label: s.label }))} onChange={b.setSub} />
-            <span className="text-[13px] text-[#8f94a1]">{subOf(c).note}</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[15px] font-semibold text-[#1b2a52]">Rooms</span>
-            <span className="pb-1 text-[13px] text-[#8f94a1]">Add rooms to put {info.title.toLowerCase()} in your plan</span>
-            {/* room for six rows whichever way is picked, so the calculator keeps its height when switching */}
-            <div className="flex min-h-[318px] flex-col">
-              {info.rooms.map((r) => (
-                <div key={r} className="flex items-center justify-between gap-4 border-b border-[#eef1f6] py-2.5 last:border-b-0">
-                  <span className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-[15px] text-[var(--ink)]">{ROOMS[r].label}</span>
-                    <span className="text-[13px] tabular-nums text-[#8f94a1]">~{ft(ROOMS[r].ft)}</span>
-                  </span>
-                  <Stepper n={count(r)} label={ROOMS[r].label.toLowerCase()} onMinus={() => b.step(r, -1)} onPlus={() => b.step(r, 1)} />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            <span className="flex items-baseline justify-between gap-3">
-              <span className="text-[15px] font-semibold text-[#1b2a52]">Total size</span>
-              <span className="text-[15px] font-medium tabular-nums text-[#1b2a52]">{ft(c.ft)}</span>
+      <div className="mt-4 grid grid-cols-1 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_340px] @min-[880px]:items-start">
+        {/* shape the chosen way: how big, and which finish */}
+        <div className="flex flex-col gap-9 @min-[880px]:pr-6">
+          <div className="flex flex-col gap-4">
+            <span className="flex flex-col gap-1">
+              <span className="text-[15px] font-semibold text-[#1b2a52]">How much space would you add?</span>
+              <span className="text-[13px] text-[#8f94a1]">
+                {info.addsArea ? 'Building outward and upward share what the zoning allows.' : 'A garage, attic or basement turned into living space. It uses none of the zoning limit.'}
+              </span>
+            </span>
+            <span className="flex items-baseline gap-1">
+              <span className={cn('text-[40px] font-light leading-[44px] tracking-[-0.01em] tabular-nums', c.ft ? 'text-[var(--ink)]' : 'text-[#a3a8b4]')}>
+                {c.ft ? '+' : ''}
+                {c.ft.toLocaleString('en-US')}
+              </span>
+              <span className="text-[18px]">ft²</span>
             </span>
             <SizeSlider b={b} />
-            <span className="text-[13px] text-[#8f94a1]">{info.addsArea ? 'Outward and upward additions share the zoning limit' : 'Inside the home, so it uses none of the zoning limit'}</span>
           </div>
           <div className="flex flex-col gap-3">
             <span className="text-[15px] font-semibold text-[#1b2a52]">Finish</span>
             <Seg value={c.finish} options={(['standard', 'premium'] as Finish[]).map((f) => ({ k: f, label: FINISH[f].label }))} onChange={(f) => b.set({ finish: f })} />
             <span className="text-[13px] text-[#8f94a1]">{FINISH[c.finish].note}</span>
+          </div>
+          {/* what this way adds on its own */}
+          <div className="grid grid-cols-3 gap-4 border-t border-[#e3e7ef] pt-6">
+            {(
+              [
+                ['Build cost', c.ft ? money(e.cost) : '—', 'text-[var(--ink)]'],
+                ['Added value', c.ft ? signed(e.value) : '—', 'text-[var(--ink)]'],
+                ['Net gain', c.ft ? signed(e.net) : '—', c.ft ? 'text-[var(--green)]' : 'text-[var(--ink)]'],
+              ] as [string, string, string][]
+            ).map(([label, v, tone]) => (
+              <span key={label} className="flex flex-col gap-0.5">
+                <span className="text-[13px] text-[#5b5f6e]">{label}</span>
+                <span className={cn('text-[20px] font-medium tabular-nums', tone)}>{v}</span>
+              </span>
+            ))}
           </div>
         </div>
         <Sheet b={b} />
