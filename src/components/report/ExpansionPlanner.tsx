@@ -1,6 +1,6 @@
-import { ArrowDown } from 'lucide-react'
 import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { ExpansionPlan, KINDS, NOW_FT, ROOM_LEFT, estimate, kindOf, type Choice, type Finish, type Kind, type PlanItem } from '@/data/expansion'
+import { ScheduleCallDialog } from '@/components/report/ScheduleCall'
 import { cn } from '@/lib/utils'
 import iconConvert from '@/assets/expand/convert.png'
 import iconOut from '@/assets/expand/out.png'
@@ -15,8 +15,10 @@ const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`
 const ft = (n: number) => `${n.toLocaleString('en-US')} ft²`
 const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConvert }
 
-/** each way's starting size */
-const START_FT: Record<Kind, number> = { out: 300, up: 450, convert: 200 }
+/** each way's starting size: building outward is filled in, as the way with the most to gain on this lot (up to the
+ * whole zoning limit at the best net per ft² of the two additions); the other two start out of the total */
+const START_FT: Record<Kind, number> = { out: 450, up: 0, convert: 0 }
+const BEST: Kind = 'out'
 
 /** the three ways' set-ups, and the plan they make: every way with a size above zero */
 function useBuilder() {
@@ -44,6 +46,52 @@ function useBuilder() {
 }
 type B = ReturnType<typeof useBuilder>
 
+/**
+ * The house builds itself the first time the cards come into view: the home as it is appears first, then what this
+ * way adds — a wing slides out to the side, a floor rises on top, or the converted room fills with colour. One picture,
+ * drawn twice and clipped into the two parts; once played, both parts together are the whole picture.
+ */
+const PARTS: Record<Kind, { base: string; addFrom: string; addTo: string; muted?: boolean }> = {
+  // the wing on the right, from the left of the main house's wall
+  out: { base: 'polygon(0 0, 100% 0, 100% 50.5%, 51.5% 50.5%, 51.5% 100%, 0 100%)', addFrom: 'inset(50.5% 48.5% 0 51.5%)', addTo: 'inset(50.5% 0 0 51.5%)' },
+  // the upper floor and roof, above the first floor's ceiling
+  up: { base: 'inset(52% 0 0 0)', addFrom: 'inset(52% 0 48% 0)', addTo: 'inset(0 0 48% 0)' },
+  // the converted room, filling from the floor up, while the rest of the house stays as it is
+  convert: { base: 'inset(0)', addFrom: 'inset(86% 19% 14% 44%)', addTo: 'inset(50% 19% 14% 44%)', muted: true },
+}
+function HouseBuild({ k, shown, delay }: { k: Kind; shown: boolean; delay: number }) {
+  const part = PARTS[k]
+  const ease = 'cubic-bezier(0.22, 1, 0.36, 1)'
+  return (
+    <span aria-hidden className="relative mx-auto -mb-1 block size-[96px]">
+      {/* the home as it is */}
+      <img
+        src={ICON[k]}
+        alt=""
+        className="absolute inset-0 size-full object-contain motion-reduce:!transition-none"
+        style={{
+          clipPath: part.base,
+          opacity: shown ? 1 : 0,
+          transform: shown ? 'none' : 'translateY(6px)',
+          filter: part.muted && shown ? 'none' : part.muted ? 'saturate(0.15)' : 'none',
+          transition: `opacity 500ms ${ease} ${delay}ms, transform 500ms ${ease} ${delay}ms, filter 600ms ease ${delay + 1500}ms`,
+        }}
+      />
+      {/* what this way adds */}
+      <img
+        src={ICON[k]}
+        alt=""
+        className="absolute inset-0 size-full object-contain motion-reduce:!transition-none"
+        style={{
+          clipPath: shown ? part.addTo : part.addFrom,
+          opacity: shown ? 1 : 0,
+          transition: `clip-path 900ms ${ease} ${delay + 550}ms, opacity 200ms linear ${delay + 550}ms`,
+        }}
+      />
+    </span>
+  )
+}
+
 /** a small radio choice, for the finish */
 function Radio({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
@@ -64,13 +112,13 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
   const pct = cap ? (Math.min(c.ft, cap) / cap) * 100 : 0
   const rate = (info.subs.find((s) => s.k === c.sub)?.cost ?? info.cost)[c.finish]
   return (
-    <div className={cn('flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', c.ft ? 'border-[#e3e7ef] hover:border-[#c9d0dc]' : 'border-dashed border-[#d5dae3]')}>
-      <img
-        src={ICON[k]}
-        alt=""
-        style={{ transitionDelay: settled ? '0ms' : `${i * 160}ms` }}
-        className={cn('mx-auto -mb-1 size-[96px] origin-bottom object-contain transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none', shown ? 'scale-100 opacity-100' : 'scale-[0.6] opacity-0')}
-      />
+    <div className={cn('relative flex flex-col rounded-[20px] border bg-white px-5 pb-5 pt-4 transition-colors', c.ft ? 'border-[#e3e7ef] hover:border-[#c9d0dc]' : 'border-dashed border-[#d5dae3]')}>
+      {k === BEST && (
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#cfe7da] bg-[#eef8f2] px-2.5 py-[3px] text-[12px] font-medium text-[var(--green)]">
+          Highest potential gain
+        </span>
+      )}
+      <HouseBuild k={k} shown={shown} delay={i * 220} />
       <span className="text-center text-[16px] font-semibold text-[#1b2a52]">{info.title}</span>
       <span className="mt-0.5 min-h-9 text-center text-[13px] leading-[18px] text-[#5b5f6e]">{info.line}</span>
 
@@ -110,10 +158,14 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
 
       {/* what it costs */}
       <span className="mt-5 flex items-baseline justify-between gap-3 border-t border-[#eef1f6] pt-4">
-        <span className="flex items-baseline gap-1.5">
-          <span className="text-[14px] text-[#5b5f6e]">From</span>
-          <span className="text-[22px] font-semibold tabular-nums text-[#1b2a52]">{c.ft ? money(e.cost) : '$0'}</span>
-        </span>
+        {c.ft ? (
+          <span className="flex items-baseline gap-1.5">
+            <span className="text-[14px] text-[#5b5f6e]">From</span>
+            <span className="text-[22px] font-semibold tabular-nums text-[#1b2a52]">{money(e.cost)}</span>
+          </span>
+        ) : (
+          <span className="flex h-[33px] items-center text-[14px] text-[#8f94a1]">Not included</span>
+        )}
         <span className="text-[13px] tabular-nums text-[#8f94a1]">${rate}/ft²</span>
       </span>
     </div>
@@ -121,8 +173,13 @@ function WayCard({ b, k, i, shown, settled }: { b: B; k: Kind; i: number; shown:
 }
 
 /** the fourth card: every way added up */
+/**
+ * The fourth card: every way added up, in the order a homeowner asks: what do I gain, how does that add up, what do I
+ * get, and what's next.
+ */
 function TotalCard({ b }: { b: B }) {
   const items = b.items
+  const [call, setCall] = useState(false)
   const added = items.reduce((s, i) => s + i.ft, 0)
   const area = items.filter((i) => kindOf(i.kind).addsArea).reduce((s, i) => s + i.ft, 0)
   const cost = items.reduce((s, i) => s + i.cost, 0)
@@ -132,40 +189,54 @@ function TotalCard({ b }: { b: B }) {
   const row = 'flex items-baseline justify-between gap-3 text-[14px]'
   return (
     <div className="flex flex-col rounded-[20px] bg-[#f3f5f9] p-5">
-      <span className="text-[16px] font-semibold text-[#1b2a52]">Your total</span>
-      <span className="mt-4 text-[13px] text-[#5b5f6e]">Added living space</span>
-      <span className="text-[28px] font-light leading-9 tracking-[-0.01em] tabular-nums text-[var(--ink)]">+{ft(added)}</span>
-      <span className="text-[13px] tabular-nums text-[#5b5f6e]">
-        {ft(NOW_FT)} → {ft(NOW_FT + added)}
+      {/* what you gain */}
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-[14px] font-medium text-[#1b2a52]">Est. net gain</span>
+        <span className="text-[12px] tabular-nums text-[#8f94a1]">{items.length} of 3 ways</span>
       </span>
-      {/* the share of the zoning limit that building outward and upward use */}
-      <span className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#e3e7ef]">
-        <span className={cn('block h-full rounded-full transition-[width,background-color] duration-500', over ? 'bg-[#b42318]' : 'bg-[#1b2a52]')} style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
-      </span>
-      <span className={cn('mt-1.5 text-[12px] tabular-nums', over ? 'font-medium text-[#b42318]' : 'text-[#8f94a1]')}>
-        {over ? `${ft(area - ROOM_LEFT)} over the ${ft(ROOM_LEFT)} zoning limit` : `${area.toLocaleString('en-US')} of ${ft(ROOM_LEFT)} zoning limit used`}
-      </span>
+      <span className={cn('mt-1 text-[34px] font-light leading-10 tracking-[-0.01em] tabular-nums', items.length ? 'text-[var(--green)]' : 'text-[#a3a8b4]')}>{items.length ? signed(value - cost) : '$0'}</span>
+      <span className="text-[13px] text-[#5b5f6e]">after build costs</span>
+
+      {/* how it adds up */}
       <span className="mt-4 flex flex-col gap-1.5 border-t border-[#e3e7ef] pt-4">
         <span className={row}>
-          <span className="text-[#5b5f6e]">Build cost</span>
-          <span className="font-semibold tabular-nums text-[#1b2a52]">{money(cost)}</span>
-        </span>
-        <span className={row}>
           <span className="text-[#5b5f6e]">Added value</span>
-          <span className="font-semibold tabular-nums text-[#1b2a52]">{signed(value)}</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{signed(value)}</span>
         </span>
         <span className={row}>
-          <span className="font-medium text-[#1b2a52]">Net gain</span>
-          <span className="text-[18px] font-semibold tabular-nums text-[var(--green)]">{signed(value - cost)}</span>
+          <span className="text-[#5b5f6e]">Build cost</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">{cost ? `−${money(cost)}` : '$0'}</span>
         </span>
       </span>
+
+      {/* what you get */}
+      <span className="mt-4 flex flex-col border-t border-[#e3e7ef] pt-4">
+        <span className={row}>
+          <span className="text-[#5b5f6e]">Home size</span>
+          <span className="font-medium tabular-nums text-[#1b2a52]">
+            {NOW_FT.toLocaleString('en-US')} → {ft(NOW_FT + added)}
+          </span>
+        </span>
+        {/* the share of the zoning limit that building outward and upward use */}
+        <span className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#e3e7ef]">
+          <span className={cn('block h-full rounded-full transition-[width,background-color] duration-500', over ? 'bg-[#b42318]' : 'bg-[#1b2a52]')} style={{ width: `${Math.min(100, (area / ROOM_LEFT) * 100)}%` }} />
+        </span>
+        <span className={cn('mt-1.5 text-[12px] tabular-nums', over ? 'font-medium text-[#b42318]' : 'text-[#8f94a1]')}>
+          {over ? `${ft(area - ROOM_LEFT)} over the zoning limit` : `${area.toLocaleString('en-US')} of ${ft(ROOM_LEFT)} zoning limit used`}
+        </span>
+      </span>
+
+      {/* what's next */}
       <span className="min-h-5 flex-1" />
-      <a
-        href="#equity"
-        className={cn('flex h-11 items-center justify-center gap-1.5 rounded-[12px] text-[14px] font-medium transition-colors', items.length ? 'bg-[#1b2a52] text-white hover:bg-[#2a3c6b]' : 'pointer-events-none bg-[#c9d0dc] text-white')}
+      <button
+        type="button"
+        onClick={() => setCall(true)}
+        className="flex h-11 items-center justify-center rounded-[12px] bg-[#1b2a52] text-[14px] font-medium text-white transition-colors hover:bg-[#2a3c6b]"
       >
-        See your finances <ArrowDown className="size-4" />
-      </a>
+        Discover your plan
+      </button>
+      <span className="mt-2 text-center text-[12px] text-[#8f94a1]">A free call with our design team</span>
+      {call && <ScheduleCallDialog onClose={() => setCall(false)} />}
     </div>
   )
 }
@@ -204,7 +275,6 @@ export function ExpansionPlanner({ aside }: { aside?: ReactNode }) {
         ))}
         <TotalCard b={b} />
       </div>
-      <p className="text-[13px] leading-5 text-[#8f94a1]">Sample sizes and starting costs. Your home’s layout, structure and local rules determine what’s possible. Set a size to zero to leave a way out.</p>
       {aside}
     </div>
   )
