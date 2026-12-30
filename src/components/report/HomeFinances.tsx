@@ -74,7 +74,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head, compa
   }, [])
   const total = parts.reduce((s, p) => s + p.value, 0)
   const SIZE = 400
-  const W = 28 // ring thickness
+  const W = 20 // ring thickness
   const R = (SIZE - W - 14) / 2 // leaves room for the active slice to swell
   const C = 2 * Math.PI * R
   const GAP = 10 // px of empty ring between slices
@@ -113,7 +113,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head, compa
                 r={R}
                 fill="none"
                 stroke={SLICES[a.key].color}
-                strokeWidth={active === a.key ? W + 8 : W}
+                strokeWidth={active === a.key ? W + 6 : W}
                 strokeDasharray={`${shown ? a.len : 0} ${C}`}
                 strokeDashoffset={-a.offset}
                 tabIndex={0}
