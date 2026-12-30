@@ -54,7 +54,8 @@ export function Dots({ level, tone, size = 8, off = 'bg-[#e3e7ef]' }: { level: n
 /** What a ring's hover card says: a title, one line, a few figures and an optional footnote. */
 export type RingDetails = { title: string; text: string; rows: [string, ReactNode][]; note?: string }
 
-export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean }) {
+// outOf: the number reads as a score out of that many (8/10) rather than a percentage, and the ring fills to match
+export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare, details, ai, outOf }: { value?: number; label?: ReactNode; sub?: ReactNode; size?: number; inside?: boolean; bare?: boolean; details?: RingDetails; ai?: boolean; outOf?: number }) {
   const stroke = size > 150 ? 10 : 8
   const r = size / 2 - stroke
   const c = 2 * Math.PI * r
@@ -102,7 +103,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={c}
-            strokeDashoffset={c * (1 - Math.min(value, 100) / 100)}
+            strokeDashoffset={c * (1 - Math.min(outOf ? (value / outOf) * 100 : value, 100) / 100)}
             className="rp-ring"
             style={{ ['--rp-c' as string]: c, ...play }}
           />
@@ -110,7 +111,7 @@ export function ScoreRing({ value = SCORE, label, sub, size = 132, inside, bare,
         <div className={cn('absolute inset-0 flex flex-col items-center justify-center', !inside && 'pl-2')}>
           <span className={cn('flex items-start', inside && 'pl-2', ai && 'bg-[linear-gradient(170deg,#ba99f7_14%,#1369eb_85%)] bg-clip-text text-transparent')}>
             <span className={cn('font-light leading-none tracking-[-0.02em] tabular-nums', inside ? 'text-[48px]' : size > 150 ? 'text-[46px]' : 'text-[36px]')}>{value}</span>
-            <span className={cn('ml-0.5 font-light leading-none', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>%</span>
+            <span className={cn('ml-0.5 font-light leading-none', outOf && 'self-end pb-1 text-[#5b5f6e]', inside || size > 150 ? 'text-[20px]' : 'text-[16px]')}>{outOf ? `/${outOf}` : '%'}</span>
           </span>
           {inside && !bare && (label ? <span className="mt-2 text-[13px] leading-4">{label}</span> : <span className="mt-2 flex flex-col items-center text-[13px] leading-4"><span className="font-semibold">Renovation</span><span>score</span></span>)}
         </div>
@@ -253,70 +254,36 @@ const BEST_COND = { title: 'Sells best nearby', valueTitle: 'After renovation va
 /** The score and the two conditions as three open columns, evenly spaced, sharing one top line and one bottom line. */
 // what the updates return on what they cost: the gain in value beyond their cost, as a share of the cost
 const ROI = Math.round(((ADDED - COST) / COST) * 100)
-const ROI_DETAILS: RingDetails = {
-  title: `Est. return on investment · ${ROI}%`,
-  text: 'How much the updates could add to your home’s value beyond what they cost, as a share of the cost.',
+// how much the home stands to gain from updating, scored out of 10
+const POTENTIAL = 8
+const POTENTIAL_DETAILS: RingDetails = {
+  title: `Renovation potential score · ${POTENTIAL}/10`,
+  text: 'How much updating could lift your home’s value, measured against the best-condition homes that sold nearby. Higher means more to gain.',
   rows: [
     ['Cost of the updates', dollars(COST)],
     ['Value they add', <span key="v" className="text-[var(--green)]">+{dollars(ADDED)}</span>],
-    ['Gain after costs', <span key="g" className="text-[var(--green)]">+{dollars(ADDED - COST)}</span>],
+    ['Est. return on investment', `${ROI}%`],
   ],
 }
-
-/**
- * The return as a multiple, set large with no ring, the investment and what each dollar adds in a soft panel under it.
- * Hover or focus shows the figures behind it.
- */
-// counts up from ×1.00 to the return the first time the figure comes into view
-function useCountUp(to: number, ms = 1400) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [v, setV] = useState(to)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    setV(1)
-    let raf = 0
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        const t0 = performance.now()
-        const tick = (t: number) => {
-          const p = Math.min(1, Math.max(0, (t - t0) / ms))
-          setV(1 + (to - 1) * (1 - Math.pow(1 - p, 3)))
-          if (p < 1) raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-      },
-      // it starts once the figure is well inside the screen, not as it peeks in at the bottom
-      { threshold: 1, rootMargin: '0px 0px -25% 0px' },
-    )
-    io.observe(el)
-    return () => (io.disconnect(), cancelAnimationFrame(raf))
-  }, [to, ms])
-  return [ref, v] as const
-}
-
+/** The renovation potential score on a ring, with the cost of the updates under it. Hover or focus shows the figures behind it. */
 function RoiFigure() {
-  const tipId = 'roi-tip'
-  const [num, roi] = useCountUp(ROI / 100)
   return (
-    <div className="group/ring relative flex w-full max-w-[260px] flex-col items-center gap-4 rounded-2xl text-center @min-[820px]:justify-end outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]/30" tabIndex={0} aria-describedby={tipId}>
-      <div className="flex flex-col items-center gap-1.5">
-        <span ref={num} aria-label={`×${(ROI / 100).toFixed(2)}`} className="text-[76px] font-light leading-[80px] tracking-[-0.02em] tabular-nums text-[var(--green)]">
-          <span className="text-[50px]">×</span>
-          {roi.toFixed(2)}
-        </span>
-        <span className="flex items-center gap-1.5 text-[15px]">
-          <span className="font-semibold">Return</span> on investment
-          <Info className="size-3.5 text-[#8f94a1] transition-colors group-hover/ring:text-[var(--blue)]" aria-hidden />
-        </span>
-      </div>
+    <div className="flex w-full max-w-[260px] flex-col items-center gap-4 @min-[820px]:justify-end">
+      <ScoreRing
+        size={176}
+        value={POTENTIAL}
+        outOf={10}
+        details={POTENTIAL_DETAILS}
+        label={
+          <>
+            <span className="font-semibold">Renovation potential</span> score
+          </>
+        }
+      />
       <div className="flex w-full items-baseline justify-center gap-2 rounded-xl bg-[#f3f5f9] px-4 py-3 text-[14px] leading-5">
         <span className="text-[#5b5f6e]">Est. investment</span>
         <span className="font-semibold tabular-nums text-[#1b2a52]">{dollars(COST)}</span>
       </div>
-      <RingCard id={tipId} details={ROI_DETAILS} />
     </div>
   )
 }
