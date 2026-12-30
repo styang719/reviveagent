@@ -32,6 +32,19 @@ const OPEN_DETAILS: RingDetails = {
   note: 'Estimated from the lot outline and typical setbacks. The city confirms final setbacks at permitting.',
 }
 
+// share of the allowed floor area not yet built: the room left to add
+const ROOM = Math.round(((ALLOWED - NOW) / ALLOWED) * 100)
+const ROOM_DETAILS: RingDetails = {
+  title: `Potential added space · ${ROOM}% remaining`,
+  text: 'How much of the floor area your lot allows is not built yet. This is the room left for an addition or a larger rebuild.',
+  rows: [
+    ['Est. maximum floor area', ft(ALLOWED)],
+    ['Your home today', ft(NOW)],
+    ['Room to add', <span key="v" className="text-[var(--green)]">{ft(ALLOWED - NOW)}</span>],
+  ],
+  note: 'Estimated from the lot size and zoning. The city confirms final limits at permitting.',
+}
+
 // What the lot allows, from California's ADU and SB 9 rules applied to this lot. Sample estimates.
 const OPTIONS = [
   { kind: 'adu', icon: HousePlus, title: 'ADU', status: 'Eligible', ok: true, label: 'Size', size: 'Up to 1,200 ft²', cta: 'Customize my ADU' },
@@ -88,7 +101,7 @@ function Option({ o }: { o: (typeof OPTIONS)[number] }) {
 }
 
 /** A floor area as a big light number with its unit, a bold title, one line under it and a link to comps. */
-function Size({ value, title, text, to }: { value: number; title: string; text: string; to: string }) {
+function Size({ value, title, text, to, link }: { value: number; title: string; text: string; to: string; link: string }) {
   return (
     <div className="flex min-w-0 flex-col">
       <span className="flex items-baseline gap-1">
@@ -98,7 +111,7 @@ function Size({ value, title, text, to }: { value: number; title: string; text: 
       <span className="mt-4 text-[17px] font-semibold leading-6">{title}</span>
       <p className="mt-1 text-[14px] leading-[22px] text-[#5b5f6e]">{text}</p>
       <Link to={to} className="group mt-auto flex items-center gap-1.5 self-start pt-6 text-[15px] font-medium text-[var(--blue)]">
-        See comps <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        {link} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
     </div>
   )
@@ -117,14 +130,23 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
       {/* same layout as the condition score row above: ring, a divider, then two equal columns, all evenly spaced */}
       <div className="grid grid-cols-1 gap-10 pb-10 pt-6 @min-[480px]:grid-cols-2 @min-[480px]:gap-x-10 @min-[820px]:grid-cols-[auto_1px_minmax(0,1fr)_minmax(0,1fr)] @min-[820px]:gap-x-8 @min-[820px]:px-10 @min-[1200px]:grid-cols-[auto_1px_minmax(0,340px)_minmax(0,1fr)] @min-[1200px]:gap-x-16">
         <div className="flex justify-center @min-[480px]:col-span-2 @min-[820px]:col-span-1">
+          {/* the expand page shows how much of the allowed floor area is still unbuilt, in the green of the renovation ring */}
           <ScoreRing
-            ai
-            value={OPEN}
+            ai={!!focus}
+            value={focus ? OPEN : ROOM}
             size={176}
-            details={OPEN_DETAILS}
+            details={focus ? OPEN_DETAILS : ROOM_DETAILS}
             label={
               <>
-                <span className="font-semibold">Usable</span> land
+                {focus ? (
+                  <>
+                    <span className="font-semibold">Usable</span> land
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">Potential added</span> space
+                  </>
+                )}
               </>
             }
           />
@@ -132,14 +154,16 @@ export function LandPotential({ map = true, focus }: { map?: boolean; focus?: 'a
         <span aria-hidden className="hidden w-px self-stretch bg-[#e3e7ef] @min-[820px]:block" />
         <Size
           value={NOW}
-          title="Existing property"
+          title="Your home today"
+          link="See similar-size homes"
           text={`${HOME_FACTS.beds} bed, ${HOME_FACTS.baths} bath · ${HOME_FACTS.lot} ft² lot`}
           to="/report/comps?size=current"
         />
         <Size
           value={ALLOWED}
-          title="Addition, remodel or teardown"
-          text={`${fmt(ALLOWED - NOW)} ft² of additional floor area tied to the existing home.`}
+          title="Est. maximum floor area"
+          link="See larger homes"
+          text={`Up to ${Math.round(((ALLOWED - NOW) / NOW) * 100)}% more space than your home today.`}
           to="/report/comps?size=expanded"
         />
       </div>
