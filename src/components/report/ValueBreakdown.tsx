@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils'
 // The money side of the condition analysis: what the home is worth in its condition today, what it takes
 // to bring it to the condition that sells best nearby, and what it is worth then. Sample estimates.
 
-const TIMELINE = '3–4 months'
-const ROI = Math.round(((ADDED - COST) / COST) * 100)
-const PER_DOLLAR = (ADDED / COST).toFixed(2) // value added for each dollar spent
+export const TIMELINE = '3–4 months'
+export const ROI = Math.round(((ADDED - COST) / COST) * 100)
+export const PER_DOLLAR = (ADDED / COST).toFixed(2) // value added for each dollar spent
 const MAX = Math.max(...ITEMS.map((i) => i.value))
 const sqft = parseInt(HOME_FACTS.sqft.replace(/,/g, ''), 10)
 

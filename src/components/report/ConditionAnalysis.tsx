@@ -407,9 +407,12 @@ export function ConditionAnalysis({ values, head }: { values?: boolean; head?: {
           })}
         </div>
       </div>
-      <div className="pt-10">
-        <ValueStrip />
-      </div>
+      {/* the overview's improve page drops this block: its timeline and return sit in Home finances instead */}
+      {!head && (
+        <div className="pt-10">
+          <ValueStrip />
+        </div>
+      )}
     </div>
   )
 }

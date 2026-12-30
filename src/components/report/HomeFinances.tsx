@@ -1,7 +1,7 @@
 import { ArrowRight, Pencil } from 'lucide-react'
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { BreakdownDialog } from '@/components/report/ValueBreakdown'
+import { BreakdownDialog, PER_DOLLAR, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
 import { ARV, AS_IS, COST } from '@/data/renovation'
 
 // What the owner could take home, by what matters most to them: selling as it is, improving first to sell
@@ -220,9 +220,16 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const more = f.pocket - all.asis.pocket
   const costs = f.work + f.selling + f.fee
 
+  // the renovation plans' key facts under the ring: how long it takes, and what the work returns. Selling as-is
+  // keeps the same three cells, so the card doesn't change height between tabs
+  const facts: [string, string][] = plan === 'asis'
+    ? [['Timeline', '1–2 months'], ['Return on investment', '—'], ['Value added per $1', '—']]
+    : [['Timeline', TIMELINE], ['Return on investment', `${ROI}%`], ['Value added per $1', `$${PER_DOLLAR}`]]
+
   // the ring is centred on the sale price its slices split
   const summary = (
-    <div className="flex @min-[880px]:pr-10">
+    <div className="flex flex-col gap-8 @min-[880px]:pr-10">
+      <div className="flex">
       <Donut
         key={plan}
         title={plan === 'asis' ? 'Sale price as-is' : `Sale price after ${noun}`}
@@ -237,6 +244,17 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         active={active}
         setActive={setActive}
       />
+      </div>
+      {!base && (
+        <dl className="grid grid-cols-3 divide-x divide-[#e3e7ef] rounded-2xl bg-[#f3f5f9] py-4">
+          {facts.map(([k, v]) => (
+            <div key={k} className="flex flex-col gap-1 px-4 @min-[560px]:px-5">
+              <dt className="text-[13px] leading-5 text-[#5b5f6e]">{k}</dt>
+              <dd className="text-[18px] font-medium tabular-nums text-[#1b2a52]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   )
 
