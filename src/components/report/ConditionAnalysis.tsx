@@ -3,7 +3,7 @@ import { type ReactNode, useContext, useEffect, useId, useRef, useState } from '
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Room } from '@/components/report/CompareDialog'
 import { ValueStrip } from '@/components/report/ValueBreakdown'
-import { ADDED, ARV, AS_IS, COST } from '@/data/renovation'
+import { ADDED, ARV, AS_IS, COST, ITEMS } from '@/data/renovation'
 import { COMPS, HOME, HOME_FACTS } from '@/data/reportHome'
 import { SCORE } from '@/data/scores'
 import { cn } from '@/lib/utils'
@@ -384,6 +384,23 @@ export function ConditionAnalysis({ values, head }: { values?: boolean; head?: {
                 </div>
                 <div className="flex flex-1 flex-col gap-2.5 p-4">
                   <span className="text-[16px] font-medium">{a.name}</span>
+                  {values ? (
+                    // the value view: what the work adds and how far the condition moves, as on the overview's opportunity cards
+                    <span className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] divide-x divide-[#e3e7ef] rounded-xl bg-[#f6f7fa] py-2.5">
+                      {[
+                        [(() => {
+                          const v = ITEMS.find((i) => i.name === a.name)?.value ?? 0
+                          return v ? `+$${v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1e3)}K`}` : '$0'
+                        })(), 'Est. added value'],
+                        [gap > 0 ? `${SCALE[a.yours - 1]} → ${SCALE[a.best - 1]}` : SCALE[a.yours - 1], 'Condition'],
+                      ].map(([v, l]) => (
+                        <span key={l} className="flex min-w-0 flex-col px-2.5">
+                          <span className="whitespace-nowrap text-[14px] font-semibold leading-5 tabular-nums text-[#1b2a52]">{v}</span>
+                          <span className="text-[12px] leading-4 text-[#8f94a1]">{l}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
                   <div className="flex flex-col gap-1.5 text-[13px]">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-[#5b5f6e]">Your home</span>
@@ -400,6 +417,7 @@ export function ConditionAnalysis({ values, head }: { values?: boolean; head?: {
                       </span>
                     </span>
                   </div>
+                  )}
                   <p className="mt-auto pt-1 text-[13px] leading-5 text-[#8f94a1]">{a.note}</p>
                 </div>
               </button>
