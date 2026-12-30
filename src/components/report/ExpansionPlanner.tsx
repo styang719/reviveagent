@@ -264,7 +264,8 @@ function LookCards({ b }: { b: B }) {
         </div>
         <div className="flex flex-col">
           <span className="pb-1 text-[15px] font-semibold text-[#1b2a52]">Rooms</span>
-          <div className="flex flex-col">
+          {/* room for six rows whichever way is picked, so the calculator keeps its height when switching */}
+          <div className="flex min-h-[318px] flex-col">
             {info.rooms.map((r) => (
               <div key={r} className="flex items-center justify-between gap-4 border-b border-[#eef1f6] py-2.5 last:border-b-0">
                 <span className="flex flex-wrap items-baseline gap-x-2">
