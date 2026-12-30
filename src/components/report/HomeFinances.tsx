@@ -345,9 +345,6 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
             >
               View seller net sheet <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-            <p className="text-[13px] leading-5 text-[#8f94a1]">
-              Estimated proceeds before income taxes and any holding costs. Terms for cash before the sale are samples.
-            </p>
           </div>
         </div>
       </div>
