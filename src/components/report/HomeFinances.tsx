@@ -3,9 +3,7 @@ import { type ReactNode, createContext, useContext, useEffect, useRef, useState 
 import { cn } from '@/lib/utils'
 import { BreakdownDialog, ROI, TIMELINE } from '@/components/report/ValueBreakdown'
 import { ARV, AS_IS, COST } from '@/data/renovation'
-import improveIcon from '@/assets/finance/improve.png'
-import cashIcon from '@/assets/finance/cash.png'
-import asisIcon from '@/assets/finance/asis.png'
+import { PlanIcon } from './PlanIcon'
 
 // What the owner could take home, by what matters most to them: selling as it is, improving first to sell
 // higher, or improving with part of the equity paid out before the sale. Sample estimates; the mortgage can be edited.
@@ -17,7 +15,6 @@ const UPFRONT = 300_000 // paid out before the work starts
 const UPFRONT_FEE = 0.05 // the cost of that cash, as a share of it, taken at the sale
 
 type Plan = 'asis' | 'improve' | 'cash'
-const PLAN_ICON: Record<Plan, string> = { improve: improveIcon, cash: cashIcon, asis: asisIcon }
 /** what is sold instead of the improved home: the expand page's plan, its sale price and build cost */
 export type FinanceBase = { sale: number; work: number }
 const EXPAND_TEXT: Record<Plan, [string, string]> = {
@@ -218,6 +215,17 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<Part | null>(null)
   const [plan, setPlan] = useState<Plan>('improve')
+  // the plan icons play once when the cards scroll into view, and again on the card just chosen
+  const cardsRef = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
+  const [burst, setBurst] = useState<{ k: Plan | null; n: number }>({ k: null, n: 0 })
+  useEffect(() => {
+    const el = cardsRef.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { threshold: 0.6 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen, base])
 
   const f = figures(plan, mortgage, base)
   const all = Object.fromEntries(PLANS.map((p) => [p.k, figures(p.k, mortgage, base)])) as Record<Plan, ReturnType<typeof figures>>
@@ -252,11 +260,10 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
   if (!base) {
     const choose = (k: Plan) => {
       setPlan(k)
+      setBurst((b) => ({ k, n: b.n + 1 }))
       setActive(null)
     }
     // three ways to show the chosen plan, picked above the section while we compare
-    // each plan's glass house: rising (improve), with cash (cash upfront), with a price tag (sell as-is)
-    const icon = (k: Plan, size: string) => <img src={PLAN_ICON[k]} alt="" aria-hidden className={cn('shrink-0 object-contain', size)} />
     const pocket = (k: Plan, on: boolean) => (
       <span className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] text-[#8f94a1]">
         Est. in your pocket
@@ -266,7 +273,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
     // the plans side by side; the chosen card comes forward in white on a blue edge, the others
     // sit back on grey
     const cards = (
-      <div role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
+      <div ref={cardsRef} role="radiogroup" aria-label="What matters most to you" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3">
         {PLANS.map((p) => {
           const on = plan === p.k
           return (
@@ -280,7 +287,8 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
                 on ? 'border-[#3e62b6] bg-white' : 'border-transparent bg-[#f6f8fc] hover:border-[#dfe3ea] hover:bg-[#f1f4f9]',
               )}
             >
-              {icon(p.k, 'size-16')}
+              {/* a new key on the chosen card plays its icon again */}
+              <PlanIcon key={burst.k === p.k ? burst.n : 0} kind={p.k} play={seen} className="size-16" />
               <span className="flex min-w-0 flex-col gap-1">
                 <span className={cn('text-[15px] leading-5', on ? 'font-semibold text-[#1b2a52]' : 'font-medium text-[#5b5f6e]')}>{p.title}</span>
                 {pocket(p.k, on)}
@@ -306,7 +314,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         ]}
         active={active}
         setActive={setActive}
-        head={<p className="max-w-[420px] text-balance text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
+        head={<p className="max-w-[520px] text-balance text-[20px] font-medium leading-7 text-[#1b2a52]">{PLANS.find((x) => x.k === plan)!.text}</p>}
       />
     </div>
     )
