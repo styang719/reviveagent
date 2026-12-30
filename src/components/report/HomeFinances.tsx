@@ -62,7 +62,7 @@ const SLICES: Record<Part, { label: string; color: string; tone: string }> = {
  * slice (or its legend card, or its line in the breakdown) to see its amount in the middle. Draws in on first view.
  */
 /** What the middle of the ring shows when no slice is picked. */
-function Donut({ parts, title, price, pill, loss, active, setActive, head, compact, instant }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void; head?: ReactNode; compact?: boolean; instant?: boolean }) {
+function Donut({ parts, title, price, pill, loss, active, setActive, head, compact, instant, saleFirst }: { parts: { key: Part; value: number; label?: string }[]; title: string; price: number; pill?: string; loss?: boolean; active: Part | null; setActive: (p: Part | null) => void; head?: ReactNode; compact?: boolean; instant?: boolean; saleFirst?: { pill?: string } }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(!!instant)
   useEffect(() => {
@@ -129,6 +129,15 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head, compa
             ))}
           </svg>
           {/* the middle answers the question people come for: what is left for them */}
+          {/* with saleFirst, the middle starts on the whole sale price and shows a slice's share once it is pointed at */}
+          {saleFirst && !focus ? (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span className="text-[15px] text-[#5b5f6e]">Est. sale price</span>
+              <span className="text-[36px] font-semibold leading-[44px] tabular-nums text-[#1b2a52]">{short(price)}</span>
+              <span className="text-[14px] text-[#8f94a1]">Before costs and mortgage</span>
+              {saleFirst.pill && <span className="mt-3 rounded-full bg-[#dff1ed] px-3 py-1 text-[13px] font-semibold tabular-nums text-[#0b4f47]">{saleFirst.pill}</span>}
+            </div>
+          ) : (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-[15px] text-[#5b5f6e]">{name(lead)}</span>
             <span className={cn('text-[36px] font-semibold leading-[44px] tabular-nums', SLICES[lead.key].tone)}>{short(lead.value)}</span>
@@ -140,6 +149,7 @@ function Donut({ parts, title, price, pill, loss, active, setActive, head, compa
               </span>
             )}
           </div>
+          )}
         </div>
 
         {/* the legend as rows, each with its amount and a bar for its share */}
@@ -324,6 +334,7 @@ export function HomeFinances({ base }: { base?: FinanceBase } = {}) {
         active={active}
         setActive={setActive}
         instant={burst.n === 0}
+        saleFirst={{ pill: plan === 'asis' ? undefined : `+${short(f.sale - all.asis.sale)} from improvements` }}
         // the plan's name, with one plain line on how it works
         head={
           <div className="flex flex-col gap-1">
