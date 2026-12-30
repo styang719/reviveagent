@@ -1964,7 +1964,7 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             {!(tabbed && tab === 'land') && !(OVERVIEW && page === 'expand') && (
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <h2 className="text-[20px] font-medium leading-7">Home finances</h2>
+                <h2 className="text-[20px] font-medium leading-7">{OVERVIEW && page === 'improve' ? 'What your improvements could be worth' : 'Home finances'}</h2>
                 <p className="text-[14px] leading-5 text-[#5b5f6e]">
                   {OVERVIEW && page === 'expand' ? 'What you could take home with your expansion plan, depending on what matters most to you.' : 'Compare what you could take home, depending on what matters most to you.'}
                 </p>
