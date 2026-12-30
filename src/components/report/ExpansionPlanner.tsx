@@ -164,7 +164,7 @@ const ICON: Record<Kind, string> = { out: iconOut, up: iconUp, convert: iconConv
 function KindCards({ b }: { b: B }) {
   const count = (k: Kind) => b.plan.items.filter((i) => i.kind === k).length
   return (
-    <div role="radiogroup" aria-label="Ways to expand" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[960px]:flex @min-[960px]:flex-col">
+    <div role="radiogroup" aria-label="Ways to expand" className="grid grid-cols-1 gap-3 @min-[640px]:grid-cols-3 @min-[960px]:flex @min-[960px]:flex-col @min-[960px]:justify-between">
       {KINDS.map((k) => {
         const on = b.c.kind === k.k
         const n = count(k.k)
@@ -174,10 +174,10 @@ function KindCards({ b }: { b: B }) {
             role="radio"
             aria-checked={on}
             onClick={() => b.pick(k.k)}
-            className={cn('flex aspect-square flex-col gap-2 rounded-[20px] @min-[960px]:aspect-auto @min-[960px]:flex-1 border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
+            className={cn('flex aspect-square flex-col gap-2 rounded-[20px] border bg-white p-5 text-left transition-colors', on ? 'border-[#1b2a52]' : 'border-[#e3e7ef] hover:border-[#c9d0dc]')}
           >
             <span className="flex items-start justify-between gap-3">
-              <img src={ICON[k.k]} alt="" className="-my-2 -ml-2 size-[120px] object-contain" />
+              <img src={ICON[k.k]} alt="" className="-my-3 -ml-3 size-[150px] object-contain" />
               {n > 0 && (
                 <span className="flex items-center gap-1 text-[13px] font-medium text-[var(--green)]">
                   <Check className="size-3.5" strokeWidth={2.5} /> {n === 1 ? 'In plan' : `${n} in plan`}
@@ -252,7 +252,7 @@ function LookCards({ b }: { b: B }) {
   const { c, info } = b
   const count = (r: RoomKey) => c.rooms.filter((x) => x === r).length
   return (
-    <div className="grid grid-cols-1 gap-4 @min-[960px]:grid-cols-[240px_minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 gap-4 @min-[960px]:grid-cols-[261px_minmax(0,1fr)_300px]">
       <KindCards b={b} />
 
       {/* shape it */}
