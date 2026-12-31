@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Hammer, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { HouseExpand, HouseImprove } from '@/components/report/OppIcons'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -1384,7 +1385,7 @@ function NavRow({ on, pick, title, metric, icon: Icon, sub }: { on: boolean; pic
 }
 
 /** The report's pages as one flat list: the overview, then the four opportunities, each with its icon. */
-const NAV_ICONS = { improve: Hammer, expand: Scaling, adu: HousePlus, split: Columns2 } as const
+const NAV_ICONS = { improve: HouseImprove, expand: HouseExpand, adu: HousePlus, split: Columns2 } as const
 function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
@@ -1429,7 +1430,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
     // an opportunity: its icon, its name as the headline, and the one figure that matters in small type under it
     return (
       <>
-        <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#3e62b6] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />
+        <Icon className={cn('size-6 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#3e62b6] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />
         <span className="mt-5 flex w-full min-w-0 flex-col gap-0.5 lg:[@media(max-height:859px)]:mt-2">
           <span className={cn('text-[16px] font-medium leading-5 tracking-[-0.01em]', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{t}</span>
           <span className={cn('truncate text-[13px] leading-5 tabular-nums', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].line}</span>
