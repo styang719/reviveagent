@@ -1,5 +1,5 @@
 import { HouseAdu, HouseExpand, HouseImprove, HouseSplit } from '@/components/report/OppIcons'
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Ban, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -1412,6 +1412,10 @@ const SHORT: Record<OvOpp, { t: string; v: string; sub: string; line: string }> 
   adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent', line: `Up to ${ADU_MAX.toLocaleString('en-US')} ft²` },
   split: { t: 'Split your lot', v: '2 lots', sub: 'Build another home', line: 'Into 2 lots' },
 }
+// why an opportunity can't be done on a home, in a few words. Every opportunity is open to this home; a preview can mark
+// some closed with ?ineligible=split,adu to show how such a tile reads
+const WHY_NOT: Record<OvOpp, string> = { improve: 'Already fully updated', expand: 'At the zoning limit', adu: 'No room on the lot', split: 'Lot too small to split' }
+const INELIGIBLE = new Set((typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('ineligible') ?? '')).split(',').filter((k): k is OvOpp => k in WHY_NOT))
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
 
 /** How the overview sits with the tiles, each on its own link:
@@ -1421,11 +1425,29 @@ const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property 
 const OVTOP = Number(import.meta.env.VITE_OVTOP ?? 3)
 const TILE_ON = 'border-[#1b2a52] bg-[#1b2a52]'
 const TILE_OFF = 'border-transparent bg-[#f0f3fa] hover:border-[#1b2a52] hover:bg-[#1b2a52]'
+// an opportunity the home can't do: a paler tile that only deepens a little on hover
+const TILE_SHUT = 'border-[#e8ebf1] bg-[#f8f9fb] hover:bg-[#f0f2f6]'
 
 function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
   const t = k === 'overview' ? 'Property overview' : SHORT[k].t
   const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
+  if (k !== 'overview' && INELIGIBLE.has(k))
+    // one this home can't do: the same tile, quieter, with the reason in place of the figure; it still opens its page,
+    // which explains why
+    return (
+      <>
+        <span className="flex w-full min-w-0 flex-col gap-1">
+          <span className={cn('text-[16px] font-medium leading-5 tracking-[-0.01em]', on ? 'text-white' : 'text-[#8f94a1] transition-colors group-hover:text-[#5b5f6e]')}>{t}</span>
+          <span className={cn('flex items-center gap-1.5 text-[13px] leading-5', on ? 'text-[#aebbdc]' : 'text-[#8f94a1]')}>
+            <Ban aria-hidden className="size-3.5 shrink-0" strokeWidth={2} />
+            Not eligible
+          </span>
+          <span className={cn('text-[12px] leading-4', on ? 'text-[#aebbdc]' : 'text-[#a3a8b4]')}>{WHY_NOT[k]}</span>
+        </span>
+        <ArrowRight aria-hidden className={cn('size-[18px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5', on ? 'text-[#aebbdc]' : 'text-[#a3a8b4]')} strokeWidth={1.75} />
+      </>
+    )
   if (k !== 'overview')
     // an opportunity: its name as the headline, and the one figure that matters in small type under it
     return (
@@ -1471,8 +1493,9 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
   )
   const stack = 'flex flex-col items-start gap-3 px-2.5 py-3.5 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3'
   const wide = 'flex items-center gap-3 px-3.5 py-3 lg:[@media(max-height:859px)]:py-2'
-  // an opportunity tile: a square, name and figure at the top, a small arrow at the foot that says it opens a page
-  const opp = 'flex aspect-square flex-col justify-between p-4 lg:[@media(max-height:859px)]:aspect-auto lg:[@media(max-height:859px)]:min-h-[108px] lg:[@media(max-height:859px)]:p-3'
+  // an opportunity tile: a little taller than wide-and-short, name and figure at the top, a small arrow at the foot that
+  // says it opens a page
+  const opp = 'flex min-h-[128px] flex-col justify-between gap-3 p-4 lg:[@media(max-height:859px)]:min-h-[108px] lg:[@media(max-height:859px)]:p-3'
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
       <nav aria-label="Report pages" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
@@ -1508,7 +1531,7 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
               tile('overview', cn(wide, 'rounded-[20px] border'), TILE_ON, TILE_OFF)
             )}
             <div className="grid grid-cols-2 gap-2.5 lg:[@media(max-height:859px)]:gap-2">
-              {OPP_NAV.map((o) => tile(o.k, cn(OVTOP === 3 ? opp : stack, 'rounded-[20px] border'), TILE_ON, TILE_OFF))}
+              {OPP_NAV.map((o) => tile(o.k, cn(OVTOP === 3 ? opp : stack, 'rounded-[20px] border'), TILE_ON, INELIGIBLE.has(o.k) ? TILE_SHUT : TILE_OFF))}
             </div>
           </>
         )}

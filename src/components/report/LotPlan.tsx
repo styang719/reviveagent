@@ -20,24 +20,24 @@ const fmt = (n: number) => n.toLocaleString('en-US')
 
 /* ---------- geometry: the lot in feet around a fixed point, and back to map coordinates ---------- */
 
-type Pt = [number, number] // feet east, feet north
+export type Pt = [number, number] // feet east, feet north
 const LAT0 = 37.4897
 const LNG0 = -122.2889
 const K = 364_000 // feet per degree of latitude
 const KX = K * Math.cos((LAT0 * Math.PI) / 180)
-const toFt = ([lng, lat]: number[]): Pt => [(lng - LNG0) * KX, (lat - LAT0) * K]
-const toLL = ([x, y]: Pt): [number, number] => [LAT0 + y / K, LNG0 + x / KX]
+export const toFt = ([lng, lat]: number[]): Pt => [(lng - LNG0) * KX, (lat - LAT0) * K]
+export const toLL = ([x, y]: Pt): [number, number] => [LAT0 + y / K, LNG0 + x / KX]
 const ringFt = (g: { coordinates: number[][][] }) => g.coordinates[0].slice(0, -1).map(toFt)
 
-const LOT = ringFt(LAND.lot) // back right, back left, front left, front right
-const OPEN = ringFt(LAND.open)
-const HOUSE = ringFt(LAND.house)
-const lotBounds = L.latLngBounds(LOT.map(toLL))
-const AXIS = (Math.atan2(LOT[0][1] - LOT[3][1], LOT[0][0] - LOT[3][0]) * 180) / Math.PI // front to back, about 51°
-const centroid = (r: Pt[]): Pt => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]
+export const LOT = ringFt(LAND.lot) // back right, back left, front left, front right
+export const OPEN = ringFt(LAND.open)
+export const HOUSE = ringFt(LAND.house)
+export const lotBounds = L.latLngBounds(LOT.map(toLL))
+export const AXIS = (Math.atan2(LOT[0][1] - LOT[3][1], LOT[0][0] - LOT[3][0]) * 180) / Math.PI // front to back, about 51°
+export const centroid = (r: Pt[]): Pt => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]
 const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
 
-function inside([x, y]: Pt, r: Pt[]) {
+export function inside([x, y]: Pt, r: Pt[]) {
   let hit = false
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const [xi, yi] = r[i]
@@ -48,13 +48,13 @@ function inside([x, y]: Pt, r: Pt[]) {
 }
 
 /** A point on the unit, from its own feet (x across, y along its length) to the lot's. */
-function place(c: Pt, deg: number, [x, y]: Pt): Pt {
+export function place(c: Pt, deg: number, [x, y]: Pt): Pt {
   const a = (deg * Math.PI) / 180
   return [c[0] + y * Math.cos(a) + x * Math.sin(a), c[1] + y * Math.sin(a) - x * Math.cos(a)]
 }
 
 /** A simple floor plan in the unit's own feet: bedrooms, then baths, then the open living space and kitchen. */
-function planLines(s: AduSize): Pt[][] {
+export function planLines(s: AduSize): Pt[][] {
   const hw = s.w / 2
   const lines: Pt[][] = []
   const wall = (y: number) => {
@@ -78,10 +78,10 @@ function planLines(s: AduSize): Pt[][] {
 
 const handle = (svg: string, cls: string) =>
   L.divIcon({ className: 'lp-handle-wrap', html: `<span class="lp-handle ${cls}">${svg}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] })
-const ROTATE_ICON = handle('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>', 'rot')
-const MOVE_ICON = handle('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>', 'mov')
+export const ROTATE_ICON = handle('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>', 'rot')
+export const MOVE_ICON = handle('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>', 'mov')
 
-function Zoom() {
+export function Zoom() {
   const map = useMap()
   const btn = 'grid size-9 place-items-center rounded-full border border-[#e3e7ef] bg-white text-[#1b2a52] shadow-sm transition-colors hover:bg-[#f3f5f9]'
   return (
@@ -100,7 +100,7 @@ function Zoom() {
 }
 
 /** Drag the unit by its body: the map stops panning while it moves. */
-function DragBody({ drag, setDrag, onMove }: { drag: Pt | null; setDrag: (p: Pt | null) => void; onMove: (d: Pt) => void }) {
+export function DragBody({ drag, setDrag, onMove }: { drag: Pt | null; setDrag: (p: Pt | null) => void; onMove: (d: Pt) => void }) {
   const map = useMap()
   useMapEvents({
     mousemove: (e) => {
@@ -121,7 +121,7 @@ function DragBody({ drag, setDrag, onMove }: { drag: Pt | null; setDrag: (p: Pt 
 type AduPos = { c: Pt; deg: number }
 const START: AduPos = { c: centroid(OPEN), deg: AXIS }
 
-function Legend({ items, satellite }: { items: [string, string][]; satellite: boolean }) {
+export function Legend({ items, satellite }: { items: [string, string][]; satellite: boolean }) {
   return (
     <div className={cn('absolute bottom-3 left-3 z-[500] flex flex-wrap gap-x-4 gap-y-1 rounded-xl px-3 py-2 text-[12px] font-medium shadow-sm', satellite ? 'bg-black/45 text-white backdrop-blur-md' : 'bg-white text-[#5b5f6e]')}>
       {items.map(([c, t]) => (
@@ -303,7 +303,7 @@ function FitChip({ fits }: { fits: boolean }) {
 
 /* ---------- the steps: the choices that change the estimate ---------- */
 
-function PlanThumb({ s, on }: { s: AduSize; on: boolean }) {
+export function PlanThumb({ s, on }: { s: AduSize; on: boolean }) {
   // the unit drawn to a common scale, so sizes compare at a glance
   const k = 1.1
   const w = s.w * k
