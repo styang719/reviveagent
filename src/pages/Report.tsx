@@ -1965,9 +1965,12 @@ export default function Report({ variant = 'a', detail }: { variant?: 'a' | 'b' 
             <section id="equity" className="@container flex scroll-mt-6 flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <h2 className="text-[20px] font-medium leading-7">{OVERVIEW && page === 'improve' ? 'What your improvements could be worth' : 'Home finances'}</h2>
-                <p className="text-[14px] leading-5 text-[#5b5f6e]">
-                  {OVERVIEW && page === 'expand' ? 'What you could take home with your expansion plan, depending on what matters most to you.' : OVERVIEW && page === 'improve' ? 'See how improvements could increase your home’s value and what that could mean for you financially.' : 'Compare what you could take home, depending on what matters most to you.'}
-                </p>
+                {/* the improve page's heading stands alone */}
+                {!(OVERVIEW && page === 'improve') && (
+                  <p className="text-[14px] leading-5 text-[#5b5f6e]">
+                    {OVERVIEW && page === 'expand' ? 'What you could take home with your expansion plan, depending on what matters most to you.' : 'Compare what you could take home, depending on what matters most to you.'}
+                  </p>
+                )}
               </div>
               {OVERVIEW && page === 'expand' ? (
                 expItems.length ? (
