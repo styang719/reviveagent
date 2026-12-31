@@ -303,14 +303,14 @@ function FitChip({ fits }: { fits: boolean }) {
 
 /* ---------- the steps: the choices that change the estimate ---------- */
 
-export function PlanThumb({ s, on }: { s: AduSize; on: boolean }) {
+export function PlanThumb({ s, on, className }: { s: AduSize; on: boolean; className?: string }) {
   // the unit drawn to a common scale, so sizes compare at a glance
   const k = 1.1
   const w = s.w * k
   const d = s.d * k
   const lines = planLines(s)
   return (
-    <svg viewBox="-24 -24 48 48" className="size-12 shrink-0" aria-hidden>
+    <svg viewBox="-24 -24 48 48" className={cn('size-12 shrink-0', className)} aria-hidden>
       <g transform="rotate(-90)">
         <rect x={-w / 2} y={-d / 2} width={w} height={d} rx={1.5} fill={on ? '#058071' : '#e9edf4'} stroke={on ? '#058071' : '#b6bdca'} strokeWidth={1.2} />
         {lines.map((l, i) => (

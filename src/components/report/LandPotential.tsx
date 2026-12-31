@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { type RingDetails, ScoreRing } from '@/components/report/ConditionAnalysis'
 import { LandMap, LotPreview } from '@/components/report/LandMap'
 import { HelpPanel, type HelpItem } from '@/components/report/ValueBreakdown'
+import { AduPlanner } from '@/components/report/AduPlanner'
 import { ExpansionPlanner } from '@/components/report/ExpansionPlanner'
 import LAND from '@/data/landLot.json'
 import { ALLOWED, OPEN } from '@/data/scores'
@@ -154,7 +155,10 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
     <div id="build" className="flex scroll-mt-6 flex-col gap-4 pt-6">
       <h3 className="text-[20px] font-medium leading-7">{focus === 'adu' ? 'Customize your ADU' : focus === 'split' ? 'Customize your lot split' : 'Explore expansion potential'}</h3>
       {/* the expand page plans its additions here; the ADU and lot split pages keep their one option */}
-      {focus ? (
+      {focus === 'adu' ? (
+        // the ADU page: pick a type, place it on the lot, add more if they like, and see it add up
+        <AduPlanner />
+      ) : focus ? (
         <div className={cn('grid grid-cols-1 gap-4 @min-[640px]:grid-cols-2', !focus && '@min-[880px]:grid-cols-3')}>
           {OPTIONS.filter((o) => !focus || o.kind === focus).map((o) => (
             <Option key={o.title} o={o} />
