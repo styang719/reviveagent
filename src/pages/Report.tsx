@@ -1405,11 +1405,11 @@ function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void
  *  2 tabs: the switcher leaves the panel and runs as tabs across the top of the content
  *  3 steps: the report as five numbered parts, with the parts already read ticked */
 const OVNAV = Number(import.meta.env.VITE_OVNAV ?? 1)
-const SHORT: Record<OvOpp, { t: string; v: string; sub: string }> = {
-  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'Est. added value' },
-  expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live' },
-  adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent' },
-  split: { t: 'Split your lot', v: '2 lots', sub: 'Build another home' },
+const SHORT: Record<OvOpp, { t: string; v: string; sub: string; line: string }> = {
+  improve: { t: 'Improve home', v: OPP_NAV[0].metric.split(' ')[0], sub: 'Est. added value', line: `${OPP_NAV[0].metric.split(' ')[0]} est. value` },
+  expand: { t: 'Expand home', v: `+${EXTRA.toLocaleString('en-US')} ft²`, sub: 'More room to live', line: `+${EXTRA.toLocaleString('en-US')} ft² of space` },
+  adu: { t: 'Add an ADU', v: `${ADU_MAX.toLocaleString('en-US')} ft²`, sub: 'Space to live or rent', line: `Up to ${ADU_MAX.toLocaleString('en-US')} ft²` },
+  split: { t: 'Split your lot', v: '2 lots', sub: 'Build another home', line: 'Into 2 lots' },
 }
 const PAGES: { k: OvKey; title: string }[] = [{ k: 'overview', title: 'Property overview' }, ...OPP_NAV.map((o) => ({ k: o.k, title: o.title }))]
 
@@ -1425,10 +1425,21 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
   const Icon = k === 'overview' ? LayoutGrid : NAV_ICONS[k]
   const t = k === 'overview' ? 'Property overview' : SHORT[k].t
   const v = k === 'overview' ? `$${AS_IS.toLocaleString('en-US')}` : SHORT[k].v
+  if (k !== 'overview')
+    // an opportunity: its icon, its name as the headline, and the one figure that matters in small type under it
+    return (
+      <>
+        <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#3e62b6] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />
+        <span className="mt-5 flex w-full min-w-0 flex-col gap-0.5 lg:[@media(max-height:859px)]:mt-2">
+          <span className={cn('text-[16px] font-medium leading-5 tracking-[-0.01em]', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{t}</span>
+          <span className={cn('truncate text-[13px] leading-5 tabular-nums', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].line}</span>
+        </span>
+      </>
+    )
+  // the overview tile: icon, label and the home's value
   return (
     <>
-      {/* the opportunity tiles carry no icon: their name, number and what the number means are enough */}
-      {k === 'overview' && <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />}
+      <Icon className={cn('size-5 shrink-0', on ? 'text-[#aebbdc]' : 'text-[#8f94a1] transition-colors group-hover:text-[#aebbdc]')} strokeWidth={1.75} />
       {/* an arrow in the corner says the tile opens a page */}
       {!on && (
         <ChevronRight
@@ -1438,10 +1449,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
       )}
       <span className="flex w-full min-w-0 flex-col">
         <span className={cn('truncate pr-5 text-[13px] font-medium leading-5', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{t}</span>
-        <span className={cn('truncate text-[22px] font-medium leading-7 tracking-[-0.02em] tabular-nums', k !== 'overview' && 'mt-5 lg:[@media(max-height:859px)]:mt-2', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
-        {k !== 'overview' && (
-          <span className={cn('text-[12px] leading-4 tracking-[-0.01em]', on ? 'text-[#aebbdc]' : 'text-[#7a7f8e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].sub}</span>
-        )}
+        <span className={cn('truncate text-[22px] font-medium leading-7 tracking-[-0.02em] tabular-nums', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{v}</span>
       </span>
     </>
   )
