@@ -1434,6 +1434,7 @@ function TileBody({ k, on }: { k: OvKey; on: boolean }) {
           <span className={cn('text-[16px] font-medium leading-5 tracking-[-0.01em]', on ? 'text-white' : 'text-[#1b2a52] transition-colors group-hover:text-white')}>{t}</span>
           <span className={cn('truncate text-[13px] leading-5 tabular-nums', on ? 'text-[#aebbdc]' : 'text-[#5b5f6e] transition-colors group-hover:text-[#aebbdc]')}>{SHORT[k].line}</span>
         </span>
+        <ArrowRight aria-hidden className={cn('size-[18px] shrink-0 transition-[color,transform] duration-200 group-hover:translate-x-0.5', on ? 'text-[#aebbdc]' : 'text-[#3e62b6] group-hover:text-white')} strokeWidth={1.75} />
       </>
     )
   // the overview tile: icon, label and the home's value
@@ -1470,8 +1471,8 @@ function TileNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; on
   )
   const stack = 'flex flex-col items-start gap-3 px-2.5 py-3.5 lg:[@media(max-height:859px)]:gap-1 lg:[@media(max-height:859px)]:p-3'
   const wide = 'flex items-center gap-3 px-3.5 py-3 lg:[@media(max-height:859px)]:py-2'
-  // an opportunity tile: name and figure only, held in the middle of a tile that matches the corner radius
-  const opp = 'flex min-h-[92px] flex-col justify-center px-4 py-4 lg:[@media(max-height:859px)]:min-h-[76px] lg:[@media(max-height:859px)]:py-3'
+  // an opportunity tile: a square, name and figure at the top, a small arrow at the foot that says it opens a page
+  const opp = 'flex aspect-square flex-col justify-between p-4 lg:[@media(max-height:859px)]:aspect-auto lg:[@media(max-height:859px)]:min-h-[108px] lg:[@media(max-height:859px)]:p-3'
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
       <nav aria-label="Report pages" className="flex flex-col gap-2.5 lg:[@media(max-height:859px)]:gap-2">
