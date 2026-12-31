@@ -215,9 +215,9 @@ export function LandPotential({ map = true, focus, head }: { map?: boolean; focu
               figure={`$${fmt(BIGGEST_ADU.rent)}`}
               unit="/mo"
               title="Est. monthly rent"
-              link="Customize your ADU"
+              link="See rental comps"
               text={`For a ${BIGGEST_ADU.beds}-bedroom ADU, based on rentals nearby.`}
-              scrollTo="build"
+              scrollTo="overview"
             />
           </>
         ) : (
