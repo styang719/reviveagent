@@ -1,8 +1,9 @@
 import type { LucideIcon, LucideProps } from 'lucide-react'
 import { forwardRef } from 'react'
 
-// Two line icons drawn to sit with lucide's set (24 × 24, round caps and joins, currentColor stroke), typed as lucide
-// icons so they drop into the same places.
+// The four opportunity icons, one family: the same house in each, with what the opportunity adds beside it, dashed
+// where it is only a possibility. Drawn to lucide's grid (24 × 24, round caps and joins, currentColor stroke) and typed
+// as lucide icons, so they drop into the same places.
 const draw = (name: string, paths: React.ReactNode) => {
   const Icon = forwardRef<SVGSVGElement, LucideProps>(({ size = 24, strokeWidth = 2, ...props }, ref) => (
     <svg
@@ -26,24 +27,48 @@ const draw = (name: string, paths: React.ReactNode) => {
   return Icon as LucideIcon
 }
 
-/** Improve home: a house with a four-point sparkle beside its roof, a home made better rather than built. */
+// the house all four share, on the left of the grid
+const HOUSE = (
+  <>
+    <path d="M2 12.5 9 6l7 6.5" />
+    <path d="M4 10.5V21h10V10.5" />
+    <path d="M7.5 21v-4.5h3V21" />
+  </>
+)
+
+/** Improve home: the house with a four-point sparkle above its roof, a home made better rather than built. */
 export const HouseImprove = draw(
   'HouseImprove',
   <>
-    <path d="M2 12.5 10 5.5l8 7" />
-    <path d="M4.5 10.5V21h11V10.5" />
-    <path d="M8.5 21v-5h3v5" />
-    <path d="M19 1.5c.35 1.9 1.35 2.9 3.25 3.25-1.9.35-2.9 1.35-3.25 3.25-.35-1.9-1.35-2.9-3.25-3.25 1.9-.35 2.9-1.35 3.25-3.25z" />
+    {HOUSE}
+    <path d="M19 2c.3 1.7 1.2 2.6 2.9 2.9-1.7.3-2.6 1.2-2.9 2.9-.3-1.7-1.2-2.6-2.9-2.9C17.8 4.6 18.7 3.7 19 2z" />
   </>,
 )
 
-/** Expand home: a house with a dotted outline of the space that could be added beside it. */
+/** Expand home: the house with a dotted outline of the space that could be added beside it. */
 export const HouseExpand = draw(
   'HouseExpand',
   <>
-    <path d="M1.5 12.5 8.5 6l7 6.5" />
-    <path d="M3.5 10.5V21h10V10.5" />
-    <path d="M7 21v-5h3v5" />
-    <path d="M13.5 12.5H22V21h-8.5" strokeDasharray="2 2.25" />
+    {HOUSE}
+    <path d="M14 13.5h8V21h-8" strokeDasharray="2 2.2" />
+  </>,
+)
+
+/** Add an ADU: the house with a small second house beside it. */
+export const HouseAdu = draw(
+  'HouseAdu',
+  <>
+    {HOUSE}
+    <path d="M15.5 16.5 18.75 13.5 22 16.5" />
+    <path d="M16.5 15.5V21h4.5v-5.5" />
+  </>,
+)
+
+/** Split your lot: the house with a dashed lot line beside it, where the new lot would begin. */
+export const HouseSplit = draw(
+  'HouseSplit',
+  <>
+    {HOUSE}
+    <path d="M19 3v18" strokeDasharray="2 2.2" />
   </>,
 )
