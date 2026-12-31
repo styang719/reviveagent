@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Columns2, Hammer, House, HousePlus, ImagePlus, Images, KeyRound, LandPlot, LayoutGrid, Sofa, TrendingUp, PaintRoller, Scaling, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CompsMap, Lightbox } from '@/components/property/MapPhotos'
@@ -1384,7 +1384,7 @@ function NavRow({ on, pick, title, metric, icon: Icon, sub }: { on: boolean; pic
 }
 
 /** The report's pages as one flat list: the overview, then the four opportunities, each with its icon. */
-const NAV_ICONS = { improve: PaintRoller, expand: Scaling, adu: HousePlus, split: Columns2 } as const
+const NAV_ICONS = { improve: Hammer, expand: Scaling, adu: HousePlus, split: Columns2 } as const
 function OverviewNav({ page, go, onPlan }: { page: OvKey; go: (k: OvKey) => void; onPlan: () => void }) {
   return (
     <div className="mt-1 flex flex-col gap-5 lg:[@media(max-height:859px)]:mt-0 lg:[@media(max-height:859px)]:gap-3 lg:[@media(max-height:699px)]:gap-2">
